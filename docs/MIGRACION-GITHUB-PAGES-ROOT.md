@@ -2,7 +2,7 @@
 
 **Objetivo:** publicar el portfolio en `https://xlfr4n.github.io/` sin el segmento `/xLFr4n/`.
 
-**Estado:** repositorio de usuario creado; migración de contenido preparada para validación y despliegue.
+**Estado:** contenido migrado en `main` (`76753e8`); los workflows de Pages finalizaron correctamente el 28-11-2026. La comprobación visual HTTP independiente queda pendiente.
 
 ## Por qué aparece `/xLFr4n/`
 
@@ -17,35 +17,35 @@ Para obtener la segunda URL, GitHub exige un *user site* en un repositorio llama
 
 - `xlfr4n/xLFr4n` existe, es público y usa `main`.
 - `xlfr4n/xlfr4n.github.io` existe, es público, usa `main` y la conexión tiene permisos de administración y escritura.
-- El nuevo repositorio conserva inicialmente el README de bienvenida, que se sustituirá por el README del portfolio en el commit de migración.
+- El README inicial fue sustituido por el README del portfolio en el commit de migración.
 - El árbol de origen contiene 51 archivos y su último commit validado es `aff1c009eaa914745bac5d99bae194bf12385893`.
 - Los enlaces internos y recursos de casi todas las páginas son relativos; están preparados para funcionar en ambos tipos de URL.
 - Se ha corregido un enlace de MICRODOOM que aún apuntaba a la antigua ruta `/status/`.
 
-## Estrategia recomendada
+## Estrategia aplicada
 
 El repositorio `xlfr4n.github.io` ya está creado y público. Se utilizará su rama `main` para la migración, manteniendo intacto `xLFr4n` como copia/versión anterior mientras se comprueba el nuevo sitio raíz.
 
 No renombrar ni desactivar el repositorio actual hasta que la nueva versión esté publicada y verificada.
 
-## Cambios que se aplicarán al repositorio de usuario
+## Cambios aplicados en el repositorio de usuario
 
-1. Copiar el contenido de `main` al nuevo repositorio, conservando el árbol de páginas, `data/`, `assets/`, `tests/` y workflows.
-2. Cambiar las URLs canónicas y Open Graph de `https://xlfr4n.github.io/xLFr4n/...` a `https://xlfr4n.github.io/...`.
-3. Cambiar las URLs absolutas de `sitemap.xml`, `robots.txt`, `feed.xml` y `.well-known/security.txt`.
-4. Cambiar el `<base href="/xLFr4n/">` de `404.html` a `<base href="/">` para que sus recursos y enlaces sigan funcionando en rutas inexistentes.
-5. Conservar enlaces relativos entre páginas y assets.
-6. Comprobar que el workflow `Deploy xlfr4n lab` publica el artefacto desde `main` usando GitHub Actions.
-7. Validar home, proyectos, evidencias, timeline, writeups, plantilla, terminal, MICRODOOM, feed, security.txt y página 404 en el dominio raíz.
+1. Copiados 50 archivos del `main` de origen, conservando páginas, `data/`, `assets/`, pruebas y documentación. Se omitió únicamente el workflow redundante de navegador de MICRODOOM; sus comprobaciones estáticas siguen ejecutándose en Pages.
+2. Actualizadas las URLs canónicas, Open Graph y datos estructurados al dominio raíz `https://xlfr4n.github.io/...`.
+3. Actualizadas las URLs absolutas de `sitemap.xml`, `robots.txt`, `feed.xml` y `.well-known/security.txt`.
+4. Actualizada la base de `404.html` a `<base href="/">` para resolver recursos y enlaces desde rutas inexistentes.
+5. Conservados los enlaces relativos entre páginas y recursos.
+6. El workflow `Deploy xlfr4n lab` completó correctamente la validación y el despliegue de Pages en `main`.
+7. Las pruebas estáticas pasaron: regresión del sitio, comprobación de archivos y rutas locales, pruebas estáticas de MICRODOOM y aserciones de dominio raíz para canonicals, 404, sitemap, feed y `security.txt`.
 
 ## Cierre y reversibilidad
 
 - No retirar el sitio actual durante la migración.
-- Confirmar primero el despliegue verde y las rutas del nuevo dominio.
+- Confirmado el despliegue verde de GitHub Actions. La comprobación visual HTTP independiente no pudo ejecutarse desde el entorno de trabajo.
 - Solo después, decidir si el sitio antiguo debe quedar como archivo o redirigir a la nueva URL.
 - Mantener `main` como única rama de trabajo del nuevo sitio.
 - No introducir dominios, DNS, proveedores ni servicios de pago: `xlfr4n.github.io` es el dominio gratuito de GitHub Pages.
 
 ## Estado operativo
 
-El repositorio ya está creado y la conexión dispone de permisos de lectura, escritura y administración. La migración se ejecuta en `main`, conservando el commit inicial como padre y sin crear ramas. Para reducir ejecuciones redundantes, se mantiene el workflow único de Pages, que ejecuta las pruebas estáticas de MICRODOOM antes del despliegue; el workflow adicional de navegador no se copia al repositorio de usuario. La versión antigua permanece intacta hasta validar el dominio raíz.
+El repositorio está publicado desde `main` y la conexión dispone de permisos de lectura, escritura y administración. La migración conserva el commit inicial como padre y no crea ramas. Se mantiene un único workflow principal de Pages, que ejecuta las pruebas estáticas de MICRODOOM antes del despliegue. El repositorio antiguo permanece intacto como respaldo hasta completar la revisión visual en navegador.

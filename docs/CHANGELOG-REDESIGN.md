@@ -58,3 +58,12 @@ No se han añadido cifras HTB, certificaciones, hallazgos, recompensas, CVE ni e
 - Corregida la base de recursos de `404.html` para funcionar desde `/`.
 - Se conserva el repositorio `xLFr4n` sin cambios como respaldo hasta verificar el nuevo despliegue.
 - El nuevo repositorio utiliza un único workflow de Pages con validación estática previa; MICRODOOM mantiene sus pruebas estáticas dentro de ese flujo.
+
+
+## 28-11-2026 — Despliegue completado en el dominio raíz
+
+- Migrado el portfolio a `xlfr4n/xlfr4n.github.io` mediante el commit `76753e87f0f498270637e4c42e98de65df217755`, conservando `main` y el historial inicial del nuevo repositorio.
+- GitHub Actions completó correctamente las pruebas de regresión, las comprobaciones de enlaces locales y el despliegue de GitHub Pages.
+- Verificados en los archivos publicados el canonical de portada, la base de `404.html`, el sitemap y `security.txt` en el dominio raíz.
+- La inspección visual directa del sitio desde el entorno de trabajo no ha sido posible; queda como comprobación final en navegador.
+- El repositorio antiguo `xlfr4n/xLFr4n` se mantiene intacto como respaldo.
