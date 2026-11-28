@@ -1,0 +1,1 @@
+(()=>{const r=document.documentElement;r.classList.add('js');try{const s=JSON.parse(localStorage.getItem('xlfr4n-settings')||'{}'),t=s.theme||localStorage.getItem('xlfr4n-theme');if(t==='dark'||t==='light'||t==='system')r.dataset.theme=t;for(const k of['accent','motion','size','density'])if(s[k])r.dataset[k]=s[k];if(s.contrast)r.dataset.contrast='high'}catch(e){}})();
