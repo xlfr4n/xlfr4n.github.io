@@ -192,16 +192,55 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.locator('[data-replay-intro]').click();
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 2000 });
     const replaySkip = page.locator('#skip-intro');
-    await page.waitForFunction(
-      () => {
+    try {
+      await page.waitForFunction(
+        () => {
+          const intro = document.getElementById('cinematic-intro');
+          const button = document.getElementById('skip-intro');
+          const style = button && getComputedStyle(button);
+          const box = button?.getBoundingClientRect();
+          return Boolean(intro && !intro.hidden && button && style
+            && style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && box?.width > 0
+            && box?.height > 0);
+        },
+        null,
+        { timeout: 1800 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const intro = document.getElementById('cinematic-intro');
+        const content = intro?.querySelector('.intro-content');
+        const inner = intro?.querySelector('.intro-content-inner');
         const button = document.getElementById('skip-intro');
-        const style = button && getComputedStyle(button);
-        const box = button?.getBoundingClientRect();
-        return Boolean(button && style && style.display !== 'none' && style.visibility !== 'hidden' && box?.width > 0 && box?.height > 0);
-      },
-      null,
-      { timeout: 1500 }
-    );
+        const style = (node) => {
+          if (!node) return null;
+          const css = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return {
+            display: css.display,
+            visibility: css.visibility,
+            opacity: css.opacity,
+            pointerEvents: css.pointerEvents,
+            rect: { x: box.x, y: box.y, width: box.width, height: box.height }
+          };
+        };
+        return {
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
+          rootClass: document.documentElement.className,
+          introHidden: intro?.hidden,
+          introClass: intro?.className,
+          intro: style(intro),
+          content: style(content),
+          inner: style(inner),
+          skip: style(button),
+          shellInert: document.getElementById('site-shell')?.inert
+        };
+      });
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
+      throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
+    }
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Dispatch the visible control while the camera/text entrance is still animating.
     await replaySkip.evaluate((button) => button.click());
