@@ -19,24 +19,38 @@ Ejecuta estos comandos desde este directorio cuando tengas acceso a tu cuenta de
 
 ```sh
 mkdir -p .secrets
-openssl rand -base64 32 > .secrets/challenge-signing-key.txt
-openssl rand -base64 32 > .secrets/rate-limit-secret.txt
+openssl rand -base64 32 | tr -d '\\n' > .secrets/challenge-signing-key.txt
+openssl rand -base64 32 | tr -d '\\n' > .secrets/rate-limit-secret.txt
+chmod 600 .secrets/*.txt
 ```
 
-Despliega primero el Worker. Mientras falten los secretos, responderá `503` y no aceptará códigos:
+No compartas estos ficheros, no los subas a GitHub y conserva una copia privada segura de la clave de firma. Si pierdes o rotas `CHALLENGE_SIGNING_KEY`, todas las tarjetas todavía no canjeadas dejarán de ser válidas.
+
+### Autenticar y desplegar
+
+Desde este directorio, con Node.js y npm disponibles:
 
 ```sh
+npx wrangler login
+npx wrangler whoami
+npx wrangler deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist
 npx wrangler deploy
 ```
 
-Carga los dos secretos sin incluirlos en el repositorio:
+El primer comando abre la autorización de Cloudflare en el navegador; el segundo permite comprobar qué cuenta se ha autenticado. El `dry-run` compila y valida la configuración sin publicar nada. El último comando crea el Worker y el namespace SQLite. En el primer despliegue, el endpoint responde `503` hasta que estén cargados los dos secretos.
+
+### Cargar secretos de producción
+
+Usa los mismos ficheros privados, sin imprimir sus valores en pantalla:
 
 ```sh
-npx wrangler secret put CHALLENGE_SIGNING_KEY < .secrets/challenge-signing-key.txt
-npx wrangler secret put RATE_LIMIT_SECRET < .secrets/rate-limit-secret.txt
+tr -d '\\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
+tr -d '\\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
 ```
 
-Cloudflare publica una nueva versión al cambiar un secreto. Después de cargar ambos, el endpoint quedará activo.
+Cada `secret put` crea una nueva versión del Worker y la despliega inmediatamente. Después de cargar ambos, el endpoint queda configurado. Wrangler mostrará la URL pública `workers.dev`; conserva esa URL para conectar el formulario web en la siguiente fase.
+
+Las claves son texto aleatorio Base64 de 32 bytes de entropía. Se elimina el salto de línea al crearlas y al transferirlas para que el valor almacenado en Cloudflare coincida exactamente con el usado por el generador.
 
 ## Generar códigos físicos
 
