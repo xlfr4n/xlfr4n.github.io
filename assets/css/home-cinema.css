@@ -246,7 +246,6 @@
   .home-footer .footer-links{gap:12px}
 }
 @media(max-width:420px){
-  .home-page .site-header .theme-toggle{display:none}
   .cinema-actions{grid-template-columns:1fr;max-width:310px}
   .intro-progress-area{width:min(310px,100%)}
   .intro-corner{display:none}
