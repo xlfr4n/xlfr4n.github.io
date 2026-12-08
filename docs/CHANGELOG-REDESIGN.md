@@ -1,7 +1,8 @@
 # Rediseño xLFr4n — registro de cambios
 
-**Última actualización:** 2026-11-28  
-**Rama:** `main`  
+**Última actualización:** 2026-12-08  
+**Rama de trabajo:** `redesign/cinematic-portfolio` (PR #1, borrador)  
+**Base pública:** `main` · `c9c9c6d`  
 **Sitio:** https://xlfr4n.github.io/
 
 ## Implementado
@@ -107,3 +108,14 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - Unificado el encuadre móvil para evitar que la red de conexiones invada el área de lectura.
 - Sincronizada la cámara con la duración real de la secuencia (5,45 s) para una transición más continua al hero.
 - Mantener la revisión manual en Safari/iPhone como condición previa a la integración en main.
+
+
+## 08-12-2026 — QA de replay y primera previsualización visual
+
+- Se aísla el watchdog fail-open de 9 segundos a la primera carga. El controlador retira `cinema-booting` al asumir la secuencia; una reproducción manual posterior ya no puede ser interrumpida por el temporizador inicial.
+- La prueba Playwright inicia un replay antes del segundo 9, cruza el segundo 9,5 con el overlay activo y comprueba su cobertura del viewport, el bloqueo del shell y la recuperación posterior con el control de salto.
+- GitHub Actions #66 (`47979327314`) finalizó en `SUCCESS` sobre el commit `efa7a00`: pruebas de sitio, portada y MICRODOOM; WebKit y Chromium para secuencia, portada, menú móvil, tema, filtros, búsqueda, replay/skip y movimiento reducido.
+- Se validaron 13 páginas HTML y 190 rutas locales. Se generaron 13 capturas responsive en el artefacto `portfolio-responsive-previews` del run #66.
+- La escena v2 mantiene el atrio como protagonista, con pórticos, columnas, galerías, haces cenitales y suelo en perspectiva; el núcleo de energía es secundario.
+- El PR #1 permanece en borrador y sin fusionar. El despliegue fue omitido; `main` y la web pública no se han modificado.
+- Pendiente antes de integrar: aprobación visual del propietario y comprobación manual en Safari nativo/iPhone. WebKit automatizado no sustituye esa prueba.

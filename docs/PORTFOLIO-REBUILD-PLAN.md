@@ -129,12 +129,15 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá su propio commit y validación. Las imágenes conceptuales generadas durante el trabajo sirven como referencias de dirección artística; no se insertarán en el sitio como capturas planas de una web ni como sustituto del HTML/CSS/JavaScript funcional.
 
 
-## Evidencia más reciente
+## Evidencia más reciente — run #66
 
-- La validación de GitHub Actions de la rama `redesign/cinematic-portfolio` concluyó correctamente: pruebas de sitio, pruebas de portada, pruebas estáticas de MICRODOOM y 13 páginas con 192 rutas locales.
-- En el PR #1 el trabajo continúa en borrador y no está fusionado. El job de despliegue fue omitido deliberadamente.
-- No se ha podido generar una captura del render de la rama en este entorno. La captura del propietario es la referencia de la versión publicada anterior; no se presenta como prueba visual de la versión nueva.
-
+- GitHub Actions #66 (`47979327314`) terminó en `SUCCESS` sobre el commit `efa7a00`.
+- Pasaron las pruebas del sitio, portada y MICRODOOM, la prueba responsive de WebKit/Chromium y el rastreador de enlaces locales.
+- WebKit y Chromium cubrieron entrada, secuencia intermedia, portada, menú móvil, tema, filtros por tecnología/proyecto, búsqueda, replay/skip y movimiento reducido.
+- El replay se inicia antes del segundo 9 y permanece visible después de cruzar el 9,5; así se comprueba que el watchdog fail-open de primera carga no interfiere con repeticiones manuales.
+- Se validaron 13 páginas HTML y 190 rutas locales. El artefacto `portfolio-responsive-previews` (ID `16132515743`) contiene 13 capturas de escritorio/móvil, secuencia, replay y movimiento reducido.
+- El PR #1 sigue en borrador, sin fusionar. El job de despliegue se omitió; `main` permanece en `c9c9c6d` y el sitio público no ha cambiado.
+- La revisión visual automatizada está disponible; queda la aprobación del propietario y la prueba manual en Safari/iPhone real antes de integrar. WebKit automatizado no es Safari nativo.
 
 ## Recuperación de contenido y equilibrio visual
 
@@ -147,10 +150,10 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 ## Estado de las fases — 8 de diciembre de 2026
 
 - **Fase 0 — Auditoría y protección:** completada. La portada anterior queda conservada en `docs/archive/`; el trabajo se mantiene en `redesign/cinematic-portfolio`, sin cambios en `main`.
-- **Fase 1 — Dirección visual:** el SVG usa pórticos, columnas, galerías, haces cenitales y un núcleo secundario. Las capturas del run #50 confirmaron que la órbita CSS superpuesta seguía dominando; este commit la reduce y cambia el encuadre móvil. La nueva captura deberá confirmar la mejora.
-- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. El run #63 superó las pruebas estáticas, WebKit/Chromium, entrada, replay con clic real, movimiento reducido y validación de enlaces. El run #64 detectó que el test intentaba iniciar el replay fuera de su ventana de 9 s; se reorganiza el test para comenzar la repetición antes del límite y cruzarlo con el overlay activo.
-- **Fase 3 — Conservación del contenido:** las cinco tarjetas se cotejan con `data/projects.json`; se recuperaron estados público/privado/demo, descripciones completas, etiquetas interactivas, perfil de investigación y estados de Hack The Box, HackerOne y Bugcrowd. Se conservan el alias `#proyectos` y la categoría histórica `software`.
-- **Fase 4 — QA y publicación:** el validador de enlaces locales también pasó en el run #50. Queda repetir QA tras el ajuste visual/compatibilidad y comprobar Safari en un iPhone real. No se publica ni se fusiona hasta esa revisión.
+- **Fase 1 — Dirección visual:** escena v2 renderizada y revisada en capturas WebKit/Chromium. Pórticos, columnas, galerías, haces cenitales y suelo en perspectiva se distinguen; el núcleo queda en segundo plano. La dirección visual está lista para revisión del propietario, no se considera aprobada todavía.
+- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. Run #66 pasa la repetición antes del segundo 9 y después de cruzar 9,5 segundos, junto con cobertura del overlay, estado inert del shell y restauración tras skip.
+- **Fase 3 — Conservación del contenido:** cinco tarjetas sincronizadas con `data/projects.json`; estados público/privado/demo, descripciones, etiquetas, perfil, enlaces de evidencia y repositorios conservados. Compatibilidad con `#proyectos` y el filtro histórico `software`.
+- **Fase 4 — QA y publicación:** run #66 `SUCCESS`: pruebas estáticas, WebKit/Chromium y enlaces locales, con 13 páginas y 190 rutas verificadas. El PR no despliega. Quedan la aprobación visual del propietario y la comprobación manual en Safari/iPhone nativo antes de integrar.
 
 La prueba de navegador confirma comportamiento en WebKit y Chromium automatizados; no sustituye la comprobación manual final en Safari/iOS.
 
@@ -179,3 +182,11 @@ La prueba de navegador confirma comportamiento en WebKit y Chromium automatizado
 - El controlador retira la marca `cinema-booting` al asumir el control de la secuencia; el watchdog de `cinema-boot.js` sólo actúa si esa marca sigue presente.
 - El smoke automatizado se reorganiza para iniciar un replay antes del segundo 9 y cruzar el segundo 9,5 con el overlay activo, antes de continuar con pruebas de menú, tema, filtros y búsqueda.
 - La revisión de Safari nativo/iPhone y la aprobación visual del propietario siguen siendo condiciones previas a integrar en `main`.
+
+
+## Cierre de validación técnica — run #66
+
+- La causa del replay interrumpido estaba en el watchdog fail-open de primera carga, que seguía activo después de que el controlador asumiera la secuencia.
+- `cinema-boot.js` marca la ventana inicial como `cinema-booting`; `cinema.js` retira el marcador cuando toma el control. El watchdog solo puede actuar si la marca sigue presente.
+- El test responsive inicia una repetición antes de 9 segundos y confirma que sigue a pantalla completa después de 9,5 segundos; WebKit y Chromium superan esa prueba.
+- Las capturas del run #66 corresponden al commit `efa7a00`; se guardan en el artefacto de Actions y en el paquete local de previsualización.
