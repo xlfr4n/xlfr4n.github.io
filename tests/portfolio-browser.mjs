@@ -248,10 +248,17 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.waitForFunction(() => {
       const title = document.getElementById('intro-title');
       const sequence = document.querySelector('.intro-sequence');
-      return Boolean(title && sequence
-        && getComputedStyle(title).opacity === '1'
-        && getComputedStyle(sequence).opacity === '1');
-    }, null, { timeout: 3500 });
+      const content = document.querySelector('.intro-content');
+      const opacity = (node) => Number.parseFloat(node ? getComputedStyle(node).opacity : '0');
+      const titleBox = title?.getBoundingClientRect();
+      const sequenceBox = sequence?.getBoundingClientRect();
+      return Boolean(title && sequence && content
+        && opacity(content) > 0.95
+        && opacity(title) > 0.95
+        && opacity(sequence) > 0.95
+        && titleBox?.width > 0 && titleBox?.height > 0
+        && sequenceBox?.width > 0 && sequenceBox?.height > 0);
+    }, null, { timeout: 4500 });
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Trigger skip only after the replayed intro is visibly rendered.
     await replaySkip.evaluate((button) => button.click());
