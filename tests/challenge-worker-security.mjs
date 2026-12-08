@@ -161,6 +161,11 @@ try {
   assert.ok(stateSource.includes("transactionSync"), "rate limiting and one-time consumption must be transactional");
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS used_codes"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
+  assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS participants"));
+  assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS registration_challenges"));
+  assert.ok(handlerSource.includes("/api/register/challenge") && handlerSource.includes("/api/register/complete"));
+  assert.ok(config.includes('"REGISTRATION_ENABLED": "false"'));
+  assert.ok(config.includes('"REQUIRE_REGISTERED_PARTICIPANT": "true"'));
   assert.ok(config.includes('"storage": "sqlite"'));
   assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
