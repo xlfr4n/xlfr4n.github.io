@@ -32,6 +32,7 @@ jobs:
           node --check tests/portfolio-browser.mjs
           node --check assets/github-public.js
           node --check terminal/terminal.js
+          node --check reto/challenge.js
           node --check cloudflare/crypto-challenge-worker/src/index.js
           node --check cloudflare/crypto-challenge-worker/src/handler.js
           node --check cloudflare/crypto-challenge-worker/src/challenge-state.js

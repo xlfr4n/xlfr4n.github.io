@@ -1,6 +1,8 @@
 # Validador privado del reto criptográfico
 
-**Estado:** código preparado; despliegue y conexión con la página todavía pendientes. No hay secretos ni códigos reales en el repositorio.
+**Estado:** Worker desplegado, secretos configurados y cliente web enlazado con el canje desactivado. No hay secretos ni códigos reales en el repositorio.
+
+Endpoint actual: [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev).
 
 ## Qué hace
 
@@ -156,14 +158,17 @@ Si rotas `CHALLENGE_SIGNING_KEY`, todos los códigos aún no utilizados dejan de
 
 ## Integración con la página
 
-La URL pública `workers.dev` se conoce después del primer despliegue. Antes de activar el formulario del reto habrá que:
+La URL pública ya está añadida a `connect-src` de la CSP de `reto/index.html`, y el cliente `reto/challenge.js` está enlazado con el formulario. La compuerta del formulario conserva `data-enabled="false"`: no envía peticiones ni acepta códigos mientras el reto siga en preparación.
 
-1. Añadir esa URL exacta a `connect-src` de la CSP de `reto/index.html`.
-2. Configurar el endpoint en el cliente y añadir el formulario de entrega.
-3. Definir el cifrado real y la instrucción que conduce a la observación física.
-4. Colocar los códigos individuales en los soportes físicos previstos.
+Antes de abrir la participación todavía habrá que:
 
-Hasta completar esos pasos, `/reto/` debe seguir mostrando **EN PREPARACIÓN** y no debe simular que existe una validación activa.
+1. Definir y probar el cifrado real y la instrucción que conduce a la observación humana externa.
+2. Elegir el objeto, la ubicación o el soporte físico y documentar las reglas de participación.
+3. Generar códigos individuales de prueba en un entorno controlado y comprobar aceptación, rechazo y replay.
+4. Preparar e imprimir los códigos definitivos, conservando el listado fuera de GitHub.
+5. Cambiar explícitamente `data-enabled="false"` a `true` y habilitar los controles solo cuando todo lo anterior esté verificado.
+
+Hasta completar esos pasos, `/reto/` debe seguir mostrando **EN PREPARACIÓN** y el canje debe permanecer cerrado.
 
 ## Prueba básica del endpoint
 

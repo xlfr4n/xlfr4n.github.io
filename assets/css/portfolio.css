@@ -295,6 +295,12 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
 .challenge-info .challenge-note{grid-column:1/-1;background:rgba(15,42,49,.62)}
 .challenge-rules{margin-top:28px;padding-top:27px;border-top:1px solid var(--line)}
 .challenge-rules .button{margin-top:12px}
+.challenge-form{position:relative;z-index:1;display:grid;gap:10px;margin-top:24px;max-width:760px}
+.challenge-form label{color:var(--muted-2);font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.challenge-form-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.challenge-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(2,10,14,.62);color:inherit;font:12px var(--mono)}
+.challenge-form input:disabled,.challenge-form button:disabled{opacity:.58;cursor:not-allowed}
+.challenge-feedback{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
 [data-reveal],.reveal{transition:opacity .65s var(--ease),transform .65s var(--ease)}
 .js [data-reveal]:not(.in),.js .reveal:not(.is-visible){opacity:0;transform:translateY(18px)}
 [data-reveal].in,.reveal.is-visible{opacity:1;transform:none}

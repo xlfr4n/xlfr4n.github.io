@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado:** arquitectura y código del verificador preparados; despliegue del Worker, enunciado y prueba física pendientes.
+**Estado:** Worker desplegado y secretos configurados; cliente web integrado pero con el canje desactivado; enunciado, reglas y prueba física pendientes.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 
 No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación física ni el contenido de las tarjetas. No se deben inventar ni publicar esos elementos sin definirlos.
 
-La guía de despliegue está preparada para GitHub Codespaces y se puede seguir desde Safari en iPhone: [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone). Requiere autorización interactiva en una cuenta Cloudflare.
+El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
 ## Seguridad del validador
 
@@ -50,12 +50,15 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 
 ## Estado de publicación
 
-- Página pública: `/reto/`, todavía muestra `EN PREPARACIÓN`.
-- Código del Worker: preparado y validado en runtime local; despliegue en la cuenta Cloudflare pendiente de autorización.
-- Secretos: no creados ni guardados en GitHub.
+- Página pública: `/reto/`, muestra `EN PREPARACIÓN` y un formulario desactivado con `data-enabled="false"`.
+- Worker: desplegado en `https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`; Durable Object SQLite enlazado.
+- Secretos: ambos configurados como secretos de Cloudflare; ninguno está en GitHub ni en el JavaScript público.
+- Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
+- Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
+- Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
 - Códigos físicos: no generados.
 - Cifrado e instrucción: pendientes de definir.
 - Ubicación/soporte físico: pendiente de definir.
-- Endpoint del Worker y formulario web: pendientes de conectar después del despliegue.
+- Activación del canje: pendiente; no activar hasta elegir la prueba humana, publicar reglas y generar tarjetas definitivas.
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.
