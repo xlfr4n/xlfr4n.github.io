@@ -8,6 +8,7 @@ const css = read('assets/css/home-cinema.css');
 const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
 const browserTest = read('tests/portfolio-browser.mjs');
+const shared = read('assets/xlfr4n.js');
 
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
@@ -96,7 +97,6 @@ assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running'
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 
-const shared = read('assets/xlfr4n.js');
 for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {
   assert.ok(shared.includes(token), 'shared site script missing restored homepage behavior ' + token);
 }
