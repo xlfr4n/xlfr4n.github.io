@@ -35,6 +35,15 @@
     timers.push(window.setTimeout(() => {
       intro.hidden = true;
       intro.classList.remove('is-leaving', 'is-running');
+      intro.style.removeProperty('opacity');
+      intro.style.removeProperty('visibility');
+      intro.style.removeProperty('pointer-events');
+      const introContent = intro.querySelector('.intro-content');
+      if (introContent) {
+        introContent.style.removeProperty('opacity');
+        introContent.style.removeProperty('visibility');
+        introContent.style.removeProperty('transform');
+      }
       if (shell) shell.inert = false;
       root.classList.remove('cinema-running');
       finishing = false;
@@ -51,13 +60,26 @@
 
     intro.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
-    // Force a style boundary so the CSS sequence restarts on replay.
-    void intro.offsetWidth;
-    intro.classList.add('is-running');
+
+    // Explicitly clear any visual state left by the previous fade-out.
+    // WebKit can retain the opacity/visibility transition briefly after hidden toggles.
+    intro.style.setProperty('opacity', '1');
+    intro.style.setProperty('visibility', 'visible');
+    intro.style.setProperty('pointer-events', 'auto');
+    const introContent = intro.querySelector('.intro-content');
+    if (introContent) {
+      introContent.style.setProperty('opacity', '1');
+      introContent.style.setProperty('visibility', 'visible');
+      introContent.style.setProperty('transform', 'none');
+    }
 
     root.classList.remove('cinema-entered');
     root.classList.add('cinema-pending', 'cinema-running');
     if (shell) shell.inert = true;
+
+    // Force a style boundary so the entrance keyframes restart after the reset.
+    void intro.offsetWidth;
+    intro.classList.add('is-running');
 
     if (focus) skip?.focus({ preventScroll: true });
 
