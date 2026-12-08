@@ -59,6 +59,7 @@ try {
   assert.ok(workerSource.includes('request.headers.get("CF-Connecting-IP")'));
   assert.ok(workerSource.includes('request.headers.get("Origin")'));
   assert.ok(workerSource.includes('"/api/verify"'));
+  assert.ok(workerSource.includes('export { ChallengeState }'), "Worker entrypoint must export the Durable Object class");
   assert.ok(stateSource.includes("transactionSync"), "rate limiting and one-time consumption must be transactional");
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS used_codes"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
@@ -67,7 +68,7 @@ try {
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
   assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));
   assert.ok(challengePlan.includes("La validación de respuestas se realiza en servidor"));
-  assert.ok(challengePage.includes("EN PREPARACIÓN") && !/<form\\b/i.test(challengePage));
+  assert.ok(challengePage.includes("EN PREPARACIÓN") && !/<form\b/i.test(challengePage));
   assert.ok(!challengePage.includes("CHALLENGE_SIGNING_KEY"));
   console.log("Challenge worker security smoke: PASS");
   console.log("Signed high-entropy cards, tamper rejection and pseudonymous IP keys verified.");
