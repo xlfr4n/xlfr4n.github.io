@@ -1,7 +1,45 @@
 import { deriveRateLimitKey } from "./security.js";
 
 const VERIFY_PATH = "/api/verify";
-const encoder = new TextEncoder();
+const MAX_BODY_BYTES = 512;
+
+async function readLimitedBody(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return { tooLarge: false, text: "" };
+
+  const chunks = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        try {
+          await reader.cancel("Request body exceeds the allowed size.");
+        } catch {
+          // The stream may already be closed by the sender.
+        }
+        return { tooLarge: true, text: "" };
+      }
+
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { tooLarge: false, text: new TextDecoder().decode(bytes) };
+}
 
 function jsonResponse(payload, status, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -78,13 +116,13 @@ export async function handleRequest(request, env) {
 
   let rawBody;
   try {
-    rawBody = await request.text();
+    const result = await readLimitedBody(request);
+    if (result.tooLarge) {
+      return jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413, cors);
+    }
+    rawBody = result.text;
   } catch {
     return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400, cors);
-  }
-
-  if (encoder.encode(rawBody).byteLength > 512) {
-    return jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413, cors);
   }
 
   let payload;

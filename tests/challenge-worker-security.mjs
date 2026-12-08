@@ -116,6 +116,13 @@ try {
   }), workerEnv);
   assert.equal(wrongContentType.status, 415);
 
+  const oversizedBody = await handleRequest(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "x".repeat(600) })
+  }), workerEnv);
+  assert.equal(oversizedBody.status, 413, "oversized chunked bodies must be cut off before full buffering");
+
   const accepted = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: {
