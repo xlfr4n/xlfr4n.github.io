@@ -140,6 +140,7 @@ try {
     body: codes[0]
   }), workerEnv);
   assert.equal(wrongContentType.status, 415);
+  assert.deepEqual(await wrongContentType.json(), { ok: false, message: "Formato no admitido." });
 
   const oversizedBody = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
@@ -147,6 +148,7 @@ try {
     body: JSON.stringify({ code: "x".repeat(600) })
   }), workerEnv);
   assert.equal(oversizedBody.status, 413, "oversized chunked bodies must be cut off before full buffering");
+  assert.deepEqual(await oversizedBody.json(), { ok: false, message: "Solicitud demasiado grande." });
 
   const accepted = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
