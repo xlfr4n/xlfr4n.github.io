@@ -97,7 +97,11 @@ assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running'
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
-assert.ok(css.includes('.hero-atmosphere{opacity:.42}') && css.includes('.hero-atmosphere{opacity:.14}'), 'Canvas network must remain restrained on desktop and mobile');
+const mobileCinemaCss = css.slice(
+  css.indexOf('@media(max-width:760px)'),
+  css.indexOf('@media(max-width:420px)')
+);
+assert.ok(css.includes('pointer-events:none;opacity:.42}') && mobileCinemaCss.includes('.hero-atmosphere{opacity:.14}'), 'Canvas network must remain restrained on desktop and mobile');
 assert.ok(scene.includes('translate(468 154.8) scale(.64)'), 'energy core must remain secondary to the architecture');
 assert.ok(scene.includes('rx="500" ry="370"'), 'wide ambient halo must stay bounded');
 assert.ok(css.includes('object-position:43% center'), 'mobile framing must keep the central signal away from hero copy');
