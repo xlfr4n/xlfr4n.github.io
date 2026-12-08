@@ -188,3 +188,10 @@ Un código incorrecto devuelve `ok: false`; un código correcto y no utilizado d
 Un código individual y de un solo uso reduce la reutilización después de canjearlo, pero no impide que alguien lo comparta antes de utilizarlo. Una persona también puede retransmitir una observación física a una IA. El diseño exige el paso humano externo; no demuestra que nadie haya usado asistencia de IA.
 
 El límite por IP puede afectar a participantes que comparten una red. Se ha escogido un límite conservador de 10 intentos en 15 minutos, que se podrá ajustar antes de abrir el reto.
+
+
+## Registro privado PGP y estadísticas
+
+La implementación de registro PGP y contadores agregados está descrita en [docs/CRYPTO-CHALLENGE-REGISTRATION.md](../../../docs/CRYPTO-CHALLENGE-REGISTRATION.md). Usa OpenPGP.js para verificar en el Worker una firma separada sobre un desafío aleatorio. Los alias y claves públicas se almacenan en Durable Objects SQLite; el endpoint público de estadísticas devuelve únicamente los contadores de participantes en progreso y completados.
+
+La configuración mantiene `REGISTRATION_ENABLED=false`, `CHALLENGE_ENABLED=false` y `REQUIRE_REGISTERED_PARTICIPANT=true`. No abras el registro ni el canje antes de completar las pruebas locales y la revisión de privacidad. La credencial de participante se conserva en sessionStorage y puede renovarse demostrando de nuevo la posesión de la misma clave.
