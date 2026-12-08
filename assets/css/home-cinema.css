@@ -324,7 +324,8 @@
 .home-hero-proof a:hover{color:#fff;transform:translateY(-2px)}
 
 /* Restore the technology filters that existed in the archived index. */
-.home-tech-filters{display:flex;align-items:flex-start;gap:15px;margin-top:12px;padding-top:13px;border-top:1px solid rgba(152,220,224,.1)}
+.home-tech-filters{display:flex;flex:1 1 100%;align-items:flex-start;gap:15px;margin-top:12px;padding-top:13px;border-top:1px solid rgba(152,220,224,.1)}
+.home-project-toolbar .project-search{margin-left:auto}
 .home-tech-label{flex:0 0 auto;padding-top:7px;color:rgba(172,201,205,.5);font:8px var(--mono);letter-spacing:.16em}
 .home-tech-filters .tag-list{display:flex;gap:7px;flex-wrap:wrap}
 .home-tech-filters .tag-list button{padding:5px 10px;border:1px solid rgba(133,194,201,.18);border-radius:999px;background:rgba(7,22,28,.42);color:rgba(217,235,237,.68);font:9px var(--mono);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
@@ -380,7 +381,8 @@
   .hero-atmosphere{opacity:.68}
   .home-hero-proof{gap:9px 16px;margin-top:21px}
   .home-hero-proof a{font-size:8px}
-  .home-tech-filters{display:block}
+  .home-tech-filters{display:block;flex-basis:100%}
+  .home-project-toolbar .project-search{width:100%;max-width:none;margin-left:0}
   .home-tech-label{display:block;margin-bottom:8px}
   .home-tech-filters .tag-list{gap:6px}
   .home-tech-filters .tag-list button{padding:6px 9px;font-size:8px}
