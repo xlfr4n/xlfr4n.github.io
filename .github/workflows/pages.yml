@@ -42,7 +42,7 @@ jobs:
           node tests/home-cinema-static.mjs
           node tests/microdoom-static.mjs
           node tests/challenge-worker-security.mjs
-          node tests/challenge-worker-runtime.mjs
+          timeout 120s node tests/challenge-worker-runtime.mjs
       - name: Install browser test dependencies
         if: github.event_name == 'pull_request'
         run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
