@@ -10,6 +10,10 @@ const controller = read('assets/cinema.js');
 const browserTest = read('tests/portfolio-browser.mjs');
 const shared = read('assets/xlfr4n.js');
 
+assert.ok(boot.includes("root.classList.add('cinema-pending', 'cinema-booting')"), 'boot must mark the first-visit fallback window');
+assert.ok(boot.includes("if (root.classList.contains('cinema-booting'))"), 'fallback must run only while the controller is booting');
+assert.ok(controller.includes("root.classList.remove('cinema-booting')"), 'controller must retire the one-shot boot watchdog before any replay is possible');
+
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
 assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must be available before first paint');

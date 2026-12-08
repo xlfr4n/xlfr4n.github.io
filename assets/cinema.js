@@ -2,6 +2,10 @@
   'use strict';
 
   const root = document.documentElement;
+  // The fail-open watchdog belongs only to first-visit boot. Once this
+  // controller is loaded, it owns all intro transitions and must prevent the
+  // original 9s fallback from interrupting later manual replays.
+  root.classList.remove('cinema-booting');
   const intro = document.querySelector('#cinematic-intro');
   const shell = document.querySelector('#site-shell');
   const main = document.querySelector('#contenido');

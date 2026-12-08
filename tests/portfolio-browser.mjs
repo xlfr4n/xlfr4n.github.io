@@ -179,41 +179,12 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(canvasState.width > 0 && canvasState.height > 0 && canvasState.context, 'hero atmosphere canvas must be initialised');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
-    if (isMobile) {
-      const menu = page.locator('#menu');
-      await menu.click();
-      assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
-      assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
-      await menu.click();
-
-      const themeButton = page.locator('.theme-toggle');
-      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain visible on narrow mobile screens');
-      const themeBefore = await page.locator('html').getAttribute('data-theme');
-      await themeButton.click();
-      const themeAfter = await page.locator('html').getAttribute('data-theme');
-      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
-      await themeButton.click();
-    }
-
-    await page.locator('.home-tech-filters [data-tag="python"]').click();
-    const filteredCount = await page.locator('#project-grid .project-card:not([hidden])').count();
-    assert.equal(filteredCount, 2, 'technology filter must show both Python projects');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('#project-grid [data-tag="evidence"]').click();
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('[data-filter="engineering"]').click();
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 2, 'development category should still contain both projects');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('#project-search').fill('MICRODOOM');
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
-    await page.locator('#project-search').fill('');
-
     // Use a trusted pointer click after confirming the page has been released from inert.
     // The overlay must remain fixed even though this action naturally scrolls to the footer link.
     const replayControl = page.locator('[data-replay-intro]');
     await replayControl.scrollIntoViewIfNeeded();
+    const replayStartTime = await page.evaluate(() => performance.now());
+    assert.ok(replayStartTime < 9000, 'regression must start replay before the original first-visit watchdog deadline');
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,
@@ -231,6 +202,26 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         && root.classList.contains('cinema-running')
         && shell?.inert === true);
     }, null, { polling: 50, timeout: 1800 });
+    // Cross the original 9s fallback deadline while the manual replay is
+    // still active. The watchdog must already have been retired by cinema.js.
+    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 4000 });
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const root = document.documentElement;
+      const style = intro ? getComputedStyle(intro) : null;
+      const rect = intro?.getBoundingClientRect();
+      return Boolean(intro && !intro.hidden
+        && root.classList.contains('cinema-pending')
+        && root.classList.contains('cinema-running')
+        && shell?.inert === true
+        && style?.display !== 'none'
+        && style?.visibility === 'visible'
+        && style?.position === 'fixed'
+        && rect?.width >= innerWidth - 2
+        && rect?.height >= innerHeight - 2);
+    }, null, { polling: 50, timeout: 1200 });
+
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
       false,
@@ -384,6 +375,38 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await replaySkip.evaluate((button) => button.click());
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
+
+    if (isMobile) {
+      const menu = page.locator('#menu');
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
+      assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
+      await menu.click();
+
+      const themeButton = page.locator('.theme-toggle');
+      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain visible on narrow mobile screens');
+      const themeBefore = await page.locator('html').getAttribute('data-theme');
+      await themeButton.click();
+      const themeAfter = await page.locator('html').getAttribute('data-theme');
+      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
+      await themeButton.click();
+    }
+
+    await page.locator('.home-tech-filters [data-tag="python"]').click();
+    const filteredCount = await page.locator('#project-grid .project-card:not([hidden])').count();
+    assert.equal(filteredCount, 2, 'technology filter must show both Python projects');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('#project-grid [data-tag="evidence"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('[data-filter="engineering"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 2, 'development category should still contain both projects');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('#project-search').fill('MICRODOOM');
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
+    await page.locator('#project-search').fill('');
+
 
     if (errors.length) failures.push(`${engineName} ${isMobile ? 'mobile' : 'desktop'}: ${errors.join(' | ')}`);
   } finally {
