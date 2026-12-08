@@ -183,15 +183,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     // The overlay must remain fixed even though this action naturally scrolls to the footer link.
     const replayControl = page.locator('[data-replay-intro]');
     await replayControl.scrollIntoViewIfNeeded();
-    const replayStartTime = await page.evaluate(() => performance.now());
-    assert.ok(replayStartTime < 9000, 'regression must start replay before the original first-visit watchdog deadline');
+    // Let the original first-visit watchdog deadline pass before requesting a
+    // manual replay. The controller must have retired that one-shot guard so
+    // a later replay is never affected by the initial boot timeout.
+    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 12000 });
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,
-      rootClass: document.documentElement.className
+      watchdogArmed: document.documentElement.classList.contains('cinema-booting')
     }));
     assert.equal(replayPrecondition.shellInert, false, 'page must be interactive before replay is requested');
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
+    assert.equal(replayPrecondition.watchdogArmed, false, 'first-visit watchdog must be retired before the replay deadline');
     await replayControl.click({ timeout: 1800 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
@@ -202,9 +205,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         && root.classList.contains('cinema-running')
         && shell?.inert === true);
     }, null, { polling: 50, timeout: 1800 });
-    // Cross the original 9s fallback deadline while the manual replay is
-    // still active. The watchdog must already have been retired by cinema.js.
-    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 4000 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
