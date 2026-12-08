@@ -45,9 +45,11 @@ for (const project of projects) {
   assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
   assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
   const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\s+/) || [];
+  const cardTagButtons = [...card.matchAll(/<button\b[^>]*data-tag="([^"]+)"[^>]*>/g)].map((match) => match[1]);
   for (const tag of project.tags) {
     const token = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     assert.ok(tags.includes(token), 'project card must retain catalog tag ' + tag + ' for ' + project.id);
+    assert.ok(cardTagButtons.includes(token), 'project card tag must remain an interactive filter: ' + tag + ' for ' + project.id);
   }
 }
 assert.ok(home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'research approach statement must remain visible');
@@ -85,6 +87,7 @@ const reducedMotionCss = css.slice(
 assert.ok(reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:flex!important}'), 'reduced-motion visitors must still see the static opening');
 assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:none!important}'), 'reduced-motion must not silently skip the opening');
 assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
+assert.ok(browser.includes('visible(animatedContent, 0.85)') && browser.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 
 const shared = read('assets/xlfr4n.js');

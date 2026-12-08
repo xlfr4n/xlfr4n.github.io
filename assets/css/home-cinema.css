@@ -452,3 +452,9 @@
   .home-methodology-principles{grid-column:auto}
   .home-platform-status{grid-template-columns:1fr 1fr}
 }
+
+
+/* Project-level tags remain interactive and use the shared filter state. */
+.home-project-content .tag-list button{padding:4px 7px;border:1px solid rgba(130,192,201,.18);border-radius:999px;background:transparent;color:#a9bec5;font:8px var(--mono);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.home-project-content .tag-list button:hover,.home-project-content .tag-list button.is-active{border-color:rgba(84,228,230,.58);background:rgba(66,204,211,.1);color:#eaffff}
+.home-project-content .tag-list button:focus-visible{outline:2px solid var(--home-cyan);outline-offset:3px}

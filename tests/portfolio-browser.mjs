@@ -184,9 +184,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await themeButton.click();
     }
 
-    await page.locator('[data-tag="python"]').click();
+    await page.locator('.home-tech-filters [data-tag="python"]').click();
     const filteredCount = await page.locator('#project-grid .project-card:not([hidden])').count();
     assert.equal(filteredCount, 2, 'technology filter must show both Python projects');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('#project-grid [data-tag="evidence"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
     await page.locator('[data-filter="all"]').click();
     await page.locator('#project-search').fill('MICRODOOM');
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
@@ -254,6 +258,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         const title = document.getElementById('intro-title');
         const sequence = document.querySelector('.intro-sequence');
         const content = document.querySelector('.intro-content');
+        const animatedContent = document.querySelector('.intro-content-inner');
         const visible = (node, minimumOpacity = 0.5) => {
           if (!node) return false;
           const style = getComputedStyle(node);
@@ -265,7 +270,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             && box.height > 0;
         };
         return Boolean(intro && !intro.hidden
+          && document.documentElement.classList.contains('cinema-running')
+          && document.getElementById('site-shell')?.inert === true
+          && visible(intro, 0.9)
           && visible(content, 0.85)
+          && visible(animatedContent, 0.85)
           && visible(title, 0.5)
           && visible(sequence, 0.5));
       }, null, { polling: 50, timeout: 3200 });
