@@ -31,7 +31,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
     await wait(250);
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
@@ -97,7 +97,7 @@ async function runReducedMotion(engineName, engine) {
   });
   const page = await context.newPage();
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
     await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 3500 });
