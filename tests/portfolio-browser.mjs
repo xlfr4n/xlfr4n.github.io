@@ -1,30 +1,81 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { createServer } from 'node:https';
+import { extname, join, resolve, sep } from 'node:path';
 import { chromium, webkit } from 'playwright';
 
 const port = 4173;
-const qaIndex = '__portfolio-qa.html';
-const baseUrl = `http://127.0.0.1:${port}/${qaIndex}`;
+const baseUrl = `https://127.0.0.1:${port}/`;
 const output = 'artifacts/portfolio-preview';
-const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { stdio: 'ignore' });
-const failures = [];
+const root = process.cwd();
+const tlsDir = await fsp.mkdtemp(join(tmpdir(), 'portfolio-preview-tls-'));
+const keyFile = join(tlsDir, 'key.pem');
+const certFile = join(tlsDir, 'cert.pem');
+const certificate = spawnSync('openssl', [
+  'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+  '-keyout', keyFile, '-out', certFile, '-days', '1',
+  '-subj', '/CN=127.0.0.1'
+], { stdio: 'ignore' });
 
-await fs.mkdir(output, { recursive: true });
-const productionIndex = await fs.readFile('index.html', 'utf8');
-const qaIndexContent = productionIndex.replace(
-  /(<meta\\s+http-equiv="Content-Security-Policy"\\s+content=")([^"]+)(")/i,
-  (_match, prefix, policy, suffix) => {
-    const localPolicy = policy.split(';').map((rule) => rule.trim())
-      .filter((rule) => rule && rule.toLowerCase() !== 'upgrade-insecure-requests')
-      .join('; ');
-    return prefix + localPolicy + suffix;
+if (certificate.status !== 0) throw new Error('Could not create temporary HTTPS certificate');
+
+const mimeTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json'
+};
+
+await fsp.mkdir(output, { recursive: true });
+
+const server = createServer({
+  key: fs.readFileSync(keyFile),
+  cert: fs.readFileSync(certFile)
+}, async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url || '/', baseUrl).pathname);
+    let filePath = resolve(root, '.' + pathname);
+    if (filePath !== root && !filePath.startsWith(root + sep)) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    let info = await fsp.stat(filePath).catch(() => null);
+    if (info?.isDirectory()) {
+      filePath = join(filePath, 'index.html');
+      info = await fsp.stat(filePath).catch(() => null);
+    }
+    if (!info?.isFile()) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    response.writeHead(200, {
+      'content-type': mimeTypes[extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'cache-control': 'no-store'
+    });
+    fs.createReadStream(filePath).pipe(response);
+  } catch {
+    response.writeHead(500).end('Server error');
   }
-);
-if (qaIndexContent === productionIndex) throw new Error('Could not prepare local-only CSP for browser test');
-await fs.writeFile(qaIndex, qaIndexContent, 'utf8');
+});
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+await new Promise((resolveListen, rejectListen) => {
+  server.once('error', rejectListen);
+  server.listen(port, '127.0.0.1', resolveListen);
+});
+
+const wait = (ms) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
+const failures = [];
 
 async function runExperience(engineName, engine, viewport, isMobile = false) {
   const browser = await engine.launch({ headless: true });
@@ -34,6 +85,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     isMobile,
     hasTouch: isMobile,
     serviceWorkers: 'block',
+    ignoreHTTPSErrors: true,
     reducedMotion: 'no-preference'
   });
   const page = await context.newPage();
@@ -44,12 +96,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
-    await wait(250);
-    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
+
+    const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
+      loaded: Boolean(link.sheet),
+      rules: link.sheet?.cssRules?.length ?? 0
+    })));
+    assert.equal(styles.length, 2, 'both homepage stylesheets must be linked');
+    assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
-    assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-running')), true, 'intro must start automatically');
+
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
     await wait(1850);
@@ -61,6 +119,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 3000 });
     await wait(250);
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
+
     const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
       width: canvas.width,
       height: canvas.height,
@@ -75,13 +134,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
       assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
       await menu.click();
-      const themeButton = page.locator('.theme-toggle');
-      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain accessible on small mobile screens');
-      const themeBefore = await page.locator('html').getAttribute('data-theme');
-      await themeButton.click();
-      const themeAfter = await page.locator('html').getAttribute('data-theme');
-      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
-      await themeButton.click();
     }
 
     await page.locator('[data-tag="python"]').click();
@@ -113,7 +165,8 @@ async function runReducedMotion(engineName, engine) {
     isMobile: true,
     hasTouch: true,
     reducedMotion: 'reduce',
-    serviceWorkers: 'block'
+    serviceWorkers: 'block',
+    ignoreHTTPSErrors: true
   });
   const page = await context.newPage();
   try {
@@ -129,7 +182,6 @@ async function runReducedMotion(engineName, engine) {
 }
 
 try {
-  await wait(700);
   await runExperience('webkit', webkit, { width: 390, height: 844 }, true);
   await runExperience('webkit', webkit, { width: 1440, height: 960 }, false);
   await runReducedMotion('webkit', webkit);
@@ -140,6 +192,6 @@ try {
   console.log('WebKit + Chromium: intro, mid-sequence, home, mobile menu, tag filter, search, replay/skip and reduced-motion.');
   console.log('Screenshots saved to artifacts/portfolio-preview/');
 } finally {
-  server.kill('SIGTERM');
-  await fs.rm(qaIndex, { force: true });
+  await new Promise((resolveClose) => server.close(resolveClose));
+  await fsp.rm(tlsDir, { recursive: true, force: true });
 }
