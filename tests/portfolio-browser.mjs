@@ -107,7 +107,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
 
-    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
     await page.waitForFunction(
