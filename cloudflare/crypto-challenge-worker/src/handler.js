@@ -1,12 +1,16 @@
 import { deriveRateLimitKey } from "./security.js";
+import { normalizeParticipantAlias, verifyRegistrationProof } from "./pgp-registration.js";
 
 const VERIFY_PATH = "/api/verify";
-const MAX_BODY_BYTES = 512;
+const STATS_PATH = "/api/stats";
+const REGISTER_CHALLENGE_PATH = "/api/register/challenge";
+const REGISTER_COMPLETE_PATH = "/api/register/complete";
+const MAX_VERIFY_BODY_BYTES = 512;
+const MAX_REGISTRATION_BODY_BYTES = 28_672;
 
-async function readLimitedBody(request) {
+async function readLimitedBody(request, maxBytes) {
   const reader = request.body?.getReader();
   if (!reader) return { tooLarge: false, text: "" };
-
   const chunks = [];
   let totalBytes = 0;
 
@@ -14,17 +18,11 @@ async function readLimitedBody(request) {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-
       totalBytes += value.byteLength;
-      if (totalBytes > MAX_BODY_BYTES) {
-        try {
-          await reader.cancel("Request body exceeds the allowed size.");
-        } catch {
-          // The stream may already be closed by the sender.
-        }
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel("Request body exceeds the allowed size."); } catch {}
         return { tooLarge: true, text: "" };
       }
-
       chunks.push(value);
     }
   } finally {
@@ -37,7 +35,6 @@ async function readLimitedBody(request) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-
   return { tooLarge: false, text: new TextDecoder().decode(bytes) };
 }
 
@@ -55,11 +52,53 @@ function jsonResponse(payload, status, extraHeaders = {}) {
 
 function corsHeaders(origin, allowedOrigin) {
   if (!allowedOrigin || origin !== allowedOrigin) return {};
+  return { "Access-Control-Allow-Origin": allowedOrigin, Vary: "Origin" };
+}
 
-  return {
-    "Access-Control-Allow-Origin": allowedOrigin,
-    "Vary": "Origin"
-  };
+function randomBase64Url(byteLength) {
+  const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+async function sha256Hex(value) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function readJson(request, maxBytes) {
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return { error: jsonResponse({ ok: false, message: "Formato no admitido." }, 415) };
+  }
+  const result = await readLimitedBody(request, maxBytes);
+  if (result.tooLarge) {
+    return { error: jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413) };
+  }
+  try {
+    return { payload: JSON.parse(result.text) };
+  } catch {
+    return { error: jsonResponse({ ok: false, message: "Solicitud no válida." }, 400) };
+  }
+}
+
+function getState(env) {
+  const id = env.CHALLENGE_STATE.idFromName("crypto-challenge-v1");
+  return env.CHALLENGE_STATE.get(id);
+}
+
+async function stateRequest(state, path, payload, method = "POST") {
+  return state.fetch("https://challenge-state.internal" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    ...(payload ? { body: JSON.stringify(payload) } : {})
+  });
+}
+
+async function getRateKey(request, env) {
+  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  return deriveRateLimitKey(env.RATE_LIMIT_SECRET, clientIp);
 }
 
 export async function handleRequest(request, env) {
@@ -68,11 +107,12 @@ export async function handleRequest(request, env) {
   const allowedOrigin = env.ALLOWED_ORIGIN || "";
   const cors = corsHeaders(origin, allowedOrigin);
 
-  if (origin !== allowedOrigin || !allowedOrigin) {
+  if (!allowedOrigin || origin !== allowedOrigin) {
     return jsonResponse({ ok: false, message: "Origen no permitido." }, 403);
   }
 
-  if (url.pathname !== VERIFY_PATH) {
+  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH];
+  if (!knownPaths.includes(url.pathname)) {
     return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404, cors);
   }
 
@@ -81,103 +121,182 @@ export async function handleRequest(request, env) {
       status: 204,
       headers: {
         ...cors,
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Max-Age": "3600"
       }
     });
   }
 
+  if (url.pathname === STATS_PATH) {
+    if (request.method !== "GET") {
+      return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { ...cors, Allow: "GET, OPTIONS" });
+    }
+    if (!env.CHALLENGE_STATE) {
+      return jsonResponse({ ok: false, message: "Estadísticas no disponibles." }, 503, cors);
+    }
+    try {
+      const upstream = await stateRequest(getState(env), "/stats", null, "GET");
+      return new Response(await upstream.text(), {
+        status: upstream.status,
+        headers: {
+          ...cors,
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
+    } catch {
+      return jsonResponse({ ok: false, message: "Estadísticas no disponibles." }, 503, cors);
+    }
+  }
+
   if (request.method !== "POST") {
     return jsonResponse(
       { ok: false, message: "Método no permitido." },
       405,
-      { ...cors, "Allow": "POST, OPTIONS" }
+      { ...cors, Allow: "POST, OPTIONS" }
     );
   }
 
-  if (env.CHALLENGE_ENABLED !== "true") {
-    return jsonResponse(
-      { ok: false, message: "El reto todavía no está activo." },
-      503,
-      cors
-    );
+  const isRegistration = url.pathname === REGISTER_CHALLENGE_PATH || url.pathname === REGISTER_COMPLETE_PATH;
+  if (isRegistration && env.REGISTRATION_ENABLED !== "true") {
+    return jsonResponse({ ok: false, message: "El registro todavía no está abierto." }, 503, cors);
+  }
+  if (url.pathname === VERIFY_PATH && env.CHALLENGE_ENABLED !== "true") {
+    return jsonResponse({ ok: false, message: "El reto todavía no está activo." }, 503, cors);
   }
 
-  if (!env.CHALLENGE_STATE || !env.CHALLENGE_SIGNING_KEY || !env.RATE_LIMIT_SECRET) {
-    return jsonResponse(
-      { ok: false, message: "La validación todavía no está configurada." },
-      503,
-      cors
-    );
+  if (!env.CHALLENGE_STATE || !env.RATE_LIMIT_SECRET) {
+    return jsonResponse({ ok: false, message: "El servicio no está configurado." }, 503, cors);
+  }
+  if (url.pathname === VERIFY_PATH && !env.CHALLENGE_SIGNING_KEY) {
+    return jsonResponse({ ok: false, message: "La validación no está configurada." }, 503, cors);
   }
 
-  const contentLength = Number(request.headers.get("Content-Length") || 0);
-  if (Number.isFinite(contentLength) && contentLength > 512) {
-    return jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413, cors);
+  const parsed = await readJson(
+    request,
+    isRegistration ? MAX_REGISTRATION_BODY_BYTES : MAX_VERIFY_BODY_BYTES
+  );
+  if (parsed.error) {
+    return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...cors, ...parsed.error.headers } });
+  }
+  const payload = parsed.payload;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400, cors);
   }
 
-  const contentType = request.headers.get("Content-Type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
-    return jsonResponse({ ok: false, message: "Formato no admitido." }, 415, cors);
-  }
-
-  let rawBody;
+  let rateKey;
   try {
-    const result = await readLimitedBody(request);
-    if (result.tooLarge) {
-      return jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413, cors);
+    rateKey = await getRateKey(request, env);
+  } catch {
+    return jsonResponse({ ok: false, message: "El servicio no está disponible." }, 503, cors);
+  }
+
+  const state = getState(env);
+
+  if (url.pathname === REGISTER_CHALLENGE_PATH) {
+    const alias = normalizeParticipantAlias(payload.alias);
+    if (!alias) {
+      return jsonResponse({ ok: false, message: "El alias debe tener entre 3 y 24 caracteres: letras, números, guion o guion bajo." }, 400, cors);
     }
-    rawBody = result.text;
-  } catch {
-    return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400, cors);
+    const challengeId = crypto.randomUUID();
+    const nonce = randomBase64Url(32);
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const challenge = [
+      "xLFr4n-Reto participant registration v1",
+      "Purpose: prove control of the OpenPGP private key for this alias.",
+      "Alias: " + alias,
+      "Challenge ID: " + challengeId,
+      "Nonce: " + nonce,
+      "Issued at: " + issuedAt,
+      "Sign this exact text as a detached OpenPGP signature."
+    ].join("\n");
+
+    try {
+      const upstream = await stateRequest(state, "/registration/challenge", {
+        challengeId, alias, challenge, rateKey
+      });
+      const result = await upstream.json();
+      if (!upstream.ok) return jsonResponse(result, upstream.status, cors);
+      return jsonResponse({ ok: true, challengeId, challenge, expiresIn: result.expiresIn }, 201, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo crear el desafío." }, 503, cors);
+    }
   }
 
-  let payload;
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400, cors);
+  if (url.pathname === REGISTER_COMPLETE_PATH) {
+    const alias = normalizeParticipantAlias(payload.alias);
+    if (!alias || typeof payload.challengeId !== "string" ||
+        typeof payload.publicKey !== "string" || typeof payload.signature !== "string") {
+      return jsonResponse({ ok: false, message: "Faltan datos de registro válidos." }, 400, cors);
+    }
+
+    try {
+      const challengeResponse = await stateRequest(state, "/registration/inspect", {
+        challengeId: payload.challengeId, alias, rateKey
+      });
+      const challengePayload = await challengeResponse.json();
+      if (!challengeResponse.ok || typeof challengePayload.challenge !== "string") {
+        return jsonResponse({ ok: false, message: challengePayload.message || "Desafío caducado o no válido." }, challengeResponse.status, cors);
+      }
+
+      const proof = await verifyRegistrationProof({
+        alias,
+        challenge: challengePayload.challenge,
+        publicKeyArmored: payload.publicKey,
+        signatureArmored: payload.signature
+      });
+      const participantToken = randomBase64Url(32);
+      const tokenHash = await sha256Hex(participantToken);
+      const upstream = await stateRequest(state, "/registration/complete", {
+        challengeId: payload.challengeId,
+        alias,
+        fingerprint: proof.fingerprint,
+        publicKeyArmored: proof.publicKeyArmored,
+        tokenHash,
+        rateKey
+      });
+      const result = await upstream.json();
+      if (!upstream.ok) return jsonResponse(result, upstream.status, cors);
+      return jsonResponse({
+        ok: true,
+        message: "Registro verificado.",
+        participantToken,
+        status: "in_progress"
+      }, 201, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo verificar la prueba PGP." }, 400, cors);
+    }
   }
 
-  if (!payload || typeof payload.code !== "string" || payload.code.length > 180) {
+  if (typeof payload.code !== "string" || payload.code.length > 180) {
     return jsonResponse({ ok: false, message: "Código no válido." }, 400, cors);
   }
 
-  // Cloudflare supplies this header at the edge. Never trust a client-provided X-Forwarded-For value.
-  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
-  let rateKey;
+  let tokenHash = null;
+  if (env.REQUIRE_REGISTERED_PARTICIPANT === "true") {
+    if (typeof payload.participantToken !== "string" ||
+        !/^[A-Za-z0-9_-]{43}$/.test(payload.participantToken)) {
+      return jsonResponse({ ok: false, message: "Primero debes registrar tu participación." }, 401, cors);
+    }
+    try {
+      tokenHash = await sha256Hex(payload.participantToken);
+    } catch {
+      return jsonResponse({ ok: false, message: "La validación no está disponible." }, 503, cors);
+    }
+  }
 
   try {
-    rateKey = await deriveRateLimitKey(env.RATE_LIMIT_SECRET, clientIp);
+    const upstream = await stateRequest(state, "/verify", { code: payload.code, rateKey, tokenHash });
+    const headers = new Headers(cors);
+    headers.set("Content-Type", "application/json; charset=utf-8");
+    headers.set("Cache-Control", "no-store");
+    headers.set("X-Content-Type-Options", "nosniff");
+    const retryAfter = upstream.headers.get("Retry-After");
+    if (retryAfter) headers.set("Retry-After", retryAfter);
+    return new Response(await upstream.text(), { status: upstream.status, headers });
   } catch {
     return jsonResponse({ ok: false, message: "La validación no está disponible." }, 503, cors);
   }
-
-  const objectId = env.CHALLENGE_STATE.idFromName("crypto-challenge-v1");
-  const state = env.CHALLENGE_STATE.get(objectId);
-  let upstream;
-
-  try {
-    upstream = await state.fetch("https://challenge-state.internal/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: payload.code, rateKey })
-    });
-  } catch {
-    return jsonResponse({ ok: false, message: "La validación no está disponible." }, 503, cors);
-  }
-
-  const headers = new Headers(cors);
-  headers.set("Content-Type", "application/json; charset=utf-8");
-  headers.set("Cache-Control", "no-store");
-  headers.set("X-Content-Type-Options", "nosniff");
-
-  const retryAfter = upstream.headers.get("Retry-After");
-  if (retryAfter) headers.set("Retry-After", retryAfter);
-
-  return new Response(await upstream.text(), {
-    status: upstream.status,
-    headers
-  });
 }
