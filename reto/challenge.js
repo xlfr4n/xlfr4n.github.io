@@ -48,6 +48,12 @@
       return;
     }
 
+    const participantToken = sessionStorage.getItem("xlfr4n.challenge.participant-token");
+    if (!participantToken) {
+      feedback.textContent = "Primero debes registrar tu participación en esta pestaña.";
+      return;
+    }
+
     input.disabled = true;
     submitButton.disabled = true;
     feedback.textContent = "Comprobando el código…";
@@ -62,7 +68,7 @@
         cache: "no-store",
         credentials: "omit",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code, participantToken }),
         signal: controller.signal
       });
       const payload = await response.json().catch(() => null);
