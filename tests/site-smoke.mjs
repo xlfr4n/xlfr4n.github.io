@@ -6,6 +6,7 @@ const readJson = (path) => JSON.parse(read(path));
 
 const home = read('index.html');
 const css = read('assets/css/portfolio.css');
+const homeCss = read('assets/css/home-cinema.css');
 const sharedJs = read('assets/xlfr4n.js');
 const cinemaJs = read('assets/cinema.js');
 const projectsPage = read('proyectos/index.html');
@@ -42,7 +43,7 @@ assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'hom
 assert.ok(home.includes('href="./assets/css/portfolio.css"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the shared stylesheet and existing site script');
 
 for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
-  assert.ok(css.includes(token), 'shared stylesheet missing ' + token);
+  assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
 }
 for (const token of ['showModal', 'IntersectionObserver', 'writeup-search', 'command-results', 'project-grid']) {
   assert.ok(sharedJs.includes(token), 'existing global interactions missing ' + token);
