@@ -39,10 +39,12 @@ jobs:
           node --check assets/github-public.js
           node --check terminal/terminal.js
           node --check reto/challenge.js
+          node --check reto/registration.js
           node --check cloudflare/crypto-challenge-worker/src/index.js
           node --check cloudflare/crypto-challenge-worker/src/handler.js
           node --check cloudflare/crypto-challenge-worker/src/challenge-state.js
           node --check cloudflare/crypto-challenge-worker/src/security.js
+          node --check cloudflare/crypto-challenge-worker/src/pgp-registration.js
           node --check cloudflare/crypto-challenge-worker/src/pgp-registration.js
           node --check cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs
           npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist --config cloudflare/crypto-challenge-worker/wrangler.jsonc
