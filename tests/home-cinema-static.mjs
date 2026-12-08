@@ -51,6 +51,10 @@ for (const project of projects) {
   assert.ok(card, 'homepage card missing for project ' + project.id);
   assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
   assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
+  assert.ok(card.includes(project.name), 'project title must match catalog for ' + project.id);
+  assert.ok(card.includes(project.description), 'project description must match data/projects.json for ' + project.id);
+  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
+  assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
   const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\s+/) || [];
   const cardTagButtons = [...card.matchAll(/<button\b[^>]*data-tag="([^"]+)"[^>]*>/g)].map((match) => match[1]);
   for (const tag of project.tags) {
@@ -95,6 +99,7 @@ assert.ok(reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:fl
 assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:none!important}'), 'reduced-motion must not silently skip the opening');
 assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
+assert.ok(browserTest.includes('overlayOwnsTopLayer') && browserTest.includes('overlayCoversViewport'), 'browser test must prove replay physically covers the viewport');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
 assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');

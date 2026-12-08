@@ -272,9 +272,20 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             && box.width > 0
             && box.height > 0;
         };
+        const rect = intro?.getBoundingClientRect();
+        const centerElement = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        const overlayCoversViewport = Boolean(rect
+          && rect.left <= 1 && rect.top <= 1
+          && rect.right >= innerWidth - 1 && rect.bottom >= innerHeight - 1);
+        const overlayOwnsTopLayer = Boolean(intro && centerElement && intro.contains(centerElement));
+        const introStyle = intro ? getComputedStyle(intro) : null;
         return Boolean(intro && !intro.hidden
           && document.documentElement.classList.contains('cinema-running')
           && document.getElementById('site-shell')?.inert === true
+          && introStyle?.position === 'fixed'
+          && Number.parseInt(introStyle.zIndex, 10) >= 2500
+          && overlayCoversViewport
+          && overlayOwnsTopLayer
           && visible(intro, 0.9)
           && visible(content, 0.85)
           && visible(animatedContent, 0.85)
@@ -291,6 +302,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             display: style.display,
             visibility: style.visibility,
             opacity: style.opacity,
+            position: style.position,
+            zIndex: style.zIndex,
             animationName: style.animationName,
             animationPlayState: style.animationPlayState,
             rect: { x: box.x, y: box.y, width: box.width, height: box.height }
@@ -315,6 +328,14 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             currentTime: animation.currentTime,
             effectTiming: animation.effect?.getTiming?.()
           })) || [],
+          centerElement: (() => {
+            const node = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+            return node ? { tag: node.tagName, id: node.id, className: String(node.className || '') } : null;
+          })(),
+          centerInsideIntro: (() => {
+            const intro = document.getElementById('cinematic-intro');
+            return Boolean(intro && intro.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)));
+          })(),
           reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
         };
       });
@@ -322,6 +343,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-content-timeout.png` });
       throw new Error('Replay content visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
+    // Wait for compositor paint so the preview records the validated overlay, not a stale frame.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Trigger skip only after the replayed intro is visibly rendered.
     await replaySkip.evaluate((button) => button.click());
