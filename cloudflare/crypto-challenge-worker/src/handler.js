@@ -179,7 +179,7 @@ export async function handleRequest(request, env) {
     isRegistration ? MAX_REGISTRATION_BODY_BYTES : MAX_VERIFY_BODY_BYTES
   );
   if (parsed.error) {
-    return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...cors, ...parsed.error.headers } });
+    return jsonResponse(parsed.error.payload, parsed.error.status, cors);
   }
   const payload = parsed.payload;
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
