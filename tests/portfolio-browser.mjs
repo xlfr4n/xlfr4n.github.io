@@ -278,8 +278,10 @@ async function runReducedMotion(engineName, engine) {
   });
   const page = await context.newPage();
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    // The reduced-motion opening is intentionally brief; network-idle would
+    // wait longer than the 450ms static opening and miss it entirely.
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 1000 });
     await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 3500 });
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 1500 });
