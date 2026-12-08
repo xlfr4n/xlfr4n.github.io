@@ -19,8 +19,8 @@ Ejecuta estos comandos desde este directorio cuando tengas acceso a tu cuenta de
 
 ```sh
 mkdir -p .secrets
-openssl rand -base64 32 | tr -d '\\n' > .secrets/challenge-signing-key.txt
-openssl rand -base64 32 | tr -d '\\n' > .secrets/rate-limit-secret.txt
+openssl rand -base64 32 | tr -d '\n' > .secrets/challenge-signing-key.txt
+openssl rand -base64 32 | tr -d '\n' > .secrets/rate-limit-secret.txt
 chmod 600 .secrets/*.txt
 ```
 
@@ -44,8 +44,8 @@ El primer comando abre la autorización de Cloudflare en el navegador; el segund
 Usa los mismos ficheros privados, sin imprimir sus valores en pantalla:
 
 ```sh
-tr -d '\\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
-tr -d '\\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
+tr -d '\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
+tr -d '\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
 ```
 
 Cada `secret put` crea una nueva versión del Worker y la despliega inmediatamente. Después de cargar ambos, el endpoint queda configurado. Wrangler mostrará la URL pública `workers.dev`; conserva esa URL para conectar el formulario web en la siguiente fase.
