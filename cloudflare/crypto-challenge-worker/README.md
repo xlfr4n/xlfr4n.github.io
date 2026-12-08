@@ -56,6 +56,86 @@ Cada `secret put` crea una nueva versión del Worker y la despliega inmediatamen
 
 Las claves son texto aleatorio Base64 de 32 bytes de entropía. Se elimina el salto de línea al crearlas y al transferirlas para que el valor almacenado en Cloudflare coincida exactamente con el usado por el generador.
 
+## Despliegue desde GitHub Codespaces (también desde iPhone)
+
+Esta es la ruta recomendada si no tienes el PC disponible. Abre el repositorio `xlfr4n/xlfr4n.github.io` en GitHub, pulsa **Code → Codespaces → Create codespace on main** y espera a que aparezca el terminal. No hace falta modificar ni subir ficheros locales para completar este procedimiento.
+
+En el terminal de Codespaces ejecuta:
+
+```sh
+cd /workspaces/xlfr4n.github.io/cloudflare/crypto-challenge-worker
+```
+
+Comprueba que estás en la carpeta correcta:
+
+```sh
+pwd
+```
+
+Debe terminar en `/cloudflare/crypto-challenge-worker`.
+
+### 1. Crear las claves privadas
+
+Genera dos claves independientes de 256 bits. Se guardarán solo dentro del Codespace, en una carpeta ignorada por Git:
+
+```sh
+umask 077
+mkdir -p .secrets
+openssl rand -base64 32 | tr -d '\\n' > .secrets/challenge-signing-key.txt
+openssl rand -base64 32 | tr -d '\\n' > .secrets/rate-limit-secret.txt
+chmod 600 .secrets/*.txt
+git status --short
+```
+
+El comando `git status` no debe mostrar los ficheros de `.secrets/`. No uses `cat`, `echo`, capturas de pantalla ni mensajes para mostrar los valores. Guarda una copia privada y segura de `challenge-signing-key.txt` antes de eliminar el Codespace. No cambies esa clave después de generar tarjetas: las tarjetas pendientes quedarían invalidadas.
+
+### 2. Autorizar Cloudflare
+
+```sh
+npx wrangler login
+npx wrangler whoami
+```
+
+Wrangler mostrará un enlace para completar la autorización en el navegador. Ábrelo en Safari, inicia sesión directamente en Cloudflare y autoriza el acceso. Vuelve al terminal y ejecuta `npx wrangler whoami`: debe identificar tu cuenta. No pegues aquí el enlace de autorización, tokens ni credenciales.
+
+### 3. Validar y desplegar
+
+Primero realiza una compilación sin publicar:
+
+```sh
+npx wrangler deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist
+```
+
+Solo si termina correctamente, crea el Worker y el almacenamiento SQLite:
+
+```sh
+npx wrangler deploy
+```
+
+Guarda la dirección `workers.dev` que Wrangler muestra al terminar. Esa dirección no contiene secretos y será necesaria para conectar el formulario de la web. En este punto todavía faltan los secretos: el endpoint debe responder `503` y no aceptar canjes.
+
+### 4. Cargar los secretos sin imprimirlos
+
+```sh
+tr -d '\\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
+tr -d '\\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
+```
+
+Cada comando debe terminar sin error. Cloudflare despliega automáticamente la nueva versión al cambiar un secreto. No ejecutes estos comandos desde el directorio raíz del repositorio: hazlo desde `cloudflare/crypto-challenge-worker`.
+
+### 5. Comprobar el endpoint sin gastar intentos
+
+Sustituye `<WORKER_URL>` por la dirección `workers.dev` obtenida en el despliegue:
+
+```sh
+curl -i -X OPTIONS '<WORKER_URL>/api/verify' \\
+  -H 'Origin: https://xlfr4n.github.io'
+```
+
+Debe devolver `204` y `Access-Control-Allow-Origin: https://xlfr4n.github.io`. Esta comprobación no envía ningún código ni consume una oportunidad. No pruebes todavía tarjetas reales.
+
+**No generes los códigos físicos todavía.** Primero conecta y prueba el formulario web con un código de prueba controlado; después se generarán las tarjetas definitivas y se conservarán fuera de GitHub.
+
 ## Generar códigos físicos
 
 Usa la misma clave de firma guardada en el fichero local privado:
