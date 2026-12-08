@@ -10,8 +10,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const workerRoot = join(root, "cloudflare/crypto-challenge-worker");
 const generator = join(workerRoot, "scripts/generate-codes.mjs");
 const security = await import("../cloudflare/crypto-challenge-worker/src/security.js");
-const worker = (await import("../cloudflare/crypto-challenge-worker/src/index.js")).default;
+const { handleRequest } = await import("../cloudflare/crypto-challenge-worker/src/handler.js");
 const workerSource = readFileSync(join(workerRoot, "src/index.js"), "utf8");
+const handlerSource = readFileSync(join(workerRoot, "src/handler.js"), "utf8");
 const stateSource = readFileSync(join(workerRoot, "src/challenge-state.js"), "utf8");
 const config = readFileSync(join(workerRoot, "wrangler.jsonc"), "utf8");
 const ignore = readFileSync(join(workerRoot, ".gitignore"), "utf8");
@@ -87,35 +88,35 @@ try {
     CHALLENGE_STATE: fakeNamespace
   };
 
-  const rejectedOrigin = await worker.fetch(new Request("https://worker.test/api/verify", {
+  const rejectedOrigin = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: { Origin: "https://untrusted.example", "Content-Type": "application/json" },
     body: JSON.stringify({ code: codes[0] })
   }), workerEnv);
   assert.equal(rejectedOrigin.status, 403, "unapproved browser origins must be rejected");
 
-  const preflight = await worker.fetch(new Request("https://worker.test/api/verify", {
+  const preflight = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "OPTIONS",
     headers: { Origin: allowedOrigin }
   }), workerEnv);
   assert.equal(preflight.status, 204, "CORS preflight must succeed for the portfolio origin");
   assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), allowedOrigin);
 
-  const missingSecret = await worker.fetch(new Request("https://worker.test/api/verify", {
+  const missingSecret = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
     body: JSON.stringify({ code: codes[0] })
   }), { ...workerEnv, RATE_LIMIT_SECRET: undefined });
   assert.equal(missingSecret.status, 503, "the validator must fail closed until secrets exist");
 
-  const wrongContentType = await worker.fetch(new Request("https://worker.test/api/verify", {
+  const wrongContentType = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: { Origin: allowedOrigin, "Content-Type": "text/plain" },
     body: codes[0]
   }), workerEnv);
   assert.equal(wrongContentType.status, 415);
 
-  const accepted = await worker.fetch(new Request("https://worker.test/api/verify", {
+  const accepted = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: {
       Origin: allowedOrigin,
@@ -136,9 +137,9 @@ try {
     "the Worker must pass only a pseudonymous IP key to its state object"
   );
 
-  assert.ok(workerSource.includes('request.headers.get("CF-Connecting-IP")'));
-  assert.ok(workerSource.includes('request.headers.get("Origin")'));
-  assert.ok(workerSource.includes('"/api/verify"'));
+  assert.ok(handlerSource.includes('request.headers.get("CF-Connecting-IP")'));
+  assert.ok(handlerSource.includes('request.headers.get("Origin")'));
+  assert.ok(handlerSource.includes('"/api/verify"'));
   assert.ok(workerSource.includes('export { ChallengeState }'), "Worker entrypoint must export the Durable Object class");
   assert.ok(stateSource.includes("transactionSync"), "rate limiting and one-time consumption must be transactional");
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS used_codes"));

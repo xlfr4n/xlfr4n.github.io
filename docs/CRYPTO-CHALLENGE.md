@@ -20,7 +20,8 @@ La validación de respuestas se realiza en servidor, nunca con una comparación 
 
 El código está preparado en `cloudflare/crypto-challenge-worker/`:
 
-- `src/index.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño de petición restringido y respuestas sin caché.
+- `src/index.js`: punto de entrada Cloudflare y export de Durable Object.
+- `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido y respuestas sin caché.
 - `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
 - `scripts/generate-codes.mjs`: genera códigos únicos de 256 bits sin guardar su salida en el repositorio.

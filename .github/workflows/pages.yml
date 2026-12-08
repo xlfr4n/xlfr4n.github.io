@@ -33,6 +33,7 @@ jobs:
           node --check assets/github-public.js
           node --check terminal/terminal.js
           node --check cloudflare/crypto-challenge-worker/src/index.js
+          node --check cloudflare/crypto-challenge-worker/src/handler.js
           node --check cloudflare/crypto-challenge-worker/src/challenge-state.js
           node --check cloudflare/crypto-challenge-worker/src/security.js
           node --check cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs
@@ -69,7 +70,7 @@ jobs:
               "terminal/index.html", "play/index.html", "writeups/index.html", "reto/index.html", "docs/CRYPTO-CHALLENGE.md",
               "writeups/osint-provenance/index.html", "writeups/template/index.html", "tests/portfolio-browser.mjs", "tests/challenge-worker-security.mjs", ".github/workflows/pages.yml",
               "cloudflare/crypto-challenge-worker/README.md", "cloudflare/crypto-challenge-worker/package.json", "cloudflare/crypto-challenge-worker/wrangler.jsonc",
-              "cloudflare/crypto-challenge-worker/src/index.js", "cloudflare/crypto-challenge-worker/src/challenge-state.js", "cloudflare/crypto-challenge-worker/src/security.js",
+              "cloudflare/crypto-challenge-worker/src/index.js", "cloudflare/crypto-challenge-worker/src/handler.js", "cloudflare/crypto-challenge-worker/src/challenge-state.js", "cloudflare/crypto-challenge-worker/src/security.js",
               "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs",
           ]
           missing = [path for path in required if not (root / path).is_file()]
