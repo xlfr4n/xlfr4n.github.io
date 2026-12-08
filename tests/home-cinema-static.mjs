@@ -47,7 +47,8 @@ const reducedMotionCss = css.slice(
 );
 assert.ok(reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:flex!important}'), 'reduced-motion visitors must still see the static opening');
 assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:none!important}'), 'reduced-motion must not silently skip the opening');
-assert.ok(controller.includes('animation.cancel()'), 'replaying the intro must reset completed CSS animations');
+assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
+assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 
 const shared = read('assets/xlfr4n.js');
 for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {
