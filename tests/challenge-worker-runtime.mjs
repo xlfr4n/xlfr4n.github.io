@@ -71,15 +71,24 @@ async function waitForWorker(url) {
 async function stopWorker() {
   if (!serverProcess) return;
 
-  if (serverProcess.exitCode === null && serverProcess.signalCode === null) {
-    serverProcess.kill("SIGTERM");
-    await Promise.race([waitForExit(), delay(5000)]);
+  // Wrangler starts workerd as a child. Kill the detached process group so no
+  // runtime process can keep Node or the Actions runner alive after the test.
+  const processGroupId = -serverProcess.pid;
+  try {
+    process.kill(processGroupId, "SIGTERM");
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
   }
 
-  if (serverProcess.exitCode === null && serverProcess.signalCode === null) {
-    serverProcess.kill("SIGKILL");
-    await waitForExit();
+  await Promise.race([waitForExit(), delay(1500)]);
+
+  try {
+    process.kill(processGroupId, "SIGKILL");
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
   }
+
+  await Promise.race([waitForExit(), delay(1500)]);
 }
 
 async function submit(baseUrl, code) {
@@ -156,7 +165,8 @@ try {
     {
       cwd: localWorkerRoot,
       env: { ...process.env, CI: "1" },
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true
     }
   );
 
