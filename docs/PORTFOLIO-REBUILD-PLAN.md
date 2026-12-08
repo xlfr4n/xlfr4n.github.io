@@ -161,3 +161,13 @@ La prueba de navegador confirma comportamiento en WebKit y Chromium automatizado
 - En móvil, el fondo se desplaza hacia la estructura arquitectónica y deja el núcleo parcialmente fuera del centro de lectura.
 - Se recupera el alias de navegación `#proyectos`.
 - Se normaliza el antiguo filtro `software` a la categoría actual `engineering` únicamente en la portada.
+
+
+### Iteración visual — equilibrio de la escena (08-12-2026)
+
+- Se reduce el halo ambiental y la escala del núcleo a un 64%, conservando su centro en el atrio.
+- Se baja la densidad de la malla Canvas a 42% en escritorio y 14% en móvil para proteger legibilidad.
+- Se estrecha el anillo decorativo del intro y se unifican los encuadres móviles en 43%, alejando la red del texto.
+- La cámara del intro termina en 5,45 s para coincidir con la transición al hero y evitar un corte de movimiento.
+- Se refuerzan los pórticos estructurales para que la arquitectura domine antes que el núcleo.
+- Pendiente: revisar las nuevas capturas WebKit/Chromium y aprobar el encuadre en Safari iPhone real.

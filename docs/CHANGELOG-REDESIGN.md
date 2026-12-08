@@ -98,3 +98,12 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - Se recuperan accesos al perfil público y al registro de evidencias sin publicar rangos ni logros no verificados.
 - La rama se valida con las pruebas de sitio, portada y MICRODOOM, además de 13 páginas y 192 rutas locales.
 - La validación no despliega: el cambio permanece en `redesign/cinematic-portfolio`, dentro del PR de borrador #1. La comprobación visual en Safari móvil y escritorio sigue pendiente.
+
+
+## 08-12-2026 — Equilibrio de la escena cinematográfica
+
+- Reequilibrada la composición: el atrio arquitectónico vuelve a ser el sujeto principal y el núcleo de conexiones queda en segundo plano.
+- Reducidos el halo radial y la escala del núcleo; menor densidad de partículas y conexiones en escritorio y móvil.
+- Unificado el encuadre móvil para evitar que la red de conexiones invada el área de lectura.
+- Sincronizada la cámara con la duración real de la secuencia (5,45 s) para una transición más continua al hero.
+- Mantener la revisión manual en Safari/iPhone como condición previa a la integración en main.

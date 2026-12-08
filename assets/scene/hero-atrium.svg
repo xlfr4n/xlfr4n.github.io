@@ -41,7 +41,7 @@
 <!-- Deep chamber -->
 <rect width="1800" height="1100" fill="url(#void)"/>
 <rect width="1800" height="630" fill="url(#ceiling-grid)" opacity=".42"/>
-<ellipse cx="1240" cy="370" rx="760" ry="540" fill="url(#core-halo)" filter="url(#soft-glow)"/>
+<ellipse cx="1240" cy="370" rx="500" ry="370" fill="url(#core-halo)" filter="url(#soft-glow)"/>
 
 <!-- Receding ceiling ribs and structural beams -->
 <g fill="none" stroke="#8098a1" stroke-opacity=".44">
@@ -54,9 +54,9 @@
 </g>
 
 <!-- Monumental portal frames: the architecture is the primary subject -->
-<g fill="none" stroke="#9ab2ba" stroke-opacity=".62">
-  <path d="M560 760V270Q560 34 800 34H1450Q1718 34 1718 270V760" stroke-width="17"/>
-  <path d="M625 760V288Q625 104 818 104H1430Q1650 104 1650 288V760" stroke-width="5" stroke-opacity=".38"/>
+<g fill="none" stroke="#b5cbd1" stroke-opacity=".78">
+  <path d="M560 760V270Q560 34 800 34H1450Q1718 34 1718 270V760" stroke-width="22"/>
+  <path d="M625 760V288Q625 104 818 104H1430Q1650 104 1650 288V760" stroke-width="6" stroke-opacity=".54"/>
   <path d="M690 760V304Q690 170 835 170H1405Q1586 170 1586 304V760" stroke-width="2" stroke-opacity=".3"/>
 </g>
 <g fill="url(#column)" stroke="#a4bdc4" stroke-opacity=".68">
@@ -96,8 +96,9 @@
 <path d="M920 70H1480" stroke="#b1fff8" stroke-opacity=".55" stroke-width="2.5" filter="url(#architect-glow)"/>
 <path d="M980 70H1435" stroke="#d4fffc" stroke-opacity=".62" stroke-width="1.4"/>
 
-<!-- The energy core is smaller and sits inside the architecture, not in front of it -->
-<ellipse cx="1300" cy="438" rx="280" ry="230" fill="#2ddde2" opacity=".08" filter="url(#soft-glow)"/>
+<!-- The energy core is a restrained feature inside the architecture, not the dominant subject. -->
+<g class="energy-core" transform="translate(468 154.8) scale(.64)">
+<ellipse cx="1300" cy="438" rx="280" ry="230" fill="#2ddde2" opacity=".055" filter="url(#soft-glow)"/>
 <g class="core-orbit" fill="none" stroke="#79eeea">
   <ellipse cx="1300" cy="430" rx="210" ry="76" stroke-opacity=".38" stroke-width="2" transform="rotate(-16 1300 430)"/>
   <ellipse cx="1300" cy="430" rx="196" ry="112" stroke-opacity=".26" stroke-width="1.5" transform="rotate(34 1300 430)"/>
@@ -113,6 +114,7 @@
   <circle cx="1188" cy="360" r="4"/><circle cx="1252" cy="320" r="4"/><circle cx="1344" cy="338" r="4"/>
   <circle cx="1410" cy="406" r="4"/><circle cx="1382" cy="492" r="4"/><circle cx="1299" cy="535" r="4"/>
   <circle cx="1204" cy="492" r="4"/><circle cx="1158" cy="423" r="4"/><circle cx="1298" cy="430" r="6"/>
+</g>
 </g>
 
 <!-- Lower ring and reflective dais -->
