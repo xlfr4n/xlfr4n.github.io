@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import * as openpgp from "../cloudflare/crypto-challenge-worker/node_modules/openpgp/dist/node/openpgp.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceWorkerRoot = join(repositoryRoot, "cloudflare/crypto-challenge-worker");
@@ -91,16 +92,16 @@ async function stopWorker() {
   await Promise.race([waitForExit(), delay(1500)]);
 }
 
-async function submit(baseUrl, code) {
+async function submit(baseUrl, code, participantToken = null, ip = "198.51.100.10") {
   const response = await fetch(baseUrl, {
     method: "POST",
     signal: AbortSignal.timeout(10000),
     headers: {
       Origin: allowedOrigin,
       "Content-Type": "application/json",
-      "CF-Connecting-IP": "198.51.100.10"
+      "CF-Connecting-IP": ip
     },
-    body: JSON.stringify({ code })
+    body: JSON.stringify({ code, ...(participantToken ? { participantToken } : {}) })
   });
 
   return {
@@ -114,7 +115,7 @@ try {
   cpSync(sourceWorkerRoot, localWorkerRoot, {
     recursive: true,
     filter(source) {
-      return !source.includes("/node_modules") &&
+      return (!source.includes("/node_modules") || source.endsWith("/node_modules") || source.includes("/node_modules/openpgp")) &&
         !source.includes("/.wrangler") &&
         !source.endsWith("/.dev.vars") &&
         !source.includes("/.secrets");
@@ -124,6 +125,8 @@ try {
   const localConfigPath = join(localWorkerRoot, "wrangler.jsonc");
   const localConfig = JSON.parse(readFileSync(localConfigPath, "utf8"));
   localConfig.vars.CHALLENGE_ENABLED = "true";
+  localConfig.vars.REGISTRATION_ENABLED = "true";
+  localConfig.vars.REQUIRE_REGISTERED_PARTICIPANT = "false";
   writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + "\n");
 
   writeFileSync(
@@ -180,7 +183,91 @@ try {
   serverProcess.stderr.on("data", collectOutput);
 
   await waitForWorker(baseUrl);
-  console.log("Local Worker ready; testing signed card redemption...");
+  console.log("Local Worker ready; testing private PGP registration...");
+
+  const keyPair = await openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519",
+    userIDs: [{ name: "Runtime registration test" }],
+    format: "armored"
+  });
+  const challengeUrl = baseUrl.replace("/api/verify", "/api/register/challenge");
+  const completeUrl = baseUrl.replace("/api/verify", "/api/register/complete");
+  const statsUrl = baseUrl.replace("/api/verify", "/api/stats");
+  const registrationHeaders = {
+    Origin: allowedOrigin,
+    "Content-Type": "application/json",
+    "CF-Connecting-IP": "198.51.100.11"
+  };
+  const challengeResponse = await fetch(challengeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({ alias: "RUNTIME-TEST" })
+  });
+  const challengeResult = await challengeResponse.json();
+  assert.equal(challengeResponse.status, 201);
+  assert.equal(challengeResult.ok, true);
+
+  const privateKey = await openpgp.readPrivateKey({ armoredKey: keyPair.privateKey });
+  const signedMessage = await openpgp.createMessage({ text: challengeResult.challenge });
+  const detachedSignature = await openpgp.sign({
+    message: signedMessage,
+    signingKeys: privateKey,
+    detached: true
+  });
+  const otherKeyPair = await openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519",
+    userIDs: [{ name: "Wrong signer test" }],
+    format: "armored"
+  });
+  const otherPrivateKey = await openpgp.readPrivateKey({ armoredKey: otherKeyPair.privateKey });
+  const invalidSignature = await openpgp.sign({
+    message: await openpgp.createMessage({ text: challengeResult.challenge }),
+    signingKeys: otherPrivateKey,
+    detached: true
+  });
+  const invalidProofResponse = await fetch(completeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({
+      alias: "RUNTIME-TEST",
+      challengeId: challengeResult.challengeId,
+      publicKey: keyPair.publicKey,
+      signature: invalidSignature
+    })
+  });
+  assert.equal(invalidProofResponse.status, 400, "a signature from a different private key must be rejected");
+
+  const registrationResponse = await fetch(completeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({
+      alias: "RUNTIME-TEST",
+      challengeId: challengeResult.challengeId,
+      publicKey: keyPair.publicKey,
+      signature: detachedSignature
+    })
+  });
+  const registrationResult = await registrationResponse.json();
+  assert.equal(registrationResponse.status, 201, JSON.stringify(registrationResult));
+  assert.equal(registrationResult.ok, true);
+  assert.equal(typeof registrationResult.participantToken, "string");
+  assert.match(registrationResult.participantToken, /^[A-Za-z0-9_-]{43}$/);
+
+  const statsBefore = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
+  assert.deepEqual(statsBefore, { inProgress: 1, completed: 0 });
+
+  const registeredCompletion = await submit(baseUrl, codes[4], registrationResult.participantToken, "198.51.100.11");
+  assert.equal(registeredCompletion.status, 200);
+  assert.equal(registeredCompletion.body.ok, true);
+  const statsAfter = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
+  assert.deepEqual(statsAfter, { inProgress: 1, completed: 0 });
+  const secondCardForSameParticipant = await submit(baseUrl, codes[3], registrationResult.participantToken, "198.51.100.11");
+  assert.equal(secondCardForSameParticipant.body.ok, false, "one participant must not validate multiple cards");
+
+  console.log("PGP proof, private alias registration and aggregate progress counters passed.");
+  console.log("Testing signed card redemption and replay protection...");
 
   const rejectedOrigin = await fetch(baseUrl, {
     method: "POST",

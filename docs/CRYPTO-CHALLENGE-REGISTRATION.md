@@ -1,0 +1,68 @@
+# Registro PGP privado y estadísticas anónimas
+
+**Estado de esta fase:** implementación preparada para integrar en `main`; todavía no desplegada en producción. Tanto el registro como el canje permanecen cerrados en la configuración de producción.
+
+## Decisiones de producto
+
+- El registro se realiza exclusivamente en la página oficial.
+- Cada participante elige un alias privado (3–24 caracteres ASCII: letras, números, guion o guion bajo).
+- No se solicita nombre real ni correo electrónico.
+- La clave privada nunca se envía al sitio ni se almacena en el servidor.
+- Se almacena la clave pública, su huella, el alias y un hash de una credencial aleatoria de participante.
+- La web pública muestra únicamente dos contadores agregados: participantes en progreso y participantes completados.
+- No se publica un directorio de alias, claves ni huellas.
+- El correo de Proton Mail queda reservado para las entregas cifradas, no para el registro.
+
+## Flujo de registro
+
+1. El navegador solicita un desafío para el alias elegido.
+2. El Worker genera un identificador y un nonce aleatorio de 256 bits. El desafío incluye el alias, identificador y hora de emisión, y caduca a los 10 minutos.
+3. El participante copia el texto exacto del desafío y lo firma como firma OpenPGP separada en su aplicación PGP.
+4. El participante pega en la web su clave pública y la firma separada. Nunca pega la clave privada.
+5. El Worker verifica la firma criptográficamente con OpenPGP.js 6.3.3 y calcula la huella de la clave pública.
+6. Durable Objects SQLite registra alias, huella y clave pública. Alias y huella deben ser únicos.
+7. El Worker genera una credencial aleatoria de 256 bits. El navegador la conserva en sessionStorage; el servidor almacena únicamente su SHA-256.
+
+La misma persona puede repetir el desafío con el mismo alias y la misma clave para recuperar una credencial nueva. No puede tomar un alias registrado con otra clave ni registrar una misma clave bajo otro alias.
+
+## Estados y estadísticas
+
+La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida, presentada junto con la credencial del participante, solo registra `card_validated_at` y consume la tarjeta en una transacción SQLite; **no marca al participante como completado**. El estado `completed` queda reservado para cuando se reciba y verifique la entrega final PGP cifrada y firmada. Esa ruta de finalización todavía no está implementada, por lo que el contador `completed` permanecerá a cero en esta fase.
+
+El endpoint público `GET /api/stats` devuelve exclusivamente:
+
+- `inProgress`
+- `completed`
+
+No devuelve alias, huellas, claves públicas, credenciales ni datos de contacto.
+
+## Endpoints
+
+- `POST /api/register/challenge`: crea un desafío temporal para un alias.
+- `POST /api/register/complete`: verifica la firma OpenPGP y registra la clave pública.
+- `GET /api/stats`: devuelve contadores agregados.
+- `POST /api/verify`: valida una tarjeta de un solo uso y, en producción, requiere la credencial del participante registrado.
+
+Todos los endpoints requieren el origen web permitido, usan respuestas `no-store` y no escriben cuerpos de petición ni claves en logs de aplicación. CORS no se considera autenticación; la seguridad real procede de la verificación de firma, la credencial aleatoria, los límites de intentos y las transacciones de SQLite.
+
+## Almacenamiento y privacidad
+
+Durable Objects SQLite mantiene las tablas `participants`, `registration_challenges`, `used_codes` e `ip_limits`. Los desafíos caducados se eliminan al crear desafíos nuevos. Las IP se pseudonimizan mediante HMAC y no se guardan en claro.
+
+Los alias y las huellas son seudónimos, no anonimato absoluto. La clave pública y la huella pueden revelar metadatos incluidos en el certificado OpenPGP; el participante debe revisar qué identidad y direcciones incluye su certificado antes de registrarse. La base de datos conserva las claves públicas y alias para operar el reto; deberá definirse un plazo de conservación y un procedimiento de borrado antes de abrir la participación al público.
+
+En esta fase no hay todavía una ruta de finalización administrativa ni de recepción/verificación de la entrega PGP final; por tanto, el contador `completed` permanecerá a cero hasta que esa fase se implemente y se pruebe. La credencial de participante es un secreto bearer: cualquiera que la robe podría intentar canjear en nombre del participante. Se mantiene en sessionStorage y no se comparte con el servidor salvo en el canje. Si se pierde, el participante puede demostrar de nuevo la posesión de la misma clave para recibir una nueva. La protección frente a XSS y la seguridad del propio dispositivo siguen siendo importantes.
+
+## Configuración cerrada
+
+En `wrangler.jsonc`:
+
+- `CHALLENGE_ENABLED=false`
+- `REGISTRATION_ENABLED=false`
+- `REQUIRE_REGISTERED_PARTICIPANT=true`
+
+La interfaz también conserva `data-enabled="false"` para el registro y `data-enabled="false"` para el canje. No activar ninguna compuerta ni generar tarjetas definitivas hasta que el runtime local, las pruebas de integración, la revisión de privacidad y el flujo de entrega estén verificados.
+
+## Coste previsto
+
+La implementación utiliza GitHub Pages para archivos estáticos y Cloudflare Workers + Durable Objects SQLite para el backend. No se añade Supabase ni un servicio de base de datos externo. El coste previsto es 0 € mientras el uso permanezca dentro de las cuotas gratuitas aplicables; los límites y condiciones del plan deben revisarse antes del lanzamiento. No se promete capacidad ilimitada ni disponibilidad garantizada.

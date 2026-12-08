@@ -119,6 +119,21 @@ try {
   assert.equal(closedChallenge.status, 503, "the server-side activation switch must reject all canje while closed");
   assert.equal(forwardedPayload, null, "a closed challenge must not reach the Durable Object");
 
+  const closedRegistration = await handleRequest(new Request("https://worker.test/api/register/challenge", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ alias: "TEST-ALIAS" })
+  }), workerEnv);
+  assert.equal(closedRegistration.status, 503, "registration must remain closed by default");
+
+  const missingParticipant = await handleRequest(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  }), { ...workerEnv, REQUIRE_REGISTERED_PARTICIPANT: "true" });
+  assert.equal(missingParticipant.status, 401, "production redemption must require a registered participant token");
+  assert.equal(forwardedPayload, null, "missing participant tokens must not reach the Durable Object");
+
   const wrongContentType = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: { Origin: allowedOrigin, "Content-Type": "text/plain" },
@@ -161,6 +176,11 @@ try {
   assert.ok(stateSource.includes("transactionSync"), "rate limiting and one-time consumption must be transactional");
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS used_codes"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
+  assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS participants"));
+  assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS registration_challenges"));
+  assert.ok(handlerSource.includes("/api/register/challenge") && handlerSource.includes("/api/register/complete"));
+  assert.ok(config.includes('"REGISTRATION_ENABLED": "false"'));
+  assert.ok(config.includes('"REQUIRE_REGISTERED_PARTICIPANT": "true"'));
   assert.ok(config.includes('"storage": "sqlite"'));
   assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));

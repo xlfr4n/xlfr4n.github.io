@@ -34,7 +34,13 @@ No compartas estos ficheros, no los subas a GitHub y conserva una copia privada 
 
 ### Autenticar y desplegar
 
-Desde este directorio, con Node.js y npm disponibles:
+Desde este directorio, con Node.js y npm disponibles, instala primero OpenPGP.js, necesario para verificar las firmas de los participantes:
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund
+```
+
+Después autentica y valida la configuración:
 
 ```sh
 npx wrangler login
@@ -100,7 +106,13 @@ npx wrangler whoami
 
 Wrangler mostrará un enlace para completar la autorización en el navegador. Ábrelo en Safari, inicia sesión directamente en Cloudflare y autoriza el acceso. Vuelve al terminal y ejecuta `npx wrangler whoami`: debe identificar tu cuenta. No pegues aquí el enlace de autorización, tokens ni credenciales.
 
-### 3. Validar y desplegar
+### 3. Instalar dependencias, validar y desplegar
+
+Instala OpenPGP.js, necesario para la verificación de firmas:
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund
+```
 
 Primero realiza una compilación sin publicar:
 
@@ -188,3 +200,13 @@ Un código incorrecto devuelve `ok: false`; un código correcto y no utilizado d
 Un código individual y de un solo uso reduce la reutilización después de canjearlo, pero no impide que alguien lo comparta antes de utilizarlo. Una persona también puede retransmitir una observación física a una IA. El diseño exige el paso humano externo; no demuestra que nadie haya usado asistencia de IA.
 
 El límite por IP puede afectar a participantes que comparten una red. Se ha escogido un límite conservador de 10 intentos en 15 minutos, que se podrá ajustar antes de abrir el reto.
+
+
+## Registro privado PGP y estadísticas
+
+La implementación de registro PGP y contadores agregados está descrita en [docs/CRYPTO-CHALLENGE-REGISTRATION.md](../../docs/CRYPTO-CHALLENGE-REGISTRATION.md). Usa OpenPGP.js para verificar en el Worker una firma separada sobre un desafío aleatorio. Los alias y claves públicas se almacenan en Durable Objects SQLite; el endpoint público de estadísticas devuelve únicamente los contadores de participantes en progreso y completados.
+
+La configuración mantiene `REGISTRATION_ENABLED=false`, `CHALLENGE_ENABLED=false` y `REQUIRE_REGISTERED_PARTICIPANT=true`. No abras el registro ni el canje antes de completar las pruebas locales y la revisión de privacidad. La credencial de participante se conserva en sessionStorage y puede renovarse demostrando de nuevo la posesión de la misma clave.
+
+
+**Importante sobre los contadores:** canjear la tarjeta solo registra que la tarjeta fue validada. No cambia el participante a `completed`. El estado de completado se reservará para la fase posterior en la que se reciba y verifique la entrega final PGP cifrada y firmada. Hasta entonces, los participantes registrados permanecen en progreso.
