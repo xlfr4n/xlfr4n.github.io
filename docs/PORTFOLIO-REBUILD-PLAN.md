@@ -148,7 +148,7 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 
 - **Fase 0 — Auditoría y protección:** completada. La portada anterior queda conservada en `docs/archive/`; el trabajo se mantiene en `redesign/cinematic-portfolio`, sin cambios en `main`.
 - **Fase 1 — Dirección visual:** el SVG usa pórticos, columnas, galerías, haces cenitales y un núcleo secundario. Las capturas del run #50 confirmaron que la órbita CSS superpuesta seguía dominando; este commit la reduce y cambia el encuadre móvil. La nueva captura deberá confirmar la mejora.
-- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. El run #50 superó WebKit/Chromium, portada, menú móvil, tema, filtros, búsqueda, replay y movimiento reducido.
+- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. El run #63 superó las pruebas estáticas, WebKit/Chromium, entrada, replay con clic real, movimiento reducido y validación de enlaces. El run #64 detectó que el test intentaba iniciar el replay fuera de su ventana de 9 s; se reorganiza el test para comenzar la repetición antes del límite y cruzarlo con el overlay activo.
 - **Fase 3 — Conservación del contenido:** las cinco tarjetas se cotejan con `data/projects.json`; se recuperaron estados público/privado/demo, descripciones completas, etiquetas interactivas, perfil de investigación y estados de Hack The Box, HackerOne y Bugcrowd. Se conservan el alias `#proyectos` y la categoría histórica `software`.
 - **Fase 4 — QA y publicación:** el validador de enlaces locales también pasó en el run #50. Queda repetir QA tras el ajuste visual/compatibilidad y comprobar Safari en un iPhone real. No se publica ni se fusiona hasta esa revisión.
 
@@ -171,3 +171,11 @@ La prueba de navegador confirma comportamiento en WebKit y Chromium automatizado
 - La cámara del intro termina en 5,45 s para coincidir con la transición al hero y evitar un corte de movimiento.
 - Se refuerzan los pórticos estructurales para que la arquitectura domine antes que el núcleo.
 - Pendiente: revisar las nuevas capturas WebKit/Chromium y aprobar el encuadre en Safari iPhone real.
+
+
+## Protección del replay — 8 de diciembre de 2026
+
+- Se identificó que el temporizador fail-open de la primera carga podía retirar las clases de la entrada durante una repetición manual posterior.
+- El controlador retira la marca `cinema-booting` al asumir el control de la secuencia; el watchdog de `cinema-boot.js` sólo actúa si esa marca sigue presente.
+- El smoke automatizado se reorganiza para iniciar un replay antes del segundo 9 y cruzar el segundo 9,5 con el overlay activo, antes de continuar con pruebas de menú, tema, filtros y búsqueda.
+- La revisión de Safari nativo/iPhone y la aprobación visual del propietario siguen siendo condiciones previas a integrar en `main`.

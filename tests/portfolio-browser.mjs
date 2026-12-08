@@ -171,22 +171,14 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
 
-    const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
-      width: canvas.width,
-      height: canvas.height,
-      context: Boolean(canvas.getContext('2d'))
-    }));
-    assert.ok(canvasState.width > 0 && canvasState.height > 0 && canvasState.context, 'hero atmosphere canvas must be initialised');
-    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
-
-    // Use a trusted pointer click after confirming the page has been released from inert.
-    // The overlay must remain fixed even though this action naturally scrolls to the footer link.
+    // Start the replay after the first entrance has closed, but before the
+    // original 9s first-visit watchdog deadline. This leaves the deadline to
+    // expire while the manual replay is visibly running.
     const replayControl = page.locator('[data-replay-intro]');
     await replayControl.scrollIntoViewIfNeeded();
-    // Let the original first-visit watchdog deadline pass before requesting a
-    // manual replay. The controller must have retired that one-shot guard so
-    // a later replay is never affected by the initial boot timeout.
-    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 12000 });
+    await page.waitForFunction(() => performance.now() >= 7000, null, { polling: 50, timeout: 1200 });
+    const replayStartTime = await page.evaluate(() => performance.now());
+    assert.ok(replayStartTime < 9000, 'regression must start replay before the original first-visit watchdog deadline');
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,
@@ -194,7 +186,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }));
     assert.equal(replayPrecondition.shellInert, false, 'page must be interactive before replay is requested');
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
-    assert.equal(replayPrecondition.watchdogArmed, false, 'first-visit watchdog must be retired before the replay deadline');
+    assert.equal(replayPrecondition.watchdogArmed, false, 'first-visit watchdog must already be retired before replay');
     await replayControl.click({ timeout: 1800 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
@@ -205,6 +197,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         && root.classList.contains('cinema-running')
         && shell?.inert === true);
     }, null, { polling: 50, timeout: 1800 });
+    // Cross the original 9s fallback deadline while the manual replay is still
+    // active; the one-shot boot watchdog must not remove the overlay or unfreeze
+    // the page during this second presentation.
+    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 4000 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
@@ -372,9 +368,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Trigger skip only after the replayed intro is visibly rendered.
-    await replaySkip.evaluate((button) => button.click());
+    await replaySkip.click();
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
+
+    const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
+      width: canvas.width,
+      height: canvas.height,
+      context: Boolean(canvas.getContext('2d'))
+    }));
+    assert.ok(canvasState.width > 0 && canvasState.height > 0 && canvasState.context, 'hero atmosphere canvas must be initialised');
+    await page.locator('#inicio').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
     if (isMobile) {
       const menu = page.locator('#menu');
