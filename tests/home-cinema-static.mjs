@@ -21,6 +21,13 @@ assert.ok(home.includes('id="project-search"') && home.includes('id="project-cou
 assert.ok(home.includes('data-filter="security"') && home.includes('data-filter="systems"') && home.includes('data-filter="engineering"'), 'project category filters must remain');
 assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
 assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
+assert.ok(home.includes('class="home-profile-panel"') && home.includes('programas autorizados') && home.includes('divulgación responsable'), 'personal research profile and responsible-work context must remain on the homepage');
+for (const projectId of ['xlfr4n-osint','kali-bspwm','habbo-furni-radar','fmcp-labs','microdoom']) {
+  assert.ok(home.includes('data-project-id="' + projectId + '"'), 'homepage project missing stable data identity: ' + projectId);
+}
+for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python']) {
+  assert.ok(home.includes('evidencia/#' + anchor), 'homepage stack must link to its matching evidence section: ' + anchor);
+}
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
 assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
@@ -29,6 +36,11 @@ assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-70
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
+const projectData = JSON.parse(read('data/projects.json'));
+assert.equal(projectData.length, 5, 'project data should retain all five published/experimental entries');
+for (const item of projectData) {
+  assert.ok(item.description && item.description.length > 70, 'project descriptions must preserve substantive context: ' + item.id);
+}
 
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);

@@ -3,7 +3,7 @@
 <desc id="desc">Un espacio arquitectónico oscuro con un núcleo esférico de conexiones cian, anillos orbitales, luz volumétrica y suelo reflectante.</desc>
 <defs>
   <linearGradient id="void" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08151d"/><stop offset=".44" stop-color="#030a10"/><stop offset="1" stop-color="#010508"/></linearGradient>
-  <linearGradient id="architecture" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#18313b" stop-opacity=".68"/><stop offset=".55" stop-color="#0a1a22" stop-opacity=".42"/><stop offset="1" stop-color="#02080c" stop-opacity=".08"/></linearGradient>
+  <linearGradient id="architecture" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#244b57" stop-opacity=".82"/><stop offset=".55" stop-color="#102832" stop-opacity=".58"/><stop offset="1" stop-color="#02080c" stop-opacity=".12"/></linearGradient>
   <radialGradient id="core" cx="38%" cy="28%" r="74%"><stop stop-color="#bafffc" stop-opacity=".82"/><stop offset=".12" stop-color="#59eff0" stop-opacity=".58"/><stop offset=".43" stop-color="#0a9cab" stop-opacity=".18"/><stop offset="1" stop-color="#05141c" stop-opacity=".015"/></radialGradient>
   <radialGradient id="halo"><stop stop-color="#38dce7" stop-opacity=".34"/><stop offset=".48" stop-color="#16a8bb" stop-opacity=".12"/><stop offset="1" stop-color="#0a2630" stop-opacity="0"/></radialGradient>
   <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c2029"/><stop offset=".3" stop-color="#061219"/><stop offset="1" stop-color="#010508"/></linearGradient>
@@ -20,13 +20,13 @@
 <ellipse cx="1325" cy="410" rx="620" ry="490" fill="url(#halo)" filter="url(#soft)"/>
 
 <!-- Monumental architecture and ceiling ribs -->
-<g fill="none" stroke="#365562" stroke-opacity=".44">
+<g fill="none" stroke="#7296a0" stroke-opacity=".68">
   <path d="M760 0V660M890 0V650M1515 0V660M1650 0V650" stroke-width="8"/>
   <path d="M780 0Q1110 -120 1450 0M820 50Q1135 -42 1470 50M870 112Q1160 40 1490 112" stroke-width="2"/>
   <path d="M1015 0Q1265 245 1515 0M1090 0Q1295 200 1500 0" stroke-width="3" stroke-opacity=".32"/>
   <path d="M780 130H1740M780 260H1740M780 530H1740" stroke-width="2" stroke-opacity=".18"/>
 </g>
-<g fill="url(#architecture)" stroke="#4b7783" stroke-opacity=".48">
+<g fill="url(#architecture)" stroke="#78a2ad" stroke-opacity=".72">
   <path d="M785 70H900V670H785Z"/>
   <path d="M1515 55H1600V670H1515Z"/>
   <path d="M1660 150H1730V670H1660Z"/>
@@ -42,6 +42,13 @@
   <circle cx="1534" cy="126" r="3"/><circle cx="1534" cy="250" r="3"/><circle cx="1534" cy="374" r="3"/>
 </g>
 
+<!-- Portal frames: architectural depth remains legible around the signal core. -->
+<g fill="none" stroke="#80aeb8" stroke-opacity=".40" stroke-width="5">
+  <path d="M720 705V235Q720 70 885 70H1510Q1680 70 1680 235V705"/>
+  <path d="M760 705V255Q760 112 902 112H1492Q1640 112 1640 255V705" stroke-opacity=".22" stroke-width="2"/>
+  <path d="M720 235H1680M760 255H1640" stroke-opacity=".22" stroke-width="2"/>
+</g>
+
 <!-- Volumetric light falling into the chamber -->
 <g opacity=".8">
   <path d="M1260 0L1370 0L1550 720L1160 720Z" fill="url(#beam)" opacity=".62"/>
@@ -52,15 +59,15 @@
 <path d="M1130 72H1535" stroke="#8ffbf6" stroke-opacity=".75" stroke-width="1.5"/>
 
 <!-- Core and orbital mechanics -->
-<ellipse cx="1290" cy="430" rx="425" ry="360" fill="#35dfe7" opacity=".09" filter="url(#soft)"/>
-<circle cx="1290" cy="402" r="274" fill="url(#core)" stroke="#72f5ee" stroke-opacity=".56" stroke-width="2.5" filter="url(#glow)"/>
+<ellipse cx="1290" cy="430" rx="425" ry="360" fill="#35dfe7" opacity=".055" filter="url(#soft)"/>
+<circle cx="1290" cy="402" r="252" fill="url(#core)" stroke="#72f5ee" stroke-opacity=".38" stroke-width="2" filter="url(#glow)"/>
 <g class="orbital-system" fill="none" stroke="#63e8eb">
-  <g class="orbit-slow" stroke-opacity=".43" stroke-width="2">
+  <g class="orbit-slow" stroke-opacity=".29" stroke-width="2">
     <ellipse cx="1290" cy="402" rx="370" ry="126" transform="rotate(-17 1290 402)"/>
     <ellipse cx="1290" cy="402" rx="355" ry="185" transform="rotate(32 1290 402)"/>
     <ellipse cx="1290" cy="402" rx="330" ry="260" transform="rotate(73 1290 402)"/>
   </g>
-  <g class="orbit-fast" stroke-opacity=".24" stroke-width="1.5">
+  <g class="orbit-fast" stroke-opacity=".16" stroke-width="1.5">
     <ellipse cx="1290" cy="402" rx="274" ry="94"/>
     <ellipse cx="1290" cy="402" rx="274" ry="174"/>
     <ellipse cx="1290" cy="402" rx="105" ry="274"/>
@@ -68,7 +75,7 @@
     <path d="M1016 402H1564M1290 128V676"/>
   </g>
 </g>
-<g class="core-network" fill="none" stroke="#82f7f0" stroke-opacity=".62" stroke-width="2">
+<g class="core-network" fill="none" stroke="#82f7f0" stroke-opacity=".42" stroke-width="1.7">
   <path d="M1072 294L1150 222L1237 263L1345 207L1446 281L1500 369L1422 455L1330 529L1237 481L1148 535L1070 449L1025 368Z"/>
   <path d="M1072 294L1237 263L1422 455L1345 207L1330 529L1150 222L1148 535L1500 369L1237 481L1025 368L1446 281"/>
   <path d="M1150 222L1198 350L1070 449M1237 263L1290 402L1148 535M1345 207L1380 337L1330 529M1446 281L1380 337L1500 369"/>
@@ -89,8 +96,8 @@
 </g>
 
 <!-- Reflecting platform and perspective floor -->
-<ellipse cx="1290" cy="727" rx="520" ry="110" fill="#26d9e3" opacity=".13" filter="url(#soft)"/>
-<g fill="none" stroke="#65e9ec" stroke-opacity=".42" filter="url(#fine-glow)">
+<ellipse cx="1290" cy="727" rx="520" ry="110" fill="#26d9e3" opacity=".075" filter="url(#soft)"/>
+<g fill="none" stroke="#65e9ec" stroke-opacity=".32" filter="url(#fine-glow)">
   <ellipse cx="1290" cy="690" rx="365" ry="52" stroke-width="3"/>
   <ellipse cx="1290" cy="690" rx="292" ry="33" stroke-width="1.5" stroke-opacity=".25"/>
   <path d="M975 690V586M1605 690V586" stroke-width="2"/>

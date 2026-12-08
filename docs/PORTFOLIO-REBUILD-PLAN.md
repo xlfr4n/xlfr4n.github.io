@@ -119,8 +119,9 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 ### Fase 4 — QA y publicación
 - [x] Ejecutar pruebas de regresión del sitio, portada y MICRODOOM.
 - [x] Validar 13 páginas HTML y 192 rutas locales.
-- [ ] Renderizar la rama en móvil y escritorio con navegador real. El entorno de trabajo no ha podido resolver GitHub para descargar la rama ni abrir el dominio mediante el navegador web; no se declara una revisión visual completada.
-- [ ] Revisar foco, teclado, tema, movimiento reducido, enlaces y recursos en navegador real.
+- [x] Renderizar la rama en móvil y escritorio con WebKit y Chromium mediante Playwright; se han guardado capturas de secuencia, portada, repetición y movimiento reducido.
+- [ ] Revisar el resultado final en Safari nativo de iPhone; la automatización WebKit no sustituye esa comprobación en el dispositivo.
+- [ ] Cerrar la repetición de entrada en ambos motores y revisar foco, teclado, tema, movimiento reducido, enlaces y recursos.
 - [ ] Publicar solo tras evidencia visual y funcional; integrar a `main` de forma separada y trazable.
 
 ## Estado de publicación
@@ -133,3 +134,11 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 - La validación de GitHub Actions de la rama `redesign/cinematic-portfolio` concluyó correctamente: pruebas de sitio, pruebas de portada, pruebas estáticas de MICRODOOM y 13 páginas con 192 rutas locales.
 - En el PR #1 el trabajo continúa en borrador y no está fusionado. El job de despliegue fue omitido deliberadamente.
 - No se ha podido generar una captura del render de la rama en este entorno. La captura del propietario es la referencia de la versión publicada anterior; no se presenta como prueba visual de la versión nueva.
+
+
+## Recuperación de contenido y equilibrio visual
+
+- Se restaura en la portada el perfil personal: Linux, automatización, OSINT, seguridad aplicada, trabajo en laboratorios/programas autorizados y divulgación responsable.
+- Las cinco tarjetas mantienen identidad, categoría, estado y etiquetas; las descripciones se sincronizan con `data/projects.json` y con la copia histórica.
+- Los accesos de Burp Suite, Nmap, Wireshark y Python apuntan a sus apartados de evidencia específicos.
+- Se rebaja la dominancia visual de la esfera de conexiones y se refuerzan marcos, pilares, haces y perspectiva del atrio, ajustando el encuadre móvil para recuperar estructura arquitectónica.
