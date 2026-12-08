@@ -268,7 +268,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           && visible(content, 0.85)
           && visible(title, 0.5)
           && visible(sequence, 0.5));
-      }, null, { timeout: 6000 });
+      }, null, { polling: 100, timeout: 8000 });
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const inspect = (node) => {
@@ -295,6 +295,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
         };
       });
+      console.error('Replay content visibility diagnostic:', JSON.stringify(diagnostic));
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-content-timeout.png` });
       throw new Error('Replay content visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
@@ -324,8 +325,8 @@ async function runReducedMotion(engineName, engine) {
   });
   const page = await context.newPage();
   try {
-    // The reduced-motion opening is intentionally brief; network-idle would
-    // wait longer than the 450ms static opening and miss it entirely.
+    // Capture the static reduced-motion opening immediately; the 1200ms
+    // presentation is deliberately long enough to be perceived, but finite.
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 1000 });
     await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });

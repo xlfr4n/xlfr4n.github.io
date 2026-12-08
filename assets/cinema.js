@@ -61,16 +61,22 @@
     intro.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
-    // Explicitly clear any visual state left by the previous fade-out.
-    // WebKit can retain the opacity/visibility transition briefly after hidden toggles.
-    intro.style.setProperty('opacity', '1');
-    intro.style.setProperty('visibility', 'visible');
-    intro.style.setProperty('pointer-events', 'auto');
+    // Cancel filled CSS animations from the previous presentation so replay
+    // starts from the same first frame in WebKit and Chromium.
+    const animatedNodes = [intro, ...intro.querySelectorAll('*')];
+    animatedNodes.forEach((node) => {
+      if (typeof node.getAnimations === 'function') {
+        node.getAnimations().forEach((animation) => animation.cancel());
+      }
+    });
+    intro.style.removeProperty('opacity');
+    intro.style.removeProperty('visibility');
+    intro.style.removeProperty('pointer-events');
     const introContent = intro.querySelector('.intro-content');
     if (introContent) {
-      introContent.style.setProperty('opacity', '1');
-      introContent.style.setProperty('visibility', 'visible');
-      introContent.style.setProperty('transform', 'none');
+      introContent.style.removeProperty('opacity');
+      introContent.style.removeProperty('visibility');
+      introContent.style.removeProperty('transform');
     }
 
     root.classList.remove('cinema-entered');
@@ -87,7 +93,7 @@
       announceStage('Entrada simplificada', '01 / 01');
       timers.push(window.setTimeout(() => {
         if (token === runToken) finishIntro(true);
-      }, 450));
+      }, 1200));
       return;
     }
 

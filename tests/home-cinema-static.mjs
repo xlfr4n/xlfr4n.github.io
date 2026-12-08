@@ -41,6 +41,13 @@ for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'Intersection
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
 }
 assert.ok(!controller.includes('sessionStorage') && !controller.includes('eval(') && !controller.includes('new Function('), 'controller must not skip the sequence or execute dynamic code');
+const reducedMotionCss = css.slice(
+  css.indexOf('@media(prefers-reduced-motion:reduce)'),
+  css.indexOf('/* Light theme remains available')
+);
+assert.ok(reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:flex!important}'), 'reduced-motion visitors must still see the static opening');
+assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:none!important}'), 'reduced-motion must not silently skip the opening');
+assert.ok(controller.includes('animation.cancel()'), 'replaying the intro must reset completed CSS animations');
 
 const shared = read('assets/xlfr4n.js');
 for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {

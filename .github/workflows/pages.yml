@@ -20,6 +20,7 @@ jobs:
   validate:
     name: Validate static site
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -30,7 +31,7 @@ jobs:
         run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
       - name: Run responsive browser smoke
         if: github.event_name == 'pull_request'
-        run: node tests/portfolio-browser.mjs
+        run: timeout 180s node tests/portfolio-browser.mjs
       - name: Upload rendered homepage previews
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

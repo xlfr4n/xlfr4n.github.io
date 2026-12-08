@@ -254,8 +254,8 @@
 }
 @media(prefers-reduced-motion:reduce){
   .cinematic-intro,.cinematic-intro *,.cinema-hero,.cinema-hero *,.home-project-visual *{animation:none!important;transition:none!important}
-  .cinema-pending .cinematic-intro{display:none!important}
-  .cinema-pending .home-page .site-shell{opacity:1!important;visibility:visible!important}
+  .cinema-pending .cinematic-intro{display:flex!important}
+  .cinema-pending .home-page .site-shell{opacity:0!important;visibility:hidden!important}
   .cinema-copy>*{opacity:1!important;transform:none!important}
   .hero-scroll:after{display:none}
 }
