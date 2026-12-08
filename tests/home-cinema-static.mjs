@@ -31,7 +31,7 @@ for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python'
 }
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 
-const projectCards = [...home.matchAll(/<article\\b[^>]*data-project-id="([^"]+)"[^>]*>([\\s\\S]*?)<\\/article>/g)];
+const projectCards = [...home.matchAll(/<article\b[^>]*data-project-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
 assert.equal(projectCards.length, projects.length, 'homepage must retain every project listed in data/projects.json');
 const projectCardMap = new Map(projectCards.map((match) => [match[1], match[0]]));
 for (const project of projects) {
@@ -39,7 +39,7 @@ for (const project of projects) {
   assert.ok(card, 'homepage card missing for project ' + project.id);
   assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
   assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
-  const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\\s+/) || [];
+  const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\s+/) || [];
   for (const tag of project.tags) {
     const token = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     assert.ok(tags.includes(token), 'project card must retain catalog tag ' + tag + ' for ' + project.id);
