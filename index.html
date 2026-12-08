@@ -39,14 +39,9 @@
         <h1 class="intro-title" id="intro-title">xLFr4n<span>.</span></h1>
         <p class="intro-subtitle">Seguridad · Desarrollo · Investigación</p>
         <div class="intro-divider" aria-hidden="true"></div>
-        <div class="intro-progress-area">
-          <div class="intro-progress-head">
-            <span id="intro-status" aria-live="polite">Preparando portfolio</span>
-            <output id="intro-value">0%</output>
-          </div>
-          <div class="intro-progress-track">
-            <div class="intro-progress-fill" id="intro-progress" role="progressbar" aria-label="Carga de recursos del portfolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-          </div>
+        <div class="intro-sequence" aria-live="polite">
+          <span id="intro-status">Despertando la escena</span>
+          <span id="intro-stage-count">01 / 03</span>
         </div>
         <button class="intro-skip" id="skip-intro" type="button">Saltar entrada</button>
       </div>
@@ -67,6 +62,8 @@
       <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
         <a href="#inicio">Inicio</a>
         <a href="#projects">Proyectos</a>
+        <a href="#writeups">Writeups</a>
+        <a href="#stack">Stack</a>
         <a href="#investigacion">Investigación</a>
         <a href="#reto">Reto</a>
         <a href="#contacto">Contacto</a>
@@ -79,15 +76,21 @@
         <div class="cinema-scene" aria-hidden="true">
           <img src="./assets/scene/hero-atrium.svg" alt="" fetchpriority="high">
         </div>
+        <canvas id="hero-atmosphere" class="hero-atmosphere" aria-hidden="true"></canvas>
         <div class="cinema-hero-inner">
           <div class="cinema-copy">
             <div class="cinema-kicker">Portfolio personal</div>
             <h1 class="cinema-title" id="home-title">xLFr<span>4n</span></h1>
             <p class="cinema-subtitle">Seguridad · Desarrollo · Investigación</p>
-            <p class="cinema-description">Proyectos, herramientas y documentación técnica.</p>
+            <p class="cinema-description">Me interesa saber por qué funciona, dónde puede fallar y cómo demostrarlo.</p>
             <div class="cinema-actions">
               <a class="button button-primary" href="#projects">Ver proyectos <span aria-hidden="true">↗</span></a>
               <a class="button button-quiet" href="./terminal/">Abrir terminal <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="home-hero-proof" aria-label="Accesos a perfiles y documentación">
+              <a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Repositorio OSINT <span aria-hidden="true">↗</span></a>
+              <a href="https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44" target="_blank" rel="noopener noreferrer">Perfil Hack The Box <span aria-hidden="true">↗</span></a>
+              <a href="./evidencia/">Registro de evidencias <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -127,6 +130,21 @@
             <button class="filter-chip" data-filter="systems" aria-pressed="false" type="button">Sistemas</button>
             <button class="filter-chip" data-filter="engineering" aria-pressed="false" type="button">Desarrollo</button>
             <button class="filter-chip" data-filter="experiments" aria-pressed="false" type="button">Experimentos</button>
+          </div>
+          <div class="home-tech-filters" role="group" aria-label="Filtrar proyectos por tecnología">
+            <span class="home-tech-label">TECNOLOGÍA</span>
+            <div class="tag-list">
+              <button type="button" data-tag="python" aria-pressed="false">Python</button>
+              <button type="button" data-tag="osint" aria-pressed="false">OSINT</button>
+              <button type="button" data-tag="linux" aria-pressed="false">Linux</button>
+              <button type="button" data-tag="bspwm" aria-pressed="false">BSPWM</button>
+              <button type="button" data-tag="shell" aria-pressed="false">Shell</button>
+              <button type="button" data-tag="data" aria-pressed="false">Data</button>
+              <button type="button" data-tag="automation" aria-pressed="false">Automatización</button>
+              <button type="button" data-tag="web" aria-pressed="false">Web</button>
+              <button type="button" data-tag="javascript" aria-pressed="false">JavaScript</button>
+              <button type="button" data-tag="canvas" aria-pressed="false">Canvas</button>
+            </div>
           </div>
           <label class="sr-only" for="project-search">Buscar proyectos</label>
           <input class="project-search" id="project-search" type="search" placeholder="Buscar proyecto…" autocomplete="off">
@@ -188,6 +206,39 @@
         <a class="home-section-link" href="./proyectos/">Ver todos los proyectos</a>
       </section>
 
+      <section class="home-section" id="writeups" aria-labelledby="writeups-title">
+        <div class="section-heading">
+          <div><div class="section-kicker">PUBLICACIONES</div><h2 id="writeups-title">Writeups y notas técnicas</h2></div>
+          <p>Investigación documentada y procedimientos reproducibles.</p>
+        </div>
+        <div class="home-writeup-strip">
+          <article class="home-writeup-feature">
+            <span class="home-project-type">NOTA TÉCNICA · OSINT</span>
+            <h3>Procedencia y revisión de evidencias</h3>
+            <p>Cómo registrar el origen de los datos y separar observación, contexto e interpretación.</p>
+            <a class="home-section-link" href="./writeups/osint-provenance/">Leer la nota <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="home-writeup-side">
+            <a href="./writeups/"><span>Índice de publicaciones</span><span aria-hidden="true">↗</span></a>
+            <a href="./writeups/template/"><span>Plantilla de informe técnico</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-section" id="stack" aria-labelledby="stack-title">
+        <div class="section-heading">
+          <div><div class="section-kicker">HERRAMIENTAS</div><h2 id="stack-title">Stack y laboratorio</h2></div>
+          <p>Herramientas de referencia y documentación asociada.</p>
+        </div>
+        <div class="home-stack-grid">
+          <a class="home-stack-card" href="./evidencia/"><span class="home-stack-index">01</span><strong>Burp Suite</strong><span>Inspección y validación web</span></a>
+          <a class="home-stack-card" href="./evidencia/"><span class="home-stack-index">02</span><strong>Nmap</strong><span>Reconocimiento de red</span></a>
+          <a class="home-stack-card" href="./evidencia/"><span class="home-stack-index">03</span><strong>Wireshark</strong><span>Análisis de tráfico</span></a>
+          <a class="home-stack-card" href="./evidencia/"><span class="home-stack-index">04</span><strong>Python</strong><span>Automatización y herramientas</span></a>
+        </div>
+        <a class="home-section-link" href="./evidencia/">Consultar evidencias y contexto <span aria-hidden="true">↗</span></a>
+      </section>
+
       <section class="home-section" id="investigacion" aria-labelledby="research-title">
         <div class="section-heading">
           <div><div class="section-kicker">DOCUMENTACIÓN</div><h2 id="research-title">Investigación</h2></div>
@@ -218,14 +269,18 @@
       <section class="home-section" id="contacto" aria-labelledby="contact-title">
         <div class="section-heading"><div><div class="section-kicker">CONTACTO</div><h2 id="contact-title">Contacto</h2></div><p>Canales públicos.</p></div>
         <div class="contact-layout">
-          <div class="contact-panel"><span>Correo</span><a href="mailto:xlfr4n@proton.me">xlfr4n@proton.me ↗</a></div>
+          <div class="contact-panel">
+            <span>Correo</span>
+            <a href="mailto:xlfr4n@proton.me">xlfr4n@proton.me ↗</a>
+            <button type="button" class="contact-copy" data-copy-email data-email="xlfr4n@proton.me">Copiar correo</button>
+          </div>
           <div class="contact-panel"><span>GitHub</span><a href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">github.com/xlfr4n ↗</a></div>
         </div>
       </section>
     </main>
     <footer class="home-footer">
       <a class="footer-brand" href="./">Portfolio xLFr4n</a>
-      <div class="footer-links"><a href="./proyectos/">Proyectos</a><a href="./writeups/">Writeups</a><a href="./reto/">Reto</a><a href="./evidencia/">Evidencia</a><a href="./timeline/">Timeline</a><a href="./terminal/">Terminal</a></div>
+      <div class="footer-links"><a href="./proyectos/">Proyectos</a><a href="./writeups/">Writeups</a><a href="./reto/">Reto</a><a href="./evidencia/">Evidencia</a><a href="./timeline/">Timeline</a><a href="./terminal/">Terminal</a><a href="#inicio" data-replay-intro>Volver a ver entrada ↗</a></div>
       <span>© <span data-year>2026</span> xLFr4n</span>
     </footer>
   </div>
