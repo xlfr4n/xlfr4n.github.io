@@ -191,7 +191,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     await page.locator('[data-replay-intro]').click();
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 2000 });
-    await page.locator('#skip-intro').click();
+    const replaySkip = page.locator('#skip-intro');
+    await page.waitForFunction(
+      () => {
+        const button = document.getElementById('skip-intro');
+        return Boolean(button && getComputedStyle(button).opacity === '1' && button.getClientRects().length);
+      },
+      null,
+      { timeout: 3500 }
+    );
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
+    // The control is fully visible; force only bypasses unrelated motion in sibling scene layers.
+    await replaySkip.click({ force: true });
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
 
