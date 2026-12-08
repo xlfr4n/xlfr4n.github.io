@@ -23,7 +23,7 @@ La idea es sencilla: enseñar proyectos y metodología con una presentación cui
 
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Hero, evidencias, proyectos, stack, Writeups y contacto. |
+| `/` | Hero, perfil, proyectos, research, Writeups y contacto. |
 | `/proyectos/` | Registro de proyectos y enlaces públicos. |
 | `/evidencia/` | Registro de fuentes y evidencias verificables. |
 | `/timeline/` | Cronología de creación y actividad pública registrada. |
@@ -42,7 +42,7 @@ No se requiere compilación. Desde la raíz del repositorio:
 python -m http.server 8000
 ```
 
-Abre `http://localhost:8000/xLFr4n/` si sirves el directorio padre, o `http://localhost:8000/` si sirves directamente esta carpeta.
+Abre `http://localhost:8000/` si has iniciado el servidor desde la raíz de este repositorio.
 
 ## Comprobaciones
 
