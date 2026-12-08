@@ -1,0 +1,122 @@
+# Rebuild del Portfolio xLFr4n — plan e inventario
+
+**Estado:** auditoría de fase 0  
+**Rama de trabajo:** `redesign/cinematic-portfolio`  
+**Rama pública protegida:** `main`  
+**Base auditada:** `c9c9c6d662e6563db36a88776e3c767c614fbb87`  
+**Referencia visual:** captura real de Safari móvil aportada el 8 de diciembre de 2026.
+
+## Objetivo
+
+Reconstruir la experiencia visual de la portada con una entrada cinematográfica real y una página de inicio interactiva, manteniendo el contenido y las capacidades existentes. La dirección parte de la identidad ya reconocible: negro/grafito, cian, tipografía contundente y el nombre Portfolio xLFr4n. Se busca profundidad arquitectónica, iluminación, movimiento de cámara y transición entre escenas; no una plantilla genérica de ciberseguridad.
+
+## Diagnóstico confirmado de la experiencia actual
+
+- La captura muestra la portada ya abierta: encabezado, escena abstracta de líneas, título, dos CTA y pista de desplazamiento. No muestra la capa de entrada.
+- `assets/cinema-boot.js` marca la sesión como vista mediante `sessionStorage`; por eso una recarga en la misma pestaña puede omitir la entrada. La lógica actual no ofrece una forma visible de volver a reproducirla.
+- La capa de entrada solo se activa cuando existe `cinema-pending`. Si la sesión ya está marcada o el sistema indica `prefers-reduced-motion`, se muestra la página sin la secuencia.
+- El fondo principal se desplaza mediante una animación de 28 segundos. Es tan lenta y sutil que no comunica movimiento de cámara. Además, la hoja específica de la portada desactiva las animaciones cuando se solicita movimiento reducido.
+- La primera versión publicada tenía `hidden` en la capa de entrada. Esa condición se corrigió en commits posteriores; queda registrada como regresión pasada.
+- Las pruebas actuales validan estructura y presencia de reglas, no el resultado visual de Safari ni la calidad perceptible de las animaciones.
+- El indicador de carga mezcla tareas comprobables con etiquetas que no representan una medición independiente. Se revisará el lenguaje y la lógica para no simular precisión.
+
+## Inventario funcional a preservar
+
+### Rutas públicas
+
+| Ruta | Función actual |
+| --- | --- |
+| `/` | Portada, áreas, proyectos seleccionados, investigación, reto y contacto |
+| `/proyectos/` | Catálogo de proyectos y consulta de actividad pública del repositorio |
+| `/evidencia/` | Registro de fuentes, herramientas y trazabilidad |
+| `/timeline/` | Cronología de actividad documentada |
+| `/writeups/` | Índice de notas técnicas, búsqueda y feed enlazado |
+| `/writeups/osint-provenance/` | Nota técnica de procedencia OSINT |
+| `/writeups/template/` | Plantilla de informe técnico |
+| `/terminal/` | Terminal de navegación; no ejecuta comandos del sistema |
+| `/play/` | MICRODOOM, juego de navegador |
+| `/reto/` | Espacio para el reto criptográfico y sus reglas |
+| `/status/` | Redirección histórica hacia `/proyectos/` |
+| `/404.html` | Página de ruta no encontrada |
+
+### Interacciones y capacidades compartidas
+
+- Navegación móvil y enlaces entre las páginas principales.
+- Selector de tema claro/oscuro con preferencia persistida.
+- Búsqueda global y paleta de comandos.
+- Búsqueda y filtros de proyectos; el filtro por tecnología existía en el índice archivado y debe volver a integrarse.
+- Búsqueda de publicaciones técnicas.
+- Copia del correo con fallback y aviso accesible; el índice archivado ofrecía un botón directo y debe recuperarse.
+- Consulta bajo demanda de actividad pública de GitHub en la página de proyectos.
+- Terminal interactiva, comandos de navegación y easter egg Bildu8.
+- MICRODOOM: controles, sensibilidad, volumen, mira, flashes reducidos, audio, pausa, niveles y estado del juego. Su lógica no debe alterarse durante el rediseño visual de la portada.
+- Reto criptográfico con intervención humana: no publicar una solución, secreto o verificador cliente que permita eludir las reglas.
+
+### Contenido de la portada archivada que debe seguir representado
+
+La copia `docs/archive/index-before-portfolio-zip-2026-11-29.html` conserva apartados que la portada actual reorganizó o simplificó:
+
+- Presentación personal con motivación y límites del trabajo.
+- Enlaces destacados al repositorio xLFr4n-OSINT, la nota técnica, el perfil público de Hack The Box y el registro de evidencias.
+- Proyectos con descripciones largas y enlaces de demostración o repositorio.
+- Filtros por categoría y por tecnología, además de búsqueda.
+- Bloque de Writeups y nota técnica destacada.
+- Stack de Burp Suite, Nmap, Wireshark y Python, enlazado a su trazabilidad.
+- Contacto con acción de copiar correo.
+
+No todo ese contenido tiene que duplicarse exactamente en la portada: el rediseño debe mantener su acceso claro y no eliminarlo. La información de stack y evidencias también está desarrollada en `/evidencia/`; los writeups continúan en su sección propia.
+
+## Inventario de datos y recursos
+
+- Datos: `data/contact.json`, `data/projects.json`, `data/writeups.json`, `data/evidence.json`, `data/security-platforms.json`, `data/timeline.json`, `data/htb.json`.
+- JavaScript activo: `assets/theme-init.js`, `assets/xlfr4n.js`, `assets/cinema-boot.js`, `assets/cinema.js`, `assets/github-public.js`, `terminal/terminal.js`, `play/microdoom.js`.
+- Recursos/hojas existentes que no se deben borrar por limpieza estética: `assets/xlfr4n.css`, `assets/css/portfolio.css`, `assets/css/home-cinema.css`, `assets/css/site.css`, `assets/article.css`, `assets/js/init.js`, `assets/js/site.js`, SVG de marca e iconos.
+- Copia histórica de la portada: `docs/archive/index-before-portfolio-zip-2026-11-29.html`.
+- Pruebas existentes: `tests/site-smoke.mjs`, `tests/microdoom-static.mjs`, `tests/microdoom-browser.mjs`, `tests/home-cinema-static.mjs`.
+
+## Reglas de conservación
+
+1. No borrar ni renombrar rutas, archivos, scripts, datos o funciones existentes por motivos estéticos.
+2. No modificar la lógica interna de MICRODOOM.
+3. No reemplazar funcionalidades por texto explicativo ni añadir secciones de relleno.
+4. No afirmar niveles, certificaciones, logros, resultados, estadísticas o experiencia que no estén verificados.
+5. No añadir proveedores de pago, Supabase, telemetría o servicios externos innecesarios.
+6. Los datos se mantienen en los ficheros existentes y se consumen como fuente única cuando sea razonable; no se copian a mano en varios lugares.
+7. Todo cambio funcional debe tener prueba de regresión; todo cambio visual debe tener evidencia visual.
+8. Respetar `prefers-reduced-motion` sin hacer desaparecer información ni dejar la entrada en un estado incoherente.
+9. La portada debe incluir una forma clara de volver a ver la secuencia de entrada.
+10. No fusionar la rama ni publicar cambios hasta completar las comprobaciones y la revisión visual.
+
+## Fases
+
+### Fase 0 — Auditoría y protección
+- [x] Confirmar estado de `main` y crear rama paralela.
+- [x] Leer el inventario de rutas, datos, scripts y hojas de estilo.
+- [x] Contrastar la portada actual con la copia archivada.
+- [x] Documentar las capacidades a preservar y los puntos débiles de la entrada actual.
+
+### Fase 1 — Dirección visual
+- Crear referencias coherentes para la escena inicial, el recorrido de cámara y la portada.
+- Definir una única composición con versiones desktop y móvil.
+- Validar lenguaje, contraste, jerarquía, identidad y ritmo visual antes de fijar la implementación.
+
+### Fase 2 — Entrada cinematográfica y portada
+- Construir secuencia perceptible y reproducible, con movimiento real y transición a la portada.
+- Añadir parallax/escena interactiva con degradación elegante para móviles y movimiento reducido.
+- Mantener navegación y CTA operativos.
+- No usar un porcentaje decorativo: mostrar solo progreso comprobable o una secuencia temporizada sin falsa medición.
+
+### Fase 3 — Integración de contenido
+- Recuperar el acceso a filtros de tecnología, stack, pruebas/proyectos, publicaciones y contacto.
+- Reutilizar los datos existentes y mantener enlaces y páginas secundarias.
+- Homogeneizar navegación y microinteracciones sin reescribir funciones que no lo necesitan.
+
+### Fase 4 — QA y publicación
+- Ejecutar todas las pruebas existentes y ampliar las de regresión.
+- Renderizar la web en tamaños móvil y escritorio con un navegador real.
+- Revisar foco, teclado, tema, movimiento reducido, enlaces y recursos.
+- Publicar solo tras evidencia visual y funcional; integrar a `main` de forma separada y trazable.
+
+## Estado de publicación
+
+Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá su propio commit y validación. Las imágenes conceptuales generadas durante el trabajo sirven como referencias de dirección artística; no se insertarán en el sitio como capturas planas de una web ni como sustituto del HTML/CSS/JavaScript funcional.
