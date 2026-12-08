@@ -96,15 +96,18 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 - [x] Documentar las capacidades a preservar y los puntos débiles de la entrada actual.
 
 ### Fase 1 — Dirección visual
-- Crear referencias coherentes para la escena inicial, el recorrido de cámara y la portada.
-- Definir una única composición con versiones desktop y móvil.
-- Validar lenguaje, contraste, jerarquía, identidad y ritmo visual antes de fijar la implementación.
+- [x] Definir paleta, concepto de atrio y secuencia visual.
+- [x] Crear una primera escena SVG arquitectónica como base compartida.
+- [ ] Revisar el encuadre final en Safari móvil y escritorio.
+- [ ] Ajustar la composición móvil después de comprobar el render real.
 
 ### Fase 2 — Entrada cinematográfica y portada
-- Construir secuencia perceptible y reproducible, con movimiento real y transición a la portada.
-- Añadir parallax/escena interactiva con degradación elegante para móviles y movimiento reducido.
-- Mantener navegación y CTA operativos.
-- No usar un porcentaje decorativo: mostrar solo progreso comprobable o una secuencia temporizada sin falsa medición.
+- [x] Implementar una secuencia de tres momentos y control para saltar o volver a reproducir.
+- [x] Añadir movimiento orbital, barrido de luz, cámara CSS y partículas ligeras en Canvas.
+- [x] Mantener una entrada estática legible con movimiento reducido.
+- [x] Mantener navegación, CTA, búsqueda y filtros de proyectos.
+- [ ] Comprobar la animación real en Safari móvil y ajustar su duración/encuadre.
+- [ ] Revisar consumo, suavidad y comportamiento al volver desde el fondo.
 
 ### Fase 3 — Integración de contenido
 - Recuperar el acceso a filtros de tecnología, stack, pruebas/proyectos, publicaciones y contacto.
