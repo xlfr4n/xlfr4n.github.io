@@ -123,7 +123,8 @@ assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reac
 assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');
 assert.ok(scene.includes('translate(468 154.8) scale(.64)'), 'energy core must remain secondary to the architecture');
 assert.ok(scene.includes('rx="500" ry="370"'), 'wide ambient halo must stay bounded');
-assert.ok(css.includes('object-position:43% center'), 'mobile framing must keep the central signal away from hero copy');
+assert.ok(css.includes('object-position:94% center') && css.includes('rgba(3,9,13,.36) 72%') && css.includes('brightness(1.02)'), 'mobile framing must reveal right-side atrium architecture while preserving copy contrast');
+assert.ok(!css.includes('object-position:43% center'), 'old central mobile crop must not return');
 
 for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {
   assert.ok(shared.includes(token), 'shared site script missing restored homepage behavior ' + token);

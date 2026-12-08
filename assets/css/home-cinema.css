@@ -213,8 +213,8 @@
   .home-page .site-header .command-open{display:none}
   .home-page .site-header .theme-toggle{min-width:38px;padding:0}
   .cinema-hero{min-height:94vh;min-height:94svh;padding:120px 0 100px}
-  .cinema-scene img{object-position:43% center;opacity:.78}
-  .cinema-scene:before{background:linear-gradient(90deg,rgba(3,9,13,.94),rgba(3,9,13,.64)),linear-gradient(0deg,#060b10 0%,transparent 48%)}
+  .cinema-scene img{object-position:94% center;opacity:.88;filter:brightness(1.02) saturate(.88) contrast(1.08)}
+  .cinema-scene:before{background:linear-gradient(90deg,rgba(3,9,13,.96) 0%,rgba(3,9,13,.88) 38%,rgba(3,9,13,.36) 72%,rgba(3,9,13,.16) 100%),linear-gradient(0deg,#060b10 0%,transparent 42%)}
   .cinema-hero-inner,.intro-content{width:calc(100% - 40px)}
   .cinema-title{font-size:clamp(65px,16vw,110px)}
   .cinema-subtitle{max-width:450px;font-size:clamp(17px,4.5vw,22px)}
@@ -371,11 +371,11 @@
   .home-stack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
-  .cinematic-intro-backdrop img{object-position:43% center}
+  .cinematic-intro-backdrop img{object-position:94% center;opacity:1;filter:brightness(1.02) saturate(.9) contrast(1.08)}
   .intro-content{width:calc(100% - 44px);padding-top:10px}
   .intro-title{font-size:clamp(60px,16vw,92px)}
   .intro-sequence{width:min(330px,100%);font-size:8px}
-  .cinema-scene img{object-position:43% center;opacity:.78}
+  .cinema-scene img{object-position:94% center;opacity:.88;filter:brightness(1.02) saturate(.88) contrast(1.08)}
   .hero-atmosphere{opacity:.14}
   .home-hero-proof{gap:9px 16px;margin-top:21px}
   .home-hero-proof a{font-size:8px}
@@ -471,8 +471,8 @@
 .cinematic-intro .intro-orbit-line{opacity:.55}
 @media(max-width:760px){
   .cinematic-intro .intro-orbit{top:43%;right:-10%;width:min(52vw,210px);opacity:.16}
-  .cinematic-intro .cinematic-intro-backdrop img{object-position:43% center}
-  .cinema-hero .cinema-scene img{object-position:43% center;opacity:.78}
+  .cinematic-intro .cinematic-intro-backdrop img{object-position:94% center;opacity:1;filter:brightness(1.02) saturate(.9) contrast(1.08)}
+  .cinema-hero .cinema-scene img{object-position:94% center;opacity:.88;filter:brightness(1.02) saturate(.88) contrast(1.08)}
 }
 
 
@@ -481,7 +481,7 @@
   .cinematic-intro-backdrop img,
   .cinematic-intro .cinematic-intro-backdrop img,
   .cinema-scene img,
-  .cinema-hero .cinema-scene img{object-position:43% center}
+  .cinema-hero .cinema-scene img{object-position:94% center}
   .cinematic-intro .intro-orbit{width:min(52vw,210px);right:-10%;opacity:.16}
   .hero-atmosphere{opacity:.14}
 }

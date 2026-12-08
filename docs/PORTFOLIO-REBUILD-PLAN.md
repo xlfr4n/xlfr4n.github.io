@@ -168,3 +168,11 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 - **GitHub Actions run #66:** [pruebas completas y capturas](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/47979327314).
 - El artefacto `portfolio-responsive-previews` contiene capturas WebKit/Chromium de escritorio y móvil, secuencia, replay y movimiento reducido.
 - WebKit automatizado no equivale a Safari nativo/iOS; esa comprobación queda pendiente.
+
+
+## Ajuste de lectura arquitectónica en móvil — 8 de diciembre de 2026
+
+- Las capturas del run #66 mostraron que el encuadre móvil a 43% dejaba los pilares monumentales fuera del área visible.
+- Se mueve el fondo móvil hacia 94%, para mostrar el portal derecho, columnas y galerías; el núcleo queda fuera de la zona de lectura principal.
+- Se aclara la imagen de fondo sólo en móvil y se suaviza el gradiente en el tercio derecho, manteniendo una sombra fuerte bajo el texto.
+- El nuevo encuadre requiere nuevas capturas WebKit/Chromium antes de considerar cerrada la dirección visual.

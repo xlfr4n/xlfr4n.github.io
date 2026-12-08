@@ -138,3 +138,11 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - El script de arranque escucha esa señal, cancela el timeout y retira `cinema-booting`.
 - Si el controlador no inicializa, el fail-open continúa disponible; las repeticiones posteriores ya no quedan expuestas al timeout inicial.
 - Las pruebas estáticas verifican la existencia y el orden del hand-off; el recorrido de navegador comprueba replay a través del umbral original.
+
+
+## 08-12-2026 — Ajuste de encuadre móvil
+
+- Se desplaza el fondo móvil de 43% a 94% para recuperar el portal, los pilares y las galerías del lado derecho.
+- Se aclara la imagen de fondo sólo en móvil y se ajusta el gradiente para conservar contraste detrás del texto.
+- Se añaden aserciones estáticas para que no vuelva el recorte centrado anterior.
+- El run #70 validó el hand-off explícito del watchdog y la repetición posterior al límite temporal. El nuevo encuadre necesita su propio smoke visual.
