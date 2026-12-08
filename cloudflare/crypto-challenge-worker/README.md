@@ -1,12 +1,12 @@
 # Validador privado del reto criptográfico
 
-**Estado:** Worker desplegado, secretos configurados y cliente web enlazado con el canje desactivado. No hay secretos ni códigos reales en el repositorio.
+**Estado:** Worker desplegado, secretos configurados y cliente web enlazado con el canje desactivado. La configuración añade un bloqueo de servidor `CHALLENGE_ENABLED=false`; hay que desplegar esta actualización desde Codespaces para aplicarlo. No hay secretos ni códigos reales en el repositorio.
 
 Endpoint actual: [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev).
 
 ## Qué hace
 
-- Acepta únicamente `POST /api/verify` desde `https://xlfr4n.github.io`.
+- Acepta únicamente `POST /api/verify` desde `https://xlfr4n.github.io` y solo cuando `CHALLENGE_ENABLED` vale exactamente `true`. Con el valor predeterminado `false`, el servidor devuelve `503` antes de procesar el código o llegar al Durable Object.
 - Verifica un código firmado con HMAC-SHA-256. Cada tarjeta lleva un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma; no se publica un hash de la respuesta.
 - Consume cada identificador una sola vez. El identificador usado y la hora se guardan en SQLite dentro de un Durable Object; el texto completo del código no se almacena.
 - Limita a 10 intentos por IP cada 15 minutos. El Worker deriva un identificador HMAC de la IP y solo almacena ese valor, no la IP original.
@@ -158,7 +158,7 @@ Si rotas `CHALLENGE_SIGNING_KEY`, todos los códigos aún no utilizados dejan de
 
 ## Integración con la página
 
-La URL pública ya está añadida a `connect-src` de la CSP de `reto/index.html`, y el cliente `reto/challenge.js` está enlazado con el formulario. La compuerta del formulario conserva `data-enabled="false"`: no envía peticiones ni acepta códigos mientras el reto siga en preparación.
+La URL pública ya está añadida a `connect-src` de la CSP de `reto/index.html`, y el cliente `reto/challenge.js` está enlazado con el formulario. La compuerta de la página conserva `data-enabled="false"` y la compuerta autoritativa del servidor conserva `CHALLENGE_ENABLED="false"`. Tras desplegar esta configuración, el endpoint responderá `503` a cualquier intento de canje hasta que se active expresamente.
 
 Antes de abrir la participación todavía habrá que:
 
@@ -166,7 +166,7 @@ Antes de abrir la participación todavía habrá que:
 2. Elegir el objeto, la ubicación o el soporte físico y documentar las reglas de participación.
 3. Generar códigos individuales de prueba en un entorno controlado y comprobar aceptación, rechazo y replay.
 4. Preparar e imprimir los códigos definitivos, conservando el listado fuera de GitHub.
-5. Cambiar explícitamente `data-enabled="false"` a `true` y habilitar los controles solo cuando todo lo anterior esté verificado.
+5. Cuando todo lo anterior esté verificado, cambiar `CHALLENGE_ENABLED` a `true` en `wrangler.jsonc` y desplegar el Worker; después cambiar `data-enabled="false"` a `true` en la página y habilitar los controles.
 
 Hasta completar esos pasos, `/reto/` debe seguir mostrando **EN PREPARACIÓN** y el canje debe permanecer cerrado.
 

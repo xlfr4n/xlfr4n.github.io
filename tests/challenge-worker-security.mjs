@@ -84,6 +84,7 @@ try {
   };
   const workerEnv = {
     ALLOWED_ORIGIN: allowedOrigin,
+    CHALLENGE_ENABLED: "true",
     CHALLENGE_SIGNING_KEY: signingKey,
     RATE_LIMIT_SECRET: rateSecret,
     CHALLENGE_STATE: fakeNamespace
@@ -109,6 +110,14 @@ try {
     body: JSON.stringify({ code: codes[0] })
   }), { ...workerEnv, RATE_LIMIT_SECRET: undefined });
   assert.equal(missingSecret.status, 503, "the validator must fail closed until secrets exist");
+
+  const closedChallenge = await handleRequest(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  }), { ...workerEnv, CHALLENGE_ENABLED: "false" });
+  assert.equal(closedChallenge.status, 503, "the server-side activation switch must reject all canje while closed");
+  assert.equal(forwardedPayload, null, "a closed challenge must not reach the Durable Object");
 
   const wrongContentType = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
@@ -153,6 +162,7 @@ try {
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS used_codes"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
   assert.ok(config.includes('"storage": "sqlite"'));
+  assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
   assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));

@@ -5,7 +5,8 @@
   "compatibility_date": "2026-12-08",
   "workers_dev": true,
   "vars": {
-    "ALLOWED_ORIGIN": "https://xlfr4n.github.io"
+    "ALLOWED_ORIGIN": "https://xlfr4n.github.io",
+    "CHALLENGE_ENABLED": "false"
   },
   "durable_objects": {
     "bindings": [

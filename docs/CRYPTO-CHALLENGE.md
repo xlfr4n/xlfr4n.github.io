@@ -14,7 +14,7 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 
 No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación física ni el contenido de las tarjetas. No se deben inventar ni publicar esos elementos sin definirlos.
 
-El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
+El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. Se incorpora ahora `CHALLENGE_ENABLED=false` como bloqueo de servidor; habrá que desplegar esta última configuración desde Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
 ## Seguridad del validador
 
@@ -23,7 +23,7 @@ La validación de respuestas se realiza en servidor, nunca con una comparación 
 El código está preparado en `cloudflare/crypto-challenge-worker/`:
 
 - `src/index.js`: punto de entrada Cloudflare y export de Durable Object.
-- `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido y respuestas sin caché.
+- `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido, respuestas sin caché y compuerta de activación en servidor.
 - `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
 - `scripts/generate-codes.mjs`: genera tarjetas con un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma HMAC, sin guardar la salida en el repositorio.
@@ -53,6 +53,7 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Página pública: `/reto/`, muestra `EN PREPARACIÓN` y un formulario desactivado con `data-enabled="false"`.
 - Worker: desplegado en `https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`; Durable Object SQLite enlazado.
 - Secretos: ambos configurados como secretos de Cloudflare; ninguno está en GitHub ni en el JavaScript público.
+- Bloqueo del servidor: configuración versionada con `CHALLENGE_ENABLED=false`; queda pendiente desplegar esta versión del Worker para que también rechace canjes directos.
 - Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.

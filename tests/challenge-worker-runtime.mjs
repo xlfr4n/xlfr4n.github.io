@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -120,6 +120,11 @@ try {
         !source.includes("/.secrets");
     }
   });
+
+  const localConfigPath = join(localWorkerRoot, "wrangler.jsonc");
+  const localConfig = JSON.parse(readFileSync(localConfigPath, "utf8"));
+  localConfig.vars.CHALLENGE_ENABLED = "true";
+  writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + "\n");
 
   writeFileSync(
     join(localWorkerRoot, ".dev.vars"),

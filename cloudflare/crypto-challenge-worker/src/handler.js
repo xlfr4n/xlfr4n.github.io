@@ -96,6 +96,14 @@ export async function handleRequest(request, env) {
     );
   }
 
+  if (env.CHALLENGE_ENABLED !== "true") {
+    return jsonResponse(
+      { ok: false, message: "El reto todavía no está activo." },
+      503,
+      cors
+    );
+  }
+
   if (!env.CHALLENGE_STATE || !env.CHALLENGE_SIGNING_KEY || !env.RATE_LIMIT_SECRET) {
     return jsonResponse(
       { ok: false, message: "La validación todavía no está configurada." },
