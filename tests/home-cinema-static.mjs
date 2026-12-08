@@ -102,7 +102,7 @@ for (const token of ['prefers-reduced-motion', 'cinema-pending', 'cinema-booting
   assert.ok(boot.includes(token), 'boot script missing ' + token);
 }
 assert.ok(boot.includes("root.classList.contains('cinema-booting')"), 'fail-open watchdog must be scoped to the first visit only');
-assert.ok(controller.includes("root.classList.remove('cinema-booting')"), 'controller must retire the first-visit watchdog before a replay can occur');
+assert.ok(controller.includes("document.dispatchEvent(new Event('cinema:controller-ready'))"), 'controller must hand off to boot after registering replay controls');
 assert.ok(!boot.includes('sessionStorage'), 'fresh homepage visits must not silently skip the intro due to a previous session');
 for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'IntersectionObserver', 'requestAnimationFrame', 'shell.inert', "event.key === 'Escape'", "event.key === 'Tab'", 'data-replay-intro', 'hero-atmosphere']) {
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
