@@ -31,6 +31,10 @@ La clave de firma (`CHALLENGE_SIGNING_KEY`) y la sal para las claves pseudónima
 
 El límite se aplica a todos los intentos, incluidos los códigos incorrectos. La IP original no se almacena: se deriva una clave HMAC con una segunda sal secreta. Los códigos incorrectos y los ya utilizados tienen la misma respuesta. El consumo se hace en una transacción SQLite para que dos peticiones concurrentes no canjeen la misma tarjeta.
 
+CORS restringe el uso normal desde navegadores a `https://xlfr4n.github.io`, pero no autentica peticiones no-browser: un cliente puede falsificar `Origin`. El endpoint se considera público y se apoya en el HMAC secreto, los límites por IP y el canje atómico. El límite por IP no es una defensa contra una botnet o una rotación amplia de IP.
+
+En Workers Free, las cuotas documentadas para Durable Objects SQLite son 100.000 peticiones/día, 5 millones de filas leídas/día, 100.000 filas escritas/día y 5 GB de almacenamiento total; en Workers Free, las operaciones que superan una cuota fallan hasta el siguiente reinicio diario. El límite general de Workers Free es 100.000 peticiones/día. Fuentes: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) y [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
 Se eligió SQLite en Durable Objects en lugar de KV o de un limitador aproximado: la condición de un solo uso requiere consistencia. Cloudflare documenta el backend SQLite como disponible en Workers Free, con cuotas diarias para peticiones, operaciones y almacenamiento. Los excesos del plan gratuito pueden hacer que las operaciones fallen; no se debe asumir capacidad ilimitada.
 
 ## Límite del modelo de amenaza
