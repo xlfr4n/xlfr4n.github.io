@@ -192,7 +192,9 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
     await page.locator('#project-search').fill('');
 
-    await page.locator('[data-replay-intro]').click();
+    // Trigger the actual replay handler without Playwright auto-scrolling the footer
+    // link into view first; the overlay must be independent of document scroll position.
+    await page.locator('[data-replay-intro]').evaluate((control) => control.click());
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 2000 });
     const replaySkip = page.locator('#skip-intro');
     try {
