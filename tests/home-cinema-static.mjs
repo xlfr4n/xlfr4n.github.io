@@ -23,7 +23,7 @@ assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"'
 assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
-assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 0, 'old duplicate research teaser must not return');
+assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
