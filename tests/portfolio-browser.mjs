@@ -246,8 +246,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
       throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
-    // Confirm the replayed title and stage are visibly rendered. Do not require
-    // the final animation frame: easing and sub-pixel opacity differ by engine.
+    // Confirm the replayed title and stage are visible before the 5.45s intro ends.
+    // A longer timeout would inspect only the already-hidden final page.
     try {
       await page.waitForFunction(() => {
         const intro = document.getElementById('cinematic-intro');
@@ -268,7 +268,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           && visible(content, 0.85)
           && visible(title, 0.5)
           && visible(sequence, 0.5));
-      }, null, { polling: 100, timeout: 8000 });
+      }, null, { polling: 50, timeout: 3200 });
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const inspect = (node) => {
@@ -284,14 +284,25 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             rect: { x: box.x, y: box.y, width: box.width, height: box.height }
           };
         };
+        const intro = document.getElementById('cinematic-intro');
+        const animated = intro?.querySelector('.intro-content-inner');
         return {
-          viewport: { width: innerWidth, height: innerHeight },
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
           rootClass: document.documentElement.className,
-          intro: inspect(document.getElementById('cinematic-intro')),
+          introHidden: intro?.hidden,
+          shellInert: document.getElementById('site-shell')?.inert,
+          intro: inspect(intro),
           content: inspect(document.querySelector('.intro-content')),
+          animatedContent: inspect(animated),
           title: inspect(document.getElementById('intro-title')),
           sequence: inspect(document.querySelector('.intro-sequence')),
           sequenceText: document.querySelector('.intro-sequence')?.textContent,
+          animations: animated?.getAnimations?.().map((animation) => ({
+            name: animation.animationName,
+            playState: animation.playState,
+            currentTime: animation.currentTime,
+            effectTiming: animation.effect?.getTiming?.()
+          })) || [],
           reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
         };
       });
