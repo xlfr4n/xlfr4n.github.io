@@ -4,12 +4,25 @@ import { spawn } from 'node:child_process';
 import { chromium, webkit } from 'playwright';
 
 const port = 4173;
-const baseUrl = `http://127.0.0.1:${port}/`;
+const qaIndex = '__portfolio-qa.html';
+const baseUrl = `http://127.0.0.1:${port}/${qaIndex}`;
 const output = 'artifacts/portfolio-preview';
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { stdio: 'ignore' });
 const failures = [];
 
 await fs.mkdir(output, { recursive: true });
+const productionIndex = await fs.readFile('index.html', 'utf8');
+const qaIndexContent = productionIndex.replace(
+  /(<meta\\s+http-equiv="Content-Security-Policy"\\s+content=")([^"]+)(")/i,
+  (_match, prefix, policy, suffix) => {
+    const localPolicy = policy.split(';').map((rule) => rule.trim())
+      .filter((rule) => rule && rule.toLowerCase() !== 'upgrade-insecure-requests')
+      .join('; ');
+    return prefix + localPolicy + suffix;
+  }
+);
+if (qaIndexContent === productionIndex) throw new Error('Could not prepare local-only CSP for browser test');
+await fs.writeFile(qaIndex, qaIndexContent, 'utf8');
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -31,7 +44,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
     await wait(250);
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
@@ -62,6 +75,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
       assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
       await menu.click();
+      const themeButton = page.locator('.theme-toggle');
+      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain accessible on small mobile screens');
+      const themeBefore = await page.locator('html').getAttribute('data-theme');
+      await themeButton.click();
+      const themeAfter = await page.locator('html').getAttribute('data-theme');
+      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
+      await themeButton.click();
     }
 
     await page.locator('[data-tag="python"]').click();
@@ -121,4 +141,5 @@ try {
   console.log('Screenshots saved to artifacts/portfolio-preview/');
 } finally {
   server.kill('SIGTERM');
+  await fs.rm(qaIndex, { force: true });
 }
