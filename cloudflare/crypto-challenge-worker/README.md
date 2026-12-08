@@ -5,13 +5,17 @@
 ## Qué hace
 
 - Acepta únicamente `POST /api/verify` desde `https://xlfr4n.github.io`.
-- Verifica un código firmado con HMAC-SHA-256. Cada tarjeta recibe un identificador y un nonce aleatorios de 256 bits; no se publica un hash de la respuesta.
+- Verifica un código firmado con HMAC-SHA-256. Cada tarjeta lleva un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma; no se publica un hash de la respuesta.
 - Consume cada identificador una sola vez. El identificador usado y la hora se guardan en SQLite dentro de un Durable Object; el texto completo del código no se almacena.
 - Limita a 10 intentos por IP cada 15 minutos. El Worker deriva un identificador HMAC de la IP y solo almacena ese valor, no la IP original.
 - Devuelve un resultado de sí/no. Los códigos incorrectos y los ya consumidos comparten el mismo mensaje.
 - No registra códigos, claves, IPs ni cuerpos de petición en logs de aplicación.
 
 Se utiliza un Durable Object SQLite porque las comprobaciones y consumos deben ser consistentes y atómicos. No se usa un contador KV eventual ni el Rate Limiting API aproximado para la condición de un solo uso.
+
+**Límite de CORS:** aceptar el encabezado `Origin` del portfolio solo restringe el acceso desde navegadores normales; no autentica al cliente, porque un script externo puede enviar ese encabezado manualmente. El Worker asume que el endpoint es público y protege el canje mediante firma HMAC, límite por IP y consumo atómico. El límite por IP tampoco impide una distribución de intentos entre muchas direcciones IP.
+
+**Cuotas Workers Free documentadas actualmente:** hasta 100.000 peticiones Worker/día; para Durable Objects SQLite, 100.000 peticiones/día, 5 millones de filas leídas/día, 100.000 filas escritas/día y 5 GB de almacenamiento total. Si se alcanza una cuota del plan gratuito, las operaciones correspondientes fallan hasta el siguiente reinicio diario; no se convierten en consumo facturable del plan Free. El reto debe mantenerse de bajo volumen y no anunciarse como un servicio de alta disponibilidad. Consulta [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) y [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 
 ## Configuración privada
 
