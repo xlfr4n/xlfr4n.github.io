@@ -16,6 +16,8 @@ No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación
 
 ## Seguridad del validador
 
+La validación de respuestas se realiza en servidor, nunca con una comparación local en JavaScript. El endpoint no publica la respuesta esperada ni un hash de ella.
+
 El código está preparado en `cloudflare/crypto-challenge-worker/`:
 
 - `src/index.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño de petición restringido y respuestas sin caché.
