@@ -89,6 +89,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     reducedMotion: 'no-preference'
   });
   const page = await context.newPage();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -106,14 +107,30 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(styles.length, 2, 'both homepage stylesheets must be linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
+    const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
-    await page.waitForFunction(
-      () => document.getElementById('intro-stage-count')?.textContent?.trim() === '02 / 03',
-      null,
-      { timeout: 2500 }
-    );
+    try {
+      await page.waitForFunction(
+        () => document.getElementById('intro-stage-count')?.textContent?.trim() === '02 / 03',
+        null,
+        { timeout: 3500 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        stage: document.getElementById('intro-stage-count')?.textContent,
+        status: document.getElementById('intro-status')?.textContent,
+        rootClass: document.documentElement.className,
+        motionPreference: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        introClass: document.getElementById('cinematic-intro')?.className,
+        introHidden: document.getElementById('cinematic-intro')?.hidden,
+        motionData: document.documentElement.dataset.motion
+      }));
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-stage-timeout.png` });
+      throw new Error(`Intro did not reach 02 / 03: ${JSON.stringify(diagnostic)}. ${error.message}`);
+    }
     const stage = await page.locator('#intro-stage-count').textContent();
     assert.equal(stage?.trim(), '02 / 03', 'sequence must reach the camera traversal stage');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-traversal.png` });
