@@ -1,6 +1,6 @@
 # Rebuild del Portfolio xLFr4n — plan e inventario
 
-**Estado:** auditoría de fase 0  
+**Estado:** prototipo cinematográfico validado automáticamente; revisión y aceptación manual pendientes.  
 **Rama de trabajo:** `redesign/cinematic-portfolio`  
 **Rama pública protegida:** `main`  
 **Base auditada:** `c9c9c6d662e6563db36a88776e3c767c614fbb87`  
@@ -118,7 +118,7 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 
 ### Fase 4 — QA y publicación
 - [x] Ejecutar pruebas de regresión del sitio, portada y MICRODOOM.
-- [x] Validar 13 páginas HTML y 192 rutas locales.
+- [x] Validar 13 páginas HTML y 190 rutas locales.
 - [x] Renderizar la rama en móvil y escritorio con WebKit y Chromium mediante Playwright; se han guardado capturas de secuencia, portada, repetición y movimiento reducido.
 - [ ] Revisar el resultado final en Safari nativo de iPhone; la automatización WebKit no sustituye esa comprobación en el dispositivo.
 - [ ] Cerrar la repetición de entrada en ambos motores y revisar foco, teclado, tema, movimiento reducido, enlaces y recursos.
@@ -129,15 +129,15 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá su propio commit y validación. Las imágenes conceptuales generadas durante el trabajo sirven como referencias de dirección artística; no se insertarán en el sitio como capturas planas de una web ni como sustituto del HTML/CSS/JavaScript funcional.
 
 
-## Evidencia más reciente — run #66
+## Evidencia más reciente — 8 de diciembre de 2026
 
-- GitHub Actions #66 (`47979327314`) terminó en `SUCCESS` sobre el commit `efa7a00`.
-- Pasaron las pruebas del sitio, portada y MICRODOOM, la prueba responsive de WebKit/Chromium y el rastreador de enlaces locales.
-- WebKit y Chromium cubrieron entrada, secuencia intermedia, portada, menú móvil, tema, filtros por tecnología/proyecto, búsqueda, replay/skip y movimiento reducido.
-- El replay se inicia antes del segundo 9 y permanece visible después de cruzar el 9,5; así se comprueba que el watchdog fail-open de primera carga no interfiere con repeticiones manuales.
-- Se validaron 13 páginas HTML y 190 rutas locales. El artefacto `portfolio-responsive-previews` (ID `16132515743`) contiene 13 capturas de escritorio/móvil, secuencia, replay y movimiento reducido.
-- El PR #1 sigue en borrador, sin fusionar. El job de despliegue se omitió; `main` permanece en `c9c9c6d` y el sitio público no ha cambiado.
-- La revisión visual automatizada está disponible; queda la aprobación del propietario y la prueba manual en Safari/iPhone real antes de integrar. WebKit automatizado no es Safari nativo.
+- **GitHub Actions run #66:** terminado con éxito sobre el commit `efa7a00b59552559c78158163f5986c3d9a788de`. [Consultar ejecución](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/47979327314).
+- Pasaron las pruebas `site-smoke`, portada y MICRODOOM, así como el recorrido automatizado de WebKit y Chromium: entrada en tres etapas, cierre, repetición, salto, movimiento reducido, menú móvil, tema, filtros por tecnología/categoría y búsqueda.
+- El validador recorrió **13 páginas HTML y 190 rutas locales** sin encontrar enlaces rotos.
+- Se generaron capturas de escritorio, móvil, secuencia, repetición y movimiento reducido en el artefacto `portfolio-responsive-previews` del run #66.
+- Esta evidencia corresponde a navegadores WebKit y Chromium automatizados. **No equivale a una comprobación en Safari real de un iPhone**; esa revisión visual y de fluidez sigue pendiente.
+- El PR #1 permanece abierto y en borrador. El despliegue fue omitido; `main` conserva la base `c9c9c6d662e6563db36a88776e3c767c614fbb87`.
+
 
 ## Recuperación de contenido y equilibrio visual
 
@@ -149,14 +149,13 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 
 ## Estado de las fases — 8 de diciembre de 2026
 
-- **Fase 0 — Auditoría y protección:** completada. La portada anterior queda conservada en `docs/archive/`; el trabajo se mantiene en `redesign/cinematic-portfolio`, sin cambios en `main`.
-- **Fase 1 — Dirección visual:** escena v2 renderizada y revisada en capturas WebKit/Chromium. Pórticos, columnas, galerías, haces cenitales y suelo en perspectiva se distinguen; el núcleo queda en segundo plano. La dirección visual está lista para revisión del propietario, no se considera aprobada todavía.
-- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. Run #66 pasa la repetición antes del segundo 9 y después de cruzar 9,5 segundos, junto con cobertura del overlay, estado inert del shell y restauración tras skip.
-- **Fase 3 — Conservación del contenido:** cinco tarjetas sincronizadas con `data/projects.json`; estados público/privado/demo, descripciones, etiquetas, perfil, enlaces de evidencia y repositorios conservados. Compatibilidad con `#proyectos` y el filtro histórico `software`.
-- **Fase 4 — QA y publicación:** run #66 `SUCCESS`: pruebas estáticas, WebKit/Chromium y enlaces locales, con 13 páginas y 190 rutas verificadas. El PR no despliega. Quedan la aprobación visual del propietario y la comprobación manual en Safari/iPhone nativo antes de integrar.
+- **Fase 0 — Auditoría y protección:** completada. Se conserva la portada anterior en `docs/archive/`; el trabajo sigue aislado en `redesign/cinematic-portfolio`.
+- **Fase 1 — Dirección visual:** el atrio arquitectónico, los pórticos, las galerías, la iluminación y el núcleo secundario ya están implementados. Las capturas WebKit/Chromium se han generado y revisado; falta la aceptación visual del propietario en Safari/iPhone.
+- **Fase 2 — Entrada y portada:** completada a nivel de prototipo y QA automatizado. La entrada de tres etapas, los controles de salto/repetición y la protección del watchdog han pasado en WebKit y Chromium. El run #66 comprobó que una repetición iniciada antes del segundo 9 permanece activa después del segundo 9,5.
+- **Fase 3 — Integración de contenido:** recuperados los cinco proyectos, sus estados público/privado/demo, enlaces, descripciones, filtros y áreas de investigación. Sigue pendiente consolidar `data/projects.json` como fuente única de las tarjetas de portada y terminar la revisión manual de interacciones en iPhone.
+- **Fase 4 — QA y publicación:** pruebas estáticas, recorrido de navegador y comprobación de archivos/enlaces completadas en el run #66. La validación en Safari/iPhone real y la aprobación visual siguen pendientes. No se integra ni publica hasta entonces.
 
-La prueba de navegador confirma comportamiento en WebKit y Chromium automatizados; no sustituye la comprobación manual final en Safari/iOS.
-
+La prueba automatizada en Playwright usa WebKit y Chromium; no sustituye la comprobación manual final en Safari/iOS.
 
 ## Ajuste de encuadre y compatibilidad — 8 de diciembre de 2026
 

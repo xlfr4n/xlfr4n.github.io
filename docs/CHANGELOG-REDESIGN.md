@@ -97,8 +97,8 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - `prefers-reduced-motion` mantiene una apertura estática legible en vez de eliminar la entrada.
 - Se recuperan los filtros por tecnología, el acceso a Writeups, el bloque de herramientas documentadas y la acción de copiar el correo.
 - Se recuperan accesos al perfil público y al registro de evidencias sin publicar rangos ni logros no verificados.
-- La rama se valida con las pruebas de sitio, portada y MICRODOOM, además de 13 páginas y 192 rutas locales.
-- La validación no despliega: el cambio permanece en `redesign/cinematic-portfolio`, dentro del PR de borrador #1. La comprobación visual en Safari móvil y escritorio sigue pendiente.
+- La rama se valida con las pruebas de sitio, portada y MICRODOOM, además de 13 páginas y 190 rutas locales.
+- La validación no despliega: el cambio permanece en `redesign/cinematic-portfolio`, dentro del PR de borrador #1. Se han generado capturas WebKit/Chromium; falta la comprobación manual en Safari/iPhone.
 
 
 ## 08-12-2026 — Equilibrio de la escena cinematográfica
@@ -119,3 +119,13 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - La escena v2 mantiene el atrio como protagonista, con pórticos, columnas, galerías, haces cenitales y suelo en perspectiva; el núcleo de energía es secundario.
 - El PR #1 permanece en borrador y sin fusionar. El despliegue fue omitido; `main` y la web pública no se han modificado.
 - Pendiente antes de integrar: aprobación visual del propietario y comprobación manual en Safari nativo/iPhone. WebKit automatizado no sustituye esa prueba.
+
+
+## 08-12-2026 — QA automatizado de la reconstrucción cinematográfica
+
+- El run #66 de GitHub Actions terminó correctamente sobre `efa7a00b59552559c78158163f5986c3d9a788de`.
+- Pasaron las pruebas estáticas del sitio, portada y MICRODOOM.
+- Playwright validó en WebKit y Chromium la entrada de tres etapas, el hero, la repetición iniciada antes del límite de 9 segundos y mantenida después del segundo 9,5, salto, movimiento reducido, menú móvil, tema, filtros y búsqueda.
+- El validador comprobó 13 páginas HTML y 190 rutas locales.
+- Se guardaron capturas de escritorio, móvil, secuencia, replay y movimiento reducido en el artefacto `portfolio-responsive-previews` del run #66.
+- Esta automatización no sustituye Safari en un iPhone físico. La aceptación visual del propietario y la integración en `main` permanecen pendientes.
