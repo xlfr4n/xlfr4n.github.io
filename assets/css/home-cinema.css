@@ -403,3 +403,12 @@
   .cinema-scene img,.hero-atmosphere{animation:none!important;transition:none!important}
   .home-project-card,.home-stack-card,.home-writeup-side a{transition:none!important}
 }
+
+
+/* Project metadata restored from data/projects.json. */
+.home-project-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-project-status{display:inline-flex;align-items:center;flex:0 0 auto;padding:4px 7px;border:1px solid var(--home-line);border-radius:999px;color:var(--home-muted);font:8px var(--mono);letter-spacing:.1em;line-height:1;text-transform:uppercase}
+.home-project-status.is-public{border-color:rgba(84,228,230,.24);color:#83e9e9}
+.home-project-status.is-private{border-color:rgba(196,174,137,.27);color:#d5c1a0}
+.home-project-status.is-demo{border-color:rgba(133,167,228,.25);color:#9cb9ec}
+.home-project-meta .home-project-type{min-width:0}
