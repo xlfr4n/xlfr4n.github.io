@@ -148,6 +148,7 @@ export class ChallengeState extends DurableObject {
         return jsonResponse({ ok: false, message: "Solicitud de registro no válida." }, 400);
       }
       try {
+        this.ctx.storage.sql.exec("DELETE FROM registration_challenges WHERE expires_at <= ?", now);
         this.ctx.storage.sql.exec(
           "INSERT INTO registration_challenges (challenge_id, alias, challenge, expires_at) VALUES (?, ?, ?, ?)",
           payload.challengeId, payload.alias, payload.challenge, now + CHALLENGE_TTL_SECONDS
