@@ -16,6 +16,8 @@ const workerSource = readFileSync(join(workerRoot, "src/index.js"), "utf8");
 const stateSource = readFileSync(join(workerRoot, "src/challenge-state.js"), "utf8");
 const config = readFileSync(join(workerRoot, "wrangler.jsonc"), "utf8");
 const ignore = readFileSync(join(workerRoot, ".gitignore"), "utf8");
+const challengePage = readFileSync(join(root, "reto/index.html"), "utf8");
+const challengePlan = readFileSync(join(root, "docs/CRYPTO-CHALLENGE.md"), "utf8");
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "xlfr4n-challenge-"));
 try {
@@ -64,6 +66,11 @@ try {
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
   assert.ok(config.includes('"storage": "sqlite"'));
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
+  assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
+  assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));
+  assert.ok(challengePlan.includes("La validación de respuestas se realiza en servidor"));
+  assert.ok(challengePage.includes("EN PREPARACIÓN") && !/<form\\b/i.test(challengePage));
+  assert.ok(!challengePage.includes("CHALLENGE_SIGNING_KEY"));
   console.log("Challenge worker security smoke: PASS");
   console.log("Signed high-entropy cards, tamper rejection and pseudonymous IP keys verified.");
 } finally {
