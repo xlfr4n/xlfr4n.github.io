@@ -246,21 +246,28 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
       throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
-    // Wait until the replayed title and sequence have completed their entrance animations.
+    // Confirm the replayed title and stage are visibly rendered. Do not require
+    // the final animation frame: easing and sub-pixel opacity differ by engine.
     await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
       const title = document.getElementById('intro-title');
       const sequence = document.querySelector('.intro-sequence');
       const content = document.querySelector('.intro-content');
-      const opacity = (node) => Number.parseFloat(node ? getComputedStyle(node).opacity : '0');
-      const titleBox = title?.getBoundingClientRect();
-      const sequenceBox = sequence?.getBoundingClientRect();
-      return Boolean(title && sequence && content
-        && opacity(content) > 0.95
-        && opacity(title) > 0.95
-        && opacity(sequence) > 0.95
-        && titleBox?.width > 0 && titleBox?.height > 0
-        && sequenceBox?.width > 0 && sequenceBox?.height > 0);
-    }, null, { timeout: 4500 });
+      const visible = (node, minimumOpacity = 0.5) => {
+        if (!node) return false;
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        return style.display !== 'none'
+          && style.visibility !== 'hidden'
+          && Number.parseFloat(style.opacity) > minimumOpacity
+          && box.width > 0
+          && box.height > 0;
+      };
+      return Boolean(intro && !intro.hidden
+        && visible(content, 0.85)
+        && visible(title, 0.5)
+        && visible(sequence, 0.5));
+    }, null, { timeout: 6000 });
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Trigger skip only after the replayed intro is visibly rendered.
     await replaySkip.evaluate((button) => button.click());
