@@ -25,7 +25,7 @@ assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
-assert.ok(!/class="lvl">\\s*24\\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
+assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
 
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
