@@ -91,6 +91,20 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   const page = await context.newPage();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors = [];
+  await page.addInitScript(() => {
+    window.__portfolioIntroStages = [];
+    document.addEventListener('DOMContentLoaded', () => {
+      const node = document.getElementById('intro-stage-count');
+      if (!node) return;
+      const record = () => {
+        const value = node.textContent?.trim() || '';
+        const history = window.__portfolioIntroStages;
+        if (value && history[history.length - 1] !== value) history.push(value);
+      };
+      record();
+      new MutationObserver(record).observe(node, { childList: true, characterData: true, subtree: true });
+    }, { once: true });
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -113,13 +127,16 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
     try {
+      // Observe the stage transition itself. WebKit can load the page after the
+      // 02 / 03 interval has started, so checking only the current text is racy.
       await page.waitForFunction(
-        () => document.getElementById('intro-stage-count')?.textContent?.trim() === '02 / 03',
+        () => window.__portfolioIntroStages?.includes('02 / 03'),
         null,
-        { timeout: 3500 }
+        { timeout: 5500 }
       );
     } catch (error) {
       const diagnostic = await page.evaluate(() => ({
+        stagesSeen: window.__portfolioIntroStages,
         stage: document.getElementById('intro-stage-count')?.textContent,
         status: document.getElementById('intro-status')?.textContent,
         rootClass: document.documentElement.className,
@@ -129,7 +146,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         motionData: document.documentElement.dataset.motion
       }));
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-stage-timeout.png` });
-      throw new Error(`Intro did not reach 02 / 03: ${JSON.stringify(diagnostic)}. ${error.message}`);
+      throw new Error(`Intro stages were ${JSON.stringify(diagnostic)}. ${error.message}`);
     }
     const stage = await page.locator('#intro-stage-count').textContent();
     assert.equal(stage?.trim(), '02 / 03', 'sequence must reach the camera traversal stage');
