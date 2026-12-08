@@ -101,10 +101,14 @@ assert.ok(terminalJs.includes("loadJson('../data/projects.json')") &&
   terminalJs.includes("loadJson('../data/evidence.json')") &&
   terminalJs.includes("loadJson('../data/timeline.json')"),
   'terminal must consume the shared project, evidence and timeline data');
-assert.ok(terminalJs.includes("bildu8:['") &&
+assert.ok(terminalJs.includes("const commands={") &&
+  terminalJs.includes("bildu8:['") &&
   terminalJs.includes("writeups:['") &&
-  terminal.includes('no se ejecutan comandos del sistema'),
-  'terminal must retain safe demonstration commands and the Bildu8 easter egg');
+  terminal.includes('id="cmd"') &&
+  terminal.includes('id="termform"') &&
+  !/\\beval\\s*\\(/.test(terminalJs) &&
+  !/new Function\\s*\\(/.test(terminalJs),
+  'terminal must expose fixed in-page commands without arbitrary code execution');
 
 assert.ok(statusPage.includes('../proyectos/') && statusPage.includes('noindex'),
   'legacy project route must redirect to /proyectos/');
