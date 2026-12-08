@@ -64,7 +64,7 @@
     if (reducedMotion) {
       announceStage('Entrada simplificada', '01 / 01');
       timers.push(window.setTimeout(() => {
-        if (token === runToken) finishIntro(false);
+        if (token === runToken) finishIntro(true);
       }, 1250));
       return;
     }
@@ -77,12 +77,12 @@
       if (token === runToken) announceStage('Llegando al portfolio', '03 / 03');
     }, 3550));
     timers.push(window.setTimeout(() => {
-      if (token === runToken) finishIntro(false);
+      if (token === runToken) finishIntro(true);
     }, 5450));
 
     // A final safety release is independent of the animation sequence.
     timers.push(window.setTimeout(() => {
-      if (token === runToken && root.classList.contains('cinema-running')) finishIntro(false);
+      if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
     }, 8200));
   };
 
