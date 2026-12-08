@@ -4,6 +4,7 @@ import { verifyCardCode } from "./security.js";
 const MAX_ATTEMPTS = 10;
 const WINDOW_SECONDS = 15 * 60;
 const RATE_ROW_RETENTION_SECONDS = 24 * 60 * 60;
+const CHALLENGE_TTL_SECONDS = 10 * 60;
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -17,28 +18,93 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
   });
 }
 
+function validRateKey(value) {
+  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+}
+
 export class ChallengeState extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.nextRateCleanup = 0;
+    const sql = ctx.storage.sql;
 
-    ctx.storage.sql.exec(
+    sql.exec(
       "CREATE TABLE IF NOT EXISTS ip_limits (" +
-      "client_key TEXT PRIMARY KEY, " +
-      "window_started INTEGER NOT NULL, " +
-      "attempts INTEGER NOT NULL)"
+      "client_key TEXT PRIMARY KEY, window_started INTEGER NOT NULL, attempts INTEGER NOT NULL)"
     );
-
-    ctx.storage.sql.exec(
+    sql.exec(
       "CREATE TABLE IF NOT EXISTS used_codes (" +
-      "code_id TEXT PRIMARY KEY, " +
-      "consumed_at INTEGER NOT NULL)"
+      "code_id TEXT PRIMARY KEY, consumed_at INTEGER NOT NULL)"
+    );
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS registration_challenges (" +
+      "challenge_id TEXT PRIMARY KEY, alias TEXT NOT NULL, challenge TEXT NOT NULL, expires_at INTEGER NOT NULL)"
+    );
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS participants (" +
+      "alias TEXT PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE, public_key TEXT NOT NULL, " +
+      "token_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('in_progress','completed')), " +
+      "created_at INTEGER NOT NULL, completed_at INTEGER)"
     );
   }
 
+  rateLimit(rateKey, now) {
+    const sql = this.ctx.storage.sql;
+    if (now >= this.nextRateCleanup) {
+      sql.exec(
+        "DELETE FROM ip_limits WHERE window_started < ?",
+        now - RATE_ROW_RETENTION_SECONDS
+      );
+      this.nextRateCleanup = now + 60 * 60;
+    }
+
+    const current = sql.exec(
+      "SELECT window_started, attempts FROM ip_limits WHERE client_key = ?",
+      rateKey
+    ).toArray()[0];
+
+    if (!current || now - current.window_started >= WINDOW_SECONDS) {
+      sql.exec(
+        "INSERT INTO ip_limits (client_key, window_started, attempts) VALUES (?, ?, 1) " +
+        "ON CONFLICT(client_key) DO UPDATE SET window_started=excluded.window_started, attempts=1",
+        rateKey, now
+      );
+      return { allowed: true, retryAfter: 0 };
+    }
+
+    if (current.attempts >= MAX_ATTEMPTS) {
+      return {
+        allowed: false,
+        retryAfter: Math.max(1, WINDOW_SECONDS - (now - current.window_started))
+      };
+    }
+
+    sql.exec("UPDATE ip_limits SET attempts=attempts+1 WHERE client_key=?", rateKey);
+    return { allowed: true, retryAfter: 0 };
+  }
+
   async fetch(request) {
+    const url = new URL(request.url);
+    const now = Math.floor(Date.now() / 1000);
+
+    if (url.pathname === "/stats" && request.method === "GET") {
+      try {
+        const rows = this.ctx.storage.sql.exec(
+          "SELECT status, COUNT(*) AS total FROM participants GROUP BY status"
+        ).toArray();
+        const counts = { inProgress: 0, completed: 0 };
+        for (const row of rows) {
+          if (row.status === "in_progress") counts.inProgress = Number(row.total);
+          if (row.status === "completed") counts.completed = Number(row.total);
+        }
+        return jsonResponse(counts);
+      } catch {
+        return jsonResponse({ ok: false, message: "Estadísticas no disponibles." }, 503);
+      }
+    }
+
     if (request.method !== "POST") {
-      return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { Allow: "POST" });
+      return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { Allow: "POST, GET" });
     }
 
     let payload;
@@ -48,66 +114,154 @@ export class ChallengeState extends DurableObject {
       return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400);
     }
 
+    if (!payload || typeof payload !== "object") {
+      return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400);
+    }
+
+    if (url.pathname.startsWith("/registration/")) {
+      if (!validRateKey(payload.rateKey)) {
+        return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400);
+      }
+      let decision;
+      try {
+        decision = this.ctx.storage.transactionSync(() => this.rateLimit(payload.rateKey, now));
+      } catch {
+        return jsonResponse({ ok: false, message: "Registro no disponible." }, 503);
+      }
+      if (!decision.allowed) {
+        return jsonResponse(
+          { ok: false, message: "Demasiados intentos. Prueba más tarde." },
+          429,
+          { "Retry-After": String(decision.retryAfter) }
+        );
+      }
+    }
+
+    if (url.pathname === "/registration/challenge") {
+      if (
+        typeof payload.challengeId !== "string" ||
+        !/^[a-f0-9-]{36}$/i.test(payload.challengeId) ||
+        typeof payload.alias !== "string" ||
+        typeof payload.challenge !== "string" ||
+        payload.challenge.length < 32 || payload.challenge.length > 512
+      ) {
+        return jsonResponse({ ok: false, message: "Solicitud de registro no válida." }, 400);
+      }
+      try {
+        this.ctx.storage.sql.exec(
+          "INSERT INTO registration_challenges (challenge_id, alias, challenge, expires_at) VALUES (?, ?, ?, ?)",
+          payload.challengeId, payload.alias, payload.challenge, now + CHALLENGE_TTL_SECONDS
+        );
+        return jsonResponse({ ok: true, expiresIn: CHALLENGE_TTL_SECONDS }, 201);
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo crear el desafío." }, 503);
+      }
+    }
+
+    if (url.pathname === "/registration/inspect") {
+      if (typeof payload.challengeId !== "string" || typeof payload.alias !== "string") {
+        return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400);
+      }
+      const row = this.ctx.storage.sql.exec(
+        "SELECT challenge, expires_at FROM registration_challenges WHERE challenge_id=? AND alias=?",
+        payload.challengeId, payload.alias
+      ).toArray()[0];
+      if (!row || row.expires_at <= now) {
+        return jsonResponse({ ok: false, message: "Desafío caducado o no válido." }, 404);
+      }
+      return jsonResponse({ ok: true, challenge: row.challenge });
+    }
+
+    if (url.pathname === "/registration/complete") {
+      const { challengeId, alias, fingerprint, publicKeyArmored, tokenHash } = payload;
+      if (
+        typeof challengeId !== "string" || typeof alias !== "string" ||
+        typeof fingerprint !== "string" || !/^[A-F0-9]{40,64}$/.test(fingerprint) ||
+        typeof publicKeyArmored !== "string" || publicKeyArmored.length > 16384 ||
+        typeof tokenHash !== "string" || !/^[a-f0-9]{64}$/.test(tokenHash)
+      ) {
+        return jsonResponse({ ok: false, message: "Datos de registro no válidos." }, 400);
+      }
+
+      let result;
+      try {
+        result = this.ctx.storage.transactionSync(() => {
+          const sql = this.ctx.storage.sql;
+          const challenge = sql.exec(
+            "SELECT alias, expires_at FROM registration_challenges WHERE challenge_id=?",
+            challengeId
+          ).toArray()[0];
+
+          if (!challenge || challenge.alias !== alias || challenge.expires_at <= now) {
+            return "expired";
+          }
+
+          const aliasMatch = sql.exec(
+            "SELECT alias, fingerprint, status FROM participants WHERE alias=?",
+            alias
+          ).toArray()[0];
+          const fingerprintMatch = sql.exec(
+            "SELECT alias, fingerprint, status FROM participants WHERE fingerprint=?",
+            fingerprint
+          ).toArray()[0];
+
+          if ((aliasMatch && aliasMatch.fingerprint !== fingerprint) ||
+              (fingerprintMatch && fingerprintMatch.alias !== alias)) {
+            return "conflict";
+          }
+
+          if (aliasMatch) {
+            sql.exec(
+              "UPDATE participants SET public_key=?, token_hash=? WHERE alias=?",
+              publicKeyArmored, tokenHash, alias
+            );
+          } else {
+            sql.exec(
+              "INSERT INTO participants (alias,fingerprint,public_key,token_hash,status,created_at,completed_at) " +
+              "VALUES (?,?,?,?, 'in_progress', ?, NULL)",
+              alias, fingerprint, publicKeyArmored, tokenHash, now
+            );
+          }
+
+          sql.exec("DELETE FROM registration_challenges WHERE challenge_id=?", challengeId);
+          return "ok";
+        });
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo completar el registro." }, 503);
+      }
+
+      if (result === "expired") {
+        return jsonResponse({ ok: false, message: "Desafío caducado. Solicita uno nuevo." }, 410);
+      }
+      if (result === "conflict") {
+        return jsonResponse({ ok: false, message: "El alias o la clave ya están registrados." }, 409);
+      }
+      return jsonResponse({ ok: true, message: "Registro verificado.", status: "in_progress" }, 201);
+    }
+
+    if (url.pathname !== "/verify") {
+      return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404);
+    }
+
     if (
-      !payload ||
       typeof payload.code !== "string" ||
       typeof payload.rateKey !== "string" ||
-      !/^[a-f0-9]{64}$/.test(payload.rateKey)
+      !validRateKey(payload.rateKey)
     ) {
       return jsonResponse({ ok: false, message: "Solicitud no válida." }, 400);
     }
 
-    const now = Math.floor(Date.now() / 1000);
+    if (this.env.REQUIRE_REGISTERED_PARTICIPANT === "true" &&
+        (typeof payload.tokenHash !== "string" || !/^[a-f0-9]{64}$/.test(payload.tokenHash))) {
+      return jsonResponse({ ok: false, message: "Registro de participante requerido." }, 401);
+    }
+
     let rateDecision;
-
     try {
-      rateDecision = this.ctx.storage.transactionSync(() => {
-        const sql = this.ctx.storage.sql;
-
-        if (now >= this.nextRateCleanup) {
-          sql.exec(
-            "DELETE FROM ip_limits WHERE window_started < ?",
-            now - RATE_ROW_RETENTION_SECONDS
-          );
-          this.nextRateCleanup = now + 60 * 60;
-        }
-
-        const rows = sql.exec(
-          "SELECT window_started, attempts FROM ip_limits WHERE client_key = ?",
-          payload.rateKey
-        ).toArray();
-        const current = rows[0];
-
-        if (!current || now - current.window_started >= WINDOW_SECONDS) {
-          sql.exec(
-            "INSERT INTO ip_limits (client_key, window_started, attempts) " +
-            "VALUES (?, ?, 1) " +
-            "ON CONFLICT(client_key) DO UPDATE SET " +
-            "window_started = excluded.window_started, attempts = 1",
-            payload.rateKey,
-            now
-          );
-          return { allowed: true, retryAfter: 0 };
-        }
-
-        if (current.attempts >= MAX_ATTEMPTS) {
-          return {
-            allowed: false,
-            retryAfter: Math.max(1, WINDOW_SECONDS - (now - current.window_started))
-          };
-        }
-
-        sql.exec(
-          "UPDATE ip_limits SET attempts = attempts + 1 WHERE client_key = ?",
-          payload.rateKey
-        );
-
-        return { allowed: true, retryAfter: 0 };
-      });
+      rateDecision = this.ctx.storage.transactionSync(() => this.rateLimit(payload.rateKey, now));
     } catch {
       return jsonResponse({ ok: false, message: "La validación no está disponible." }, 503);
     }
-
     if (!rateDecision.allowed) {
       return jsonResponse(
         { ok: false, message: "Demasiados intentos. Prueba más tarde." },
@@ -121,28 +275,36 @@ export class ChallengeState extends DurableObject {
     }
 
     const codeId = await verifyCardCode(payload.code, this.env.CHALLENGE_SIGNING_KEY);
-
-    // Invalid and previously consumed codes deliberately share the same response.
-    if (!codeId) {
-      return jsonResponse({ ok: false, message: "Código no válido o ya utilizado." });
-    }
+    if (!codeId) return jsonResponse({ ok: false, message: "Código no válido o ya utilizado." });
 
     let consumed;
     try {
       consumed = this.ctx.storage.transactionSync(() => {
         const sql = this.ctx.storage.sql;
+        let participant = null;
+        if (payload.tokenHash) {
+          participant = sql.exec(
+            "SELECT alias, status FROM participants WHERE token_hash=?",
+            payload.tokenHash
+          ).toArray()[0];
+          if (!participant || participant.status !== "in_progress") return false;
+        } else if (this.env.REQUIRE_REGISTERED_PARTICIPANT === "true") {
+          return false;
+        }
+
         const existing = sql.exec(
-          "SELECT code_id FROM used_codes WHERE code_id = ? LIMIT 1",
+          "SELECT code_id FROM used_codes WHERE code_id=? LIMIT 1",
           codeId
         ).toArray()[0];
-
         if (existing) return false;
 
-        sql.exec(
-          "INSERT INTO used_codes (code_id, consumed_at) VALUES (?, ?)",
-          codeId,
-          now
-        );
+        sql.exec("INSERT INTO used_codes (code_id,consumed_at) VALUES (?,?)", codeId, now);
+        if (participant) {
+          sql.exec(
+            "UPDATE participants SET status='completed', completed_at=? WHERE token_hash=?",
+            now, payload.tokenHash
+          );
+        }
         return true;
       });
     } catch {
@@ -152,7 +314,6 @@ export class ChallengeState extends DurableObject {
     if (!consumed) {
       return jsonResponse({ ok: false, message: "Código no válido o ya utilizado." });
     }
-
     return jsonResponse({ ok: true, message: "Prueba validada." });
   }
 }
