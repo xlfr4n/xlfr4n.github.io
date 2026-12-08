@@ -119,6 +119,21 @@ try {
   assert.equal(closedChallenge.status, 503, "the server-side activation switch must reject all canje while closed");
   assert.equal(forwardedPayload, null, "a closed challenge must not reach the Durable Object");
 
+  const closedRegistration = await handleRequest(new Request("https://worker.test/api/register/challenge", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ alias: "TEST-ALIAS" })
+  }), workerEnv);
+  assert.equal(closedRegistration.status, 503, "registration must remain closed by default");
+
+  const missingParticipant = await handleRequest(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  }), { ...workerEnv, REQUIRE_REGISTERED_PARTICIPANT: "true" });
+  assert.equal(missingParticipant.status, 401, "production redemption must require a registered participant token");
+  assert.equal(forwardedPayload, null, "missing participant tokens must not reach the Durable Object");
+
   const wrongContentType = await handleRequest(new Request("https://worker.test/api/verify", {
     method: "POST",
     headers: { Origin: allowedOrigin, "Content-Type": "text/plain" },
