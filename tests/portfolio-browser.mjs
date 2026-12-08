@@ -33,11 +33,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   try {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    await wait(250);
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
+    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-running')), true, 'intro must start automatically');
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
-
-    await wait(550);
-    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
 
     await wait(1850);
     const stage = await page.locator('#intro-stage-count').textContent();
