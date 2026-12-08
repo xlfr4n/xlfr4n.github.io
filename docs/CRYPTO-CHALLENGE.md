@@ -63,3 +63,8 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Activación del canje: pendiente; no activar hasta elegir la prueba humana, publicar reglas y generar tarjetas definitivas.
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.
+
+
+## Registro privado y contadores
+
+La fase de registro PGP y estadísticas agregadas se implementa en desarrollo y todavía no está desplegada. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro y el canje siguen cerrados por defecto; no generar tarjetas definitivas ni activar las compuertas.
