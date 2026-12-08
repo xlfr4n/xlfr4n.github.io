@@ -2,10 +2,6 @@
   'use strict';
 
   const root = document.documentElement;
-  // The fail-open watchdog belongs only to first-visit boot. Once this
-  // controller is loaded, it owns all intro transitions and must prevent the
-  // original 9s fallback from interrupting later manual replays.
-  root.classList.remove('cinema-booting');
   const intro = document.querySelector('#cinematic-intro');
   const shell = document.querySelector('#site-shell');
   const main = document.querySelector('#contenido');
@@ -145,9 +141,9 @@
     });
   });
 
-  // The fail-open watchdog belongs to first paint only. Once the intro and
-  // replay controls are bound, it must never be able to hide a later replay.
-  root.classList.remove('cinema-booting');
+  // The controller now owns the initial sequence and every later replay.
+  // Dispatching this event cancels the first-visit fail-open watchdog.
+  document.dispatchEvent(new Event('cinema:controller-ready'));
 
   // Lightweight animated atmosphere: no external libraries, tracking or network calls.
   const canvas = document.querySelector('#hero-atmosphere');

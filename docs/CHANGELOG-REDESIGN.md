@@ -129,3 +129,12 @@ El endpoint de validación del reto no forma parte de este cambio. GitHub Pages 
 - El validador comprobó 13 páginas HTML y 190 rutas locales.
 - Se guardaron capturas de escritorio, móvil, secuencia, replay y movimiento reducido en el artefacto `portfolio-responsive-previews` del run #66.
 - Esta automatización no sustituye Safari en un iPhone físico. La aceptación visual del propietario y la integración en `main` permanecen pendientes.
+
+
+## 08-12-2026 — Entrega explícita del watchdog de primera carga
+
+- El fail-open de 9 segundos pasa a ser cancelable.
+- El controlador emite `cinema:controller-ready` después de registrar skip, teclado y replay.
+- El script de arranque escucha esa señal, cancela el timeout y retira `cinema-booting`.
+- Si el controlador no inicializa, el fail-open continúa disponible; las repeticiones posteriores ya no quedan expuestas al timeout inicial.
+- Las pruebas estáticas verifican la existencia y el orden del hand-off; el recorrido de navegador comprueba replay a través del umbral original.

@@ -11,8 +11,14 @@ const browserTest = read('tests/portfolio-browser.mjs');
 const shared = read('assets/xlfr4n.js');
 
 assert.ok(boot.includes("root.classList.add('cinema-pending', 'cinema-booting')"), 'boot must mark the first-visit fallback window');
+assert.ok(boot.includes("const watchdogTimer = window.setTimeout"), 'boot must create a cancellable first-visit fallback timer');
 assert.ok(boot.includes("if (root.classList.contains('cinema-booting'))"), 'fallback must run only while the controller is booting');
-assert.ok(controller.includes("root.classList.remove('cinema-booting')"), 'controller must retire the one-shot boot watchdog before any replay is possible');
+assert.ok(boot.includes("document.addEventListener('cinema:controller-ready'"), 'boot must wait for the controller hand-off event');
+assert.ok(boot.includes('window.clearTimeout(watchdogTimer)'), 'boot must cancel the first-visit watchdog after controller hand-off');
+assert.ok(controller.includes("document.dispatchEvent(new Event('cinema:controller-ready'))"), 'controller must announce readiness after registering replay controls');
+const replayBindingIndex = controller.indexOf("document.querySelectorAll('[data-replay-intro]')");
+const handoffIndex = controller.indexOf("document.dispatchEvent(new Event('cinema:controller-ready'))");
+assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdog hand-off must happen after replay controls are bound');
 
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');

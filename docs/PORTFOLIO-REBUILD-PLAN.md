@@ -149,43 +149,22 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 
 ## Estado de las fases — 8 de diciembre de 2026
 
-- **Fase 0 — Auditoría y protección:** completada. Se conserva la portada anterior en `docs/archive/`; el trabajo sigue aislado en `redesign/cinematic-portfolio`.
-- **Fase 1 — Dirección visual:** el atrio arquitectónico, los pórticos, las galerías, la iluminación y el núcleo secundario ya están implementados. Las capturas WebKit/Chromium se han generado y revisado; falta la aceptación visual del propietario en Safari/iPhone.
-- **Fase 2 — Entrada y portada:** completada a nivel de prototipo y QA automatizado. La entrada de tres etapas, los controles de salto/repetición y la protección del watchdog han pasado en WebKit y Chromium. El run #66 comprobó que una repetición iniciada antes del segundo 9 permanece activa después del segundo 9,5.
-- **Fase 3 — Integración de contenido:** recuperados los cinco proyectos, sus estados público/privado/demo, enlaces, descripciones, filtros y áreas de investigación. Sigue pendiente consolidar `data/projects.json` como fuente única de las tarjetas de portada y terminar la revisión manual de interacciones en iPhone.
-- **Fase 4 — QA y publicación:** pruebas estáticas, recorrido de navegador y comprobación de archivos/enlaces completadas en el run #66. La validación en Safari/iPhone real y la aprobación visual siguen pendientes. No se integra ni publica hasta entonces.
+- **Fase 0 — Auditoría y protección:** completada. La portada anterior se conserva en `docs/archive/`; el trabajo permanece aislado en `redesign/cinematic-portfolio`, sin cambios en `main`.
+- **Fase 1 — Dirección visual:** prototipo de atrio arquitectónico implementado en SVG local. Pórticos, columnas, galerías, haces cenitales y suelo en perspectiva son la estructura principal; el núcleo cian queda reducido y la malla Canvas se atenúa en móvil. Las capturas WebKit/Chromium muestran una composición coherente; la aceptación visual manual sigue pendiente.
+- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. El run #66 validó WebKit/Chromium, incluida una repetición con clic real que permanece activa al cruzar el antiguo límite de 9,5 segundos.
+- **Fase 3 — Conservación del contenido:** las cinco tarjetas se verifican contra `data/projects.json` (identidad, categoría, estado, etiqueta y enlace); se conservan perfil, evidencias, HTB/HackerOne/Bugcrowd, publicaciones, terminal, filtros, búsqueda y navegación histórica.
+- **Fase 4 — QA y publicación:** el run #66 pasó regresión estática, Playwright WebKit/Chromium y validador de enlaces (13 páginas, 190 rutas). La revisión manual en Safari/iPhone real y la aprobación visual del propietario siguen siendo condiciones previas a integrar en `main`.
 
-La prueba automatizada en Playwright usa WebKit y Chromium; no sustituye la comprobación manual final en Safari/iOS.
+### Protección de la entrada
 
-## Ajuste de encuadre y compatibilidad — 8 de diciembre de 2026
+- El watchdog fail-open de 9 segundos solo protege la primera carga si el controlador diferido no llega a inicializarse.
+- `cinema-boot.js` conserva el temporizador y espera al evento `cinema:controller-ready`.
+- `cinema.js` emite ese evento después de registrar skip, teclado y replay; entonces el script de arranque cancela explícitamente el temporizador.
+- Si el controlador falla antes de registrar los controles, el fail-open permanece disponible. Después de la señal, ninguna repetición manual puede ser interrumpida por el temporizador inicial.
+- La suite automatizada cruza el límite temporal con el replay activo y comprueba la cobertura del overlay, el bloqueo del shell y la restauración de interacción.
 
-- Se reduce la órbita CSS duplicada para no competir con los pórticos y galerías del SVG.
-- En móvil, el fondo se desplaza hacia la estructura arquitectónica y deja el núcleo parcialmente fuera del centro de lectura.
-- Se recupera el alias de navegación `#proyectos`.
-- Se normaliza el antiguo filtro `software` a la categoría actual `engineering` únicamente en la portada.
+### Evidencia
 
-
-### Iteración visual — equilibrio de la escena (08-12-2026)
-
-- Se reduce el halo ambiental y la escala del núcleo a un 64%, conservando su centro en el atrio.
-- Se baja la densidad de la malla Canvas a 42% en escritorio y 14% en móvil para proteger legibilidad.
-- Se estrecha el anillo decorativo del intro y se unifican los encuadres móviles en 43%, alejando la red del texto.
-- La cámara del intro termina en 5,45 s para coincidir con la transición al hero y evitar un corte de movimiento.
-- Se refuerzan los pórticos estructurales para que la arquitectura domine antes que el núcleo.
-- Pendiente: revisar las nuevas capturas WebKit/Chromium y aprobar el encuadre en Safari iPhone real.
-
-
-## Protección del replay — 8 de diciembre de 2026
-
-- Se identificó que el temporizador fail-open de la primera carga podía retirar las clases de la entrada durante una repetición manual posterior.
-- El controlador retira la marca `cinema-booting` al asumir el control de la secuencia; el watchdog de `cinema-boot.js` sólo actúa si esa marca sigue presente.
-- El smoke automatizado se reorganiza para iniciar un replay antes del segundo 9 y cruzar el segundo 9,5 con el overlay activo, antes de continuar con pruebas de menú, tema, filtros y búsqueda.
-- La revisión de Safari nativo/iPhone y la aprobación visual del propietario siguen siendo condiciones previas a integrar en `main`.
-
-
-## Cierre de validación técnica — run #66
-
-- La causa del replay interrumpido estaba en el watchdog fail-open de primera carga, que seguía activo después de que el controlador asumiera la secuencia.
-- `cinema-boot.js` marca la ventana inicial como `cinema-booting`; `cinema.js` retira el marcador cuando toma el control. El watchdog solo puede actuar si la marca sigue presente.
-- El test responsive inicia una repetición antes de 9 segundos y confirma que sigue a pantalla completa después de 9,5 segundos; WebKit y Chromium superan esa prueba.
-- Las capturas del run #66 corresponden al commit `efa7a00`; se guardan en el artefacto de Actions y en el paquete local de previsualización.
+- **GitHub Actions run #66:** [pruebas completas y capturas](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/47979327314).
+- El artefacto `portfolio-responsive-previews` contiene capturas WebKit/Chromium de escritorio y móvil, secuencia, replay y movimiento reducido.
+- WebKit automatizado no equivale a Safari nativo/iOS; esa comprobación queda pendiente.

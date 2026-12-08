@@ -15,13 +15,17 @@
   root.dataset.motion = reducedMotion ? 'reduced' : 'full';
   root.classList.add('cinema-pending', 'cinema-booting');
 
-  // Fail open only while the first-visit controller is still booting. The marker
-  // is removed once the controller owns the sequence, so this timer can never
-  // interrupt a later replay.
-  window.setTimeout(() => {
+  // Fail open if the deferred controller never claims the first visit.
+  // Once it has bound the intro and replay controls, cancel this one-shot timer.
+  const watchdogTimer = window.setTimeout(() => {
     if (root.classList.contains('cinema-booting')) {
       root.classList.remove('cinema-booting', 'cinema-pending', 'cinema-running');
       root.classList.add('cinema-entered');
     }
   }, 9000);
+
+  document.addEventListener('cinema:controller-ready', () => {
+    window.clearTimeout(watchdogTimer);
+    root.classList.remove('cinema-booting');
+  }, { once: true });
 })();
