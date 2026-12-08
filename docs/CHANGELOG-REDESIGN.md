@@ -86,11 +86,15 @@ No se han añadido cifras HTB, certificaciones, hallazgos, recompensas, CVE ni e
 El endpoint de validación del reto no forma parte de este cambio. GitHub Pages es estático y no puede custodiar una respuesta secreta. Se añadirá una función de servidor cuando estén definidas las reglas y el mecanismo de prueba humana.
 
 
-## 08-12-2026 — Segunda pasada de portada e intro
+## 08-12-2026 — Reconstrucción cinematográfica en rama de revisión
 
-- Se adelanta la activación de la entrada a un script local síncrono en el `head`, evitando que la portada aparezca antes del overlay.
-- La capa de entrada se mantiene hasta que se preparan la imagen, las fuentes, los scripts y la carga del documento; el porcentaje refleja hitos completados.
-- La secuencia incluye transición cruzada hacia la misma escena de la portada, opción para saltar y cierre automático de seguridad.
-- Se añade gestión de foco, bloqueo de navegación de fondo y compatibilidad con `prefers-reduced-motion`.
-- Se reorganiza la portada para escritorio y móvil; se conservan búsqueda, filtros, navegación, tema, terminal y enlaces de proyectos.
-- Los estilos específicos de inicio se separan en `assets/css/home-cinema.css`; la hoja compartida sigue atendiendo las páginas internas.
+- Se documentan el inventario, las reglas de conservación y las fases en `docs/PORTFOLIO-REBUILD-PLAN.md`; la dirección artística queda en `docs/ART-DIRECTION.md`.
+- Se redibuja `assets/scene/hero-atrium.svg` como atrio arquitectónico con núcleo esférico, conexiones, anillos y suelo en perspectiva.
+- La entrada vuelve a reproducirse en cada visita nueva a la portada; también se puede repetir desde el pie de página.
+- La secuencia tiene tres momentos temporizados (despertar, recorrido y llegada); se elimina el porcentaje de carga que no representaba una medición real.
+- Se añade una atmósfera de partículas y conexiones en Canvas, sin bibliotecas ni peticiones externas.
+- `prefers-reduced-motion` mantiene una apertura estática legible en vez de eliminar la entrada.
+- Se recuperan los filtros por tecnología, el acceso a Writeups, el bloque de herramientas documentadas y la acción de copiar el correo.
+- Se recuperan accesos al perfil público y al registro de evidencias sin publicar rangos ni logros no verificados.
+- La rama se valida con las pruebas de sitio, portada y MICRODOOM, además de 13 páginas y 192 rutas locales.
+- La validación no despliega: el cambio permanece en `redesign/cinematic-portfolio`, dentro del PR de borrador #1. La comprobación visual en Safari móvil y escritorio sigue pendiente.
