@@ -42,7 +42,7 @@ assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
 assert.ok(home.includes('href="./assets/css/portfolio.css"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the shared stylesheet and existing site script');
 
-for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
+for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.home-project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
   assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
 }
 for (const token of ['showModal', 'IntersectionObserver', 'writeup-search', 'command-results', 'project-grid']) {
