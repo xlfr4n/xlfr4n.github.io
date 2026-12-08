@@ -1,6 +1,6 @@
 # Registro PGP privado y estadísticas anónimas
 
-**Estado de esta fase:** implementación en rama de desarrollo; todavía no desplegada. Tanto el registro como el canje permanecen cerrados en la configuración de producción.
+**Estado de esta fase:** implementación preparada para integrar en `main`; todavía no desplegada en producción. Tanto el registro como el canje permanecen cerrados en la configuración de producción.
 
 ## Decisiones de producto
 
@@ -27,7 +27,7 @@ La misma persona puede repetir el desafío con el mismo alias y la misma clave p
 
 ## Estados y estadísticas
 
-La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida solo puede marcar a un participante como `completed` cuando la solicitud incluye su credencial de participante válida. La operación de canje y el cambio de estado se realizan en una transacción SQLite.
+La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida, presentada junto con la credencial del participante, solo registra `card_validated_at` y consume la tarjeta en una transacción SQLite; **no marca al participante como completado**. El estado `completed` queda reservado para cuando se reciba y verifique la entrega final PGP cifrada y firmada. Esa ruta de finalización todavía no está implementada, por lo que el contador `completed` permanecerá a cero en esta fase.
 
 El endpoint público `GET /api/stats` devuelve exclusivamente:
 
