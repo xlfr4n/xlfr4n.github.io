@@ -1,7 +1,7 @@
 # Dirección visual — Portfolio xLFr4n
 
 **Versión:** 1.0  
-**Estado:** dirección aprobada para prototipo en rama paralela  
+**Estado:** dirección de trabajo para prototipo; comprobación visual pendiente  
 **Paleta:** negro azulado, grafito, cian luminoso y blanco frío  
 **Carácter:** cinematográfico, arquitectónico, preciso y sobrio
 
