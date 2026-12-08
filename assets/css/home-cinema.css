@@ -223,7 +223,7 @@
   .cinema-actions .button{min-height:45px;padding:11px 12px}
   .hero-scroll{left:20px;bottom:27px;font-size:7px}
   .cinema-meta{display:none}
-  .intro-orbit{top:43%;right:-16%;width:68vw;opacity:.2}
+  .intro-orbit{top:43%;right:-10%;width:min(52vw,210px);opacity:.16}
   .intro-content{padding-top:22px}
   .intro-title{font-size:clamp(65px,16vw,112px)}
   .intro-subtitle{font-size:16px}
