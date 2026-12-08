@@ -147,9 +147,17 @@ Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá 
 ## Estado de las fases — 8 de diciembre de 2026
 
 - **Fase 0 — Auditoría y protección:** completada. La portada anterior queda conservada en `docs/archive/`; el trabajo se mantiene en `redesign/cinematic-portfolio`, sin cambios en `main`.
-- **Fase 1 — Dirección visual:** dirección de atrio oscuro, luz cian y núcleo central implementada en SVG local. La composición todavía requiere una revisión artística final: la red orbital pesa demasiado frente a la arquitectura.
-- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. La prueba automatizada WebKit/Chromium ha superado entrada, estado final, portada, menú móvil, tema, filtros, búsqueda y replay en el commit `090a6b6`.
-- **Fase 3 — Conservación del contenido:** las cinco tarjetas se cotejan con `data/projects.json`; se han recuperado estados público/privado/demo, descripciones, etiquetas, enfoque de trabajo y estados de Hack The Box, HackerOne y Bugcrowd. Se mantienen los enlaces a evidencia y terminal.
-- **Fase 4 — QA y publicación:** pendiente de repetir el validador de enlaces tras excluir `node_modules`, revisar las nuevas capturas y comprobar Safari en un iPhone real. No se publica ni se fusiona hasta esa revisión.
+- **Fase 1 — Dirección visual:** el SVG usa pórticos, columnas, galerías, haces cenitales y un núcleo secundario. Las capturas del run #50 confirmaron que la órbita CSS superpuesta seguía dominando; este commit la reduce y cambia el encuadre móvil. La nueva captura deberá confirmar la mejora.
+- **Fase 2 — Entrada y portada:** secuencia de tres etapas, salto y repetición implementados. El run #50 superó WebKit/Chromium, portada, menú móvil, tema, filtros, búsqueda, replay y movimiento reducido.
+- **Fase 3 — Conservación del contenido:** las cinco tarjetas se cotejan con `data/projects.json`; se recuperaron estados público/privado/demo, descripciones completas, etiquetas interactivas, perfil de investigación y estados de Hack The Box, HackerOne y Bugcrowd. Se conservan el alias `#proyectos` y la categoría histórica `software`.
+- **Fase 4 — QA y publicación:** el validador de enlaces locales también pasó en el run #50. Queda repetir QA tras el ajuste visual/compatibilidad y comprobar Safari en un iPhone real. No se publica ni se fusiona hasta esa revisión.
 
 La prueba de navegador confirma comportamiento en WebKit y Chromium automatizados; no sustituye la comprobación manual final en Safari/iOS.
+
+
+## Ajuste de encuadre y compatibilidad — 8 de diciembre de 2026
+
+- Se reduce la órbita CSS duplicada para no competir con los pórticos y galerías del SVG.
+- En móvil, el fondo se desplaza hacia la estructura arquitectónica y deja el núcleo parcialmente fuera del centro de lectura.
+- Se recupera el alias de navegación `#proyectos`.
+- Se normaliza el antiguo filtro `software` a la categoría actual `engineering` únicamente en la portada.

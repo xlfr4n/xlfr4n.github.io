@@ -28,6 +28,8 @@ assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-
 assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
 assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by shared filtering');
 assert.ok(home.includes('id="project-search"') && home.includes('id="project-count"') && home.includes('id="empty-projects"'), 'project search, count and empty state must remain');
+assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
+assert.ok(shared.includes("filter === 'software'") && shared.includes("'engineering'"), 'legacy software category hashes must map to engineering');
 assert.ok(home.includes('data-filter="security"') && home.includes('data-filter="systems"') && home.includes('data-filter="engineering"'), 'project category filters must remain');
 assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
 assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');

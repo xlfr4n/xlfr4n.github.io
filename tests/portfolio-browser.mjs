@@ -192,6 +192,9 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
     assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
     await page.locator('[data-filter="all"]').click();
+    await page.locator('[data-filter="engineering"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 2, 'development category should still contain both projects');
+    await page.locator('[data-filter="all"]').click();
     await page.locator('#project-search').fill('MICRODOOM');
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
     await page.locator('#project-search').fill('');

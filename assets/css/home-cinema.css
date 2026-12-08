@@ -456,3 +456,21 @@
 .home-project-content .tag-list button{padding:4px 7px;border:1px solid rgba(130,192,201,.18);border-radius:999px;background:transparent;color:#a9bec5;font:8px var(--mono);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
 .home-project-content .tag-list button:hover,.home-project-content .tag-list button.is-active{border-color:rgba(84,228,230,.58);background:rgba(66,204,211,.1);color:#eaffff}
 .home-project-content .tag-list button:focus-visible{outline:2px solid var(--home-cyan);outline-offset:3px}
+
+
+/* Direction-of-art correction: the architecture leads; the core stays secondary. */
+.cinematic-intro .intro-orbit{
+  width:min(34vw,460px);
+  right:10%;
+  opacity:.46;
+  border-color:rgba(90,229,231,.12);
+  box-shadow:0 0 0 18px rgba(83,228,230,.018),0 0 0 42px rgba(83,228,230,.012),inset 0 0 54px rgba(83,228,230,.035);
+}
+.cinematic-intro .intro-orbit:before{border-color:rgba(93,232,233,.17)}
+.cinematic-intro .intro-orbit:after{border-color:rgba(93,232,233,.10)}
+.cinematic-intro .intro-orbit-line{opacity:.55}
+@media(max-width:760px){
+  .cinematic-intro .intro-orbit{top:43%;right:-6%;width:min(72vw,290px);opacity:.34}
+  .cinematic-intro .cinematic-intro-backdrop img{object-position:52% center}
+  .cinema-hero .cinema-scene img{object-position:52% center;opacity:.76}
+}
