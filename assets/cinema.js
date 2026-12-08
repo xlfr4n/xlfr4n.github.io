@@ -87,7 +87,7 @@
       announceStage('Entrada simplificada', '01 / 01');
       timers.push(window.setTimeout(() => {
         if (token === runToken) finishIntro(true);
-      }, 1250));
+      }, 450));
       return;
     }
 
