@@ -303,12 +303,9 @@
 .cinematic-intro.is-running .intro-orbit:before{animation:orbit-ring-turn 17s linear infinite}
 .cinematic-intro.is-running .intro-orbit:after{animation:orbit-ring-turn-reverse 24s linear infinite}
 .cinematic-intro.is-running .intro-beam{animation:intro-light-sweep 4.8s .2s ease-in-out both}
-.cinematic-intro.is-running .intro-content-inner>*{animation:intro-element-in .72s var(--home-ease) both}
-.cinematic-intro.is-running .intro-content-inner>:nth-child(1){animation-delay:.72s}
-.cinematic-intro.is-running .intro-content-inner>:nth-child(2){animation-delay:1.04s}
-.cinematic-intro.is-running .intro-content-inner>:nth-child(3){animation-delay:1.28s}
-.cinematic-intro.is-running .intro-content-inner>:nth-child(4){animation-delay:1.52s}
-.cinematic-intro.is-running .intro-content-inner>:nth-child(5){animation-delay:1.76s}
+/* Animate the content wrapper as one unit. This avoids stale per-child
+   CSS animation fill states when the intro is replayed in WebKit. */
+.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in .86s .35s var(--home-ease) both}
 .intro-sequence{display:flex;align-items:center;justify-content:space-between;gap:24px;width:min(390px,100%);margin-top:0;color:rgba(207,233,235,.73);font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .intro-sequence span:last-child{color:#8cf3ee;font-variant-numeric:tabular-nums;white-space:nowrap}
 .intro-skip{position:relative}
@@ -399,7 +396,7 @@
   .cinema-pending .cinematic-intro{display:flex!important}
   .cinema-pending .home-page .site-shell{opacity:0!important;visibility:hidden!important}
   .cinematic-intro.is-running .cinematic-intro-backdrop img,.cinematic-intro.is-running .intro-orbit,.cinematic-intro.is-running .intro-orbit:before,.cinematic-intro.is-running .intro-orbit:after,.cinematic-intro.is-running .intro-beam,.cinematic-intro.is-running .intro-content-inner>*{animation:none!important}
-  .cinematic-intro.is-running .intro-content-inner>*{opacity:1!important;transform:none!important;filter:none!important}
+  .cinematic-intro.is-running .intro-content-inner{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
   .cinema-scene img,.hero-atmosphere{animation:none!important;transition:none!important}
   .home-project-card,.home-stack-card,.home-writeup-side a{transition:none!important}
 }
