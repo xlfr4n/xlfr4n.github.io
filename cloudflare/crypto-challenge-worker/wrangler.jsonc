@@ -7,7 +7,8 @@
   "vars": {
     "ALLOWED_ORIGIN": "https://xlfr4n.github.io",
     "CHALLENGE_ENABLED": "false",
-    "REGISTRATION_ENABLED": "false"
+    "REGISTRATION_ENABLED": "false",
+    "REQUIRE_REGISTERED_PARTICIPANT": "true"
   },
   "durable_objects": {
     "bindings": [
