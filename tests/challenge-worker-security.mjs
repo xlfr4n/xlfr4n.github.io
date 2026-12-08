@@ -10,6 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const workerRoot = join(root, "cloudflare/crypto-challenge-worker");
 const generator = join(workerRoot, "scripts/generate-codes.mjs");
 const security = await import("../cloudflare/crypto-challenge-worker/src/security.js");
+const worker = (await import("../cloudflare/crypto-challenge-worker/src/index.js")).default;
 const workerSource = readFileSync(join(workerRoot, "src/index.js"), "utf8");
 const stateSource = readFileSync(join(workerRoot, "src/challenge-state.js"), "utf8");
 const config = readFileSync(join(workerRoot, "wrangler.jsonc"), "utf8");
@@ -55,6 +56,85 @@ try {
   assert.match(firstRateKey, /^[a-f0-9]{64}$/);
   assert.equal(firstRateKey, repeatedRateKey, "the same IP must map to the same pseudonymous key");
   assert.notEqual(firstRateKey, secondRateKey, "different IPs must map to different keys");
+
+  const allowedOrigin = "https://xlfr4n.github.io";
+  const rateSecret = randomBytes(32).toString("base64url");
+  let forwardedPayload = null;
+  let forwardedUrl = null;
+  const fakeNamespace = {
+    idFromName(name) {
+      assert.equal(name, "crypto-challenge-v1");
+      return "challenge-state-id";
+    },
+    get(id) {
+      assert.equal(id, "challenge-state-id");
+      return {
+        async fetch(url, init) {
+          forwardedUrl = url;
+          forwardedPayload = JSON.parse(init.body);
+          return new Response(JSON.stringify({ ok: true, message: "Prueba validada." }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      };
+    }
+  };
+  const workerEnv = {
+    ALLOWED_ORIGIN: allowedOrigin,
+    CHALLENGE_SIGNING_KEY: signingKey,
+    RATE_LIMIT_SECRET: rateSecret,
+    CHALLENGE_STATE: fakeNamespace
+  };
+
+  const rejectedOrigin = await worker.fetch(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: "https://untrusted.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  }), workerEnv);
+  assert.equal(rejectedOrigin.status, 403, "unapproved browser origins must be rejected");
+
+  const preflight = await worker.fetch(new Request("https://worker.test/api/verify", {
+    method: "OPTIONS",
+    headers: { Origin: allowedOrigin }
+  }), workerEnv);
+  assert.equal(preflight.status, 204, "CORS preflight must succeed for the portfolio origin");
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), allowedOrigin);
+
+  const missingSecret = await worker.fetch(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  }), { ...workerEnv, RATE_LIMIT_SECRET: undefined });
+  assert.equal(missingSecret.status, 503, "the validator must fail closed until secrets exist");
+
+  const wrongContentType = await worker.fetch(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "text/plain" },
+    body: codes[0]
+  }), workerEnv);
+  assert.equal(wrongContentType.status, 415);
+
+  const accepted = await worker.fetch(new Request("https://worker.test/api/verify", {
+    method: "POST",
+    headers: {
+      Origin: allowedOrigin,
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "192.0.2.10"
+    },
+    body: JSON.stringify({ code: codes[1] })
+  }), workerEnv);
+  assert.equal(accepted.status, 200);
+  assert.equal(accepted.headers.get("Access-Control-Allow-Origin"), allowedOrigin);
+  assert.equal(accepted.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await accepted.json(), { ok: true, message: "Prueba validada." });
+  assert.equal(forwardedUrl, "https://challenge-state.internal/verify");
+  assert.equal(forwardedPayload.code, codes[1]);
+  assert.equal(
+    forwardedPayload.rateKey,
+    await security.deriveRateLimitKey(rateSecret, "192.0.2.10"),
+    "the Worker must pass only a pseudonymous IP key to its state object"
+  );
 
   assert.ok(workerSource.includes('request.headers.get("CF-Connecting-IP")'));
   assert.ok(workerSource.includes('request.headers.get("Origin")'));
