@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node ../../tests/challenge-worker-security.mjs"
+    "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs"
   }
 }

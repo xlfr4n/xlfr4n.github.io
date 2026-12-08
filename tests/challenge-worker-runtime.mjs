@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sourceWorkerRoot = join(repositoryRoot, "cloudflare/crypto-challenge-worker");
+const temporaryRoot = mkdtempSync(join(tmpdir(), "xlfr4n-worker-runtime-"));
+const localWorkerRoot = join(temporaryRoot, "worker");
+const persistDirectory = join(temporaryRoot, "durable-object-state");
+const keyFile = join(temporaryRoot, "signing-key.txt");
+const allowedOrigin = "https://xlfr4n.github.io";
+const signingKey = randomBytes(32).toString("base64url");
+const rateLimitSecret = randomBytes(32).toString("base64url");
+const output = [];
+let serverProcess;
+let serverSpawnError = null;
+
+function collectOutput(chunk) {
+  output.push(chunk.toString());
+  if (output.join("").length > 16000) output.splice(0, output.length - 4);
+}
+
+async function getFreePort() {
+  const server = net.createServer();
+  await new Promise((resolvePromise, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolvePromise);
+  });
+  const port = server.address().port;
+  await new Promise((resolvePromise, reject) => server.close((error) => error ? reject(error) : resolvePromise()));
+  return port;
+}
+
+async function waitForExit() {
+  if (!serverProcess || serverProcess.exitCode !== null || serverProcess.signalCode !== null) return;
+  await new Promise((resolvePromise) => serverProcess.once("exit", resolvePromise));
+}
+
+async function waitForWorker(url) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    if (serverSpawnError) {
+      throw new Error("Could not start Wrangler dev: " + serverSpawnError.message);
+    }
+    if (serverProcess.exitCode !== null || serverProcess.signalCode !== null) {
+      throw new Error("Wrangler dev exited before becoming ready.\n" + output.join(""));
+    }
+
+    try {
+      const response = await fetch(url, {
+        method: "OPTIONS",
+        headers: { Origin: allowedOrigin }
+      });
+      if (response.status === 204) return;
+    } catch {
+      // The local workerd server is still starting.
+    }
+
+    await delay(250);
+  }
+
+  throw new Error("Timed out waiting for local Worker.\n" + output.join(""));
+}
+
+async function stopWorker() {
+  if (!serverProcess) return;
+
+  if (serverProcess.exitCode === null && serverProcess.signalCode === null) {
+    serverProcess.kill("SIGTERM");
+    await Promise.race([waitForExit(), delay(5000)]);
+  }
+
+  if (serverProcess.exitCode === null && serverProcess.signalCode === null) {
+    serverProcess.kill("SIGKILL");
+    await waitForExit();
+  }
+}
+
+async function submit(baseUrl, code) {
+  const response = await fetch(baseUrl, {
+    method: "POST",
+    headers: {
+      Origin: allowedOrigin,
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "198.51.100.10"
+    },
+    body: JSON.stringify({ code })
+  });
+
+  return {
+    status: response.status,
+    body: await response.json(),
+    retryAfter: response.headers.get("Retry-After")
+  };
+}
+
+try {
+  cpSync(sourceWorkerRoot, localWorkerRoot, {
+    recursive: true,
+    filter(source) {
+      return !source.includes("/node_modules") &&
+        !source.includes("/.wrangler") &&
+        !source.endsWith("/.dev.vars") &&
+        !source.includes("/.secrets");
+    }
+  });
+
+  writeFileSync(
+    join(localWorkerRoot, ".dev.vars"),
+    "CHALLENGE_SIGNING_KEY=" + signingKey + "\n" +
+    "RATE_LIMIT_SECRET=" + rateLimitSecret + "\n",
+    { mode: 0o600 }
+  );
+  writeFileSync(keyFile, signingKey, { mode: 0o600 });
+
+  const generator = join(localWorkerRoot, "scripts/generate-codes.mjs");
+  const generated = spawnSync(
+    process.execPath,
+    [generator, "--count", "5", "--key-file", keyFile],
+    { cwd: localWorkerRoot, encoding: "utf8" }
+  );
+  assert.equal(generated.status, 0, generated.stderr || "local card generation failed");
+
+  const codes = Array.from(
+    generated.stdout.matchAll(/^CARD-\d{3}: (\S+)$/gm),
+    (match) => match[1]
+  );
+  assert.equal(codes.length, 5, "runtime test requires five independent card codes");
+
+  const port = await getFreePort();
+  const baseUrl = "http://127.0.0.1:" + port + "/api/verify";
+
+  serverProcess = spawn(
+    "npx",
+    [
+      "--yes",
+      "wrangler@4.171.1",
+      "dev",
+      "--local",
+      "--ip",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--persist-to",
+      persistDirectory,
+      "--show-interactive-dev-session=false"
+    ],
+    {
+      cwd: localWorkerRoot,
+      env: { ...process.env, CI: "1" },
+      stdio: ["ignore", "pipe", "pipe"]
+    }
+  );
+
+  serverProcess.once("error", (error) => { serverSpawnError = error; });
+  serverProcess.stdout.on("data", collectOutput);
+  serverProcess.stderr.on("data", collectOutput);
+
+  await waitForWorker(baseUrl);
+
+  const rejectedOrigin = await fetch(baseUrl, {
+    method: "POST",
+    headers: { Origin: "https://untrusted.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ code: codes[0] })
+  });
+  assert.equal(rejectedOrigin.status, 403, "the local Worker must reject an unapproved Origin");
+
+  const first = await submit(baseUrl, codes[0]);
+  assert.equal(first.status, 200);
+  assert.equal(first.body.ok, true, "a correctly signed unused card must be accepted");
+
+  const replay = await submit(baseUrl, codes[0]);
+  assert.equal(replay.status, 200);
+  assert.equal(replay.body.ok, false, "the same card must be rejected after its first use");
+
+  const invalid = await submit(baseUrl, "not-a-valid-card");
+  assert.equal(invalid.status, 200);
+  assert.equal(invalid.body.ok, false);
+  assert.equal(replay.body.message, invalid.body.message, "used and invalid cards must not be distinguishable");
+
+  const secondCard = await submit(baseUrl, codes[1]);
+  assert.equal(secondCard.body.ok, true, "a different physical card must remain usable");
+
+  const concurrent = await Promise.all([
+    submit(baseUrl, codes[2]),
+    submit(baseUrl, codes[2])
+  ]);
+  assert.equal(
+    concurrent.filter((result) => result.body.ok === true).length,
+    1,
+    "two simultaneous submissions of one card must produce exactly one success"
+  );
+  assert.equal(concurrent.filter((result) => result.body.ok === false).length, 1);
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const failed = await submit(baseUrl, "invalid-card-" + attempt);
+    assert.equal(failed.status, 200);
+    assert.equal(failed.body.ok, false);
+  }
+
+  const limited = await submit(baseUrl, "one-attempt-too-many");
+  assert.equal(limited.status, 429, "the eleventh attempt from one IP must be rate limited");
+  assert.ok(Number(limited.retryAfter) > 0, "rate-limited responses must include Retry-After");
+
+  console.log("Challenge worker runtime integration: PASS");
+  console.log("Local workerd/SQLite verified: signed card, one-use replay, concurrent redemption and 10-attempt IP limit.");
+} finally {
+  await stopWorker();
+  rmSync(temporaryRoot, { recursive: true, force: true });
+}
