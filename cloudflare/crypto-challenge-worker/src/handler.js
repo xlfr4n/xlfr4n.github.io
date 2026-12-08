@@ -275,16 +275,15 @@ export async function handleRequest(request, env) {
   }
 
   let tokenHash = null;
-  if (env.REQUIRE_REGISTERED_PARTICIPANT === "true") {
-    if (typeof payload.participantToken !== "string" ||
-        !/^[A-Za-z0-9_-]{43}$/.test(payload.participantToken)) {
-      return jsonResponse({ ok: false, message: "Primero debes registrar tu participación." }, 401, cors);
-    }
+  if (typeof payload.participantToken === "string" &&
+      /^[A-Za-z0-9_-]{43}$/.test(payload.participantToken)) {
     try {
       tokenHash = await sha256Hex(payload.participantToken);
     } catch {
       return jsonResponse({ ok: false, message: "La validación no está disponible." }, 503, cors);
     }
+  } else if (env.REQUIRE_REGISTERED_PARTICIPANT === "true") {
+    return jsonResponse({ ok: false, message: "Primero debes registrar tu participación." }, 401, cors);
   }
 
   try {
