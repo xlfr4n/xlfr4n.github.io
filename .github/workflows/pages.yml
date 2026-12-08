@@ -43,7 +43,9 @@ jobs:
               raise SystemExit("Missing required files: " + ", ".join(missing))
 
           pattern = re.compile(r"""(?:href|src)=["']([^"']+)["']""", re.I)
-          html_files = list(root.rglob("*.html"))
+          archive_root = root / "docs" / "archive"
+          # Historical snapshots are retained for reference, not treated as live site routes.
+          html_files = [file for file in root.rglob("*.html") if archive_root not in file.parents]
           checked = 0
           for file in html_files:
               source = unescape(file.read_text(encoding="utf-8"))
