@@ -22,6 +22,8 @@ assert.ok(home.includes('data-filter="security"') && home.includes('data-filter=
 assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
 assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
+assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
+assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 0, 'old duplicate research teaser must not return');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
@@ -39,6 +41,11 @@ for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'Intersection
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
 }
 assert.ok(!controller.includes('sessionStorage') && !controller.includes('eval(') && !controller.includes('new Function('), 'controller must not skip the sequence or execute dynamic code');
+
+const shared = read('assets/xlfr4n.js');
+for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {
+  assert.ok(shared.includes(token), 'shared site script missing restored homepage behavior ' + token);
+}
 
 console.log('Home cinema static checks: PASS');
 console.log('Validated first-paint gate, replayable sequence, visible movement, reduced-motion fallback, restored homepage entry points and no fake progress.');
