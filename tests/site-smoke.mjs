@@ -106,8 +106,8 @@ assert.ok(terminalJs.includes("const commands={") &&
   terminalJs.includes("writeups:['") &&
   terminal.includes('id="cmd"') &&
   terminal.includes('id="termform"') &&
-  !/\\beval\\s*\\(/.test(terminalJs) &&
-  !/new Function\\s*\\(/.test(terminalJs),
+  !terminalJs.includes('eval(') &&
+  !terminalJs.includes('new Function('),
   'terminal must expose fixed in-page commands without arbitrary code execution');
 
 assert.ok(statusPage.includes('../proyectos/') && statusPage.includes('noindex'),
