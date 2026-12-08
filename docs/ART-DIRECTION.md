@@ -24,7 +24,7 @@ Duración objetivo de la versión completa: aproximadamente 5–6 segundos. Siem
 
 - La arquitectura debe leerse primero en escritorio y seguir siendo reconocible en móvil.
 - La identidad y el mensaje se mantienen a la izquierda en escritorio; en móvil se prioriza legibilidad y se recoloca el núcleo fuera del área de texto.
-- El núcleo cian se limita a un detalle del atrio, no a una esfera luminosa que ocupe la mitad de la imagen.
+- El núcleo cian se limita a un detalle del atrio, no a una esfera luminosa que ocupe la mitad de la imagen. Los anillos superpuestos de la entrada se mantienen pequeños y secundarios; no se dibuja un segundo orbe gigante sobre la escena.
 - El título es grande, pero no se convierte en el único elemento de la experiencia.
 - Las llamadas a la acción conservan acceso directo a proyectos y terminal.
 

@@ -32,9 +32,9 @@
 .cinematic-intro-backdrop img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% center;opacity:.9;filter:brightness(.78) saturate(.82) contrast(1.08);transform:scale(1.055);animation:intro-camera 8s cubic-bezier(.18,.65,.25,1) both}
 .cinematic-intro:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(2,8,12,.96) 0%,rgba(2,8,12,.86) 31%,rgba(2,8,12,.28) 60%,rgba(2,8,12,.04) 100%),linear-gradient(0deg,rgba(2,8,12,.58),transparent 34%,rgba(2,8,12,.2))}
 .cinematic-intro:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 70% 48%,rgba(54,225,230,.14),transparent 31%),linear-gradient(115deg,transparent 35%,rgba(100,235,237,.035) 49%,transparent 62%);mix-blend-mode:screen}
-.intro-orbit{position:absolute;top:48%;right:3.5%;width:min(77vw,1030px);aspect-ratio:1;transform:translateY(-50%);border:1px solid rgba(90,229,231,.18);border-radius:50%;box-shadow:0 0 0 34px rgba(83,228,230,.025),0 0 0 88px rgba(83,228,230,.017),inset 0 0 90px rgba(83,228,230,.06);animation:orbit-breathe 7s ease-in-out infinite}
-.intro-orbit:before,.intro-orbit:after{content:"";position:absolute;inset:12%;border:1px solid rgba(93,232,233,.26);border-radius:50%;transform:rotateX(67deg) rotateZ(-14deg)}
-.intro-orbit:after{inset:0;border-color:rgba(93,232,233,.15);transform:rotateY(64deg) rotateZ(18deg)}
+.intro-orbit{position:absolute;top:48%;right:6%;width:min(34vw,500px);aspect-ratio:1;transform:translateY(-50%);border:1px solid rgba(90,229,231,.11);border-radius:50%;box-shadow:inset 0 0 65px rgba(83,228,230,.025);opacity:.28;pointer-events:none}
+.intro-orbit:before,.intro-orbit:after{content:"";position:absolute;inset:18%;border:1px solid rgba(93,232,233,.12);border-radius:50%;transform:rotateX(67deg) rotateZ(-14deg)}
+.intro-orbit:after{inset:0;border-color:rgba(93,232,233,.08);transform:rotateY(64deg) rotateZ(18deg)}
 .intro-orbit-line{position:absolute;top:50%;left:-6%;width:112%;height:1px;background:linear-gradient(90deg,transparent,rgba(91,229,231,.14),rgba(91,229,231,.45),rgba(91,229,231,.12),transparent);transform:rotate(-18deg);box-shadow:0 0 22px rgba(75,220,226,.13)}
 .intro-beam{position:absolute;top:-12%;bottom:-12%;left:62%;width:1px;background:linear-gradient(180deg,transparent,rgba(104,235,236,.36),transparent);box-shadow:0 0 28px rgba(83,228,230,.2);animation:beam-breathe 4s ease-in-out infinite}
 .intro-content{position:relative;z-index:2;width:min(1320px,calc(100% - 64px));margin-inline:auto;padding-top:34px}
@@ -213,7 +213,7 @@
   .home-page .site-header .command-open{display:none}
   .home-page .site-header .theme-toggle{min-width:38px;padding:0}
   .cinema-hero{min-height:94vh;min-height:94svh;padding:120px 0 100px}
-  .cinema-scene img{object-position:63% center;opacity:.66}
+  .cinema-scene img{object-position:72% center;opacity:.8}
   .cinema-scene:before{background:linear-gradient(90deg,rgba(3,9,13,.94),rgba(3,9,13,.64)),linear-gradient(0deg,#060b10 0%,transparent 48%)}
   .cinema-hero-inner,.intro-content{width:calc(100% - 40px)}
   .cinema-title{font-size:clamp(65px,16vw,110px)}
@@ -223,7 +223,7 @@
   .cinema-actions .button{min-height:45px;padding:11px 12px}
   .hero-scroll{left:20px;bottom:27px;font-size:7px}
   .cinema-meta{display:none}
-  .intro-orbit{top:43%;right:-31%;width:110vw;opacity:.7}
+  .intro-orbit{top:43%;right:-16%;width:68vw;opacity:.2}
   .intro-content{padding-top:22px}
   .intro-title{font-size:clamp(65px,16vw,112px)}
   .intro-subtitle{font-size:16px}
@@ -299,9 +299,7 @@
 .cinema-running,.cinema-running body{overflow:hidden}
 .cinematic-intro-backdrop img{object-fit:cover;object-position:68% center;will-change:transform,filter}
 .cinematic-intro.is-running .cinematic-intro-backdrop img{animation:intro-camera 5.45s cubic-bezier(.18,.65,.25,1) both}
-.cinematic-intro.is-running .intro-orbit{animation:orbit-breathe 7s ease-in-out infinite,intro-orbit-in 1.25s var(--home-ease) both}
-.cinematic-intro.is-running .intro-orbit:before{animation:orbit-ring-turn 17s linear infinite}
-.cinematic-intro.is-running .intro-orbit:after{animation:orbit-ring-turn-reverse 24s linear infinite}
+.cinematic-intro.is-running .intro-orbit{animation:intro-orbit-in 1.5s var(--home-ease) both}
 .cinematic-intro.is-running .intro-beam{animation:intro-light-sweep 4.8s .2s ease-in-out both}
 /* Animate the content wrapper as one unit. This avoids stale per-child
    CSS animation fill states when the intro is replayed in WebKit. */
@@ -373,7 +371,7 @@
   .home-stack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
-  .cinematic-intro-backdrop img{object-position:63% center}
+  .cinematic-intro-backdrop img{object-position:72% center}
   .intro-content{width:calc(100% - 44px);padding-top:10px}
   .intro-title{font-size:clamp(60px,16vw,92px)}
   .intro-sequence{width:min(330px,100%);font-size:8px}

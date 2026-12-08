@@ -20,6 +20,9 @@ for (const token of ['Monumental portal frames', 'Side galleries and upper walkw
   assert.ok(scene.includes(token), 'atrium scene missing architectural layer: ' + token);
 }
 assert.ok(scene.includes('core-orbit') && scene.includes('prefers-reduced-motion'), 'atrium orbit must animate and respect reduced motion');
+assert.ok(scene.includes('transform-origin:1300px 430px'), 'the core orbit must rotate around its own center');
+assert.ok(css.includes('width:min(34vw,500px)') && css.includes('width:68vw'), 'the decorative intro ring must remain secondary at desktop and mobile sizes');
+assert.ok(!css.includes('width:min(77vw,1030px)') && !css.includes('width:110vw'), 'the decorative intro ring must not dominate the cinematic scene');
 assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-cinema.css'), 'boot script must run before styles to avoid an initial content flash');
 assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
 assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by shared filtering');

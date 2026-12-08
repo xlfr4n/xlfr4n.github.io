@@ -145,7 +145,7 @@
 <rect width="1040" height="1100" fill="url(#left-shade)"/>
 <rect width="1800" height="1100" fill="none" stroke="#91bfc4" stroke-opacity=".1" stroke-width="2"/>
 <style>
-  .core-orbit{transform-box:fill-box;transform-origin:72% 44%;animation:core-turn 68s linear infinite}
+  .core-orbit{transform-box:view-box;transform-origin:1300px 430px;animation:core-turn 68s linear infinite}
   .signal{transform-box:fill-box;transform-origin:center;animation:signal-pulse 4.8s ease-in-out infinite}
   .signal-b{animation-delay:-1.6s}.signal-c{animation-delay:-3.1s}
   @keyframes core-turn{to{transform:rotate(360deg)}}
