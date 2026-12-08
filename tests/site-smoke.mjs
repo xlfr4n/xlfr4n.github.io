@@ -47,7 +47,7 @@ for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-progress-fill',
 for (const token of ['showModal', 'IntersectionObserver', 'writeup-search', 'command-results', 'project-grid']) {
   assert.ok(sharedJs.includes(token), 'existing global interactions missing ' + token);
 }
-for (const token of ['image.decode', 'skip-intro', 'xlfr4n-cinematic-intro-v1', 'prefers-reduced-motion']) {
+for (const token of ['image.decode', 'skip-intro', 'xlfr4n-cinematic-intro-v2', 'prefers-reduced-motion']) {
   assert.ok(cinemaJs.includes(token), 'cinematic controller missing ' + token);
 }
 
