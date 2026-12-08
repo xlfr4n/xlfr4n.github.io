@@ -18,7 +18,7 @@ assert.ok(!home.includes('id="intro-progress"') && !home.includes('id="intro-val
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
 assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
 const scene = read('assets/scene/hero-atrium.svg');
-for (const token of ['Monumental portal frames', 'Side galleries and upper walkways', 'Light falling through the roof', 'Perspective floor', 'The energy core is smaller']) {
+for (const token of ['Monumental portal frames', 'Side galleries and upper walkways', 'Light falling through the roof', 'Perspective floor', 'The energy core is a restrained feature']) {
   assert.ok(scene.includes(token), 'atrium scene missing architectural layer: ' + token);
 }
 assert.ok(scene.includes('core-orbit') && scene.includes('prefers-reduced-motion'), 'atrium orbit must animate and respect reduced motion');
