@@ -28,6 +28,7 @@ Pruebas:
     node --check assets/xlfr4n.js
     node --check assets/cinema.js
     node tests/site-smoke.mjs
+    node tests/home-cinema-static.mjs
     node tests/microdoom-static.mjs
 
 ## Criterios de publicación
@@ -45,4 +46,4 @@ Pruebas:
 
 La entrada cinematográfica se prepara con recursos locales: `assets/cinema-boot.js` activa la capa antes del primer pintado y `assets/cinema.js` espera a los recursos reales. Los estilos específicos de la portada están en `assets/css/home-cinema.css`.
 
-La entrada se puede omitir, se muestra una vez por pestaña y respeta `prefers-reduced-motion`.
+La entrada se reproduce al acceder a la portada, se puede omitir y volver a reproducir desde el pie de página. Con `prefers-reduced-motion` conserva una presentación estática legible. La escena usa SVG y Canvas locales, sin bibliotecas externas ni servicios de terceros.
