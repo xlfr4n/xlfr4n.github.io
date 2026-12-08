@@ -39,3 +39,10 @@ Pruebas:
 - Respetar navegación por teclado y prefers-reduced-motion.
 
 **Portfolio xLFr4n — Seguridad · Desarrollo · Investigación**
+
+
+## Portada
+
+La entrada cinematográfica se prepara con recursos locales: `assets/cinema-boot.js` activa la capa antes del primer pintado y `assets/cinema.js` espera a los recursos reales. Los estilos específicos de la portada están en `assets/css/home-cinema.css`.
+
+La entrada se puede omitir, se muestra una vez por pestaña y respeta `prefers-reduced-motion`.

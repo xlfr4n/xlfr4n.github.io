@@ -84,3 +84,13 @@ No se han añadido cifras HTB, certificaciones, hallazgos, recompensas, CVE ni e
 ## Alcance no implementado
 
 El endpoint de validación del reto no forma parte de este cambio. GitHub Pages es estático y no puede custodiar una respuesta secreta. Se añadirá una función de servidor cuando estén definidas las reglas y el mecanismo de prueba humana.
+
+
+## 08-12-2026 — Segunda pasada de portada e intro
+
+- Se adelanta la activación de la entrada a un script local síncrono en el `head`, evitando que la portada aparezca antes del overlay.
+- La capa de entrada se mantiene hasta que se preparan la imagen, las fuentes, los scripts y la carga del documento; el porcentaje refleja hitos completados.
+- La secuencia incluye transición cruzada hacia la misma escena de la portada, opción para saltar y cierre automático de seguridad.
+- Se añade gestión de foco, bloqueo de navegación de fondo y compatibilidad con `prefers-reduced-motion`.
+- Se reorganiza la portada para escritorio y móvil; se conservan búsqueda, filtros, navegación, tema, terminal y enlaces de proyectos.
+- Los estilos específicos de inicio se separan en `assets/css/home-cinema.css`; la hoja compartida sigue atendiendo las páginas internas.
