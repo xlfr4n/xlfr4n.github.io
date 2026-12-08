@@ -41,6 +41,8 @@ assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
 assert.ok(home.includes('href="./assets/css/portfolio.css"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the shared stylesheet and existing site script');
+assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
+assert.ok(home.includes('data-tag="python"') && sharedJs.includes("mode === 'tag'"), 'homepage technology filters must be wired to the shared filter logic');
 
 for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.home-project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
   assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
