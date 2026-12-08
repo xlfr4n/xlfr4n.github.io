@@ -54,7 +54,8 @@ async function waitForWorker(url) {
     try {
       const response = await fetch(url, {
         method: "OPTIONS",
-        headers: { Origin: allowedOrigin }
+        headers: { Origin: allowedOrigin },
+        signal: AbortSignal.timeout(1500)
       });
       if (response.status === 204) return;
     } catch {
@@ -84,6 +85,7 @@ async function stopWorker() {
 async function submit(baseUrl, code) {
   const response = await fetch(baseUrl, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: {
       Origin: allowedOrigin,
       "Content-Type": "application/json",
@@ -134,6 +136,7 @@ try {
 
   const port = await getFreePort();
   const baseUrl = "http://127.0.0.1:" + port + "/api/verify";
+  console.log("Starting temporary local Worker runtime...");
 
   serverProcess = spawn(
     "npx",
@@ -162,6 +165,7 @@ try {
   serverProcess.stderr.on("data", collectOutput);
 
   await waitForWorker(baseUrl);
+  console.log("Local Worker ready; testing signed card redemption...");
 
   const rejectedOrigin = await fetch(baseUrl, {
     method: "POST",
@@ -186,6 +190,7 @@ try {
   const secondCard = await submit(baseUrl, codes[1]);
   assert.equal(secondCard.body.ok, true, "a different physical card must remain usable");
 
+  console.log("Single-use replay passed; testing concurrent redemption...");
   const concurrent = await Promise.all([
     submit(baseUrl, codes[2]),
     submit(baseUrl, codes[2])
@@ -203,6 +208,7 @@ try {
     assert.equal(failed.body.ok, false);
   }
 
+  console.log("Concurrent redemption passed; testing IP attempt limit...");
   const limited = await submit(baseUrl, "one-attempt-too-many");
   assert.equal(limited.status, 429, "the eleventh attempt from one IP must be rate limited");
   assert.ok(Number(limited.retryAfter) > 0, "rate-limited responses must include Retry-After");
