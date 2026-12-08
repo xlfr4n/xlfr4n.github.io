@@ -109,7 +109,7 @@ for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'Intersection
 }
 assert.ok(!controller.includes('sessionStorage') && !controller.includes('eval(') && !controller.includes('new Function('), 'controller must not skip the sequence or execute dynamic code');
 const responsiveBrowserSuite = read('tests/portfolio-browser.mjs');
-for (const token of ['__portfolioWatchdogProbe', 'window.clearTimeout', 'stale fail-open callback must not remove replay pending state', 'first-visit watchdog timer must be cancelled before replay']) {
+for (const token of ['__portfolioWatchdogProbe', 'window.clearTimeout', 'stale watchdog callback must not remove replay pending state', 'first-visit watchdog timer must be cancelled before replay']) {
   assert.ok(responsiveBrowserSuite.includes(token), 'responsive browser suite must exercise watchdog handoff: ' + token);
 }
 const reducedMotionCss = css.slice(
