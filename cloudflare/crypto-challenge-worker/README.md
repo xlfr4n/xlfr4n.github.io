@@ -50,7 +50,7 @@ No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloud
 
 ## Despliegue desde GitHub Codespaces (también desde iPhone)
 
-Esta es la ruta recomendada si no tienes el PC disponible. Abre el repositorio `xlfr4n/xlfr4n.github.io` en GitHub, pulsa **Code → Codespaces → Create codespace on main** y espera a que aparezca el terminal. No hace falta modificar ni subir ficheros locales para completar este procedimiento.
+Esta es la ruta recomendada si no tienes el PC disponible. **Primero reutiliza el Codespace que ya abriste para este repositorio.** Solo si ya no existe o no puedes acceder a él, abre `xlfr4n/xlfr4n.github.io` en GitHub y crea uno desde **Code → Codespaces → Create codespace on main**. No hace falta modificar ni subir ficheros locales para completar este procedimiento.
 
 En el terminal de Codespaces ejecuta:
 
@@ -78,14 +78,15 @@ git status --short
 
 No crees archivos `.secrets` ni generes claves. Los secretos de producción ya están configurados en Cloudflare y deben conservarse sin cambios.
 
-### 2. Autorizar Cloudflare
+### 2. Comprobar la autorización de Cloudflare
+
+Primero ejecuta:
 
 ```sh
-npx wrangler login
 npx wrangler whoami
 ```
 
-Wrangler mostrará un enlace para completar la autorización en el navegador. Ábrelo en Safari, inicia sesión directamente en Cloudflare y autoriza el acceso. Vuelve al terminal y ejecuta `npx wrangler whoami`: debe identificar tu cuenta. No pegues aquí el enlace de autorización, tokens ni credenciales.
+Si identifica correctamente tu cuenta de Cloudflare, no necesitas volver a iniciar sesión. Solo si indica que no hay sesión válida, ejecuta `npx wrangler login`, completa la autorización en Safari y vuelve a comprobar con `npx wrangler whoami`. No pegues aquí enlaces de autorización, tokens ni credenciales.
 
 ### 3. Instalar dependencias, validar y desplegar
 
@@ -107,7 +108,7 @@ Solo si termina correctamente, crea el Worker y el almacenamiento SQLite:
 npx wrangler deploy
 ```
 
-Guarda la dirección `workers.dev` que Wrangler muestra al terminar. Esa dirección no contiene secretos y será necesaria para conectar el formulario de la web. En este punto todavía faltan los secretos: el endpoint debe responder `503` y no aceptar canjes.
+El `dry-run` solo compila y valida: no publica cambios. El despliegue real se hará únicamente después de comprobar que `whoami` identifica la cuenta correcta y que el `dry-run` termina sin errores. La dirección `workers.dev` ya está definida y no debe cambiarse.
 
 ### 4. No modificar secretos
 
