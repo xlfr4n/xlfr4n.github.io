@@ -70,16 +70,16 @@ async function sha256Hex(value) {
 async function readJson(request, maxBytes) {
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
-    return { error: jsonResponse({ ok: false, message: "Formato no admitido." }, 415) };
+    return { error: { status: 415, payload: { ok: false, message: "Formato no admitido." } } };
   }
   const result = await readLimitedBody(request, maxBytes);
   if (result.tooLarge) {
-    return { error: jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413) };
+    return { error: { status: 413, payload: { ok: false, message: "Solicitud demasiado grande." } } };
   }
   try {
     return { payload: JSON.parse(result.text) };
   } catch {
-    return { error: jsonResponse({ ok: false, message: "Solicitud no válida." }, 400) };
+    return { error: { status: 400, payload: { ok: false, message: "Solicitud no válida." } } };
   }
 }
 
