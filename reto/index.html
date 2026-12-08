@@ -4,13 +4,50 @@
 <meta name="description" content="Reto criptográfico de Portfolio xLFr4n. Enunciado y reglas pendientes de publicación."><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://xlfr4n-crypto-challenge.xlfr4n.workers.dev; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://xlfr4n.github.io/reto/"><meta property="og:type" content="website"><meta property="og:title" content="Reto criptográfico — Portfolio xLFr4n"><meta property="og:description" content="Enunciado y reglas pendientes de publicación."><meta property="og:url" content="https://xlfr4n.github.io/reto/"><meta name="twitter:card" content="summary">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css"><script src="../assets/xlfr4n.js" defer></script><script src="./challenge.js" defer></script><title>Reto criptográfico — Portfolio xLFr4n</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css"><script src="../assets/xlfr4n.js" defer></script><script src="./registration.js" defer></script><script src="./challenge.js" defer></script><title>Reto criptográfico — Portfolio xLFr4n</title>
 </head><body><a class="skip-link" href="#contenido">Saltar al contenido</a><div class="site-shell">
 <header class="site-header"><a class="brand" href="../" aria-label="Portfolio xLFr4n, inicio"><span class="brand-mark" aria-hidden="true">x<span>↗</span></span><span class="brand-name">Portfolio <span style="color:var(--red)">xLFr4n</span><span class="brand-sub">RETO CRIPTOGRÁFICO</span></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación"><span></span><span></span></button>
 <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal"><a href="../">Inicio</a><a href="../proyectos/">Proyectos</a><a href="../writeups/">Investigación</a><a href="./" aria-current="page">Reto</a><a href="../evidencia/">Evidencia</a><a href="../#contacto">Contacto</a></nav><a class="header-cta" href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">GitHub ↗</a></header>
 <main id="contenido" class="section-wrap" style="padding-top:132px;padding-bottom:110px">
 <section class="challenge-page-head"><div class="eyebrow">PORTFOLIO / PARTICIPACIÓN</div><h1>Reto <span class="text-gradient">criptográfico.</span></h1><p class="section-intro">Enunciado y reglas pendientes de publicación.</p></section>
 <section class="challenge-panel"><div class="challenge-status"><span class="challenge-status-dot"></span> EN PREPARACIÓN</div><h2>Adivinanza criptográfica</h2><p>El reto todavía no está activo. Aquí se publicarán el material, las pistas y las condiciones de participación.</p><div class="challenge-details"><div><span>Estado</span><strong>En preparación</strong></div><div><span>Enunciado</span><strong>Pendiente</strong></div><div><span>Validación</span><strong>Preparada · cerrada</strong></div></div></section>
+<section class="challenge-panel" aria-labelledby="challenge-stats-title">
+<div class="eyebrow">ESTADÍSTICAS PÚBLICAS</div><h2 id="challenge-stats-title">Actividad del reto</h2>
+<div class="challenge-details">
+<div><span>En progreso</span><strong data-stat-in-progress>—</strong></div>
+<div><span>Completados</span><strong data-stat-completed>—</strong></div>
+</div>
+<p class="challenge-feedback" data-stats-status role="status" aria-live="polite">Consultando contadores globales…</p>
+</section>
+<section class="challenge-panel" aria-labelledby="registration-title">
+<div class="challenge-status"><span class="challenge-status-dot" aria-hidden="true"></span> REGISTRO PRIVADO · CERRADO</div>
+<h2 id="registration-title">Registro de participante</h2>
+<p>El registro utilizará un alias y una clave pública OpenPGP. No se solicita nombre real ni correo. La clave privada nunca debe enviarse a esta página.</p>
+<form class="challenge-form" data-registration-form data-enabled="false" novalidate>
+<label for="participant-alias">Alias privado</label>
+<input id="participant-alias" name="alias" type="text" minlength="3" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ejemplo: SOMBRA-027" disabled>
+<div class="challenge-form-controls">
+<button class="button button-quiet" type="button" data-create-challenge disabled>Crear desafío de firma</button>
+</div>
+<div data-registration-step-two hidden>
+<label for="registration-challenge">Desafío que debes firmar</label>
+<textarea id="registration-challenge" data-registration-challenge rows="7" readonly spellcheck="false" aria-describedby="registration-help"></textarea>
+<p id="registration-help" class="challenge-feedback">Copia el texto completo y fírmalo en PGPony como firma separada. No lo modifiques.</p>
+<div class="challenge-form-controls">
+<button class="button button-quiet" type="button" data-copy-registration-challenge>Copiar desafío</button>
+</div>
+<label for="participant-public-key">Tu clave pública OpenPGP (armored)</label>
+<textarea id="participant-public-key" name="publicKey" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" disabled></textarea>
+<label for="participant-signature">Firma separada del desafío</label>
+<textarea id="participant-signature" name="signature" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="-----BEGIN PGP SIGNATURE-----" disabled></textarea>
+<input type="hidden" name="challengeId">
+<div class="challenge-form-controls">
+<button class="button button-quiet" type="button" data-complete-registration disabled>Verificar y registrar</button>
+</div>
+</div>
+<p class="challenge-feedback" data-registration-feedback role="status" aria-live="polite">El registro todavía no está abierto.</p>
+</form>
+</section>
 <section class="challenge-panel challenge-validator" aria-labelledby="validator-title">
 <div class="challenge-status"><span class="challenge-status-dot" aria-hidden="true"></span> VALIDADOR DESPLEGADO · PARTICIPACIÓN CERRADA</div>
 <h2 id="validator-title">Verificación de tarjeta</h2>
