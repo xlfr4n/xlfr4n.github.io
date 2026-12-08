@@ -17,6 +17,7 @@ const article = read('writeups/osint-provenance/index.html');
 const reportTemplate = read('writeups/template/index.html');
 const challenge = read('reto/index.html');
 const challengeJs = read('reto/challenge.js');
+const registrationJs = read('reto/registration.js');
 const terminal = read('terminal/index.html');
 const terminalJs = read('terminal/terminal.js');
 const play = read('play/index.html');
@@ -82,7 +83,11 @@ assert.ok(challenge.includes('data-enabled="false"') && challenge.includes('Canj
 assert.ok(challenge.includes('src="./challenge.js"') && challenge.includes('https://xlfr4n-crypto-challenge.xlfr4n.workers.dev'), 'challenge page must load the client and allow its exact Worker endpoint in CSP');
 assert.ok(challengeJs.includes('form.dataset.enabled !== "true"'), 'challenge client must fail closed while participation is disabled');
 assert.ok(challengeJs.includes('credentials: "omit"') && challengeJs.includes('cache: "no-store"'), 'challenge client must not send credentials or cache validation requests');
-assert.ok(challengeJs.includes('method: "POST"') && challengeJs.includes('JSON.stringify({ code })'), 'challenge client must submit codes only to the server validator');
+assert.ok(challengeJs.includes('method: "POST"') && challengeJs.includes('JSON.stringify({ code, participantToken })'), 'challenge client must submit code with its registered participant token');
+assert.ok(challenge.includes('data-registration-form') && challenge.includes('data-enabled="false"'), 'private participant registration must remain closed by default');
+assert.ok(registrationJs.includes('/api/register/challenge') && registrationJs.includes('/api/register/complete'), 'registration client must use the server-side PGP proof endpoints');
+assert.ok(registrationJs.includes('sessionStorage.setItem(tokenStorageKey'), 'participant token must stay in the current browser session');
+assert.ok(challenge.includes('data-stat-in-progress') && challenge.includes('data-stat-completed'), 'public page must expose only aggregate progress counters');
 assert.ok(!challengeJs.includes('CHALLENGE_SIGNING_KEY') && !challengeJs.includes('RATE_LIMIT_SECRET'), 'private Worker secrets must never appear in the client');
 assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuestas se realiza en servidor'), 'challenge security plan must define server-side validation');
 
