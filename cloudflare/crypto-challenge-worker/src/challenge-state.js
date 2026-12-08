@@ -44,7 +44,7 @@ export class ChallengeState extends DurableObject {
       "CREATE TABLE IF NOT EXISTS participants (" +
       "alias TEXT PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE, public_key TEXT NOT NULL, " +
       "token_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('in_progress','completed')), " +
-      "created_at INTEGER NOT NULL, completed_at INTEGER)"
+      "created_at INTEGER NOT NULL, completed_at INTEGER, card_validated_at INTEGER)"
     );
   }
 
@@ -219,7 +219,7 @@ export class ChallengeState extends DurableObject {
           } else {
             sql.exec(
               "INSERT INTO participants (alias,fingerprint,public_key,token_hash,status,created_at,completed_at) " +
-              "VALUES (?,?,?,?, 'in_progress', ?, NULL)",
+              "VALUES (?,?,?,?, 'in_progress', ?, NULL, NULL)",
               alias, fingerprint, publicKeyArmored, tokenHash, now
             );
           }
@@ -302,7 +302,7 @@ export class ChallengeState extends DurableObject {
         sql.exec("INSERT INTO used_codes (code_id,consumed_at) VALUES (?,?)", codeId, now);
         if (participant) {
           sql.exec(
-            "UPDATE participants SET status='completed', completed_at=? WHERE token_hash=?",
+            "UPDATE participants SET card_validated_at=? WHERE token_hash=?",
             now, payload.tokenHash
           );
         }
