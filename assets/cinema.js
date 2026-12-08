@@ -61,14 +61,9 @@
     intro.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
-    // Cancel filled CSS animations from the previous presentation so replay
-    // starts from the same first frame in WebKit and Chromium.
-    const animatedNodes = [intro, ...intro.querySelectorAll('*')];
-    animatedNodes.forEach((node) => {
-      if (typeof node.getAnimations === 'function') {
-        node.getAnimations().forEach((animation) => animation.cancel());
-      }
-    });
+    // The CSS class boundary below restarts the single content-wrapper animation.
+    // Avoid cancelling child animations individually: WebKit can leave their
+    // fill state at opacity zero when replaying a previously hidden subtree.
     intro.style.removeProperty('opacity');
     intro.style.removeProperty('visibility');
     intro.style.removeProperty('pointer-events');
