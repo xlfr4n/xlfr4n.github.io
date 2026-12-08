@@ -1,6 +1,6 @@
 # Validador privado del reto criptográfico
 
-**Estado:** Worker desplegado, secretos configurados y cliente web enlazado con el canje desactivado. La configuración añade un bloqueo de servidor `CHALLENGE_ENABLED=false`; hay que desplegar esta actualización desde Codespaces para aplicarlo. No hay secretos ni códigos reales en el repositorio.
+**Estado (8 de diciembre de 2026):** existe una versión anterior del Worker desplegada y los dos secretos de producción ya están configurados en Cloudflare. La versión actual de `main`, que añade registro PGP y estadísticas agregadas, todavía debe desplegarse. GitHub Pages ya ha publicado el frontend actualizado. `CHALLENGE_ENABLED=false` y `REGISTRATION_ENABLED=false`: no se permite el canje ni el registro. No hay secretos ni códigos reales en el repositorio.
 
 Endpoint actual: [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev).
 
@@ -19,18 +19,11 @@ Se utiliza un Durable Object SQLite porque las comprobaciones y consumos deben s
 
 **Cuotas Workers Free documentadas actualmente:** hasta 100.000 peticiones Worker/día; para Durable Objects SQLite, 100.000 peticiones/día, 5 millones de filas leídas/día, 100.000 filas escritas/día y 5 GB de almacenamiento total. Si se alcanza una cuota del plan gratuito, las operaciones correspondientes fallan hasta el siguiente reinicio diario; no se convierten en consumo facturable del plan Free. El reto debe mantenerse de bajo volumen y no anunciarse como un servicio de alta disponibilidad. Consulta [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) y [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 
-## Configuración privada
+## Secretos de producción: conservar los existentes
 
-Ejecuta estos comandos desde este directorio cuando tengas acceso a tu cuenta de Cloudflare:
+Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. **No generes otros, no los sustituyas y no ejecutes `wrangler secret put` durante esta actualización.** Rotar `CHALLENGE_SIGNING_KEY` invalidaría todas las tarjetas todavía no canjeadas; rotar cualquiera de los dos secretos sin un plan de migración podría romper la validación o los límites de intentos.
 
-```sh
-mkdir -p .secrets
-openssl rand -base64 32 | tr -d '\n' > .secrets/challenge-signing-key.txt
-openssl rand -base64 32 | tr -d '\n' > .secrets/rate-limit-secret.txt
-chmod 600 .secrets/*.txt
-```
-
-No compartas estos ficheros, no los subas a GitHub y conserva una copia privada segura de la clave de firma. Si pierdes o rotas `CHALLENGE_SIGNING_KEY`, todas las tarjetas todavía no canjeadas dejarán de ser válidas.
+Los valores de los secretos no se pueden recuperar desde el repositorio y no deben copiarse a GitHub, capturas, terminales compartidos ni conversaciones. Un despliegue normal del Worker conserva los secretos existentes de Cloudflare.
 
 ### Autenticar y desplegar
 
@@ -51,18 +44,9 @@ npx wrangler deploy
 
 El primer comando abre la autorización de Cloudflare en el navegador; el segundo permite comprobar qué cuenta se ha autenticado. El `dry-run` compila y valida la configuración sin publicar nada. El último comando crea el Worker y el namespace SQLite. En el primer despliegue, el endpoint responde `503` hasta que estén cargados los dos secretos.
 
-### Cargar secretos de producción
+### No volver a cargar secretos
 
-Usa los mismos ficheros privados, sin imprimir sus valores en pantalla:
-
-```sh
-tr -d '\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
-tr -d '\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
-```
-
-Cada `secret put` crea una nueva versión del Worker y la despliega inmediatamente. Después de cargar ambos, el endpoint queda configurado. Wrangler mostrará la URL pública `workers.dev`; conserva esa URL para conectar el formulario web en la siguiente fase.
-
-Las claves son texto aleatorio Base64 de 32 bytes de entropía. Se elimina el salto de línea al crearlas y al transferirlas para que el valor almacenado en Cloudflare coincida exactamente con el usado por el generador.
+No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloudflare y el despliegue de código no requiere volver a introducirlos. Si Wrangler indica que falta alguno, detente y avísame; no generes uno nuevo ni lo sustituyas.
 
 ## Despliegue desde GitHub Codespaces (también desde iPhone)
 
@@ -82,20 +66,17 @@ pwd
 
 Debe terminar en `/cloudflare/crypto-challenge-worker`.
 
-### 1. Crear las claves privadas
+### 1. Reutilizar el entorno existente
 
-Genera dos claves independientes de 256 bits. Se guardarán solo dentro del Codespace, en una carpeta ignorada por Git:
+No crees otro Codespace si ya tienes uno abierto para este repositorio. Si el entorno anterior sigue disponible, reutilízalo y comprueba la carpeta actual:
 
 ```sh
-umask 077
-mkdir -p .secrets
-openssl rand -base64 32 | tr -d '\n' > .secrets/challenge-signing-key.txt
-openssl rand -base64 32 | tr -d '\n' > .secrets/rate-limit-secret.txt
-chmod 600 .secrets/*.txt
+cd /workspaces/xlfr4n.github.io/cloudflare/crypto-challenge-worker
+pwd
 git status --short
 ```
 
-El comando `git status` no debe mostrar los ficheros de `.secrets/`. No uses `cat`, `echo`, capturas de pantalla ni mensajes para mostrar los valores. Guarda una copia privada y segura de `challenge-signing-key.txt` antes de eliminar el Codespace. No cambies esa clave después de generar tarjetas: las tarjetas pendientes quedarían invalidadas.
+No crees archivos `.secrets` ni generes claves. Los secretos de producción ya están configurados en Cloudflare y deben conservarse sin cambios.
 
 ### 2. Autorizar Cloudflare
 
@@ -128,14 +109,9 @@ npx wrangler deploy
 
 Guarda la dirección `workers.dev` que Wrangler muestra al terminar. Esa dirección no contiene secretos y será necesaria para conectar el formulario de la web. En este punto todavía faltan los secretos: el endpoint debe responder `503` y no aceptar canjes.
 
-### 4. Cargar los secretos sin imprimirlos
+### 4. No modificar secretos
 
-```sh
-tr -d '\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
-tr -d '\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
-```
-
-Cada comando debe terminar sin error. Cloudflare despliega automáticamente la nueva versión al cambiar un secreto. No ejecutes estos comandos desde el directorio raíz del repositorio: hazlo desde `cloudflare/crypto-challenge-worker`.
+No ejecutes comandos `wrangler secret put`. Un `wrangler deploy` normal conserva los secretos ya configurados. Si Wrangler informa de una configuración incompleta, detente antes de desplegar y comprueba la cuenta con el propietario; nunca soluciones el aviso generando claves nuevas.
 
 ### 5. Comprobar el endpoint sin gastar intentos
 
