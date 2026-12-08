@@ -81,8 +81,8 @@ Genera dos claves independientes de 256 bits. Se guardarán solo dentro del Code
 ```sh
 umask 077
 mkdir -p .secrets
-openssl rand -base64 32 | tr -d '\\n' > .secrets/challenge-signing-key.txt
-openssl rand -base64 32 | tr -d '\\n' > .secrets/rate-limit-secret.txt
+openssl rand -base64 32 | tr -d '\n' > .secrets/challenge-signing-key.txt
+openssl rand -base64 32 | tr -d '\n' > .secrets/rate-limit-secret.txt
 chmod 600 .secrets/*.txt
 git status --short
 ```
@@ -117,8 +117,8 @@ Guarda la dirección `workers.dev` que Wrangler muestra al terminar. Esa direcci
 ### 4. Cargar los secretos sin imprimirlos
 
 ```sh
-tr -d '\\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
-tr -d '\\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
+tr -d '\n' < .secrets/challenge-signing-key.txt | npx wrangler secret put CHALLENGE_SIGNING_KEY
+tr -d '\n' < .secrets/rate-limit-secret.txt | npx wrangler secret put RATE_LIMIT_SECRET
 ```
 
 Cada comando debe terminar sin error. Cloudflare despliega automáticamente la nueva versión al cambiar un secreto. No ejecutes estos comandos desde el directorio raíz del repositorio: hazlo desde `cloudflare/crypto-challenge-worker`.
@@ -128,7 +128,7 @@ Cada comando debe terminar sin error. Cloudflare despliega automáticamente la n
 Sustituye `<WORKER_URL>` por la dirección `workers.dev` obtenida en el despliegue:
 
 ```sh
-curl -i -X OPTIONS '<WORKER_URL>/api/verify' \\
+curl -i -X OPTIONS '<WORKER_URL>/api/verify' \
   -H 'Origin: https://xlfr4n.github.io'
 ```
 
