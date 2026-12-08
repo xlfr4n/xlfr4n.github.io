@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Run site regression tests
-        run: node --check assets/xlfr4n.js && node --check assets/cinema-boot.js && node --check assets/cinema.js && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/home-cinema-static.mjs && node tests/microdoom-static.mjs
+        run: node --check assets/xlfr4n.js && node --check assets/cinema-boot.js && node --check assets/cinema.js && node --check tests/portfolio-browser.mjs && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/home-cinema-static.mjs && node tests/microdoom-static.mjs
       - name: Install browser test dependencies
         if: github.event_name == 'pull_request'
         run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
