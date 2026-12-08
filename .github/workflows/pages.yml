@@ -36,6 +36,7 @@ jobs:
           node --check cloudflare/crypto-challenge-worker/src/challenge-state.js
           node --check cloudflare/crypto-challenge-worker/src/security.js
           node --check cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs
+          npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist --config cloudflare/crypto-challenge-worker/wrangler.jsonc
           node tests/site-smoke.mjs
           node tests/home-cinema-static.mjs
           node tests/microdoom-static.mjs
