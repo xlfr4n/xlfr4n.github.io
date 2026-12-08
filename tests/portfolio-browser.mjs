@@ -148,13 +148,16 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-stage-timeout.png` });
       throw new Error(`Intro stages were ${JSON.stringify(diagnostic)}. ${error.message}`);
     }
-    const stage = await page.locator('#intro-stage-count').textContent();
-    assert.equal(stage?.trim(), '02 / 03', 'sequence must reach the camera traversal stage');
-    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-traversal.png` });
+    const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
+    assert.ok(observedStages.includes('01 / 03') && observedStages.includes('02 / 03'),
+      'sequence must pass through opening and camera traversal stages');
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 9000 });
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 3000 });
     await wait(250);
+    const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
+    assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
 
     const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
