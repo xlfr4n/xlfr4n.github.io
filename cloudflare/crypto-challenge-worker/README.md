@@ -34,7 +34,13 @@ No compartas estos ficheros, no los subas a GitHub y conserva una copia privada 
 
 ### Autenticar y desplegar
 
-Desde este directorio, con Node.js y npm disponibles:
+Desde este directorio, con Node.js y npm disponibles, instala primero OpenPGP.js, necesario para verificar las firmas de los participantes:
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund
+```
+
+Después autentica y valida la configuración:
 
 ```sh
 npx wrangler login
@@ -100,7 +106,13 @@ npx wrangler whoami
 
 Wrangler mostrará un enlace para completar la autorización en el navegador. Ábrelo en Safari, inicia sesión directamente en Cloudflare y autoriza el acceso. Vuelve al terminal y ejecuta `npx wrangler whoami`: debe identificar tu cuenta. No pegues aquí el enlace de autorización, tokens ni credenciales.
 
-### 3. Validar y desplegar
+### 3. Instalar dependencias, validar y desplegar
+
+Instala OpenPGP.js, necesario para la verificación de firmas:
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund
+```
 
 Primero realiza una compilación sin publicar:
 
