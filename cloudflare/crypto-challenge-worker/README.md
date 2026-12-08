@@ -207,3 +207,6 @@ El límite por IP puede afectar a participantes que comparten una red. Se ha esc
 La implementación de registro PGP y contadores agregados está descrita en [docs/CRYPTO-CHALLENGE-REGISTRATION.md](../../docs/CRYPTO-CHALLENGE-REGISTRATION.md). Usa OpenPGP.js para verificar en el Worker una firma separada sobre un desafío aleatorio. Los alias y claves públicas se almacenan en Durable Objects SQLite; el endpoint público de estadísticas devuelve únicamente los contadores de participantes en progreso y completados.
 
 La configuración mantiene `REGISTRATION_ENABLED=false`, `CHALLENGE_ENABLED=false` y `REQUIRE_REGISTERED_PARTICIPANT=true`. No abras el registro ni el canje antes de completar las pruebas locales y la revisión de privacidad. La credencial de participante se conserva en sessionStorage y puede renovarse demostrando de nuevo la posesión de la misma clave.
+
+
+**Importante sobre los contadores:** canjear la tarjeta solo registra que la tarjeta fue validada. No cambia el participante a `completed`. El estado de completado se reservará para la fase posterior en la que se reciba y verifique la entrega final PGP cifrada y firmada. Hasta entonces, los participantes registrados permanecen en progreso.
