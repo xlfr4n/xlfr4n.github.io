@@ -64,6 +64,11 @@ for (const project of projects) {
   }
 }
 assert.ok(home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'research approach statement must remain visible');
+assert.ok(home.includes('Seguridad ofensiva con evidencia'), 'original site positioning must remain visible');
+assert.ok(home.includes('No son conceptos en una diapositiva.'), 'projects must retain their verifiable-work statement');
+assert.ok(home.includes('Construyo herramientas y documento procesos de reconnaissance'), 'portfolio must retain its OSINT methodology statement');
+assert.ok(home.includes('Todos los repositorios ↗') && home.includes('github.com/xlfr4n?tab=repositories'), 'repository catalogue link must remain available');
+assert.ok(home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'original closing motto must remain visible');
 assert.ok(home.includes('HackerOne') && home.includes('Perfil pendiente de configurar'), 'HackerOne profile state must remain visible');
 assert.ok(home.includes('Bugcrowd') && home.includes('Perfil pendiente de configurar'), 'Bugcrowd profile state must remain visible');
 assert.ok(home.includes('nivel y rango pendientes de verificación'), 'HTB rank and level must not be presented as verified');
@@ -102,6 +107,7 @@ assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:n
 assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(browserTest.includes('overlayOwnsTopLayer') && browserTest.includes('overlayCoversViewport'), 'browser test must prove replay physically covers the viewport');
+assert.ok(browserTest.includes('replayControl.click({ timeout: 1800 })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
 assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');

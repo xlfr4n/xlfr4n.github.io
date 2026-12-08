@@ -159,7 +159,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 9000 });
-    await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 3000 });
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      return intro?.hidden === true
+        && shell?.inert === false
+        && document.documentElement.classList.contains('cinema-entered');
+    }, null, { timeout: 3000 });
     await wait(250);
     const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
     assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
@@ -204,10 +210,27 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
     await page.locator('#project-search').fill('');
 
-    // Trigger the actual replay handler without Playwright auto-scrolling the footer
-    // link into view first; the overlay must be independent of document scroll position.
-    await page.locator('[data-replay-intro]').evaluate((control) => control.click());
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 2000 });
+    // Use a trusted pointer click after confirming the page has been released from inert.
+    // The overlay must remain fixed even though this action naturally scrolls to the footer link.
+    const replayControl = page.locator('[data-replay-intro]');
+    await replayControl.scrollIntoViewIfNeeded();
+    const replayPrecondition = await page.evaluate(() => ({
+      shellInert: document.getElementById('site-shell')?.inert,
+      introHidden: document.getElementById('cinematic-intro')?.hidden,
+      rootClass: document.documentElement.className
+    }));
+    assert.equal(replayPrecondition.shellInert, false, 'page must be interactive before replay is requested');
+    assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
+    await replayControl.click({ timeout: 1800 });
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const root = document.documentElement;
+      return Boolean(intro && !intro.hidden
+        && root.classList.contains('cinema-pending')
+        && root.classList.contains('cinema-running')
+        && shell?.inert === true);
+    }, null, { polling: 50, timeout: 1800 });
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
       false,
@@ -346,6 +369,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             const intro = document.getElementById('cinematic-intro');
             return Boolean(intro && intro.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)));
           })(),
+          replayPrecondition: window.__replayPrecondition || null,
           reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
         };
       });

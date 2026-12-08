@@ -485,3 +485,7 @@
   .cinematic-intro .intro-orbit{width:min(52vw,210px);right:-10%;opacity:.16}
   .hero-atmosphere{opacity:.14}
 }
+
+.home-profile-copy p+p{margin-top:9px}
+.home-footer-motto{max-width:320px;color:var(--home-muted);font:8px var(--mono);letter-spacing:.045em;line-height:1.55}
+@media(max-width:760px){.home-footer-motto{max-width:none}}
