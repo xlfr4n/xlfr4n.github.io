@@ -1,0 +1,517 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { createServer } from 'node:https';
+import { extname, join, resolve, sep } from 'node:path';
+import { chromium, webkit } from 'playwright';
+
+const port = 4173;
+const baseUrl = `https://127.0.0.1:${port}/`;
+const output = 'artifacts/portfolio-preview';
+const root = process.cwd();
+const tlsDir = await fsp.mkdtemp(join(tmpdir(), 'portfolio-preview-tls-'));
+const keyFile = join(tlsDir, 'key.pem');
+const certFile = join(tlsDir, 'cert.pem');
+const certificate = spawnSync('openssl', [
+  'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+  '-keyout', keyFile, '-out', certFile, '-days', '1',
+  '-subj', '/CN=127.0.0.1'
+], { stdio: 'ignore' });
+
+if (certificate.status !== 0) throw new Error('Could not create temporary HTTPS certificate');
+
+const mimeTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json'
+};
+
+await fsp.mkdir(output, { recursive: true });
+
+const server = createServer({
+  key: fs.readFileSync(keyFile),
+  cert: fs.readFileSync(certFile)
+}, async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url || '/', baseUrl).pathname);
+    let filePath = resolve(root, '.' + pathname);
+    if (filePath !== root && !filePath.startsWith(root + sep)) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    let info = await fsp.stat(filePath).catch(() => null);
+    if (info?.isDirectory()) {
+      filePath = join(filePath, 'index.html');
+      info = await fsp.stat(filePath).catch(() => null);
+    }
+    if (!info?.isFile()) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    response.writeHead(200, {
+      'content-type': mimeTypes[extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'cache-control': 'no-store'
+    });
+    fs.createReadStream(filePath).pipe(response);
+  } catch {
+    response.writeHead(500).end('Server error');
+  }
+});
+
+await new Promise((resolveListen, rejectListen) => {
+  server.once('error', rejectListen);
+  server.listen(port, '127.0.0.1', resolveListen);
+});
+
+const wait = (ms) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
+const failures = [];
+
+async function runExperience(engineName, engine, viewport, isMobile = false) {
+  const browser = await engine.launch({ headless: true });
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: isMobile ? 2 : 1,
+    isMobile,
+    hasTouch: isMobile,
+    serviceWorkers: 'block',
+    ignoreHTTPSErrors: true,
+    reducedMotion: 'no-preference'
+  });
+  const page = await context.newPage();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const errors = [];
+  await page.addInitScript(() => {
+    window.__portfolioIntroStages = [];
+
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    const watchdogProbe = { id: null, callback: null, cleared: false };
+    Object.defineProperty(window, '__portfolioWatchdogProbe', { value: watchdogProbe });
+    window.setTimeout = (callback, delay, ...args) => {
+      const id = nativeSetTimeout(callback, delay, ...args);
+      if (delay === 9000 && watchdogProbe.id === null) {
+        watchdogProbe.id = id;
+        watchdogProbe.callback = callback;
+      }
+      return id;
+    };
+    window.clearTimeout = (id) => {
+      if (id === watchdogProbe.id) watchdogProbe.cleared = true;
+      return nativeClearTimeout(id);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const node = document.getElementById('intro-stage-count');
+      if (!node) return;
+      const record = () => {
+        const value = node.textContent?.trim() || '';
+        const history = window.__portfolioIntroStages;
+        if (value && history[history.length - 1] !== value) history.push(value);
+      };
+      record();
+      new MutationObserver(record).observe(node, { childList: true, characterData: true, subtree: true });
+    }, { once: true });
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  try {
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+
+    const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
+      loaded: Boolean(link.sheet),
+      rules: link.sheet?.cssRules?.length ?? 0
+    })));
+    assert.equal(styles.length, 2, 'both homepage stylesheets must be linked');
+    assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
+    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
+    assert.equal(
+      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      false,
+      'first-visit watchdog marker must be retired once the controller owns the intro'
+    );
+    const firstVisitWatchdog = await page.evaluate(() => ({
+      scheduled: window.__portfolioWatchdogProbe?.id !== null,
+      cancelled: window.__portfolioWatchdogProbe?.cleared === true,
+      callbackCaptured: typeof window.__portfolioWatchdogProbe?.callback === 'function'
+    }));
+    assert.deepEqual(firstVisitWatchdog, {
+      scheduled: true,
+      cancelled: true,
+      callbackCaptured: true
+    }, 'controller hand-off must explicitly cancel the original fail-open timer');
+    const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
+
+    assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
+
+    try {
+      // Observe the stage transition itself. WebKit can load the page after the
+      // 02 / 03 interval has started, so checking only the current text is racy.
+      await page.waitForFunction(
+        () => window.__portfolioIntroStages?.includes('02 / 03'),
+        null,
+        { timeout: 5500 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        stagesSeen: window.__portfolioIntroStages,
+        stage: document.getElementById('intro-stage-count')?.textContent,
+        status: document.getElementById('intro-status')?.textContent,
+        rootClass: document.documentElement.className,
+        motionPreference: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        introClass: document.getElementById('cinematic-intro')?.className,
+        introHidden: document.getElementById('cinematic-intro')?.hidden,
+        motionData: document.documentElement.dataset.motion
+      }));
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-stage-timeout.png` });
+      throw new Error(`Intro stages were ${JSON.stringify(diagnostic)}. ${error.message}`);
+    }
+    const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
+    assert.ok(observedStages.includes('01 / 03') && observedStages.includes('02 / 03'),
+      'sequence must pass through opening and camera traversal stages');
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
+
+    await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 9000 });
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      return intro?.hidden === true
+        && shell?.inert === false
+        && document.documentElement.classList.contains('cinema-entered');
+    }, null, { timeout: 3000 });
+    await wait(250);
+    const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
+    assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
+    assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
+
+    // Start a real manual replay after the first sequence has fully closed.
+    // The test probes the original timer callback directly after its cancellation
+    // rather than depending on runner speed or a wall-clock deadline.
+    const replayControl = page.locator('[data-replay-intro]');
+    await replayControl.scrollIntoViewIfNeeded();
+    const replayPrecondition = await page.evaluate(() => ({
+      shellInert: document.getElementById('site-shell')?.inert,
+      introHidden: document.getElementById('cinematic-intro')?.hidden,
+      watchdogMarker: document.documentElement.classList.contains('cinema-booting'),
+      watchdogCancelled: window.__portfolioWatchdogProbe?.cleared === true
+    }));
+    assert.equal(replayPrecondition.shellInert, false, 'page must be interactive before replay is requested');
+    assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
+    assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
+    assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
+    await replayControl.click({ timeout: 1800 });
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const root = document.documentElement;
+      return Boolean(intro && !intro.hidden
+        && root.classList.contains('cinema-pending')
+        && root.classList.contains('cinema-running')
+        && shell?.inert === true);
+    }, null, { polling: 50, timeout: 1800 });
+    // Invoke the captured callback once more after clearTimeout, simulating a
+    // stale timer delivery. The boot guard must make it a no-op while replay is active.
+    const staleWatchdogProbe = await page.evaluate(() => {
+      const state = window.__portfolioWatchdogProbe;
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const before = {
+        cleared: state?.cleared === true,
+        pending: document.documentElement.classList.contains('cinema-pending'),
+        running: document.documentElement.classList.contains('cinema-running'),
+        hidden: intro?.hidden,
+        shellInert: shell?.inert
+      };
+      if (typeof state?.callback === 'function') state.callback();
+      return {
+        ...before,
+        afterPending: document.documentElement.classList.contains('cinema-pending'),
+        afterRunning: document.documentElement.classList.contains('cinema-running'),
+        afterHidden: intro?.hidden,
+        afterShellInert: shell?.inert
+      };
+    });
+    assert.equal(staleWatchdogProbe.cleared, true, 'stale fail-open callback must already have been cancelled');
+    assert.equal(staleWatchdogProbe.pending, true, 'replay must be pending before stale callback probe');
+    assert.equal(staleWatchdogProbe.running, true, 'replay must be active before stale callback probe');
+    assert.equal(staleWatchdogProbe.hidden, false, 'replay overlay must be visible before stale callback probe');
+    assert.equal(staleWatchdogProbe.shellInert, true, 'background page must remain locked before stale callback probe');
+    assert.equal(staleWatchdogProbe.afterPending, true, 'stale watchdog callback must not remove replay pending state');
+    assert.equal(staleWatchdogProbe.afterRunning, true, 'stale watchdog callback must not end the replay');
+    assert.equal(staleWatchdogProbe.afterHidden, false, 'stale watchdog callback must not hide the intro');
+    assert.equal(staleWatchdogProbe.afterShellInert, true, 'stale watchdog callback must not unlock the background');
+    await page.waitForFunction(() => {
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const root = document.documentElement;
+      const style = intro ? getComputedStyle(intro) : null;
+      const rect = intro?.getBoundingClientRect();
+      return Boolean(intro && !intro.hidden
+        && root.classList.contains('cinema-pending')
+        && root.classList.contains('cinema-running')
+        && shell?.inert === true
+        && style?.display !== 'none'
+        && style?.visibility === 'visible'
+        && style?.position === 'fixed'
+        && rect?.width >= innerWidth - 2
+        && rect?.height >= innerHeight - 2);
+    }, null, { polling: 50, timeout: 1200 });
+
+    assert.equal(
+      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      false,
+      'first-visit watchdog must not be re-armed by a replay'
+    );
+    const replaySkip = page.locator('#skip-intro');
+    try {
+      await page.waitForFunction(
+        () => {
+          const intro = document.getElementById('cinematic-intro');
+          const button = document.getElementById('skip-intro');
+          const style = button && getComputedStyle(button);
+          const box = button?.getBoundingClientRect();
+          return Boolean(intro && !intro.hidden && button && style
+            && style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && box?.width > 0
+            && box?.height > 0);
+        },
+        null,
+        { timeout: 1800 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const intro = document.getElementById('cinematic-intro');
+        const content = intro?.querySelector('.intro-content');
+        const inner = intro?.querySelector('.intro-content-inner');
+        const button = document.getElementById('skip-intro');
+        const style = (node) => {
+          if (!node) return null;
+          const css = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return {
+            display: css.display,
+            visibility: css.visibility,
+            opacity: css.opacity,
+            pointerEvents: css.pointerEvents,
+            rect: { x: box.x, y: box.y, width: box.width, height: box.height }
+          };
+        };
+        return {
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
+          rootClass: document.documentElement.className,
+          introHidden: intro?.hidden,
+          introClass: intro?.className,
+          intro: style(intro),
+          content: style(content),
+          inner: style(inner),
+          skip: style(button),
+          shellInert: document.getElementById('site-shell')?.inert
+        };
+      });
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
+      throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
+    }
+    // Confirm the replayed title and stage are visible before the 5.45s intro ends.
+    // A longer timeout would inspect only the already-hidden final page.
+    try {
+      await page.waitForFunction(() => {
+        const intro = document.getElementById('cinematic-intro');
+        const title = document.getElementById('intro-title');
+        const sequence = document.querySelector('.intro-sequence');
+        const content = document.querySelector('.intro-content');
+        const animatedContent = document.querySelector('.intro-content-inner');
+        const visible = (node, minimumOpacity = 0.5) => {
+          if (!node) return false;
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && Number.parseFloat(style.opacity) > minimumOpacity
+            && box.width > 0
+            && box.height > 0;
+        };
+        const rect = intro?.getBoundingClientRect();
+        const centerElement = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        const overlayCoversViewport = Boolean(rect
+          && rect.left <= 1 && rect.top <= 1
+          && rect.right >= innerWidth - 1 && rect.bottom >= innerHeight - 1);
+        const overlayOwnsTopLayer = Boolean(intro && centerElement && intro.contains(centerElement));
+        const introStyle = intro ? getComputedStyle(intro) : null;
+        return Boolean(intro && !intro.hidden
+          && document.documentElement.classList.contains('cinema-running')
+          && document.getElementById('site-shell')?.inert === true
+          && introStyle?.position === 'fixed'
+          && Number.parseInt(introStyle.zIndex, 10) >= 2500
+          && overlayCoversViewport
+          && overlayOwnsTopLayer
+          && visible(intro, 0.9)
+          && visible(content, 0.85)
+          && visible(animatedContent, 0.85)
+          && visible(title, 0.5)
+          && visible(sequence, 0.5));
+      }, null, { polling: 50, timeout: 3200 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const inspect = (node) => {
+          if (!node) return null;
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return {
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            position: style.position,
+            zIndex: style.zIndex,
+            animationName: style.animationName,
+            animationPlayState: style.animationPlayState,
+            rect: { x: box.x, y: box.y, width: box.width, height: box.height }
+          };
+        };
+        const intro = document.getElementById('cinematic-intro');
+        const animated = intro?.querySelector('.intro-content-inner');
+        return {
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
+          rootClass: document.documentElement.className,
+          introHidden: intro?.hidden,
+          shellInert: document.getElementById('site-shell')?.inert,
+          intro: inspect(intro),
+          content: inspect(document.querySelector('.intro-content')),
+          animatedContent: inspect(animated),
+          title: inspect(document.getElementById('intro-title')),
+          sequence: inspect(document.querySelector('.intro-sequence')),
+          sequenceText: document.querySelector('.intro-sequence')?.textContent,
+          animations: animated?.getAnimations?.().map((animation) => ({
+            name: animation.animationName,
+            playState: animation.playState,
+            currentTime: animation.currentTime,
+            effectTiming: animation.effect?.getTiming?.()
+          })) || [],
+          centerElement: (() => {
+            const node = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+            return node ? { tag: node.tagName, id: node.id, className: String(node.className || '') } : null;
+          })(),
+          centerInsideIntro: (() => {
+            const intro = document.getElementById('cinematic-intro');
+            return Boolean(intro && intro.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)));
+          })(),
+          replayPrecondition: window.__replayPrecondition || null,
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
+        };
+      });
+      console.error('Replay content visibility diagnostic:', JSON.stringify(diagnostic));
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-content-timeout.png` });
+      throw new Error('Replay content visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
+    }
+    // Wait for compositor paint so the preview records the validated overlay, not a stale frame.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
+    // Trigger skip only after the replayed intro is visibly rendered.
+    await replaySkip.click();
+    await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
+    assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
+
+    const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
+      width: canvas.width,
+      height: canvas.height,
+      context: Boolean(canvas.getContext('2d'))
+    }));
+    assert.ok(canvasState.width > 0 && canvasState.height > 0 && canvasState.context, 'hero atmosphere canvas must be initialised');
+    await page.locator('#inicio').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
+
+    if (isMobile) {
+      const menu = page.locator('#menu');
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
+      assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
+      await menu.click();
+
+      const themeButton = page.locator('.theme-toggle');
+      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain visible on narrow mobile screens');
+      const themeBefore = await page.locator('html').getAttribute('data-theme');
+      await themeButton.click();
+      const themeAfter = await page.locator('html').getAttribute('data-theme');
+      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
+      await themeButton.click();
+    }
+
+    await page.locator('.home-tech-filters [data-tag="python"]').click();
+    const filteredCount = await page.locator('#project-grid .project-card:not([hidden])').count();
+    assert.equal(filteredCount, 2, 'technology filter must show both Python projects');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('#project-grid [data-tag="evidence"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('[data-filter="engineering"]').click();
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 2, 'development category should still contain both projects');
+    await page.locator('[data-filter="all"]').click();
+    await page.locator('#project-search').fill('MICRODOOM');
+    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
+    await page.locator('#project-search').fill('');
+
+
+    if (errors.length) failures.push(`${engineName} ${isMobile ? 'mobile' : 'desktop'}: ${errors.join(' | ')}`);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+async function runReducedMotion(engineName, engine) {
+  const browser = await engine.launch({ headless: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+    ignoreHTTPSErrors: true
+  });
+  const page = await context.newPage();
+  try {
+    // Capture the static reduced-motion opening immediately; the 1200ms
+    // presentation is deliberately long enough to be perceived, but finite.
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 1000 });
+    await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
+    await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 3500 });
+    await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 1500 });
+    assert.equal(await page.locator('#cinematic-intro').evaluate((node) => node.hidden), true, 'reduced-motion intro must finish without hiding the page');
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+try {
+  await runExperience('webkit', webkit, { width: 390, height: 844 }, true);
+  await runExperience('webkit', webkit, { width: 1440, height: 960 }, false);
+  await runReducedMotion('webkit', webkit);
+  await runExperience('chromium', chromium, { width: 390, height: 844 }, true);
+  await runExperience('chromium', chromium, { width: 1440, height: 960 }, false);
+  if (failures.length) throw new Error(failures.join('\n'));
+  console.log('Portfolio browser smoke: PASS');
+  console.log('WebKit + Chromium: intro, mid-sequence, home, mobile menu, tag filter, search, replay/skip and reduced-motion.');
+  console.log('Screenshots saved to artifacts/portfolio-preview/');
+} finally {
+  await new Promise((resolveClose) => server.close(resolveClose));
+  await fsp.rm(tlsDir, { recursive: true, force: true });
+}

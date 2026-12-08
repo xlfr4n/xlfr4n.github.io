@@ -26,9 +26,18 @@ Para ejecutarlo localmente:
 Pruebas:
 
     node --check assets/xlfr4n.js
+    node --check assets/cinema-boot.js
     node --check assets/cinema.js
+    node --check terminal/terminal.js
     node tests/site-smoke.mjs
+    node tests/home-cinema-static.mjs
     node tests/microdoom-static.mjs
+
+## Portada
+
+La entrada usa recursos locales y comparte la misma escena con el hero. La secuencia consta de tres momentos (despertar, recorrido y llegada), dura aproximadamente 5,45 segundos y se puede saltar o volver a reproducir desde el pie de página. El movimiento de cámara completa el recorrido al mismo tiempo que termina la entrada. No simula un porcentaje de carga.
+
+La escena combina un atrio SVG arquitectónico, un núcleo secundario con órbitas discretas y una capa Canvas tenue de partículas y conexiones. Con `prefers-reduced-motion` se mantiene una apertura estática legible. El watchdog de seguridad protege la primera carga solo hasta que el controlador registra la entrada y el replay; entonces se cancela explícitamente para no interrumpir futuras repeticiones. No se cargan bibliotecas, fuentes ni servicios externos para esta experiencia.
 
 ## Criterios de publicación
 
@@ -36,13 +45,6 @@ Pruebas:
 - Identificar el estado público, privado o experimental de cada proyecto.
 - Mantener las investigaciones de seguridad dentro de entornos propios o programas autorizados.
 - No publicar credenciales, secretos, datos privados ni información de terceros.
-- Respetar navegación por teclado y prefers-reduced-motion.
+- Respetar navegación por teclado y `prefers-reduced-motion`.
 
 **Portfolio xLFr4n — Seguridad · Desarrollo · Investigación**
-
-
-## Portada
-
-La entrada cinematográfica se prepara con recursos locales: `assets/cinema-boot.js` activa la capa antes del primer pintado y `assets/cinema.js` espera a los recursos reales. Los estilos específicos de la portada están en `assets/css/home-cinema.css`.
-
-La entrada se puede omitir, se muestra una vez por pestaña y respeta `prefers-reduced-motion`.

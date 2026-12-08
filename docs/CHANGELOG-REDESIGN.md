@@ -1,7 +1,8 @@
 # Rediseño xLFr4n — registro de cambios
 
-**Última actualización:** 2026-11-28  
-**Rama:** `main`  
+**Última actualización:** 2026-12-08  
+**Rama de trabajo:** `redesign/cinematic-portfolio` (PR #1, borrador)  
+**Base pública:** `main` · `c9c9c6d`  
 **Sitio:** https://xlfr4n.github.io/
 
 ## Implementado
@@ -86,11 +87,62 @@ No se han añadido cifras HTB, certificaciones, hallazgos, recompensas, CVE ni e
 El endpoint de validación del reto no forma parte de este cambio. GitHub Pages es estático y no puede custodiar una respuesta secreta. Se añadirá una función de servidor cuando estén definidas las reglas y el mecanismo de prueba humana.
 
 
-## 08-12-2026 — Segunda pasada de portada e intro
+## 08-12-2026 — Reconstrucción cinematográfica en rama de revisión
 
-- Se adelanta la activación de la entrada a un script local síncrono en el `head`, evitando que la portada aparezca antes del overlay.
-- La capa de entrada se mantiene hasta que se preparan la imagen, las fuentes, los scripts y la carga del documento; el porcentaje refleja hitos completados.
-- La secuencia incluye transición cruzada hacia la misma escena de la portada, opción para saltar y cierre automático de seguridad.
-- Se añade gestión de foco, bloqueo de navegación de fondo y compatibilidad con `prefers-reduced-motion`.
-- Se reorganiza la portada para escritorio y móvil; se conservan búsqueda, filtros, navegación, tema, terminal y enlaces de proyectos.
-- Los estilos específicos de inicio se separan en `assets/css/home-cinema.css`; la hoja compartida sigue atendiendo las páginas internas.
+- Se documentan el inventario, las reglas de conservación y las fases en `docs/PORTFOLIO-REBUILD-PLAN.md`; la dirección artística queda en `docs/ART-DIRECTION.md`.
+- Se redibuja `assets/scene/hero-atrium.svg` como atrio arquitectónico con núcleo esférico, conexiones, anillos y suelo en perspectiva.
+- La entrada vuelve a reproducirse en cada visita nueva a la portada; también se puede repetir desde el pie de página.
+- La secuencia tiene tres momentos temporizados (despertar, recorrido y llegada); se elimina el porcentaje de carga que no representaba una medición real.
+- Se añade una atmósfera de partículas y conexiones en Canvas, sin bibliotecas ni peticiones externas.
+- `prefers-reduced-motion` mantiene una apertura estática legible en vez de eliminar la entrada.
+- Se recuperan los filtros por tecnología, el acceso a Writeups, el bloque de herramientas documentadas y la acción de copiar el correo.
+- Se recuperan accesos al perfil público y al registro de evidencias sin publicar rangos ni logros no verificados.
+- La rama se valida con las pruebas de sitio, portada y MICRODOOM, además de 13 páginas y 190 rutas locales.
+- La validación no despliega: el cambio permanece en `redesign/cinematic-portfolio`, dentro del PR de borrador #1. Se han generado capturas WebKit/Chromium; falta la comprobación manual en Safari/iPhone.
+
+
+## 08-12-2026 — Equilibrio de la escena cinematográfica
+
+- Reequilibrada la composición: el atrio arquitectónico vuelve a ser el sujeto principal y el núcleo de conexiones queda en segundo plano.
+- Reducidos el halo radial y la escala del núcleo; menor densidad de partículas y conexiones en escritorio y móvil.
+- Unificado el encuadre móvil para evitar que la red de conexiones invada el área de lectura.
+- Sincronizada la cámara con la duración real de la secuencia (5,45 s) para una transición más continua al hero.
+- Mantener la revisión manual en Safari/iPhone como condición previa a la integración en main.
+
+
+## 08-12-2026 — QA de replay y primera previsualización visual
+
+- Se aísla el watchdog fail-open de 9 segundos a la primera carga. El controlador retira `cinema-booting` al asumir la secuencia; una reproducción manual posterior ya no puede ser interrumpida por el temporizador inicial.
+- La prueba Playwright inicia un replay antes del segundo 9, cruza el segundo 9,5 con el overlay activo y comprueba su cobertura del viewport, el bloqueo del shell y la recuperación posterior con el control de salto.
+- GitHub Actions #66 (`47979327314`) finalizó en `SUCCESS` sobre el commit `efa7a00`: pruebas de sitio, portada y MICRODOOM; WebKit y Chromium para secuencia, portada, menú móvil, tema, filtros, búsqueda, replay/skip y movimiento reducido.
+- Se validaron 13 páginas HTML y 190 rutas locales. Se generaron 13 capturas responsive en el artefacto `portfolio-responsive-previews` del run #66.
+- La escena v2 mantiene el atrio como protagonista, con pórticos, columnas, galerías, haces cenitales y suelo en perspectiva; el núcleo de energía es secundario.
+- El PR #1 permanece en borrador y sin fusionar. El despliegue fue omitido; `main` y la web pública no se han modificado.
+- Pendiente antes de integrar: aprobación visual del propietario y comprobación manual en Safari nativo/iPhone. WebKit automatizado no sustituye esa prueba.
+
+
+## 08-12-2026 — QA automatizado de la reconstrucción cinematográfica
+
+- El run #66 de GitHub Actions terminó correctamente sobre `efa7a00b59552559c78158163f5986c3d9a788de`.
+- Pasaron las pruebas estáticas del sitio, portada y MICRODOOM.
+- Playwright validó en WebKit y Chromium la entrada de tres etapas, el hero, la repetición iniciada antes del límite de 9 segundos y mantenida después del segundo 9,5, salto, movimiento reducido, menú móvil, tema, filtros y búsqueda.
+- El validador comprobó 13 páginas HTML y 190 rutas locales.
+- Se guardaron capturas de escritorio, móvil, secuencia, replay y movimiento reducido en el artefacto `portfolio-responsive-previews` del run #66.
+- Esta automatización no sustituye Safari en un iPhone físico. La aceptación visual del propietario y la integración en `main` permanecen pendientes.
+
+
+## 08-12-2026 — Entrega explícita del watchdog de primera carga
+
+- El fail-open de 9 segundos pasa a ser cancelable.
+- El controlador emite `cinema:controller-ready` después de registrar skip, teclado y replay.
+- El script de arranque escucha esa señal, cancela el timeout y retira `cinema-booting`.
+- Si el controlador no inicializa, el fail-open continúa disponible; las repeticiones posteriores ya no quedan expuestas al timeout inicial.
+- Las pruebas estáticas verifican la existencia y el orden del hand-off; el recorrido de navegador comprueba replay a través del umbral original.
+
+
+## 08-12-2026 — Ajuste de encuadre móvil
+
+- Se desplaza el fondo móvil de 43% a 94% para recuperar el portal, los pilares y las galerías del lado derecho.
+- Se aclara la imagen de fondo sólo en móvil y se ajusta el gradiente para conservar contraste detrás del texto.
+- Se añaden aserciones estáticas para que no vuelva el recorte centrado anterior.
+- El run #70 validó el hand-off explícito del watchdog y la repetición posterior al límite temporal. El nuevo encuadre necesita su propio smoke visual.

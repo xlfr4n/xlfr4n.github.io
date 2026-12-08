@@ -79,20 +79,25 @@
   const filterButtons = [...doc.querySelectorAll('.filter-chip[data-filter]')];
   if (projectGrid && cards.length) {
     const applyFilter = (filter, mode = 'category', updateHash = true) => {
-      activeFilter = filter; activeMode = mode;
+      const normalizedFilter = mode === 'category'
+        && projectGrid.classList.contains('home-project-grid')
+        && filter === 'software'
+        ? 'engineering'
+        : filter;
+      activeFilter = normalizedFilter; activeMode = mode;
       const query = (projectSearch?.value || '').trim().toLowerCase();
       let visible = 0;
       cards.forEach((card) => {
         const category = card.dataset.category || '';
         const tags = (card.dataset.tags || '').toLowerCase().split(/\s+/);
-        const filterMatch = mode === 'tag' ? tags.includes(filter.toLowerCase()) : filter === 'all' || category === filter;
+        const filterMatch = mode === 'tag' ? tags.includes(normalizedFilter.toLowerCase()) : normalizedFilter === 'all' || category === normalizedFilter;
         const searchMatch = !query || card.textContent.toLowerCase().includes(query) || tags.some((tag) => tag.includes(query));
         const match = filterMatch && searchMatch;
         card.hidden = !match;
         if (match) visible += 1;
       });
       filterButtons.forEach((button) => {
-        const active = mode === 'category' && button.dataset.filter === filter;
+        const active = mode === 'category' && button.dataset.filter === normalizedFilter;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
@@ -103,7 +108,7 @@
       });
       if (count) count.textContent = `${visible} ${visible === 1 ? 'proyecto' : 'proyectos'}`;
       if (empty) empty.hidden = visible !== 0;
-      if (updateHash) history.replaceState(null, '', '#filter=' + encodeURIComponent(mode + ':' + filter));
+      if (updateHash) history.replaceState(null, '', '#filter=' + encodeURIComponent(mode + ':' + normalizedFilter));
     };
     filterButtons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter || 'all')));
     projectSearch?.addEventListener('input', () => applyFilter(activeFilter, activeMode));

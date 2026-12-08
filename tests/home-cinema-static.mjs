@@ -3,35 +3,136 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const home = read('index.html');
+const projects = JSON.parse(read('data/projects.json'));
 const css = read('assets/css/home-cinema.css');
 const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
+const browserTest = read('tests/portfolio-browser.mjs');
+const shared = read('assets/xlfr4n.js');
+
+assert.ok(boot.includes("root.classList.add('cinema-pending', 'cinema-booting')"), 'boot must mark the first-visit fallback window');
+assert.ok(boot.includes("const watchdogTimer = window.setTimeout"), 'boot must create a cancellable first-visit fallback timer');
+assert.ok(boot.includes("if (root.classList.contains('cinema-booting'))"), 'fallback must run only while the controller is booting');
+assert.ok(boot.includes("document.addEventListener('cinema:controller-ready'"), 'boot must wait for the controller hand-off event');
+assert.ok(boot.includes('window.clearTimeout(watchdogTimer)'), 'boot must cancel the first-visit watchdog after controller hand-off');
+assert.ok(controller.includes("document.dispatchEvent(new Event('cinema:controller-ready'))"), 'controller must announce readiness after registering replay controls');
+const replayBindingIndex = controller.indexOf("document.querySelectorAll('[data-replay-intro]')");
+const handoffIndex = controller.indexOf("document.dispatchEvent(new Event('cinema:controller-ready'))");
+assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdog hand-off must happen after replay controls are bound');
 
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
-assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be a modal layer');
-assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must not start hidden after the boot class is applied');
-assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-progress"') && home.includes('role="progressbar"'), 'intro must expose skip and accessible loading progress');
+assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
+assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must be available before first paint');
+assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a skip control and real sequence stages');
+assert.ok(!home.includes('id="intro-progress"') && !home.includes('id="intro-value"'), 'intro must not show a fabricated loading percentage');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
-assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load the boot script, controller and home stylesheet');
+assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
+const scene = read('assets/scene/hero-atrium.svg');
+for (const token of ['Monumental portal frames', 'Side galleries and upper walkways', 'Light falling through the roof', 'Perspective floor', 'The energy core is a restrained feature']) {
+  assert.ok(scene.includes(token), 'atrium scene missing architectural layer: ' + token);
+}
+assert.ok(scene.includes('core-orbit') && scene.includes('prefers-reduced-motion'), 'atrium orbit must animate and respect reduced motion');
+assert.ok(scene.includes('transform-origin:1300px 430px'), 'the core orbit must rotate around its own center');
+assert.ok(css.includes('width:min(26vw,360px)') && css.includes('width:min(52vw,210px)'), 'the decorative intro ring must remain secondary at desktop and mobile sizes');
+assert.ok(!css.includes('width:min(77vw,1030px)') && !css.includes('width:110vw'), 'the decorative intro ring must not dominate the cinematic scene');
 assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-cinema.css'), 'boot script must run before styles to avoid an initial content flash');
-assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by the shared filtering logic');
+assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
+assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by shared filtering');
 assert.ok(home.includes('id="project-search"') && home.includes('id="project-count"') && home.includes('id="empty-projects"'), 'project search, count and empty state must remain');
+assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
+assert.ok(shared.includes("filter === 'software'") && shared.includes("'engineering'"), 'legacy software category hashes must map to engineering');
 assert.ok(home.includes('data-filter="security"') && home.includes('data-filter="systems"') && home.includes('data-filter="engineering"'), 'project category filters must remain');
-assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'structured profile link must remain');
+assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
+assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
+assert.ok(home.includes('class="home-profile-panel"') && home.includes('programas autorizados') && home.includes('divulgación responsable'), 'personal research profile and responsible-work context must remain on the homepage');
+for (const projectId of ['xlfr4n-osint','kali-bspwm','habbo-furni-radar','fmcp-labs','microdoom']) {
+  assert.ok(home.includes('data-project-id="' + projectId + '"'), 'homepage project missing stable data identity: ' + projectId);
+}
+for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python']) {
+  assert.ok(home.includes('evidencia/#' + anchor), 'homepage stack must link to its matching evidence section: ' + anchor);
+}
+assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
+
+const projectCards = [...home.matchAll(/<article\b[^>]*data-project-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+assert.equal(projectCards.length, projects.length, 'homepage must retain every project listed in data/projects.json');
+const projectCardMap = new Map(projectCards.map((match) => [match[1], match[0]]));
+for (const project of projects) {
+  const card = projectCardMap.get(project.id);
+  assert.ok(card, 'homepage card missing for project ' + project.id);
+  assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
+  assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
+  assert.ok(card.includes(project.name), 'project title must match catalog for ' + project.id);
+  assert.ok(card.includes(project.description), 'project description must match data/projects.json for ' + project.id);
+  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
+  assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
+  const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\s+/) || [];
+  const cardTagButtons = [...card.matchAll(/<button\b[^>]*data-tag="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+  for (const tag of project.tags) {
+    const token = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    assert.ok(tags.includes(token), 'project card must retain catalog tag ' + tag + ' for ' + project.id);
+    assert.ok(cardTagButtons.includes(token), 'project card tag must remain an interactive filter: ' + tag + ' for ' + project.id);
+  }
+}
+assert.ok(home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'research approach statement must remain visible');
+assert.ok(home.includes('Seguridad ofensiva con evidencia'), 'original site positioning must remain visible');
+assert.ok(home.includes('No son conceptos en una diapositiva.'), 'projects must retain their verifiable-work statement');
+assert.ok(home.includes('Construyo herramientas y documento procesos de reconnaissance'), 'portfolio must retain its OSINT methodology statement');
+assert.ok(home.includes('Todos los repositorios ↗') && home.includes('github.com/xlfr4n?tab=repositories'), 'repository catalogue link must remain available');
+assert.ok(home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'original closing motto must remain visible');
+assert.ok(home.includes('HackerOne') && home.includes('Perfil pendiente de configurar'), 'HackerOne profile state must remain visible');
+assert.ok(home.includes('Bugcrowd') && home.includes('Perfil pendiente de configurar'), 'Bugcrowd profile state must remain visible');
+assert.ok(home.includes('nivel y rango pendientes de verificación'), 'HTB rank and level must not be presented as verified');
+assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
+assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
+assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
+assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
+const projectData = JSON.parse(read('data/projects.json'));
+assert.equal(projectData.length, 5, 'project data should retain all five published/experimental entries');
+for (const item of projectData) {
+  assert.ok(item.description && item.description.length > 70, 'project descriptions must preserve substantive context: ' + item.id);
+}
 
-for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-orbit', '.intro-progress-fill', '.cinema-hero', '.home-project-grid', '@media(max-width:760px)', 'prefers-reduced-motion']) {
+for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);
 }
-for (const token of ['sessionStorage', 'prefers-reduced-motion', 'cinema-pending', 'setTimeout']) {
+for (const token of ['prefers-reduced-motion', 'cinema-pending', 'cinema-booting', "dataset.motion", 'setTimeout']) {
   assert.ok(boot.includes(token), 'boot script missing ' + token);
 }
-for (const token of ['image.decode', 'document.fonts', 'window.addEventListener', 'requestAnimationFrame', 'aria-valuenow', 'shell.inert', "event.key === 'Escape'", "event.key === 'Tab'"]) {
+assert.ok(boot.includes("root.classList.contains('cinema-booting')"), 'fail-open watchdog must be scoped to the first visit only');
+assert.ok(controller.includes("document.dispatchEvent(new Event('cinema:controller-ready'))"), 'controller must hand off to boot after registering replay controls');
+assert.ok(!boot.includes('sessionStorage'), 'fresh homepage visits must not silently skip the intro due to a previous session');
+for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'IntersectionObserver', 'requestAnimationFrame', 'shell.inert', "event.key === 'Escape'", "event.key === 'Tab'", 'data-replay-intro', 'hero-atmosphere']) {
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
 }
-assert.ok(!controller.includes('eval(') && !controller.includes('new Function('), 'cinematic controller must not execute dynamic code');
+assert.ok(!controller.includes('sessionStorage') && !controller.includes('eval(') && !controller.includes('new Function('), 'controller must not skip the sequence or execute dynamic code');
+const responsiveBrowserSuite = read('tests/portfolio-browser.mjs');
+for (const token of ['__portfolioWatchdogProbe', 'window.clearTimeout', 'stale watchdog callback must not remove replay pending state', 'first-visit watchdog timer must be cancelled before replay']) {
+  assert.ok(responsiveBrowserSuite.includes(token), 'responsive browser suite must exercise watchdog handoff: ' + token);
+}
+const reducedMotionCss = css.slice(
+  css.indexOf('@media(prefers-reduced-motion:reduce)'),
+  css.indexOf('/* Light theme remains available')
+);
+assert.ok(reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:flex!important}'), 'reduced-motion visitors must still see the static opening');
+assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:none!important}'), 'reduced-motion must not silently skip the opening');
+assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
+assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
+assert.ok(browserTest.includes('overlayOwnsTopLayer') && browserTest.includes('overlayCoversViewport'), 'browser test must prove replay physically covers the viewport');
+assert.ok(browserTest.includes('replayControl.click({ timeout: 1800 })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
+assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
+assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
+assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');
+assert.ok(scene.includes('translate(468 154.8) scale(.64)'), 'energy core must remain secondary to the architecture');
+assert.ok(scene.includes('rx="500" ry="370"'), 'wide ambient halo must stay bounded');
+assert.ok(css.includes('object-position:94% center') && css.includes('rgba(3,9,13,.36) 72%') && css.includes('brightness(1.02)'), 'mobile framing must reveal right-side atrium architecture while preserving copy contrast');
+assert.ok(!css.includes('object-position:43% center'), 'old central mobile crop must not return');
+
+for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fallbackCopy', "[data-tag]", "mode === 'tag'"]) {
+  assert.ok(shared.includes(token), 'shared site script missing restored homepage behavior ' + token);
+}
 
 console.log('Home cinema static checks: PASS');
-console.log('Validated first-paint gate, cinematic intro, real resource progress, keyboard access, reduced motion and project filtering hooks.');
+console.log('Validated first-paint gate, replayable sequence, visible movement, reduced-motion fallback, restored homepage entry points and no fake progress.');

@@ -3,6 +3,8 @@ name: Deploy xlfr4n lab
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,11 +20,25 @@ jobs:
   validate:
     name: Validate static site
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Run site regression tests
-        run: node --check assets/xlfr4n.js && node --check assets/cinema-boot.js && node --check assets/cinema.js && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/home-cinema-static.mjs && node tests/microdoom-static.mjs
+        run: node --check assets/xlfr4n.js && node --check assets/cinema-boot.js && node --check assets/cinema.js && node --check tests/portfolio-browser.mjs && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/home-cinema-static.mjs && node tests/microdoom-static.mjs
+      - name: Install browser test dependencies
+        if: github.event_name == 'pull_request'
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - name: Run responsive browser smoke
+        if: github.event_name == 'pull_request'
+        run: timeout 180s node tests/portfolio-browser.mjs
+      - name: Upload rendered homepage previews
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-responsive-previews
+          path: artifacts/portfolio-preview/
+          if-no-files-found: warn
       - name: Validate required files and local links
         shell: python
         run: |
@@ -36,7 +52,7 @@ jobs:
               ".well-known/security.txt", "robots.txt", "sitemap.xml", "assets/css/portfolio.css", "assets/css/home-cinema.css", "assets/xlfr4n.js", "assets/cinema-boot.js", "assets/cinema.js", "assets/scene/hero-atrium.svg",
               "assets/icon.svg", "assets/xlfr4n-banner.svg", "status/index.html", "proyectos/index.html", "evidencia/index.html", "timeline/index.html", "assets/github-public.js", "data/security-platforms.json", "data/timeline.json", "data/projects.json", "data/evidence.json", "data/htb.json", "feed.xml",
               "terminal/index.html", "play/index.html", "writeups/index.html", "reto/index.html", "docs/CRYPTO-CHALLENGE.md",
-              "writeups/osint-provenance/index.html", "writeups/template/index.html", ".github/workflows/pages.yml",
+              "writeups/osint-provenance/index.html", "writeups/template/index.html", "tests/portfolio-browser.mjs", ".github/workflows/pages.yml",
           ]
           missing = [path for path in required if not (root / path).is_file()]
           if missing:
@@ -44,8 +60,13 @@ jobs:
 
           pattern = re.compile(r"""(?:href|src)=["']([^"']+)["']""", re.I)
           archive_root = root / "docs" / "archive"
-          # Historical snapshots are retained for reference, not treated as live site routes.
-          html_files = [file for file in root.rglob("*.html") if archive_root not in file.parents]
+          ignored_roots = {".git", "node_modules"}
+          # Historical snapshots and third-party dependency documentation are not site routes.
+          html_files = [
+              file for file in root.rglob("*.html")
+              if archive_root not in file.parents
+              and not any(part in ignored_roots for part in file.parts)
+          ]
           checked = 0
           for file in html_files:
               source = unescape(file.read_text(encoding="utf-8"))
@@ -66,6 +87,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: validate
     environment:
       name: github-pages

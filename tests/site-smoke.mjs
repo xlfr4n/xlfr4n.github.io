@@ -6,6 +6,7 @@ const readJson = (path) => JSON.parse(read(path));
 
 const home = read('index.html');
 const css = read('assets/css/portfolio.css');
+const homeCss = read('assets/css/home-cinema.css');
 const sharedJs = read('assets/xlfr4n.js');
 const cinemaJs = read('assets/cinema.js');
 const projectsPage = read('proyectos/index.html');
@@ -32,7 +33,7 @@ const contact = readJson('data/contact.json');
 assert.ok(home.includes('<title>Portfolio xLFr4n'), 'home title must use the simple portfolio name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
-assert.ok(home.includes('id="intro-progress"') && home.includes('id="intro-status"'), 'intro must expose loading status');
+assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a three-stage sequence without fake loading percentage');
 assert.ok(home.includes('id="projects"') && home.includes('id="investigacion"') && home.includes('id="reto"') && home.includes('id="contacto"'), 'home must expose key sections');
 assert.ok(home.includes('id="project-grid"') && home.includes('id="project-search"'), 'project list must remain searchable and filterable');
 assert.ok(home.includes('href="./reto/"'), 'home must link the crypto challenge');
@@ -40,14 +41,16 @@ assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
 assert.ok(home.includes('href="./assets/css/portfolio.css"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the shared stylesheet and existing site script');
+assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
+assert.ok(home.includes('data-tag="python"') && sharedJs.includes("mode === 'tag'"), 'homepage technology filters must be wired to the shared filter logic');
 
-for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-progress-fill', '.focus-grid', '.project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
-  assert.ok(css.includes(token), 'shared stylesheet missing ' + token);
+for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.home-project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
+  assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
 }
 for (const token of ['showModal', 'IntersectionObserver', 'writeup-search', 'command-results', 'project-grid']) {
   assert.ok(sharedJs.includes(token), 'existing global interactions missing ' + token);
 }
-for (const token of ['image.decode', 'skip-intro', 'xlfr4n-cinematic-intro-v2', 'prefers-reduced-motion']) {
+for (const token of ['playIntro', 'skip-intro', 'data-replay-intro', 'ResizeObserver', 'requestAnimationFrame', 'prefers-reduced-motion']) {
   assert.ok(cinemaJs.includes(token), 'cinematic controller missing ' + token);
 }
 
