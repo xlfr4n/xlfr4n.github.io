@@ -108,6 +108,10 @@ for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'Intersection
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
 }
 assert.ok(!controller.includes('sessionStorage') && !controller.includes('eval(') && !controller.includes('new Function('), 'controller must not skip the sequence or execute dynamic code');
+const browserTest = read('tests/portfolio-browser.mjs');
+for (const token of ['__portfolioWatchdogProbe', 'window.clearTimeout', 'stale fail-open callback must not remove replay pending state', 'first-visit watchdog timer must be cancelled before replay']) {
+  assert.ok(browserTest.includes(token), 'responsive browser suite must exercise watchdog handoff: ' + token);
+}
 const reducedMotionCss = css.slice(
   css.indexOf('@media(prefers-reduced-motion:reduce)'),
   css.indexOf('/* Light theme remains available')

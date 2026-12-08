@@ -93,6 +93,24 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   const errors = [];
   await page.addInitScript(() => {
     window.__portfolioIntroStages = [];
+
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    const watchdogProbe = { id: null, callback: null, cleared: false };
+    Object.defineProperty(window, '__portfolioWatchdogProbe', { value: watchdogProbe });
+    window.setTimeout = (callback, delay, ...args) => {
+      const id = nativeSetTimeout(callback, delay, ...args);
+      if (delay === 9000 && watchdogProbe.id === null) {
+        watchdogProbe.id = id;
+        watchdogProbe.callback = callback;
+      }
+      return id;
+    };
+    window.clearTimeout = (id) => {
+      if (id === watchdogProbe.id) watchdogProbe.cleared = true;
+      return nativeClearTimeout(id);
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       const node = document.getElementById('intro-stage-count');
       if (!node) return;
@@ -124,8 +142,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
       false,
-      'first-visit watchdog must be retired once the controller owns the intro'
+      'first-visit watchdog marker must be retired once the controller owns the intro'
     );
+    const firstVisitWatchdog = await page.evaluate(() => ({
+      scheduled: window.__portfolioWatchdogProbe?.id !== null,
+      cancelled: window.__portfolioWatchdogProbe?.cleared === true,
+      callbackCaptured: typeof window.__portfolioWatchdogProbe?.callback === 'function'
+    }));
+    assert.deepEqual(firstVisitWatchdog, {
+      scheduled: true,
+      cancelled: true,
+      callbackCaptured: true
+    }, 'controller hand-off must explicitly cancel the original fail-open timer');
     const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
@@ -171,22 +199,21 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
 
-    // Start the replay after the first entrance has closed, but before the
-    // original 9s first-visit watchdog deadline. This leaves the deadline to
-    // expire while the manual replay is visibly running.
+    // Start a real manual replay after the first sequence has fully closed.
+    // The test probes the original timer callback directly after its cancellation
+    // rather than depending on runner speed or a wall-clock deadline.
     const replayControl = page.locator('[data-replay-intro]');
     await replayControl.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => performance.now() >= 7000, null, { polling: 50, timeout: 1200 });
-    const replayStartTime = await page.evaluate(() => performance.now());
-    assert.ok(replayStartTime < 9000, 'regression must start replay before the original first-visit watchdog deadline');
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,
-      watchdogArmed: document.documentElement.classList.contains('cinema-booting')
+      watchdogMarker: document.documentElement.classList.contains('cinema-booting'),
+      watchdogCancelled: window.__portfolioWatchdogProbe?.cleared === true
     }));
     assert.equal(replayPrecondition.shellInert, false, 'page must be interactive before replay is requested');
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
-    assert.equal(replayPrecondition.watchdogArmed, false, 'first-visit watchdog must already be retired before replay');
+    assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
+    assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
     await replayControl.click({ timeout: 1800 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
@@ -197,10 +224,37 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         && root.classList.contains('cinema-running')
         && shell?.inert === true);
     }, null, { polling: 50, timeout: 1800 });
-    // Cross the original 9s fallback deadline while the manual replay is still
-    // active; the one-shot boot watchdog must not remove the overlay or unfreeze
-    // the page during this second presentation.
-    await page.waitForFunction(() => performance.now() >= 9500, null, { polling: 50, timeout: 4000 });
+    // Invoke the captured callback once more after clearTimeout, simulating a
+    // stale timer delivery. The boot guard must make it a no-op while replay is active.
+    const staleWatchdogProbe = await page.evaluate(() => {
+      const state = window.__portfolioWatchdogProbe;
+      const intro = document.getElementById('cinematic-intro');
+      const shell = document.getElementById('site-shell');
+      const before = {
+        cleared: state?.cleared === true,
+        pending: document.documentElement.classList.contains('cinema-pending'),
+        running: document.documentElement.classList.contains('cinema-running'),
+        hidden: intro?.hidden,
+        shellInert: shell?.inert
+      };
+      if (typeof state?.callback === 'function') state.callback();
+      return {
+        ...before,
+        afterPending: document.documentElement.classList.contains('cinema-pending'),
+        afterRunning: document.documentElement.classList.contains('cinema-running'),
+        afterHidden: intro?.hidden,
+        afterShellInert: shell?.inert
+      };
+    });
+    assert.equal(staleWatchdogProbe.cleared, true, 'stale fail-open callback must already have been cancelled');
+    assert.equal(staleWatchdogProbe.pending, true, 'replay must be pending before stale callback probe');
+    assert.equal(staleWatchdogProbe.running, true, 'replay must be active before stale callback probe');
+    assert.equal(staleWatchdogProbe.hidden, false, 'replay overlay must be visible before stale callback probe');
+    assert.equal(staleWatchdogProbe.shellInert, true, 'background page must remain locked before stale callback probe');
+    assert.equal(staleWatchdogProbe.afterPending, true, 'stale watchdog callback must not remove replay pending state');
+    assert.equal(staleWatchdogProbe.afterRunning, true, 'stale watchdog callback must not end the replay');
+    assert.equal(staleWatchdogProbe.afterHidden, false, 'stale watchdog callback must not hide the intro');
+    assert.equal(staleWatchdogProbe.afterShellInert, true, 'stale watchdog callback must not unlock the background');
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
