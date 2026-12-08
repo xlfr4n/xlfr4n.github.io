@@ -15,6 +15,11 @@ assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-stage-cou
 assert.ok(!home.includes('id="intro-progress"') && !home.includes('id="intro-value"'), 'intro must not show a fabricated loading percentage');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
 assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
+const scene = read('assets/scene/hero-atrium.svg');
+for (const token of ['Monumental portal frames', 'Side galleries and upper walkways', 'Light falling through the roof', 'Perspective floor', 'The energy core is smaller']) {
+  assert.ok(scene.includes(token), 'atrium scene missing architectural layer: ' + token);
+}
+assert.ok(scene.includes('core-orbit') && scene.includes('prefers-reduced-motion'), 'atrium orbit must animate and respect reduced motion');
 assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-cinema.css'), 'boot script must run before styles to avoid an initial content flash');
 assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
 assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by shared filtering');
