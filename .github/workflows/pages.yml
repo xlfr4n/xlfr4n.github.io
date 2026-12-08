@@ -118,7 +118,12 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: ./
+      - name: Allow Pages artifact indexing
+        run: sleep 8
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
