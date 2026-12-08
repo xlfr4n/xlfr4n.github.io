@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const home = read('index.html');
+const projects = JSON.parse(read('data/projects.json'));
 const css = read('assets/css/home-cinema.css');
 const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
@@ -29,6 +30,25 @@ for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python'
   assert.ok(home.includes('evidencia/#' + anchor), 'homepage stack must link to its matching evidence section: ' + anchor);
 }
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
+
+const projectCards = [...home.matchAll(/<article\\b[^>]*data-project-id="([^"]+)"[^>]*>([\\s\\S]*?)<\\/article>/g)];
+assert.equal(projectCards.length, projects.length, 'homepage must retain every project listed in data/projects.json');
+const projectCardMap = new Map(projectCards.map((match) => [match[1], match[0]]));
+for (const project of projects) {
+  const card = projectCardMap.get(project.id);
+  assert.ok(card, 'homepage card missing for project ' + project.id);
+  assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
+  assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
+  const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\\s+/) || [];
+  for (const tag of project.tags) {
+    const token = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    assert.ok(tags.includes(token), 'project card must retain catalog tag ' + tag + ' for ' + project.id);
+  }
+}
+assert.ok(home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'research approach statement must remain visible');
+assert.ok(home.includes('HackerOne') && home.includes('Perfil pendiente de configurar'), 'HackerOne profile state must remain visible');
+assert.ok(home.includes('Bugcrowd') && home.includes('Perfil pendiente de configurar'), 'Bugcrowd profile state must remain visible');
+assert.ok(home.includes('nivel y rango pendientes de verificación'), 'HTB rank and level must not be presented as verified');
 assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
 assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
@@ -42,7 +62,7 @@ for (const item of projectData) {
   assert.ok(item.description && item.description.length > 70, 'project descriptions must preserve substantive context: ' + item.id);
 }
 
-for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
+for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);
 }
 for (const token of ['prefers-reduced-motion', 'cinema-pending', "dataset.motion", 'setTimeout']) {
