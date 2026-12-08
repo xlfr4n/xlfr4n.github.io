@@ -67,6 +67,11 @@ export default {
       );
     }
 
+    const contentLength = Number(request.headers.get("Content-Length") || 0);
+    if (Number.isFinite(contentLength) && contentLength > 512) {
+      return jsonResponse({ ok: false, message: "Solicitud demasiado grande." }, 413, cors);
+    }
+
     const contentType = request.headers.get("Content-Type") || "";
     if (!contentType.toLowerCase().includes("application/json")) {
       return jsonResponse({ ok: false, message: "Formato no admitido." }, 415, cors);
@@ -132,3 +137,5 @@ export default {
     });
   }
 };
+
+export { ChallengeState } from "./challenge-state.js";
