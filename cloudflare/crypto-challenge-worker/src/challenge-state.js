@@ -218,7 +218,7 @@ export class ChallengeState extends DurableObject {
             );
           } else {
             sql.exec(
-              "INSERT INTO participants (alias,fingerprint,public_key,token_hash,status,created_at,completed_at) " +
+              "INSERT INTO participants (alias,fingerprint,public_key,token_hash,status,created_at,completed_at,card_validated_at) " +
               "VALUES (?,?,?,?, 'in_progress', ?, NULL, NULL)",
               alias, fingerprint, publicKeyArmored, tokenHash, now
             );
