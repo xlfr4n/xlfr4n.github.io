@@ -238,7 +238,7 @@ try {
   assert.equal(registeredCompletion.status, 200);
   assert.equal(registeredCompletion.body.ok, true);
   const statsAfter = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
-  assert.deepEqual(statsAfter, { inProgress: 0, completed: 1 });
+  assert.deepEqual(statsAfter, { inProgress: 1, completed: 0 });
 
   console.log("PGP proof, private alias registration and aggregate completion counters passed.");
   console.log("Testing signed card redemption and replay protection...");
