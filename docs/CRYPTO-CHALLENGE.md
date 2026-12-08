@@ -14,6 +14,8 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 
 No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación física ni el contenido de las tarjetas. No se deben inventar ni publicar esos elementos sin definirlos.
 
+La guía de despliegue está preparada para GitHub Codespaces y se puede seguir desde Safari en iPhone: [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone). Requiere autorización interactiva en una cuenta Cloudflare.
+
 ## Seguridad del validador
 
 La validación de respuestas se realiza en servidor, nunca con una comparación local en JavaScript. El endpoint no publica la respuesta esperada ni un hash de ella.
@@ -24,7 +26,7 @@ El código está preparado en `cloudflare/crypto-challenge-worker/`:
 - `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido y respuestas sin caché.
 - `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
-- `scripts/generate-codes.mjs`: genera códigos únicos de 256 bits sin guardar su salida en el repositorio.
+- `scripts/generate-codes.mjs`: genera tarjetas con un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma HMAC, sin guardar la salida en el repositorio.
 - `wrangler.jsonc`: configuración del Worker y almacenamiento SQLite.
 - `README.md`: instrucciones privadas de despliegue y provisión.
 
@@ -42,10 +44,14 @@ Se eligió SQLite en Durable Objects en lugar de KV o de un limitador aproximado
 
 Un código único reduce el reuso después de su primer canje, pero no evita que el participante lo comparta antes de utilizarlo. Tampoco puede demostrarse por completo que una persona no haya retransmitido una observación física a una IA. La propiedad que se busca es que completar el reto requiera una acción u observación externa, no que la asistencia de IA sea imposible.
 
+## Pruebas automáticas
+
+El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas HTTP/CORS, generación y rechazo de firmas alteradas, y un test local con `workerd` y SQLite. La integración local comprueba canje único, replay rechazado, dos canjes simultáneos de una tarjeta y límite de 10 intentos por IP. Última ejecución satisfactoria: [GitHub Actions #48108078134](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48108078134). GitHub Pages terminó correctamente para el mismo commit: [build y deployment #48108077106](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48108077106).
+
 ## Estado de publicación
 
 - Página pública: `/reto/`, todavía muestra `EN PREPARACIÓN`.
-- Código del Worker: preparado, no desplegado.
+- Código del Worker: preparado y validado en runtime local; despliegue en la cuenta Cloudflare pendiente de autorización.
 - Secretos: no creados ni guardados en GitHub.
 - Códigos físicos: no generados.
 - Cifrado e instrucción: pendientes de definir.
