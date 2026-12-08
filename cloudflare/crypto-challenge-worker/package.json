@@ -1,0 +1,8 @@
+{
+  "name": "xlfr4n-crypto-challenge-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node ../../tests/challenge-worker-security.mjs"
+  }
+}

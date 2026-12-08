@@ -1,36 +1,48 @@
 # Reto criptográfico — diseño y validación
 
-**Estado:** estructura preparada; reglas y enunciado pendientes.
+**Estado:** arquitectura y código del verificador preparados; despliegue del Worker, enunciado y prueba física pendientes.
 
 ## Objetivo
 
-Publicar una adivinanza criptográfica con una condición final que requiera participación humana. El reto no debe depender únicamente de ocultar una respuesta dentro del código del sitio.
+Publicar un reto en tres capas. Resolver la parte digital no debe revelar por sí sola el código final: debe conducir a una observación humana externa, cuya prueba se valide en un servicio separado.
 
-## Límite importante
+## Tres capas
 
-No existe una forma general de garantizar que una IA no pueda ayudar a resolver un acertijo publicado. Un modelo puede analizar pistas, imágenes y texto que una persona le facilite. El objetivo realista es exigir una observación o acción externa que no pueda obtenerse leyendo esta web y verificarla por un canal separado.
+1. **Capa digital:** cifrado real y verificable. El texto descifrado contendrá una instrucción sobre qué observar, no la respuesta de validación.
+2. **Capa externa:** el dato decisivo estará en un soporte físico o privado fuera de la web y de GitHub. Cada tarjeta o participante tendrá un código largo, aleatorio, individual y de un solo uso.
+3. **Validación:** la web enviará el código a un Cloudflare Worker. El navegador recibirá únicamente un resultado de aceptación o rechazo; no habrá comparación local ni hash público de la respuesta.
 
-## Reglas de implementación
+No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación física ni el contenido de las tarjetas. No se deben inventar ni publicar esos elementos sin definirlos.
 
-1. No guardar la respuesta esperada, claves privadas, semillas ni secretos de validación en HTML, CSS, JavaScript, JSON público, mapas de origen ni assets.
-2. El cliente solo presenta el enunciado, las pistas y las normas públicas.
-3. La validación de respuestas se realiza en servidor, nunca con una comparación local en JavaScript.
-4. Si el reto requiere una prueba humana, definir qué acción u observación la demuestra y cómo se valida sin depender solo de un CAPTCHA.
-5. Aplicar límite de intentos, protección contra automatización abusiva y registros mínimos.
-6. No solicitar datos personales que no sean necesarios.
-7. Definir alcance, materiales permitidos, formato de entrega, fechas, límites de intentos y política de publicación antes de activar el reto.
-8. Probar el reto con participantes antes de publicarlo y documentar las ambigüedades.
+## Seguridad del validador
 
-## Arquitectura
+El código está preparado en `cloudflare/crypto-challenge-worker/`:
 
-GitHub Pages es hosting estático: puede servir el enunciado y las pistas, pero no puede custodiar secretos ni validar respuestas de forma segura. Cuando se definan las reglas se añadirá un endpoint de servidor para recibir el intento, aplicar límites y comprobar el resultado. La solución permanecerá en una variable de entorno o almacén privado del servicio.
+- `src/index.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño de petición restringido y respuestas sin caché.
+- `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
+- `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
+- `scripts/generate-codes.mjs`: genera códigos únicos de 256 bits sin guardar su salida en el repositorio.
+- `wrangler.jsonc`: configuración del Worker y almacenamiento SQLite.
+- `README.md`: instrucciones privadas de despliegue y provisión.
 
-## Estado actual
+La clave de firma (`CHALLENGE_SIGNING_KEY`) y la sal para las claves pseudónimas de IP (`RATE_LIMIT_SECRET`) se configuran como secretos del Worker. No están en el código fuente ni en la configuración versionada. Cada código contiene un identificador, un nonce aleatorio de 256 bits y una firma HMAC. El verificador consulta la firma con la clave secreta y guarda solo el identificador consumido, no el código completo ni un hash de la respuesta.
 
-- Página pública: /reto/.
-- Enunciado: pendiente.
-- Reglas finales: pendientes.
-- Endpoint de validación: no implementado.
-- Solución: no creada ni publicada.
+El límite se aplica a todos los intentos, incluidos los códigos incorrectos. La IP original no se almacena: se deriva una clave HMAC con una segunda sal secreta. Los códigos incorrectos y los ya utilizados tienen la misma respuesta. El consumo se hace en una transacción SQLite para que dos peticiones concurrentes no canjeen la misma tarjeta.
 
-No debe anunciarse el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requerirá una condición humana externa, sujeta a un mecanismo de verificación.
+Se eligió SQLite en Durable Objects en lugar de KV o de un limitador aproximado: la condición de un solo uso requiere consistencia. Cloudflare documenta el backend SQLite como disponible en Workers Free, con cuotas diarias para peticiones, operaciones y almacenamiento. Los excesos del plan gratuito pueden hacer que las operaciones fallen; no se debe asumir capacidad ilimitada.
+
+## Límite del modelo de amenaza
+
+Un código único reduce el reuso después de su primer canje, pero no evita que el participante lo comparta antes de utilizarlo. Tampoco puede demostrarse por completo que una persona no haya retransmitido una observación física a una IA. La propiedad que se busca es que completar el reto requiera una acción u observación externa, no que la asistencia de IA sea imposible.
+
+## Estado de publicación
+
+- Página pública: `/reto/`, todavía muestra `EN PREPARACIÓN`.
+- Código del Worker: preparado, no desplegado.
+- Secretos: no creados ni guardados en GitHub.
+- Códigos físicos: no generados.
+- Cifrado e instrucción: pendientes de definir.
+- Ubicación/soporte físico: pendiente de definir.
+- Endpoint del Worker y formulario web: pendientes de conectar después del despliegue.
+
+No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.

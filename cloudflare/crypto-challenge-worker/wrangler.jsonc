@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xlfr4n-crypto-challenge",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://xlfr4n.github.io"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CHALLENGE_STATE",
+        "class_name": "ChallengeState"
+      }
+    ]
+  },
+  "exports": {
+    "ChallengeState": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
