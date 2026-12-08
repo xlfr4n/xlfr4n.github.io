@@ -115,7 +115,7 @@ try {
   cpSync(sourceWorkerRoot, localWorkerRoot, {
     recursive: true,
     filter(source) {
-      return !source.includes("/node_modules") &&
+      return (!source.includes("/node_modules") || source.includes("/node_modules/openpgp")) &&
         !source.includes("/.wrangler") &&
         !source.endsWith("/.dev.vars") &&
         !source.includes("/.secrets");
