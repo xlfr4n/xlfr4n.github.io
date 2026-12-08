@@ -1,13 +1,18 @@
 {
-  "name": "xLFr4n — Security & Development Lab",
+  "name": "Portfolio xLFr4n",
   "short_name": "xLFr4n",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070B10",
-  "theme_color": "#070B10",
-  "description": "Laboratorio personal de desarrollo, Linux, seguridad y OSINT.",
+  "background_color": "#060b10",
+  "theme_color": "#060b10",
+  "description": "Portfolio de seguridad, desarrollo e investigación técnica.",
   "icons": [
-    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

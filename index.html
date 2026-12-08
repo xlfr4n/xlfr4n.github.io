@@ -1,115 +1,18 @@
 <!doctype html>
-<html lang="es" data-theme="system">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>xLFr4n — Security & Development Lab</title>
-<meta name="description" content="xLFr4n: Bug Bounty, reconnaissance, OSINT, Linux y desarrollo. Proyectos y writeups con evidencia.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
-<meta name="theme-color" content="#070B10"><meta name="color-scheme" content="dark light"><meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="canonical" href="https://xlfr4n.github.io/"><link rel="manifest" href="./manifest.json"><meta property="og:locale" content="es_ES">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"xLFr4n — Security Research Lab","url":"https://xlfr4n.github.io/","mainEntity":{"@type":"Person","name":"xLFr4n","url":"https://xlfr4n.github.io/","sameAs":["https://github.com/xlfr4n","https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44"]}}</script>
-<meta property="og:title" content="xLFr4n — Security &amp; Development Lab"><meta property="og:description" content="Construyo, investigo y compruebo. Seguridad, OSINT y Linux."><meta property="og:type" content="website"><meta property="og:url" content="https://xlfr4n.github.io/">
-<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/css/site.css">
-<script src="./assets/js/init.js"></script>
-</head>
-<body>
-<a class="skip" href="#main">Saltar al contenido</a>
-<div class="progress" aria-hidden="true"></div>
-<header class="bar">
-  <a class="logo" href="#top" aria-label="xLFr4n, inicio" data-logo>
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="bolt" d="M13.5 2.5 5 13.5h5.5l-1.5 8 9-12H12.5z"/><path class="spark" d="M3.5 7.5 1.5 8.5M21 14.5l2-1M18 4.5l1.5-1.8"/></svg>
-    <span class="wordmark" aria-hidden="true"><i>x</i><i>L</i><i>F</i><i>r</i><i>4</i><i>n</i></span>
-  </a>
-  <nav id="nav" aria-label="Principal">
-    <a href="#about">About</a><a href="#projects">Proyectos</a><a href="#research">Research</a><a href="./evidencia/">Evidencia</a><a href="./writeups/">Writeups</a><a href="#contact">Contacto</a>
-  </nav>
-  <button class="icon" id="open-settings" type="button" aria-label="Abrir ajustes">Ajustes</button>
-  <button class="icon menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menú">Menú</button>
-</header>
-
-<main id="main">
-<section class="hero" id="top">
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="hero-copy">
-    <svg class="hero-bolt" viewBox="0 0 24 24" aria-hidden="true"><path class="bolt" d="M13.5 2.5 5 13.5h5.5l-1.5 8 9-12H12.5z"/><path class="spark" d="M3.5 7.5 1.5 8.5M21 14.5l2-1M18 4.5l1.5-1.8"/></svg>
-    <h1 data-reveal style="--i:2">xLFr4n</h1>
-    <p class="lead" data-reveal style="--i:3">Seguridad, OSINT y Linux. Construyo, investigo y compruebo.</p>
-    <p class="actions" data-reveal style="--i:4"><a class="btn primary" href="#projects">Ver proyectos</a><a class="btn" href="#contact">Contacto</a></p>
-    </div>
-    <aside class="panel" data-reveal style="--i:5" aria-label="Perfil de investigación">
-      <b>Perfil</b>
-      <a class="rank" href="https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44" target="_blank" rel="noopener noreferrer"><span class="lvl">HTB</span><span>Hack The Box<small>Perfil público enlazado</small></span></a>
-      <ul><li>HackerOne: pendiente de configurar</li><li>Bugcrowd: pendiente de configurar</li></ul>
-      <a href="./evidencia/">Ver registro de evidencias</a>
-    </aside>
-  </div>
-</section>
-
-<section id="about" class="wrap">
-  <h2 data-reveal>About</h2>
-  <p class="text" data-reveal>Me interesa saber por qué funciona algo, dónde puede fallar y cómo demostrarlo. Trabajo dentro de laboratorios y programas con autorización, y documento lo que he comprobado.</p>
-  <ul class="chips" data-reveal><li>Reconnaissance</li><li>OSINT</li><li>Bug Bounty</li><li>Linux</li><li>Python</li><li>Burp Suite</li><li>Nmap</li><li>Wireshark</li></ul>
-  <p class="text" data-reveal>Burp Suite, Nmap y Wireshark: documentación práctica pendiente de publicar. <a class="htb" href="./evidencia/">Ver trazabilidad</a>.</p>
-  <a class="htb" href="https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44" target="_blank" rel="noopener noreferrer" data-reveal>Hack The Box · perfil público; nivel y rango pendientes de verificación</a>
-</section>
-
-<section id="projects" class="wrap">
-  <h2 data-reveal>Proyectos</h2>
-  <div class="cards">
-    <article class="card" data-reveal data-v="$ osint --fuente github --evidencia"><h3>xLFr4n-OSINT</h3><p>Consulta fuentes públicas y conserva la procedencia de cada pista para la fase de reconocimiento.</p><small>Python · OSINT</small><p class="links"><a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Repositorio</a><a href="./writeups/osint-provenance/">Nota técnica</a></p></article>
-    <article class="card" data-reveal style="--i:1" data-v="$ bspc desktop -f ^2"><h3>Kali BSPWM</h3><p>Escritorio reproducible sobre Kali Linux: configuración, scripts y documentación.</p><small>Linux · BSPWM · Shell</small><p class="links"><a href="https://github.com/xlfr4n/xLFr4n-Kali-BSPWM" target="_blank" rel="noopener noreferrer">Repositorio</a></p></article>
-    <article class="card" data-reveal style="--i:2" data-v="nuevo producto → discord"><h3>Habbo Furni Radar</h3><p>Detecta nuevos Habbo Collectibles y envía un aviso a Discord.</p><small>Python · Automatización</small><p class="links"><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar" target="_blank" rel="noopener noreferrer">Repositorio</a></p></article>
-    <article class="card" data-reveal data-v="next build ✓"><h3>FMCP Labs</h3><p>Productos y herramientas web, separados del laboratorio técnico.</p><small>Next.js · TypeScript</small><p class="links"><a href="https://www.fmcplabs.com/" target="_blank" rel="noopener noreferrer">Demo</a></p></article>
-    <article class="card" data-reveal style="--i:1" data-v="nivel 01 · sector lab"><h3>MICRODOOM</h3><p>Juego para navegador con motor propio en JavaScript.</p><small>JavaScript · Canvas</small><p class="links"><a href="./play/">Jugar</a><a href="https://github.com/xlfr4n/xLFr4n/tree/main/play" target="_blank" rel="noopener noreferrer">Código</a></p></article>
-    <article class="card" data-reveal style="--i:2" data-v="xlfr4n@lab:~$ help"><h3>Terminal</h3><p>Terminal interactiva de demostración. No ejecuta comandos del sistema.</p><small>JavaScript</small><p class="links"><a href="./terminal/">Abrir</a></p></article>
-  </div>
-</section>
-
-<section id="research" class="wrap">
-  <h2 data-reveal>Bug Bounty / Research</h2>
-  <p class="text" data-reveal>Metodología, herramientas y writeups de laboratorios y programas autorizados. Aquí solo entra lo que está demostrado.</p>
-  <a class="note" href="./writeups/osint-provenance/" data-reveal><b>Nota 001 · OSINT</b><span>De una consulta a una evidencia que se puede revisar</span></a>
-  <p class="empty" data-reveal>Aún no hay hallazgos públicos. Cuando existan, aparecerán aquí con su programa y su fecha de divulgación. <a href="./writeups/">Ver bitácora</a> · <a href="./evidencia/">Registro de evidencias</a></p>
-  <p class="empty" data-reveal>HackerOne y Bugcrowd: perfiles pendientes de configurar.</p>
-</section>
-
-<section id="contact" class="wrap">
-  <h2 data-reveal>Contacto</h2>
-  <p class="actions" data-reveal><a class="btn primary" href="mailto:xlfr4n@proton.me">xlfr4n@proton.me</a><a class="btn" href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-</section>
-</main>
-
-<footer class="wrap foot"><a class="logo" href="#top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="bolt static" d="M13.5 2.5 5 13.5h5.5l-1.5 8 9-12H12.5z"/></svg><span class="wordmark">xLFr4n</span></a><div class="more"><a href="./proyectos/">Proyectos</a><a href="./evidencia/">Evidencia</a><a href="./timeline/">Timeline</a><a href="./writeups/">Writeups</a><a href="./terminal/">Terminal</a><a href="./feed.xml">Feed</a><a href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44" target="_blank" rel="noopener noreferrer">Hack The Box</a><a href="https://www.fmcplabs.com/" target="_blank" rel="noopener noreferrer">FMCP Labs</a></div><span>© <span id="year">2026</span> · Pruebas antes que promesas.</span></footer>
-
-<aside id="bildu" role="dialog" aria-label="Bildu8" hidden><button type="button" class="x" aria-label="Cerrar">×</button><b>Bildu8 ha entrado en la sala.</b><p>Comité de calidad no oficial. Su checklist tiene un solo punto: «¿Esto impresiona?»</p><p class="verdict">Dictamen: «Necesito más pruebas.»</p></aside>
-
-<dialog id="settings" aria-labelledby="st">
-  <form method="dialog">
-    <h2 id="st">Ajustes</h2>
-    <fieldset><legend>Apariencia</legend>
-      <label>Tema <select data-k="theme"><option value="system">Sistema</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
-      <label>Acento <select data-k="accent"><option value="cyan">Cian</option><option value="green">Verde</option><option value="amber">Ámbar</option></select></label>
-      <label>Efectos visuales <input type="range" data-k="fx" min="0" max="100"></label>
-    </fieldset>
-    <fieldset><legend>Movimiento</legend>
-      <label>Animaciones <select data-k="motion"><option value="on">Activadas</option><option value="reduced">Reducidas</option><option value="off">Desactivadas</option></select></label>
-      <label>Transiciones <select data-k="speed"><option value="fast">Rápidas</option><option value="normal">Normales</option><option value="slow">Lentas</option></select></label>
-      <label><input type="checkbox" data-k="scrollfx"> Aparecer al hacer scroll</label>
-      <label><input type="checkbox" data-k="progress"> Barra de progreso del scroll</label>
-    </fieldset>
-    <fieldset><legend>Interfaz y accesibilidad</legend>
-      <label>Tamaño de texto <select data-k="size"><option value="sm">Pequeño</option><option value="md">Normal</option><option value="lg">Grande</option></select></label>
-      <label>Densidad <select data-k="density"><option value="cozy">Cómoda</option><option value="compact">Compacta</option></select></label>
-      <label><input type="checkbox" data-k="sticky"> Cabecera fija</label>
-      <label><input type="checkbox" data-k="contrast"> Contraste alto</label>
-    </fieldset>
-    <p class="actions"><button class="btn" type="button" id="reset">Restaurar valores</button><button class="btn primary" value="close">Listo</button></p>
-    <p class="hint">Los cambios se guardan solos en este navegador.</p>
-  </form>
-</dialog>
-<script src="./assets/js/site.js" defer></script>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><link rel="stylesheet" href="./assets/css/portfolio.css"><script src="./assets/xlfr4n.js" defer></script><script src="./assets/cinema.js" defer></script><title>Portfolio xLFr4n</title></head>
+<body class="home-page">
+<div class="cinematic-intro" id="cinematic-intro" hidden><div class="cinematic-intro-backdrop"><img src="./assets/scene/hero-atrium.svg" alt=""></div><div class="intro-rings"></div><div class="cinematic-intro-content"><div class="intro-symbol">xL</div><div class="intro-kicker">PORTFOLIO PERSONAL</div><h1 class="intro-title">xLFr4n<span>.</span></h1><p class="intro-caption">Seguridad · Desarrollo · Investigación</p><div class="intro-loader" role="status"><div class="intro-loader-top"><span id="intro-status">Preparando interfaz</span><span id="intro-value">0%</span></div><div class="intro-progress-track"><div class="intro-progress-fill" id="intro-progress"></div></div></div><button id="skip-intro" type="button">Saltar entrada</button></div></div>
+<div class="site-shell"><header class="site-header"><a class="brand" href="./">Portfolio xLFr4n</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menú</button><nav class="primary-nav" id="primary-nav"><a href="#inicio">Inicio</a><a href="#projects">Proyectos</a><a href="#investigacion">Investigación</a><a href="#reto">Reto</a><a href="#contacto">Contacto</a></nav></header>
+<main id="contenido"><section class="cinema-hero" id="inicio"><div class="cinema-scene"><img src="./assets/scene/hero-atrium.svg" alt=""></div><div class="cinema-hero-inner"><div class="cinema-copy"><div class="cinema-kicker">PORTFOLIO PERSONAL</div><h1 class="cinema-title">xLFr<span>4n</span></h1><p class="cinema-subtitle">Seguridad · Desarrollo · Investigación</p><p class="cinema-description">Proyectos, herramientas y documentación técnica.</p><div class="cinema-actions"><a class="button button-primary" href="#projects">Ver proyectos</a><a class="button button-quiet" href="./terminal/">Explorar portfolio</a></div></div></div></section>
+<section class="home-section section-wrap" id="areas"><div class="section-heading"><div><div class="section-kicker">ÁREAS</div><h2>Líneas de trabajo</h2></div></div><div class="focus-grid"><a class="focus-card" href="./evidencia/"><span class="focus-icon">⌁</span><span><h3>Seguridad</h3><p>Pruebas autorizadas y análisis técnico.</p></span></a><a class="focus-card" href="./proyectos/"><span class="focus-icon">&lt;/&gt;</span><span><h3>Desarrollo</h3><p>Software y automatización.</p></span></a><a class="focus-card" href="./writeups/"><span class="focus-icon">▤</span><span><h3>Investigación</h3><p>Notas y documentación.</p></span></a></div></section>
+<section class="home-section section-wrap" id="projects"><div class="section-heading"><div><div class="section-kicker">SELECCIÓN</div><h2>Proyectos</h2></div></div><div class="project-toolbar"><div class="filter-list"><button class="filter-chip is-active" data-filter="all" type="button">Todos</button><button class="filter-chip" data-filter="security" type="button">Seguridad</button><button class="filter-chip" data-filter="systems" type="button">Sistemas</button><button class="filter-chip" data-filter="engineering" type="button">Desarrollo</button><button class="filter-chip" data-filter="experiments" type="button">Experimentos</button></div><input class="project-search" id="project-search" type="search" placeholder="Buscar proyecto…"></div><p id="project-count">5 proyectos</p><div class="project-grid" id="project-grid">
+<article class="project-card" data-category="security" data-tags="python osint"><div class="project-visual osint-visual"></div><div class="project-content"><span class="project-type">SEGURIDAD · OSINT</span><h3>xLFr4n-OSINT</h3><p>Recopilación y normalización de fuentes públicas.</p><div class="tag-list"><span>Python</span><span>OSINT</span></div><div class="project-links"><a href="https://github.com/xlfr4n/xLFr4n-OSINT">Repositorio ↗</a><a href="./writeups/osint-provenance/">Nota técnica ↗</a></div></div></article>
+<article class="project-card" data-category="systems" data-tags="linux bspwm"><div class="project-content"><span class="project-type">LINUX · SISTEMAS</span><h3>Kali BSPWM</h3><p>Configuración de escritorio, scripts y automatización.</p><div class="project-links"><a href="https://github.com/xlfr4n/xLFr4n-Kali-BSPWM">Repositorio privado ↗</a></div></div></article>
+<article class="project-card" data-category="engineering" data-tags="python data"><div class="project-content"><span class="project-type">DATOS</span><h3>Habbo Furni Radar</h3><p>Seguimiento de novedades y datos de Habbo Collectibles.</p><div class="project-links"><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar">Repositorio ↗</a></div></div></article>
+<article class="project-card" data-category="engineering" data-tags="web"><div class="project-content"><span class="project-type">DESARROLLO WEB</span><h3>FMCP Labs</h3><p>Desarrollo web y productos digitales.</p><div class="project-links"><a href="https://www.fmcplabs.com/">Visitar web ↗</a></div></div></article>
+<article class="project-card" data-category="experiments" data-tags="javascript canvas"><div class="project-content"><span class="project-type">EXPERIMENTO</span><h3>MICRODOOM</h3><p>Juego experimental en JavaScript y Canvas.</p><div class="project-links"><a href="./play/">Jugar ↗</a></div></div></article>
+</div><p class="hero-bottom-note"><a href="./proyectos/">Ver todos los proyectos →</a></p></section>
+<section class="home-section section-wrap" id="investigacion"><div class="section-heading"><div><div class="section-kicker">DOCUMENTACIÓN</div><h2>Investigación</h2></div></div><div class="home-research-grid"><article class="research-feature"><span class="project-type">NOTA TÉCNICA · OSINT</span><h3>Procedencia y revisión de evidencias</h3><p>Origen de los datos y separación entre observación e interpretación.</p><div class="project-links"><a href="./writeups/osint-provenance/">Leer nota ↗</a></div></article><div class="research-side"><a href="./evidencia/">Registro de evidencias ↗</a><a href="./timeline/">Actividad documentada ↗</a><a href="./terminal/">Terminal interactiva ↗</a></div></div></section>
+<section class="home-section section-wrap" id="reto"><div class="challenge-preview"><div><div class="section-kicker">PARTICIPACIÓN</div><h3>Reto criptográfico</h3><p>Una adivinanza basada en criptografía y observación. Las reglas se publicarán con el reto.</p></div><a class="button button-quiet" href="./reto/">Consultar el reto</a></div></section>
+<section class="home-section section-wrap" id="contacto"><div class="section-heading"><div><div class="section-kicker">CONTACTO</div><h2>Contacto</h2></div></div><div class="contact-layout"><div class="contact-panel"><span>Correo</span><a href="mailto:xlfr4n@proton.me">xlfr4n@proton.me</a></div><div class="contact-panel"><span>GitHub</span><a href="https://github.com/xlfr4n">github.com/xlfr4n</a></div></div></section>
+</main><footer class="home-footer section-wrap"><a class="footer-brand" href="./">Portfolio xLFr4n</a><div class="footer-links"><a href="./proyectos/">Proyectos</a><a href="./writeups/">Writeups</a><a href="./reto/">Reto</a><a href="./evidencia/">Evidencia</a><a href="./timeline/">Timeline</a><a href="./terminal/">Terminal</a></div><span>© <span data-year>2026</span> xLFr4n</span></footer></div></body></html>

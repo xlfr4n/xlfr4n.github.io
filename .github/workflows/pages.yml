@@ -22,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Run site regression tests
-        run: node --check assets/js/init.js && node --check assets/js/site.js && node --check assets/xlfr4n.js && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/microdoom-static.mjs
+        run: node --check assets/xlfr4n.js && node --check assets/cinema.js && node --check assets/github-public.js && node --check terminal/terminal.js && node tests/site-smoke.mjs && node tests/microdoom-static.mjs
       - name: Validate required files and local links
         shell: python
         run: |
@@ -33,9 +33,9 @@ jobs:
           root = Path(".")
           required = [
               "README.md", "BRAND.md", "index.html", "404.html", "manifest.json",
-              ".well-known/security.txt", "robots.txt", "sitemap.xml", "assets/xlfr4n.css", "assets/xlfr4n.js",
+              ".well-known/security.txt", "robots.txt", "sitemap.xml", "assets/css/portfolio.css", "assets/xlfr4n.js", "assets/cinema.js", "assets/scene/hero-atrium.svg",
               "assets/icon.svg", "assets/xlfr4n-banner.svg", "status/index.html", "proyectos/index.html", "evidencia/index.html", "timeline/index.html", "assets/github-public.js", "data/security-platforms.json", "data/timeline.json", "data/projects.json", "data/evidence.json", "data/htb.json", "feed.xml",
-              "terminal/index.html", "play/index.html", "writeups/index.html",
+              "terminal/index.html", "play/index.html", "writeups/index.html", "reto/index.html", "docs/CRYPTO-CHALLENGE.md",
               "writeups/osint-provenance/index.html", "writeups/template/index.html", ".github/workflows/pages.yml",
           ]
           missing = [path for path in required if not (root / path).is_file()]

@@ -67,3 +67,20 @@ No se han añadido cifras HTB, certificaciones, hallazgos, recompensas, CVE ni e
 - Verificados en los archivos publicados el canonical de portada, la base de `404.html`, el sitemap y `security.txt` en el dominio raíz.
 - La inspección visual directa del sitio desde el entorno de trabajo no ha sido posible; queda como comprobación final en navegador.
 - El repositorio antiguo `xlfr4n/xLFr4n` se mantiene intacto como respaldo.
+
+
+## 08-12-2026 — Refactorización del portfolio
+
+- Nueva portada cinematográfica con escena SVG propia y entrada breve.
+- El indicador espera a que se preparen los recursos locales reales; la entrada se puede omitir y se desactiva con prefers-reduced-motion.
+- Unificada la hoja de estilos activa en assets/css/portfolio.css.
+- Unificadas la navegación y la identidad de las páginas públicas.
+- Reescritos los textos de portada con descripciones breves y lenguaje neutral.
+- Añadido /reto/ como espacio de publicación del reto criptográfico; todavía no contiene enunciado ni respuesta.
+- Documentadas las condiciones necesarias para custodiar la respuesta y validarla fuera del navegador.
+- Se mantienen proyectos, publicaciones, terminal, MICRODOOM, filtros, tema y búsqueda global.
+- Las hojas anteriores quedan sin referencias desde las rutas públicas; se conservan temporalmente para compatibilidad con los snapshots archivados.
+
+## Alcance no implementado
+
+El endpoint de validación del reto no forma parte de este cambio. GitHub Pages es estático y no puede custodiar una respuesta secreta. Se añadirá una función de servidor cuando estén definidas las reglas y el mecanismo de prueba humana.

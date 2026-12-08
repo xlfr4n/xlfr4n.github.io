@@ -1,62 +1,37 @@
-# ⚡ xLFr4n // Brand System
+# Identidad visual — Portfolio xLFr4n
 
-> One signature. Different laboratories.
+## Nombre
 
-## Identity
+**Portfolio xLFr4n**
 
-**Name:** xLFr4n  
-**Signature:** ⚡ xLFr4n  
-**Focus:** Security Research · Bug Bounty · Reconnaissance · OSINT · Software  
-**Tone:** technical, direct, curious, evidence-led, with the occasional dry joke.
+## Áreas
 
-The brand describes a way of working rather than a claim of seniority:
+Seguridad · Desarrollo · Investigación
 
-**investigar → construir → comprobar → documentar**
+## Dirección visual
 
-## Visual language
+- Fondo grafito y negro azulado.
+- Cian como acento principal; verde solo para estados correctos.
+- Tipografía de sistema y detalles monoespaciados.
+- Escenas arquitectónicas, luz volumétrica y profundidad.
+- Movimiento breve, con propósito y opción de reducción.
+- Diseño adaptable a móvil y escritorio.
 
-| Token | Value | Use |
-|---|---|---|
-| Background | `#070B10` | Main canvas |
-| Panel | `#0D141C` | Cards and surfaces |
-| Text | `#E8EEF4` | Primary text |
-| Muted | `#8A97A6` | Secondary text |
-| Cyan | `#4FD8E8` | Primary accent, links and focus |
-| Cyan soft | `#4FD8E8` | Highlights |
-| Blue | `#60A5FA` | Technical secondary accent |
-| Green | `#3DDC97` | Positive/ready states only |
+## Criterios de contenido
 
-The visual language should feel like a personal engineering lab: deep dark surfaces, precise spacing, restrained signal accents, monospaced metadata and subtle motion with reduced-motion support.
+- Lenguaje directo, neutral e inclusivo.
+- Descripciones breves y concretas.
+- Diferenciar proyectos públicos, privados y experimentales.
+- No presentar métricas, resultados, certificaciones o actividad que no estén verificados.
+- Documentar el alcance y las limitaciones de cada demostración.
 
-## Interface rules
+## Criterios de interfaz
 
-- Prefer real information over decorative metrics.
-- Label public repositories, experiments and private work clearly.
-- Use cyan as the primary signal; reserve red for alerts and errors.
-- Preserve keyboard navigation and visible focus.
-- Respect `prefers-reduced-motion`.
-- Keep mobile layouts first-class.
-- Avoid unnecessary dependencies and external services for static content.
-- Never present a claim as verified if it has not been checked.
+- Una navegación compartida en todas las páginas.
+- Una hoja de estilos común para las rutas públicas.
+- Componentes y patrones reutilizables.
+- Accesibilidad por teclado y foco visible.
+- Compatibilidad con prefers-reduced-motion.
+- Evitar servicios externos para el contenido principal.
 
-## Writing rules
-
-Prefer words such as **tested**, **reproducible**, **public**, **manual**, **documented** and **experiment** when they describe the actual state.
-
-Avoid invented usage numbers, fabricated uptime or performance figures, inflated impact claims, vague AI wording and status labels that imply live monitoring when none exists.
-
-## Site map
-
-- `/` — laboratory home, projects, OSINT and methodology
-- `/proyectos/` — project register
-- `/writeups/` — technical notes and research
-- `/writeups/osint-provenance/` — first engineering note
-- `/evidencia/` — public evidence register
-- `/timeline/` — verified repository and portfolio chronology
-- `/terminal/` — interactive demo terminal
-- `/play/` — MICRODOOM playground
-- `/404.html` — custom not-found page
-
-## Signature
-
-**⚡ xLFr4n — Pruebas antes que promesas.**
+**Investigar → construir → comprobar → documentar.**
