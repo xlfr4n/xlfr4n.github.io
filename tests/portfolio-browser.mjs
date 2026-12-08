@@ -110,7 +110,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-intro.png` });
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
-    await wait(1850);
+    await page.waitForFunction(
+      () => document.getElementById('intro-stage-count')?.textContent?.trim() === '02 / 03',
+      null,
+      { timeout: 2500 }
+    );
     const stage = await page.locator('#intro-stage-count').textContent();
     assert.equal(stage?.trim(), '02 / 03', 'sequence must reach the camera traversal stage');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-traversal.png` });
@@ -134,6 +138,14 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
       assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
       await menu.click();
+
+      const themeButton = page.locator('.theme-toggle');
+      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain visible on narrow mobile screens');
+      const themeBefore = await page.locator('html').getAttribute('data-theme');
+      await themeButton.click();
+      const themeAfter = await page.locator('html').getAttribute('data-theme');
+      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
+      await themeButton.click();
     }
 
     await page.locator('[data-tag="python"]').click();
