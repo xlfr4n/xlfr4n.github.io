@@ -285,10 +285,10 @@ export class ChallengeState extends DurableObject {
         let participant = null;
         if (payload.tokenHash) {
           participant = sql.exec(
-            "SELECT alias, status FROM participants WHERE token_hash=?",
+            "SELECT alias, status, card_validated_at FROM participants WHERE token_hash=?",
             payload.tokenHash
           ).toArray()[0];
-          if (!participant || participant.status !== "in_progress") return false;
+          if (!participant || participant.status !== "in_progress" || participant.card_validated_at !== null) return false;
         } else if (this.env.REQUIRE_REGISTERED_PARTICIPANT === "true") {
           return false;
         }
