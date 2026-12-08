@@ -27,7 +27,7 @@ La misma persona puede repetir el desafío con el mismo alias y la misma clave p
 
 ## Estados y estadísticas
 
-La base de datos mantiene los estados `in_progress` y `completed`. El estado inicial es `in_progress`. Una tarjeta válida solo puede marcar a un participante como `completed` cuando la solicitud incluye su credencial de participante válida. La operación de canje y el cambio de estado se realizan en una transacción SQLite.
+La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida solo puede marcar a un participante como `completed` cuando la solicitud incluye su credencial de participante válida. La operación de canje y el cambio de estado se realizan en una transacción SQLite.
 
 El endpoint público `GET /api/stats` devuelve exclusivamente:
 
@@ -51,7 +51,7 @@ Durable Objects SQLite mantiene las tablas `participants`, `registration_challen
 
 Los alias y las huellas son seudónimos, no anonimato absoluto. La clave pública y la huella pueden revelar metadatos incluidos en el certificado OpenPGP; el participante debe revisar qué identidad y direcciones incluye su certificado antes de registrarse. La base de datos conserva las claves públicas y alias para operar el reto; deberá definirse un plazo de conservación y un procedimiento de borrado antes de abrir la participación al público.
 
-La credencial de participante es un secreto bearer: cualquiera que la robe podría intentar canjear en nombre del participante. Se mantiene en sessionStorage y no se comparte con el servidor salvo en el canje. Si se pierde, el participante puede demostrar de nuevo la posesión de la misma clave para recibir una nueva. La protección frente a XSS y la seguridad del propio dispositivo siguen siendo importantes.
+En esta fase no hay todavía una ruta de finalización administrativa ni de recepción/verificación de la entrega PGP final; por tanto, el contador `completed` permanecerá a cero hasta que esa fase se implemente y se pruebe. La credencial de participante es un secreto bearer: cualquiera que la robe podría intentar canjear en nombre del participante. Se mantiene en sessionStorage y no se comparte con el servidor salvo en el canje. Si se pierde, el participante puede demostrar de nuevo la posesión de la misma clave para recibir una nueva. La protección frente a XSS y la seguridad del propio dispositivo siguen siendo importantes.
 
 ## Configuración cerrada
 
