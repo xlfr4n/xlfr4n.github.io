@@ -141,6 +141,10 @@
     });
   });
 
+  // The fail-open watchdog belongs to first paint only. Once the intro and
+  // replay controls are bound, it must never be able to hide a later replay.
+  root.classList.remove('cinema-booting');
+
   // Lightweight animated atmosphere: no external libraries, tracking or network calls.
   const canvas = document.querySelector('#hero-atmosphere');
   const hero = document.querySelector('.cinema-hero');

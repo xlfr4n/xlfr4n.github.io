@@ -121,6 +121,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(styles.length, 2, 'both homepage stylesheets must be linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
+    assert.equal(
+      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      false,
+      'first-visit watchdog must be retired once the controller owns the intro'
+    );
     const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
@@ -203,6 +208,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     // link into view first; the overlay must be independent of document scroll position.
     await page.locator('[data-replay-intro]').evaluate((control) => control.click());
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(
+      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      false,
+      'first-visit watchdog must not be re-armed by a replay'
+    );
     const replaySkip = page.locator('#skip-intro');
     try {
       await page.waitForFunction(

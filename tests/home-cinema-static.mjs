@@ -83,9 +83,11 @@ for (const item of projectData) {
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);
 }
-for (const token of ['prefers-reduced-motion', 'cinema-pending', "dataset.motion", 'setTimeout']) {
+for (const token of ['prefers-reduced-motion', 'cinema-pending', 'cinema-booting', "dataset.motion", 'setTimeout']) {
   assert.ok(boot.includes(token), 'boot script missing ' + token);
 }
+assert.ok(boot.includes("root.classList.contains('cinema-booting')"), 'fail-open watchdog must be scoped to the first visit only');
+assert.ok(controller.includes("root.classList.remove('cinema-booting')"), 'controller must retire the first-visit watchdog before a replay can occur');
 assert.ok(!boot.includes('sessionStorage'), 'fresh homepage visits must not silently skip the intro due to a previous session');
 for (const token of ['playIntro', 'finishIntro', 'ResizeObserver', 'IntersectionObserver', 'requestAnimationFrame', 'shell.inert', "event.key === 'Escape'", "event.key === 'Tab'", 'data-replay-intro', 'hero-atmosphere']) {
   assert.ok(controller.includes(token), 'cinematic controller missing ' + token);
