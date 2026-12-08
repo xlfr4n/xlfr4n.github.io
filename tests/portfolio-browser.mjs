@@ -248,26 +248,56 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }
     // Confirm the replayed title and stage are visibly rendered. Do not require
     // the final animation frame: easing and sub-pixel opacity differ by engine.
-    await page.waitForFunction(() => {
-      const intro = document.getElementById('cinematic-intro');
-      const title = document.getElementById('intro-title');
-      const sequence = document.querySelector('.intro-sequence');
-      const content = document.querySelector('.intro-content');
-      const visible = (node, minimumOpacity = 0.5) => {
-        if (!node) return false;
-        const style = getComputedStyle(node);
-        const box = node.getBoundingClientRect();
-        return style.display !== 'none'
-          && style.visibility !== 'hidden'
-          && Number.parseFloat(style.opacity) > minimumOpacity
-          && box.width > 0
-          && box.height > 0;
-      };
-      return Boolean(intro && !intro.hidden
-        && visible(content, 0.85)
-        && visible(title, 0.5)
-        && visible(sequence, 0.5));
-    }, null, { timeout: 6000 });
+    try {
+      await page.waitForFunction(() => {
+        const intro = document.getElementById('cinematic-intro');
+        const title = document.getElementById('intro-title');
+        const sequence = document.querySelector('.intro-sequence');
+        const content = document.querySelector('.intro-content');
+        const visible = (node, minimumOpacity = 0.5) => {
+          if (!node) return false;
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && Number.parseFloat(style.opacity) > minimumOpacity
+            && box.width > 0
+            && box.height > 0;
+        };
+        return Boolean(intro && !intro.hidden
+          && visible(content, 0.85)
+          && visible(title, 0.5)
+          && visible(sequence, 0.5));
+      }, null, { timeout: 6000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const inspect = (node) => {
+          if (!node) return null;
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return {
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            animationName: style.animationName,
+            animationPlayState: style.animationPlayState,
+            rect: { x: box.x, y: box.y, width: box.width, height: box.height }
+          };
+        };
+        return {
+          viewport: { width: innerWidth, height: innerHeight },
+          rootClass: document.documentElement.className,
+          intro: inspect(document.getElementById('cinematic-intro')),
+          content: inspect(document.querySelector('.intro-content')),
+          title: inspect(document.getElementById('intro-title')),
+          sequence: inspect(document.querySelector('.intro-sequence')),
+          sequenceText: document.querySelector('.intro-sequence')?.textContent,
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
+        };
+      });
+      await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-content-timeout.png` });
+      throw new Error('Replay content visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
+    }
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
     // Trigger skip only after the replayed intro is visibly rendered.
     await replaySkip.evaluate((button) => button.click());
