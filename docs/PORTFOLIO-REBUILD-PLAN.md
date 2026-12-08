@@ -110,16 +110,26 @@ No todo ese contenido tiene que duplicarse exactamente en la portada: el redise�
 - [ ] Revisar consumo, suavidad y comportamiento al volver desde el fondo.
 
 ### Fase 3 — Integración de contenido
-- Recuperar el acceso a filtros de tecnología, stack, pruebas/proyectos, publicaciones y contacto.
-- Reutilizar los datos existentes y mantener enlaces y páginas secundarias.
-- Homogeneizar navegación y microinteracciones sin reescribir funciones que no lo necesitan.
+- [x] Recuperar el acceso a filtros de tecnología, stack, proyectos, publicaciones y contacto.
+- [x] Reorganizar Investigación para evitar repetir la nota técnica que ya aparece en Writeups.
+- [x] Recuperar los enlaces al perfil público y al registro de evidencias.
+- [ ] Revisar el uso de los JSON existentes como fuente única; las tarjetas de portada aún se mantienen en el HTML.
+- [ ] Completar la revisión de enlaces, navegación y microinteracciones en Safari móvil y escritorio.
 
 ### Fase 4 — QA y publicación
-- Ejecutar todas las pruebas existentes y ampliar las de regresión.
-- Renderizar la web en tamaños móvil y escritorio con un navegador real.
-- Revisar foco, teclado, tema, movimiento reducido, enlaces y recursos.
-- Publicar solo tras evidencia visual y funcional; integrar a `main` de forma separada y trazable.
+- [x] Ejecutar pruebas de regresión del sitio, portada y MICRODOOM.
+- [x] Validar 13 páginas HTML y 192 rutas locales.
+- [ ] Renderizar la rama en móvil y escritorio con navegador real. El entorno de trabajo no ha podido resolver GitHub para descargar la rama ni abrir el dominio mediante el navegador web; no se declara una revisión visual completada.
+- [ ] Revisar foco, teclado, tema, movimiento reducido, enlaces y recursos en navegador real.
+- [ ] Publicar solo tras evidencia visual y funcional; integrar a `main` de forma separada y trazable.
 
 ## Estado de publicación
 
 Esta rama es de trabajo. No cambia `main` ni la web pública. Cada fase tendrá su propio commit y validación. Las imágenes conceptuales generadas durante el trabajo sirven como referencias de dirección artística; no se insertarán en el sitio como capturas planas de una web ni como sustituto del HTML/CSS/JavaScript funcional.
+
+
+## Evidencia más reciente
+
+- La validación de GitHub Actions de la rama `redesign/cinematic-portfolio` concluyó correctamente: pruebas de sitio, pruebas de portada, pruebas estáticas de MICRODOOM y 13 páginas con 192 rutas locales.
+- En el PR #1 el trabajo continúa en borrador y no está fusionado. El job de despliegue fue omitido deliberadamente.
+- No se ha podido generar una captura del render de la rama en este entorno. La captura del propietario es la referencia de la versión publicada anterior; no se presenta como prueba visual de la versión nueva.
