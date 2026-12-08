@@ -215,6 +215,30 @@ try {
     signingKeys: privateKey,
     detached: true
   });
+  const otherKeyPair = await openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519",
+    userIDs: [{ name: "Wrong signer test" }],
+    format: "armored"
+  });
+  const otherPrivateKey = await openpgp.readPrivateKey({ armoredKey: otherKeyPair.privateKey });
+  const invalidSignature = await openpgp.sign({
+    message: await openpgp.createMessage({ text: challengeResult.challenge }),
+    signingKeys: otherPrivateKey,
+    detached: true
+  });
+  const invalidProofResponse = await fetch(completeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({
+      alias: "RUNTIME-TEST",
+      challengeId: challengeResult.challengeId,
+      publicKey: keyPair.publicKey,
+      signature: invalidSignature
+    })
+  });
+  assert.equal(invalidProofResponse.status, 400, "a signature from a different private key must be rejected");
+
   const registrationResponse = await fetch(completeUrl, {
     method: "POST",
     headers: registrationHeaders,
