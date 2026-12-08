@@ -239,8 +239,10 @@ try {
   assert.equal(registeredCompletion.body.ok, true);
   const statsAfter = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
   assert.deepEqual(statsAfter, { inProgress: 1, completed: 0 });
+  const secondCardForSameParticipant = await submit(baseUrl, codes[3], registrationResult.participantToken, "198.51.100.11");
+  assert.equal(secondCardForSameParticipant.body.ok, false, "one participant must not validate multiple cards");
 
-  console.log("PGP proof, private alias registration and aggregate completion counters passed.");
+  console.log("PGP proof, private alias registration and aggregate progress counters passed.");
   console.log("Testing signed card redemption and replay protection...");
 
   const rejectedOrigin = await fetch(baseUrl, {
