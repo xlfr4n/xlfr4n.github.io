@@ -244,8 +244,16 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
       throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
+    // Wait until the replayed title and sequence have completed their entrance animations.
+    await page.waitForFunction(() => {
+      const title = document.getElementById('intro-title');
+      const sequence = document.querySelector('.intro-sequence');
+      return Boolean(title && sequence
+        && getComputedStyle(title).opacity === '1'
+        && getComputedStyle(sequence).opacity === '1');
+    }, null, { timeout: 3500 });
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
-    // Dispatch the visible control while the camera/text entrance is still animating.
+    // Trigger skip only after the replayed intro is visibly rendered.
     await replaySkip.evaluate((button) => button.click());
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
@@ -274,6 +282,7 @@ async function runReducedMotion(engineName, engine) {
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
     await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 3500 });
+    await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 1500 });
     assert.equal(await page.locator('#cinematic-intro').evaluate((node) => node.hidden), true, 'reduced-motion intro must finish without hiding the page');
   } finally {
     await context.close();
