@@ -248,6 +248,12 @@
           'FIRMA: BILDU8 · QA NO OFICIAL',
           'SELLO: APROBADO CON HUMOR / PENDIENTE DE TESTS REALES'
         ], 'line-bildu8-title');
+        const portalLink = document.createElement('a');
+        portalLink.href = '../bildu8/';
+        portalLink.className = 'line-bildu8-link';
+        portalLink.textContent = 'ABRIR ARCHIVO FUERA DE CATÁLOGO →';
+        out.append(portalLink);
+        print('');
       }
       state.textContent = 'LISTO';
       return;

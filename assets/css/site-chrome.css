@@ -22,3 +22,15 @@
 #out .line-bildu8{color:#d2dae4}
 #out .line-bildu8-verdict{color:#ffbf69;font-weight:700}
 #out .line-bildu8-muted{color:#8492a2;font-size:11px}
+
+/* Hidden Bildu8 portal entry: created only after the visitor types its name. */
+.bildu8-access-toast{position:fixed;z-index:5000;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;width:min(410px,calc(100vw - 36px));padding:13px 14px;border:1px solid rgba(255,181,71,.42);background:rgba(5,13,21,.97);box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 30px rgba(255,181,71,.07);color:#e2ebef;animation:bildu8-toast-in .28s ease-out both}
+.bildu8-access-toast strong{display:block;color:#ffd18a;font:800 9px var(--mono);letter-spacing:.11em}
+.bildu8-access-toast p{margin:4px 0 0;color:#9eafba;font-size:10px;line-height:1.55}
+.bildu8-access-toast a{margin-left:auto;color:#ffca79;font:800 9px var(--mono);white-space:nowrap}
+.bildu8-access-toast button{border:0;background:transparent;color:#91a4af;font-size:19px;cursor:pointer}
+.line-bildu8-link{display:inline-flex;margin:5px 0 9px;padding:8px 11px;border:1px solid rgba(255,181,71,.38);background:rgba(255,181,71,.08);color:#ffd18a;font:800 9px var(--mono);letter-spacing:.06em}
+.line-bildu8-link:hover{background:rgba(255,181,71,.16)}
+@keyframes bildu8-toast-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.bildu8-access-toast{right:10px;bottom:10px;width:calc(100vw - 20px);gap:8px;padding:11px}.bildu8-access-toast a{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.bildu8-access-toast{animation:none}}

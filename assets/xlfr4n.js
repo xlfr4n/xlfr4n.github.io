@@ -269,4 +269,56 @@
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   }
 
+
+  // Hidden Bildu8 portal: typing the committee name on a page (outside inputs) reveals a discreet entry.
+  const bildu8Sequence = 'bildu8';
+  let bildu8Typed = '';
+  const revealBildu8Portal = () => {
+    if (doc.querySelector('.bildu8-access-toast') || !doc.body) return;
+    const toast = doc.createElement('aside');
+    toast.className = 'bildu8-access-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+
+    const copy = doc.createElement('div');
+    const title = doc.createElement('strong');
+    title.textContent = 'SEÑAL B8 DETECTADA';
+    const message = doc.createElement('p');
+    message.textContent = 'Bildu8 ha dejado una puerta abierta en el escritorio.';
+    copy.append(title, message);
+
+    const link = doc.createElement('a');
+    link.href = '/bildu8/';
+    link.textContent = 'ABRIR ARCHIVO ↗';
+
+    const close = doc.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Cerrar aviso secreto');
+    close.textContent = '×';
+    close.addEventListener('click', () => toast.remove());
+
+    toast.append(copy, link, close);
+    doc.body.append(toast);
+  };
+
+  doc.addEventListener('keydown', (event) => {
+    if (!doc.body || doc.body.classList.contains('bildu8-page')) return;
+    const target = event.target;
+    const typing = target && (
+      target.isContentEditable ||
+      /INPUT|TEXTAREA|SELECT/.test(target.tagName || '') ||
+      target.closest?.('[contenteditable="true"]')
+    );
+    if (typing) {
+      bildu8Typed = '';
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+    bildu8Typed = (bildu8Typed + event.key.toLowerCase()).slice(-bildu8Sequence.length);
+    if (bildu8Typed === bildu8Sequence) {
+      bildu8Typed = '';
+      revealBildu8Portal();
+    }
+  });
+
 })();

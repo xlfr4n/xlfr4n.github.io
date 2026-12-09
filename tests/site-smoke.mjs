@@ -21,6 +21,9 @@ const challengeJs = read('reto/challenge.js');
 const registrationJs = read('reto/registration.js');
 const terminal = read('terminal/index.html');
 const terminalJs = read('terminal/terminal.js');
+const bildu8 = read('bildu8/index.html');
+const bildu8Js = read('bildu8/portal.js');
+const bildu8Css = read('bildu8/portal.css');
 const play = read('play/index.html');
 const errorPage = read('404.html');
 const githubSync = read('assets/github-public.js');
@@ -62,7 +65,7 @@ const livePages = [
   ['index.html', home], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
   ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage],
   ['writeups/osint-provenance/index.html', article], ['writeups/template/index.html', reportTemplate],
-  ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage]
+  ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage], ['bildu8/index.html', bildu8]
 ];
 const sharedHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const sharedFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
@@ -107,6 +110,16 @@ assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuesta
 
 assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs.includes("loadJson('../data/evidence.json')") && terminalJs.includes("loadJson('../data/timeline.json')"), 'terminal must consume shared data');
 assert.ok(terminalJs.includes('const commands = {') && terminalJs.includes('function runBildu8') && terminalJs.includes('inventoryPromise') && terminalJs.includes('bildu8State.secondReview') && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands and a bounded Bildu8 easter egg without arbitrary code execution');
+assert.ok(terminalJs.includes("portalLink.href = '../bildu8/'") && terminalJs.includes('line-bildu8-link'), 'second Bildu8 review must open the hidden archive');
+assert.ok(sharedJs.includes("const bildu8Sequence = 'bildu8'") && sharedJs.includes("link.href = '/bildu8/'"), 'typing Bildu8 outside form fields must reveal a discreet portal entry');
+assert.ok(bildu8.includes('noindex, nofollow') && bildu8.includes('ARCHIVO FUERA DE CATÁLOGO'), 'Bildu8 archive must remain unindexed and hidden from navigation');
+for (const reference of ['TEMPLEOS', 'WINDOWS XP', 'GRAND THEFT AUTO', 'GOD OF WAR', 'MR. ROBOT', 'WALL‑E']) {
+  assert.ok(bildu8.toUpperCase().includes(reference), 'hidden archive must include the cultural reference ' + reference);
+}
+assert.ok(bildu8Js.includes('data-launch') && bildu8Js.includes('data-b8-terminal') && bildu8Js.includes('plantClicks < 8'), 'hidden archive must provide working local app windows, terminal and plant easter egg');
+assert.ok(bildu8Css.includes('@keyframes b8-glitch') && bildu8Css.includes('@keyframes b8-glyph-drift') && bildu8Css.includes('prefers-reduced-motion'), 'hidden archive must include ambient motion and reduced-motion support');
+assert.ok(!read('sitemap.xml').includes('/bildu8/'), 'hidden Bildu8 archive must stay out of the public sitemap');
+
 assert.ok(play.includes('rel="canonical"') && play.includes('href="/proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
 assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
 assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
