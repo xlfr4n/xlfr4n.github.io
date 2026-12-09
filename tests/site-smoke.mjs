@@ -78,6 +78,23 @@ for (const [path, html] of livePages) {
   assert.equal(normalizeChrome(pageFooter), normalizeChrome(sharedFooter), 'animated signature footer must be identical on ' + path);
   assert.ok(html.includes('site-chrome.css'), 'shared chrome stylesheet must load on ' + path);
 }
+for (const token of [
+  '.site-header{',
+  '@media(max-width:980px)',
+  '.site-header .menu-toggle,',
+  '.site-header .primary-nav.is-open',
+  'grid-template-columns:minmax(128px,164px) minmax(0,1fr) minmax(180px,250px) auto'
+]) {
+  assert.ok(chromeCss.includes(token), 'shared responsive chrome missing ' + token);
+}
+assert.ok(sharedJs.includes("const menuToggle = header?.querySelector('.menu-toggle')") &&
+  sharedJs.includes("primaryNav.classList.toggle('is-open', isOpen)") &&
+  sharedJs.includes("event.key === 'Escape'"),
+  'all sections must share a working accessible mobile navigation controller');
+assert.ok(!homeCss.includes('.home-page .site-header .menu-toggle{display:none!important}') &&
+  !homeCss.includes('.home-page .site-header .primary-nav{position:static!important') &&
+  !css.includes('Minimal shared header: local digital clock, no theme or hamburger controls.'),
+  'page-specific legacy mobile header overrides must not compete with shared chrome');
 for (const [path, html] of livePages) {
   assert.ok(html.includes('Content-Security-Policy'), 'CSP must exist on ' + path);
   assert.ok(html.includes('portfolio.css'), 'shared stylesheet must be used on ' + path);

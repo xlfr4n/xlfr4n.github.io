@@ -48,6 +48,55 @@
     });
   }
 
+ 
+  // Shared accessible mobile navigation for every site section.
+  const menuToggle = header?.querySelector('.menu-toggle');
+  const primaryNav = header?.querySelector('.primary-nav');
+  if (menuToggle && primaryNav) {
+    const mobileNavQuery = window.matchMedia('(max-width: 980px)');
+    const setMenuOpen = (open, restoreFocus = false) => {
+      const isOpen = Boolean(open && mobileNavQuery.matches);
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Cerrar navegación' : 'Abrir navegación');
+      primaryNav.classList.toggle('is-open', isOpen);
+      primaryNav.setAttribute('aria-hidden', String(!isOpen && mobileNavQuery.matches));
+      doc.documentElement.classList.toggle('menu-open', isOpen);
+      doc.body?.classList.toggle('menu-open', isOpen);
+      if (restoreFocus && !isOpen) {
+        try { menuToggle.focus({ preventScroll: true }); }
+        catch { menuToggle.focus(); }
+      }
+    };
+
+    menuToggle.addEventListener('click', () => {
+      setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    primaryNav.addEventListener('click', (event) => {
+      if (event.target.closest('a[href]')) setMenuOpen(false);
+    });
+    doc.addEventListener('click', (event) => {
+      if (menuToggle.getAttribute('aria-expanded') === 'true' && !header.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+    doc.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false, true);
+      }
+    });
+    const onBreakpointChange = (event) => {
+      if (!event.matches) setMenuOpen(false);
+      else setMenuOpen(false);
+    };
+    if (typeof mobileNavQuery.addEventListener === 'function') {
+      mobileNavQuery.addEventListener('change', onBreakpointChange);
+    } else if (typeof mobileNavQuery.addListener === 'function') {
+      mobileNavQuery.addListener(onBreakpointChange);
+    }
+    window.addEventListener('pageshow', () => setMenuOpen(false));
+    setMenuOpen(false);
+  }
+
   // Reveal motion is progressive enhancement; content remains visible without JS/Observer.
   const revealItems = [...doc.querySelectorAll('.reveal')];
   if (!reducedMotion && 'IntersectionObserver' in window) {

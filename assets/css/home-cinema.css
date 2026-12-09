@@ -196,22 +196,7 @@
   .home-project-card--featured{grid-column:span 7}.home-project-card--secondary{grid-column:span 5}
 }
 @media(max-width:760px){
-  .home-page .site-header{height:72px;padding-inline:19px;gap:9px}
-  .home-page .site-header .brand{min-width:0;margin-right:auto}
-  .home-page .site-header .brand-mark{width:34px;height:34px}
-  .home-page .site-header .brand-sub{font-size:7px}
-  .home-page .site-header .menu-toggle{display:grid;place-items:center;gap:4px;width:40px;height:40px;padding:0;border:1px solid rgba(110,207,215,.27);border-radius:8px;background:rgba(8,24,31,.72);color:transparent;font-size:0}
-  .home-page .site-header .menu-toggle span{display:block;width:15px;height:1px;background:#d6eeee;transition:transform .2s,opacity .2s}
-  .home-page .site-header .menu-toggle[aria-expanded=true] span:first-child{transform:translateY(2.5px) rotate(45deg)}
-  .home-page .site-header .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-2.5px) rotate(-45deg)}
-  .home-page .site-header .primary-nav{position:absolute;top:72px;left:12px;right:12px;display:none;align-items:stretch;flex-direction:column;gap:0;padding:8px;border:1px solid rgba(111,210,217,.22);border-radius:10px;background:rgba(4,15,21,.97);box-shadow:0 20px 48px rgba(0,0,0,.38);backdrop-filter:blur(18px)}
-  .home-page .site-header .primary-nav.is-open{display:flex}
-  .home-page .site-header .primary-nav a{padding:13px 12px;border-radius:6px}
-  .home-page .site-header .primary-nav a:after{display:none}
-  .home-page .site-header .primary-nav a:hover{background:rgba(65,197,205,.08)}
-  .home-page .site-header .header-cta{display:none}
-  .home-page .site-header .command-open{display:none}
-  .home-page .site-header .theme-toggle{min-width:38px;padding:0}
+  /* Shared responsive header supplied by site-chrome.css. */
   .cinema-hero{min-height:94vh;min-height:94svh;padding:120px 0 100px}
   .cinema-scene img{object-position:94% center;opacity:.88;filter:brightness(1.02) saturate(.88) contrast(1.08)}
   .cinema-scene:before{background:linear-gradient(90deg,rgba(3,9,13,.96) 0%,rgba(3,9,13,.88) 38%,rgba(3,9,13,.36) 72%,rgba(3,9,13,.16) 100%),linear-gradient(0deg,#060b10 0%,transparent 42%)}
@@ -491,37 +476,6 @@
 @media(max-width:760px){.home-footer-motto{max-width:none}}
 
 
-/* Cinematic home header: same clock and compact mobile navigation. */
-.home-page .site-header .header-clock {
-  border-color:rgba(110,207,215,.27);background:rgba(8,24,31,.56);color:#edf7f8
-}
-@media(max-width:760px) {
-  .home-page .site-header {
-    height:auto!important;min-height:72px;flex-wrap:wrap;align-content:center;
-    padding:8px 19px 6px;gap:7px 10px
-  }
-  .home-page .site-header .brand { flex:1 1 auto;min-width:0;margin-right:0; }
-  .home-page .site-header>.header-clock { margin-left:auto; }
-  .home-page .site-header .header-cta,
-  .home-page .site-header .command-open { display:none!important; }
-  .home-page .site-header .primary-nav {
-    position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
-    display:flex!important;order:3;flex:0 0 100%;width:100%;height:auto!important;min-height:0!important;
-    flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
-    gap:17px!important;margin:0;padding:3px 0 4px!important;
-    overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;
-    border:0!important;border-radius:0!important;background:transparent!important;
-    box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch
-  }
-  .home-page .site-header .primary-nav::-webkit-scrollbar { display:none; }
-  .home-page .site-header .primary-nav a {
-    flex:0 0 auto;padding:6px 0!important;border:0!important;
-    font-size:10px!important;white-space:nowrap
-  }
-}
-
-
 /* Mascot companion and amber identity accents. The technical cyan remains secondary. */
 :root{--home-gold:#ffb547}
 .home-page .site-header .brand-name strong{color:var(--home-gold);text-shadow:0 0 20px rgba(255,181,71,.16)}
@@ -533,14 +487,6 @@
 .home-page .button-primary{background:linear-gradient(115deg,#ffd07a,#ffb547);border-color:#ffbf59;color:#201506;box-shadow:0 9px 28px rgba(255,181,71,.1)}
 .home-page .button-primary:hover{background:#ffdc9a;color:#201506}
 @media(max-width:1050px){.cinema-copy{max-width:min(760px,100%)}}
-@media(max-width:760px){
- .home-page .site-header .menu-toggle{display:none!important}
- .home-page .site-header .primary-nav{position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;display:flex!important;order:3;flex:0 0 100%;width:100%;height:auto!important;min-height:0!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:17px!important;margin:0;padding:5px 0 4px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
- .home-page .site-header .primary-nav::-webkit-scrollbar{display:none}
- .home-page .site-header .primary-nav a{flex:0 0 auto;padding:6px 0!important;font-size:10px!important;white-space:nowrap}
- .home-page .site-header>.header-clock{margin-left:auto}
-}
-
 /* Wordmark reveal in the cinematic intro; settled vector in the hero. */
 .home-page .site-header .brand-name{font-size:0!important;color:transparent!important}
 .home-page .site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px}

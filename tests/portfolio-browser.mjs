@@ -442,13 +442,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
       await menu.click();
 
-      const themeButton = page.locator('.theme-toggle');
-      assert.equal(await themeButton.isVisible(), true, 'theme switch must remain visible on narrow mobile screens');
-      const themeBefore = await page.locator('html').getAttribute('data-theme');
-      await themeButton.click();
-      const themeAfter = await page.locator('html').getAttribute('data-theme');
-      assert.notEqual(themeAfter, themeBefore, 'theme switch must change the active theme');
-      await themeButton.click();
+      const headerClock = page.locator('.site-header .header-clock');
+      assert.equal(await headerClock.isVisible(), true, 'shared local clock must remain visible on mobile');
+      const headerBox = await page.locator('.site-header').boundingBox();
+      assert.ok(headerBox && headerBox.x >= -1 && headerBox.x + headerBox.width <= viewport.width + 1,
+        'mobile header must stay within the viewport');
+      assert.ok(headerBox.height >= 60 && headerBox.height <= 84,
+        'mobile header must keep a consistent compact height');
     }
 
     await page.locator('.home-tech-filters [data-tag="python"]').click();
@@ -466,6 +466,46 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
     await page.locator('#project-search').fill('');
 
+    if (isMobile) {
+      await page.goto(new URL('/bildu8/', baseUrl).href, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelector('.header-clock') && document.querySelector('#b8-desktop'));
+      const bilduChrome = await page.evaluate(() => {
+        const box = (selector) => {
+          const node = document.querySelector(selector);
+          if (!node) return null;
+          const rect = node.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, height: rect.height, top: rect.top, bottom: rect.bottom };
+        };
+        return {
+          viewport: window.innerWidth,
+          header: box('.site-header'),
+          brand: box('.site-header .brand'),
+          clock: box('.site-header .header-clock'),
+          menu: box('.site-header .menu-toggle'),
+          footer: box('.home-footer'),
+          footerLogo: box('.home-footer .footer-brand-logo')
+        };
+      });
+      assert.ok(bilduChrome.header && bilduChrome.footer && bilduChrome.footerLogo,
+        'Bildu8 must render the shared header and footer');
+      assert.ok(bilduChrome.header.left >= -1 && bilduChrome.header.right <= bilduChrome.viewport + 1,
+        'Bildu8 header must fit the iPhone viewport');
+      assert.ok(bilduChrome.brand.right <= bilduChrome.clock.left + 2 &&
+        bilduChrome.clock.right <= bilduChrome.menu.left + 2,
+        'Bildu8 brand, clock and menu button must not overlap');
+      assert.ok(bilduChrome.footer.left >= -1 && bilduChrome.footer.right <= bilduChrome.viewport + 1,
+        'Bildu8 footer must fit the iPhone viewport');
+      assert.ok(bilduChrome.footerLogo.left >= bilduChrome.footer.left - 1 &&
+        bilduChrome.footerLogo.right <= bilduChrome.footer.right + 1,
+        'Bildu8 signature must stay inside the footer');
+      const bilduMenu = page.locator('#menu');
+      await bilduMenu.click();
+      assert.equal(await bilduMenu.getAttribute('aria-expanded'), 'true', 'Bildu8 mobile navigation must open');
+      assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true,
+        'Bildu8 must use the same mobile navigation drawer');
+      await bilduMenu.click();
+      await page.screenshot({ path: `${output}/${engineName}-bildu8-mobile-chrome.png` });
+    }
 
     if (errors.length) failures.push(`${engineName} ${isMobile ? 'mobile' : 'desktop'}: ${errors.join(' | ')}`);
   } finally {
