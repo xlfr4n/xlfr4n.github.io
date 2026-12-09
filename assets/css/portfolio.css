@@ -399,3 +399,19 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
 .challenge-design-note h2{margin:9px 0 7px;font-size:clamp(19px,2.4vw,25px);line-height:1.2;letter-spacing:-.03em}
 .challenge-design-note p{max-width:760px;margin:0;color:var(--muted);font-size:12px;line-height:1.9}
 @media(max-width:720px){.brand-mascot-wrap{width:36px;height:44px;flex-basis:36px}.site-header .brand{gap:8px}.footer-brand-logo{width:142px}.challenge-design-note{margin:20px 0 32px;padding:18px}}
+
+/* Official xLFr4n dual lockup: mascot icon + custom vector wordmark. */
+.brand-name{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:0!important;line-height:1;color:transparent!important}
+.brand-name::before,.brand-terminal-name::before{content:"";display:block;width:clamp(100px,11vw,132px);height:36px;background:url("../mascot/xlfr4n-wordmark-small.svg") center/contain no-repeat;filter:drop-shadow(0 3px 12px rgba(255,181,71,.13))}
+.brand-name>strong{font-size:0!important;line-height:0!important;color:transparent!important}
+.brand-name .brand-sub{display:block;margin-top:1px;font-size:8px;line-height:1.2;color:var(--muted-2);white-space:nowrap}
+.brand-terminal-name::before{width:112px;height:31px}
+.brand-terminal-name>strong{font-size:0!important;line-height:0!important;color:transparent!important}
+.brand-terminal-name>small{font-size:8px;line-height:1.2;letter-spacing:.13em;color:var(--muted-2)}
+.brand-mascot-wrap{display:grid;place-items:center;flex:0 0 auto}
+.footer-brand-logo{max-width:100%;height:auto}
+@media(max-width:720px){
+  .brand-name::before{width:clamp(92px,25vw,112px);height:32px}
+  .brand-terminal-name::before{width:100px;height:29px}
+  .brand-name .brand-sub,.brand-terminal-name>small{font-size:7px;letter-spacing:.11em}
+}

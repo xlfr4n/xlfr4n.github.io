@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 900" width="100%" role="img" aria-labelledby="t" xmlns:c2pa="http://c2pa.org/manifest">
+<title id="t">xLFr4n: diez propuestas de mascota</title>
+<defs>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4bbc6"/><stop offset="1" stop-color="#545b67"/></linearGradient>
+<path id="b" d="M2-12L-8 3H-2L-4 13L8-4H2Z"/>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:url(#m);stroke:#7b8390;stroke-width:1.5}
+.d{fill:#101216;stroke:#2c313a;stroke-width:1.5}
+.a{fill:#ffb547}
+.u{fill:#4da3ff}
+.l{fill:none;stroke:#8a93a0;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.j{fill:#3a404a;stroke:#8a93a0;stroke-width:2}
+.c{fill:#15181e;stroke:#262b33}
+.n{fill:#ffb547;font-weight:700;font-size:14px}
+.h{fill:#f2ede4;font-weight:700;font-size:17px}
+.p{fill:#aab1bc;font-size:12.5px}
+.e{transform-box:fill-box;transform-origin:center;animation:k 5s infinite}
+@keyframes k{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.e{animation:none}}
+</style>
+</defs>
+<rect width="1560" height="900" fill="#0b0d10"/>
+<text x="40" y="58" fill="#f2ede4" font-size="30" font-weight="700">xLF<tspan fill="#ffb547">4</tspan>n · Exploración de mascota</text>
+<text x="40" y="84" class="p" font-size="14">Fase 1 · Diez arquitecturas distintas, todas con el rayo ámbar como firma común. Elige un número y desarrollo vistas, expresiones y SVG finales.</text>
+
+<!-- 1 Dúo -->
+<g transform="translate(40,100)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">1</text>
+<g transform="translate(140,160)"><rect class="m" x="-28" y="62" width="18" height="22" rx="8"/><rect class="m" x="10" y="62" width="18" height="22" rx="8"/>
+<path class="l" d="M-42 12q-24 8-18 34"/><path class="l" d="M42 10q26-6 30-30"/>
+<rect class="m" x="-42" y="-10" width="84" height="76" rx="28"/><rect class="m" x="-50" y="-82" width="100" height="66" rx="30"/><rect class="d" x="-38" y="-68" width="76" height="38" rx="19"/>
+<circle class="a e" cx="-15" cy="-49" r="8"/><circle class="a e" cx="15" cy="-49" r="8"/><use href="#b" class="a" y="26"/></g>
+<text x="20" y="300" class="h">Dúo</text><text x="20" y="320" class="p">Compacto de dos extremidades</text><text x="20" y="338" class="p">Anim.: saluda con el brazo derecho</text></g>
+
+<!-- 2 Halo -->
+<g transform="translate(340,100)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">2</text>
+<g transform="translate(140,160)"><ellipse cy="82" rx="40" ry="7" fill="#000" opacity=".5"/>
+<ellipse cy="58" rx="34" ry="9" fill="none" stroke="#4da3ff" stroke-width="3"/>
+<circle class="m" cx="-54" cy="2" r="9"/><circle class="m" cx="54" cy="2" r="9"/>
+<rect class="m" x="-46" y="-42" width="92" height="86" rx="43"/><rect class="d" x="-34" y="-28" width="68" height="36" rx="18"/>
+<path class="e" d="M-17-8a17 17 0 0 1 34 0" fill="none" stroke="#ffb547" stroke-width="7" stroke-linecap="round"/><use href="#b" class="a" y="28"/></g>
+<text x="20" y="300" class="h">Halo</text><text x="20" y="320" class="p">Flotante, sereno y observador</text><text x="20" y="338" class="p">Anim.: levita y gira el ojo</text></g>
+
+<!-- 3 Módulo -->
+<g transform="translate(640,100)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">3</text>
+<g transform="translate(140,160)"><rect class="m" x="-40" y="32" width="80" height="46" rx="10"/><rect class="m" x="-24" y="-8" width="60" height="36" rx="8"/>
+<rect class="u" x="-8" y="-14" width="16" height="6" rx="2"/><rect class="u" x="-8" y="27" width="16" height="6" rx="2"/>
+<rect class="m" x="-46" y="-82" width="92" height="66" rx="14"/><rect class="m" x="46" y="-62" width="7" height="26" rx="3"/>
+<circle class="d" cy="-49" r="19"/><circle class="a e" cy="-49" r="10"/><circle fill="#fff" cx="-3" cy="-52" r="2.5"/><use href="#b" class="a" x="6" y="55"/></g>
+<text x="20" y="300" class="h">Módulo</text><text x="20" y="320" class="p">Modular, metódico, curioso</text><text x="20" y="338" class="p">Anim.: cabeza se desacopla e inclina</text></g>
+
+<!-- 4 Orbe -->
+<g transform="translate(940,100)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">4</text>
+<g transform="translate(140,165)"><ellipse cy="76" rx="44" ry="7" fill="#000" opacity=".5"/>
+<rect class="m" x="-74" y="10" width="16" height="28" rx="8"/><rect class="m" x="58" y="10" width="16" height="28" rx="8"/>
+<circle class="m" r="58"/><ellipse cy="14" rx="58" ry="14" fill="none" stroke="#2a2f38" stroke-width="6"/>
+<circle class="d" cy="-12" r="26"/><circle class="a e" cy="-12" r="14"/><circle fill="#fff" cx="-4" cy="-17" r="3"/>
+<use href="#b" class="a" y="-72" transform="scale(.8)"/></g>
+<text x="20" y="300" class="h">Orbe</text><text x="20" y="320" class="p">Esférico, un solo ojo expresivo</text><text x="20" y="338" class="p">Anim.: la lente enfoca y escanea</text></g>
+
+<!-- 5 Pivote -->
+<g transform="translate(1240,100)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">5</text>
+<g transform="translate(140,165)"><rect class="m" x="-24" y="52" width="18" height="26" rx="6"/><rect class="m" x="6" y="52" width="18" height="26" rx="6"/>
+<path class="l" d="M-34-10L-62 20L-48 52"/><path class="l" d="M34-10L62-22L76-52"/><circle class="j" cx="-34" cy="-10" r="6"/><circle class="j" cx="-62" cy="20" r="6"/><circle class="j" cx="34" cy="-10" r="6"/><circle class="j" cx="62" cy="-22" r="6"/>
+<rect fill="#3a404a" x="-6" y="-38" width="12" height="14"/><path class="m" d="M-34-24H34L26 54H-26Z"/>
+<rect class="m" x="-38" y="-88" width="76" height="50" rx="18"/><rect class="d" x="-28" y="-79" width="56" height="30" rx="15"/>
+<circle class="a e" cx="-11" cy="-64" r="6"/><circle class="a e" cx="11" cy="-64" r="6"/><use href="#b" class="a" y="12"/></g>
+<text x="20" y="300" class="h">Pivote</text><text x="20" y="320" class="p">Cabeza independiente, cuerpo articulado</text><text x="20" y="338" class="p">Anim.: la cabeza gira antes que el cuerpo</text></g>
+
+<!-- 6 Sonda -->
+<g transform="translate(40,480)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">6</text>
+<g transform="translate(140,170)"><path d="M14-14L72-36V8Z" fill="#ffb547" opacity=".15"/>
+<path class="l" d="M-40 32L-62 62M-20 40L-28 70M20 40L28 70M40 32L62 62" stroke-width="6"/>
+<ellipse cy="12" rx="58" ry="34" class="m"/><path class="m" d="M-32-6a32 32 0 0 1 64 0Z"/>
+<path d="M0-38V-72" stroke="#8a93a0" stroke-width="4"/><circle class="u" cy="-76" r="6"/>
+<circle class="d" cy="-14" r="15"/><circle class="a e" cy="-14" r="8"/><use href="#b" class="a" y="26"/></g>
+<text x="20" y="300" class="h">Sonda</text><text x="20" y="320" class="p">Explorador cauto de seis apoyos</text><text x="20" y="338" class="p">Anim.: periscopio busca, el faro ilumina</text></g>
+
+<!-- 7 Centinela -->
+<g transform="translate(340,480)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">7</text>
+<g transform="translate(140,165)"><ellipse cy="84" rx="40" ry="7" fill="#000" opacity=".5"/>
+<path class="l" d="M-26 46L-44 70M26 46L44 70" stroke-width="7"/><rect class="m" x="-26" y="30" width="52" height="46" rx="18"/>
+<path class="m" d="M-48-34q-20-4-18-26q20 4 18 26Z"/><path class="m" d="M48-34q20-4 18-26q-20 4-18 26Z"/>
+<ellipse class="m" cy="-22" rx="52" ry="58"/><rect class="d" x="-40" y="-38" width="80" height="26" rx="13"/>
+<rect class="a e" x="-28" y="-29" width="56" height="8" rx="4"/><use href="#b" class="a" y="52" transform="scale(.8)"/></g>
+<text x="20" y="300" class="h">Centinela</text><text x="20" y="320" class="p">Vigilante amistoso y tranquilo</text><text x="20" y="338" class="p">Anim.: barrido horizontal del visor</text></g>
+
+<!-- 8 Mínimo -->
+<g transform="translate(640,480)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">8</text>
+<g transform="translate(140,160)"><rect class="m" x="-30" y="56" width="22" height="14" rx="6"/><rect class="m" x="8" y="56" width="22" height="14" rx="6"/>
+<rect class="m" x="-56" y="-56" width="112" height="116" rx="40"/><rect class="d" x="-42" y="-34" width="84" height="44" rx="22"/>
+<circle class="a e" cx="-17" cy="-12" r="8"/><circle class="a e" cx="17" cy="-12" r="8"/><use href="#b" class="a" y="36" transform="scale(1.3)"/></g>
+<text x="20" y="300" class="h">Mínimo</text><text x="20" y="320" class="p">Puro: solo ojos y rayo</text><text x="20" y="338" class="p">Anim.: parpadeo y el rayo pulsa</text></g>
+
+<!-- 9 Forja -->
+<g transform="translate(940,480)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">9</text>
+<g transform="translate(140,160)"><rect class="m" x="-34" y="50" width="26" height="28" rx="4"/><rect class="m" x="8" y="50" width="26" height="28" rx="4"/>
+<path class="l" d="M-62-6L-72 44M62-6L72 44" stroke-width="10"/>
+<polygon class="m" points="-46,-56 46,-56 62,-14 46,52 -46,52 -62,-14"/><polygon class="d" points="-36,-44 36,-44 44,-20 -44,-20"/>
+<rect class="a e" x="-28" y="-36" width="22" height="10" rx="5"/><rect class="a e" x="6" y="-36" width="22" height="10" rx="5"/>
+<circle class="j" cx="-62" cy="-6" r="12"/><circle class="j" cx="62" cy="-6" r="12"/>
+<circle cx="-40" cy="42" r="2.5" fill="#cfd5de"/><circle cx="40" cy="42" r="2.5" fill="#cfd5de"/><path d="M-30 4H30" stroke="#2c313a" stroke-width="2"/><use href="#b" class="a" y="22"/></g>
+<text x="20" y="300" class="h">Forja</text><text x="20" y="320" class="p">Industrial futurista, preciso</text><text x="20" y="338" class="p">Anim.: hombros asientan, ojos calibran</text></g>
+
+<!-- 10 Híbrido -->
+<g transform="translate(1240,480)"><rect class="c" width="280" height="360" rx="18"/><circle cx="26" cy="28" r="14" fill="#ffb547"/><text x="26" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#0b0d10">10</text>
+<g transform="translate(140,165)"><rect class="m" x="-28" y="62" width="22" height="14" rx="6"/><rect class="m" x="6" y="62" width="22" height="14" rx="6"/>
+<path class="l" d="M46 44q34 0 24-34" stroke-width="5"/><use href="#b" class="a" x="70" y="-4" transform="translate(0 0)"/>
+<rect class="m" x="-46" y="-66" width="16" height="30" rx="8" transform="rotate(-18 -38 -36)"/><rect class="m" x="30" y="-66" width="16" height="30" rx="8" transform="rotate(18 38 -36)"/>
+<ellipse cy="14" rx="52" ry="58" class="m"/><ellipse cy="-6" rx="38" ry="25" class="d"/>
+<circle cx="-14" cy="-6" r="10" fill="none" stroke="#ffb547" stroke-width="2.5"/><circle cx="14" cy="-6" r="10" fill="none" stroke="#ffb547" stroke-width="2.5"/>
+<circle class="a e" cx="-14" cy="-6" r="5"/><circle class="a e" cx="14" cy="-6" r="5"/></g>
+<text x="20" y="300" class="h">Híbrido</text><text x="20" y="320" class="p">Mascota y asistente a la vez</text><text x="20" y="338" class="p">Anim.: orejas atentas, cola de rayo</text></g>
+
+<text x="40" y="878" class="p" font-size="12">Nombre de marca: xLFr4n (mayúsculas exactas, el 4 en ámbar) · Paleta: grafito, acero, blanco cálido, ámbar y acento azul eléctrico</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1ZmFjNTEwMy1jZTU1LTQ4MTktYjc0YS00NzRkOTY5MWU0ZWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCuhbwiIUnWCD9cyAVS1T78AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0YjVmY2JiOC00OTFjLTQ4OWYtYWE2Ni1jNDlmODFmMDE1MDdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNozgVFjH2nu2m6egOsEiw0zgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4pBasgJwz3iSUPmlWNRMOsEoK8HJk9DjXTev3sZen06kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAgikPBs0JrWy6y5zEb8kFsAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL5uli7QeIADKRtGwB10zrplWIe3en5hWA9TwIR8OdSgZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS82Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjVmYWM1MTAzLWNlNTUtNDgxOS1iNzRhLTQ3NGQ5NjkxZTRlYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmYyNDdlMGJkLTg1NWYtNGJiMS04YWYzLWUyMDViODZmMDQxM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDikFqyAnDPeJJQ+aVY1Ew6wSgrwcmT0ONdN6/exl6fTqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggwU/XPPjgSw9COHl8vAIHP7Exfi0MKGn9pZuEFRnHyeqiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggj5fHi0jbKcZLor6xZ6uAT3KDidrFOc+sXIgC0C6dNDt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIl/ByPt9ltbqZI5t5fv9+rMvXIv+l/VfQxBKzGbWtQZA6c+eadPEiG0nmA9j/pBisyFAuHXFl4HPuXt8vHRE/I=</c2pa:manifest></metadata></svg>

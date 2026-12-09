@@ -548,3 +548,23 @@
  .hero-mascot-caption{display:none}
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot img{animation:none!important}}
+
+/* Wordmark reveal in the cinematic intro; settled vector in the hero. */
+.home-page .site-header .brand-name{font-size:0!important;color:transparent!important}
+.home-page .site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px}
+.home-page .site-header .brand-name>strong{font-size:0!important;color:transparent!important}
+.home-page .site-header .brand-name .brand-sub{font-size:8px;color:rgba(225,206,171,.68)}
+.intro-title--wordmark,.cinema-title--wordmark{display:block;max-width:100%;line-height:0;letter-spacing:0}
+.intro-title--wordmark{width:min(560px,100%);height:auto}
+.intro-wordmark{display:block;width:100%;height:auto;max-width:560px;filter:drop-shadow(0 8px 36px rgba(0,0,0,.42))}
+.cinema-title--wordmark{width:min(470px,100%);height:auto;margin:27px 0 16px}
+.cinema-wordmark{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 30px rgba(0,0,0,.36))}
+@media(max-width:760px){
+  .intro-title--wordmark{width:min(82vw,460px)}
+  .cinema-title--wordmark{width:min(78vw,390px);margin-top:22px}
+  .home-page .site-header .brand-name::before{width:clamp(92px,24vw,112px);height:32px}
+  .home-page .site-header .brand-mascot{width:38px;height:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-wordmark,.cinema-wordmark{animation:none!important;transition:none!important}
+}

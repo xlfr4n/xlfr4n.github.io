@@ -96,7 +96,7 @@ assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs
 assert.ok(terminalJs.includes('const commands={') && terminalJs.includes("bildu8:['") && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands without arbitrary code execution');
 assert.ok(play.includes('rel="canonical"') && play.includes('href="../proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
 assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo.svg'), 'MICRODOOM must use the shared mascot and official wordmark');
-assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg'), '404 page must use the shared mascot identity');
+assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }

@@ -41,3 +41,33 @@ El rayo ámbar del pecho es el distintivo principal; el número 4 actúa como fi
 - Evitar servicios externos para el contenido principal.
 
 **Investigar → construir → comprobar → documentar.**
+
+## Sistema oficial de doble identidad
+
+La marca se presenta mediante dos piezas complementarias:
+
+1. **Mascota robot**: emblema reconocible y compañero del laboratorio. Conserva el cuerpo de acero, visor oscuro, ojos ámbar y rayo del pecho.
+2. **Wordmark xLFr4n**: firma tipográfica vectorial trazada en paths propios. Las letras son de acero/plata y el número **4** es ámbar/dorado, como vínculo visual con el rayo del robot.
+
+La cabecera combina el robot animado con el wordmark compacto. La entrada cinematográfica presenta la construcción animada del wordmark; la portada mantiene la versión vectorial estática junto a la mascota animada. Los pies usan la composición combinada ya corregida.
+
+### Recursos del wordmark
+
+- `assets/mascot/xlfr4n-wordmark.svg`: firma vectorial estática.
+- `assets/mascot/xlfr4n-wordmark-animated.svg`: revelado cinético, brillos y activación ámbar del 4.
+- `assets/mascot/xlfr4n-wordmark-small.svg`: versión compacta para cabeceras y espacios reducidos.
+- `assets/mascot/xlfr4n-wordmark.png` y `assets/mascot/xlfr4n-logo.png`: exportaciones raster originales del paquete.
+- `assets/mascot/xlfr4n-logo-animated.svg`: composición robot + letras para usos de firma conjunta.
+- `design/xlfr4n-wordmark-preview.svg` y `design/xlfr4n-mascot-exploracion.svg`: láminas de referencia de diseño, no recursos de interfaz.
+
+Las animaciones se resuelven con SVG/CSS local, sin JavaScript, fuentes remotas ni servicios externos. La variante animada incluye el tratamiento de movimiento reducido. En componentes pequeños se prioriza el SVG compacto o el estático para evitar reinicios visuales demasiado frecuentes.
+
+### Criterio de aplicación
+
+- Cabeceras: robot + wordmark compacto + descriptor.
+- Entrada: wordmark animado como firma protagonista.
+- Portada: wordmark estático junto a la mascota animada.
+- Pies y firmas: composición combinada robot + wordmark.
+- Favicon/PWA: se mantiene el emblema del robot, legible a tamaños mínimos.
+
+No se sustituyen los SVG corregidos de la mascota por las copias anteriores del ZIP.

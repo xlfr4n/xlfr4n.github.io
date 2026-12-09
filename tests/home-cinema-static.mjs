@@ -23,16 +23,19 @@ assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdo
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
 const mascotFiles = [
   'assets/mascot/xlfr4n-favicon.svg','assets/mascot/xlfr4n-logo.svg','assets/mascot/xlfr4n-logo-animated.svg',
+  'assets/mascot/xlfr4n-wordmark.svg','assets/mascot/xlfr4n-wordmark-animated.svg','assets/mascot/xlfr4n-wordmark-small.svg',
   'assets/mascot/xlfr4n-mascot.svg','assets/mascot/xlfr4n-mascot-animated.svg','assets/mascot/xlfr4n-mascot-front.svg',
   'assets/mascot/xlfr4n-mascot-side.svg','assets/mascot/xlfr4n-mascot-expressions.svg',
-  'assets/mascot/xlfr4n-favicon.png','assets/mascot/xlfr4n-logo.png','assets/mascot/xlfr4n-mascot.png',
+  'assets/mascot/xlfr4n-favicon.png','assets/mascot/xlfr4n-logo.png','assets/mascot/xlfr4n-wordmark.png','assets/mascot/xlfr4n-mascot.png',
   'assets/mascot/xlfr4n-mascot-front.png','assets/mascot/xlfr4n-mascot-side.png','assets/mascot/xlfr4n-mascot-expressions.png'
 ];
 for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset missing: ' + path);
 const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
 assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
 assert.ok(home.includes('class="hero-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must feature the animated official mascot');
-assert.ok(home.includes('assets/mascot/xlfr4n-logo.svg'), 'homepage footer must use the official wordmark');
+assert.ok(home.includes('assets/mascot/xlfr4n-logo.svg'), 'homepage footer must keep the approved combined signature');
+assert.ok(home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') && home.includes('assets/mascot/xlfr4n-wordmark.svg'), 'homepage must integrate animated and static wordmark variants');
+assert.ok(css.includes('.home-page .site-header .brand-name::before'), 'shared header must show the compact wordmark beside the robot');
 assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
 
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
