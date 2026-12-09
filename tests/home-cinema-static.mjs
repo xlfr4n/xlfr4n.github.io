@@ -159,6 +159,9 @@ assert.ok(controller.includes("let introFinished = !root.classList.contains('cin
 assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && controller.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'mobile must keep lightweight wordmark and compact animated robot icon without the canvas');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
-assert.ok(home.includes('Ver todos los repositorios') && home.includes('Perfil Hack The Box') && !home.includes('Repositorio OSINT') && !home.includes('Registro de evidencias'), 'hero proof links must show all repositories and Hack The Box only');
+const heroStartIndex = home.indexOf('<section class="cinema-hero"');
+const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
+const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
+assert.ok(heroMarkup.includes('Ver todos los repositorios') && heroMarkup.includes('Perfil Hack The Box') && !heroMarkup.includes('Repositorio OSINT') && !heroMarkup.includes('Registro de evidencias'), 'hero proof links must show all repositories and Hack The Box only');
 assert.ok(home.includes('evidencia reproducible') && css.includes('.cinema-copy{') && css.includes('align-items:center') && css.includes('.home-hero-proof a{'), 'homepage hero must use stronger evidence-led copy and a truly centered mobile layout');
 assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large hero mascot presentation must be removed from homepage styles');
