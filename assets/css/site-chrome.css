@@ -107,8 +107,9 @@
     gap:8px;width:100%;max-width:none;height:calc(68px + env(safe-area-inset-top,0px));
     min-height:calc(68px + env(safe-area-inset-top,0px));margin:0;
     padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));
-    background:rgba(5,12,17,.96);border-bottom:1px solid rgba(255,181,71,.18);
-    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+    background:rgba(5,12,17,.98);border-bottom:1px solid rgba(255,181,71,.18);
+    /* A filtered ancestor becomes the containing block for fixed descendants in Safari. */
+    -webkit-backdrop-filter:none;backdrop-filter:none
   }
   .home-page .site-header{position:absolute;top:0;left:0;right:0}
   .site-header .brand,.home-page .site-header .brand{order:1;flex:1 1 0;min-width:0!important;gap:8px;margin:0!important}

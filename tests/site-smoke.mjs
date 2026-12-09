@@ -83,7 +83,8 @@ for (const token of [
   '@media(max-width:980px)',
   '.site-header .menu-toggle,',
   '.site-header .primary-nav.is-open',
-  'grid-template-columns:minmax(128px,164px) minmax(0,1fr) minmax(180px,250px) auto'
+  'grid-template-columns:minmax(128px,164px) minmax(0,1fr) minmax(180px,250px) auto',
+  '-webkit-backdrop-filter:none;backdrop-filter:none'
 ]) {
   assert.ok(chromeCss.includes(token), 'shared responsive chrome missing ' + token);
 }
