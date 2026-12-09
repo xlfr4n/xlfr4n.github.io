@@ -128,7 +128,8 @@ for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner
 }
 assert.ok(home.includes('alt="xLFr4n"') && read('assets/mascot/xlfr4n-wordmark.svg').includes('stroke="url(#am)"'), 'cinematic intro must show the exact xLFr4n vector wordmark with its amber 4');
 assert.ok(!read('assets/mascot/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
-assert.ok(read('assets/mascot/xlfr4n-mascot-animated.svg').includes('@keyframes bot-float') && read('assets/mascot/xlfr4n-mascot-animated.svg').includes('@keyframes arm-wave'), 'robot SVG must include visible idle animation');
+const robotMotion = read('assets/mascot/xlfr4n-mascot-animated.svg');
+assert.ok(robotMotion.includes('viewBox="-100 -112 200 216"') && robotMotion.includes('@keyframes fl') && robotMotion.includes('.fl{animation:fl 3.5s ease-in-out infinite}') && robotMotion.includes('.aR{animation:c3 14s ease-in-out infinite}') && robotMotion.includes('@media (prefers-reduced-motion:no-preference)'), 'robot SVG must include the new floating idle motion, articulated arm cycle and reduced-motion handling');
 assert.ok(homeCss.includes('@keyframes xlf-mascot-hover') && homeCss.includes('@keyframes xlf-wordmark-live'), 'homepage must animate robot and wordmark image elements for WebKit');
 assert.ok(!read('assets/mascot/xlfr4n-wordmark-animated.svg').includes('var(--i)*.12s'), 'animated wordmark must not rely on unsupported CSS multiplication in calc()');
 
