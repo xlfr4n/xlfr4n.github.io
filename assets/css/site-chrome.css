@@ -641,12 +641,12 @@
   }
 }
 @-webkit-keyframes xlf-mascot-footer-loop{
-  0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg) scale(1);transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-  50%{-webkit-transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.015);transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.015)}
+  0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg);transform:translate3d(0,0,0) rotate(0deg)}
+  50%{-webkit-transform:translate3d(0,-2px,0) rotate(-1deg);transform:translate3d(0,-2px,0) rotate(-1deg)}
 }
 @keyframes xlf-mascot-footer-loop{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-  50%{transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.015)}
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(0,-2px,0) rotate(-1deg)}
 }
 @media(max-width:980px){
   .home-page .site-header .brand-name::before,.site-header .brand-name::before{width:clamp(94px,25vw,108px)!important}
