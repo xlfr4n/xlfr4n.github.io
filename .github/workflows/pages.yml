@@ -111,10 +111,9 @@ jobs:
           print("Validated all 13 robot assets; removed the uploaded ZIP from the repository.")
           PY
 
-          git show "${GITHUB_SHA}^:.github/workflows/pages.yml" > .github/workflows/pages.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- assets/mascot docs/ROBOT-MOTION-PATCH.md xlfr4n-robot-motion-patch.zip .github/workflows/pages.yml
+          git add -A -- assets/mascot docs/ROBOT-MOTION-PATCH.md xlfr4n-robot-motion-patch.zip
           if git diff --cached --quiet; then
             echo "No repository changes were produced."
             exit 0
