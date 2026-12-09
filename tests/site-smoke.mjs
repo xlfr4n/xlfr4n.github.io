@@ -101,6 +101,10 @@ for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }
 assert.ok(home.includes('alt="xLFr4n"') && read('assets/mascot/xlfr4n-wordmark.svg').includes('stroke="url(#am)"'), 'cinematic intro must show the exact xLFr4n vector wordmark with its amber 4');
+assert.ok(!read('assets/mascot/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
+assert.ok(read('assets/mascot/xlfr4n-mascot-animated.svg').includes('@keyframes bot-float') && read('assets/mascot/xlfr4n-mascot-animated.svg').includes('@keyframes arm-wave'), 'robot SVG must include visible idle animation');
+assert.ok(homeCss.includes('@keyframes xlf-mascot-hover') && homeCss.includes('@keyframes xlf-wordmark-live'), 'homepage must animate robot and wordmark image elements for WebKit');
+assert.ok(!read('assets/mascot/xlfr4n-wordmark-animated.svg').includes('var(--i)*.12s'), 'animated wordmark must not rely on unsupported CSS multiplication in calc()');
 
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 

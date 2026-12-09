@@ -544,7 +544,7 @@
  .home-page .site-header .primary-nav::-webkit-scrollbar{display:none}
  .home-page .site-header .primary-nav a{flex:0 0 auto;padding:6px 0!important;font-size:10px!important;white-space:nowrap}
  .home-page .site-header>.header-clock{margin-left:auto}
- .hero-mascot{top:auto;right:7px;bottom:18px;width:clamp(94px,27vw,136px);transform:none;opacity:.28}
+ .hero-mascot{top:auto;right:7px;bottom:18px;width:clamp(94px,27vw,136px);transform:none;opacity:.82}
  .hero-mascot-caption{display:none}
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot img{animation:none!important}}
@@ -568,3 +568,18 @@
 @media(prefers-reduced-motion:reduce){
   .intro-wordmark,.cinema-wordmark{animation:none!important;transition:none!important}
 }
+
+/* Persistent brand motion for Safari/WebKit image elements. */
+.hero-mascot img{-webkit-animation:xlf-mascot-hover 4.6s ease-in-out infinite;animation:xlf-mascot-hover 4.6s ease-in-out infinite;-webkit-transform-origin:50% 70%;transform-origin:50% 70%;will-change:transform}
+.intro-wordmark,.cinema-wordmark{-webkit-animation:xlf-wordmark-live 5.1s ease-in-out infinite;animation:xlf-wordmark-live 5.1s ease-in-out infinite;-webkit-transform-origin:50% 70%;transform-origin:50% 70%;will-change:transform,filter}
+.home-page .site-header .brand-name::before{-webkit-animation:xlf-wordmark-glow 4.2s ease-in-out infinite;animation:xlf-wordmark-glow 4.2s ease-in-out infinite}
+.home-footer .footer-brand-logo{-webkit-animation:xlf-signature-hover 5.4s ease-in-out infinite;animation:xlf-signature-hover 5.4s ease-in-out infinite;will-change:transform,filter}
+@-webkit-keyframes xlf-mascot-hover{0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg)}50%{-webkit-transform:translate3d(0,-7px,0) rotate(-1.4deg)}}
+@keyframes xlf-mascot-hover{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(0,-7px,0) rotate(-1.4deg)}}
+@-webkit-keyframes xlf-wordmark-live{0%,100%{-webkit-transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 8px 30px rgba(0,0,0,.36)) brightness(.96)}50%{-webkit-transform:translate3d(0,-3px,0) scale(1.012);filter:drop-shadow(0 10px 34px rgba(255,181,71,.16)) brightness(1.08)}}
+@keyframes xlf-wordmark-live{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 8px 30px rgba(0,0,0,.36)) brightness(.96)}50%{transform:translate3d(0,-3px,0) scale(1.012);filter:drop-shadow(0 10px 34px rgba(255,181,71,.16)) brightness(1.08)}}
+@-webkit-keyframes xlf-wordmark-glow{0%,100%{opacity:.86;-webkit-filter:brightness(.92) drop-shadow(0 3px 12px rgba(255,181,71,.1))}50%{opacity:1;-webkit-filter:brightness(1.18) drop-shadow(0 4px 16px rgba(255,181,71,.28))}}
+@keyframes xlf-wordmark-glow{0%,100%{opacity:.86;filter:brightness(.92) drop-shadow(0 3px 12px rgba(255,181,71,.1))}50%{opacity:1;filter:brightness(1.18) drop-shadow(0 4px 16px rgba(255,181,71,.28))}}
+@-webkit-keyframes xlf-signature-hover{0%,100%{-webkit-transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{-webkit-transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
+@keyframes xlf-signature-hover{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
+@media(prefers-reduced-motion:reduce){.hero-mascot img,.intro-wordmark,.cinema-wordmark,.home-page .site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;will-change:auto}}

@@ -71,3 +71,11 @@ Las animaciones se resuelven con SVG/CSS local, sin JavaScript, fuentes remotas 
 - Favicon/PWA: se mantiene el emblema del robot, legible a tamaños mínimos.
 
 No se sustituyen los SVG corregidos de la mascota por las copias anteriores del ZIP.
+
+ 
+### Ajuste de movimiento y emblema del pecho
+
+- Se retira el trazo gris con forma de numeral 4 del pecho en las variantes SVG del robot y de la firma combinada; se conserva el rayo ámbar como único emblema del torso.
+- La mascota tiene movimiento idle continuo y legible (flotación, giro de cabeza, parpadeo, saludo y pulso del rayo).
+- El wordmark tiene entrada secuencial, barridos de luz y respiración luminosa. En la portada se aplica además movimiento CSS al propio elemento de imagen para que la animación sea perceptible en Safari/WebKit.
+- La preferencia del sistema prefers-reduced-motion se respeta y detiene las animaciones.
