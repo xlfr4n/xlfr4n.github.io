@@ -8,6 +8,7 @@ const home = read('index.html');
 const css = read('assets/css/portfolio.css');
 const homeCss = read('assets/css/home-cinema.css');
 const sharedJs = read('assets/xlfr4n.js');
+const chromeCss = read('assets/css/site-chrome.css');
 const cinemaJs = read('assets/cinema.js');
 const projectsPage = read('proyectos/index.html');
 const evidencePage = read('evidencia/index.html');
@@ -34,6 +35,7 @@ const contact = readJson('data/contact.json');
 
 assert.ok(home.includes('<title>Portfolio xLFr4n'), 'home title must use the simple portfolio name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
+assert.ok(chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header must use the animated letter-drawing xLFr4n wordmark');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a three-stage sequence without fake loading percentage');
 assert.ok(home.includes('id="projects"') && home.includes('id="investigacion"') && home.includes('id="reto"') && home.includes('id="contacto"'), 'home must expose key sections');
@@ -104,7 +106,7 @@ assert.ok(!challengeJs.includes('CHALLENGE_SIGNING_KEY') && !challengeJs.include
 assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuestas se realiza en servidor'), 'challenge security plan must define server-side validation');
 
 assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs.includes("loadJson('../data/evidence.json')") && terminalJs.includes("loadJson('../data/timeline.json')"), 'terminal must consume shared data');
-assert.ok(terminalJs.includes('const commands={') && terminalJs.includes("bildu8:['") && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands without arbitrary code execution');
+assert.ok(terminalJs.includes('const commands = {') && terminalJs.includes('function runBildu8') && terminalJs.includes('inventoryPromise') && terminalJs.includes('bildu8State.secondReview') && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands and a bounded Bildu8 easter egg without arbitrary code execution');
 assert.ok(play.includes('rel="canonical"') && play.includes('href="/proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
 assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
 assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
@@ -134,7 +136,7 @@ assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>'), 
 assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.github.io/.well-known/security.txt'), 'security.txt canonical must use the root domain');
 
 console.log('Portfolio xLFr4n smoke: PASS');
-console.log('Validated one shared header/footer on every route, cinematic entry, search, challenge disclosure, terminal, MICRODOOM and metadata.');
+console.log('Validated one shared header/footer on every route, animated header wordmark, Bildu8 QA layers, cinematic entry, search, challenge disclosure, terminal, MICRODOOM and metadata.');
 
 const mascotVariants = [
   'assets/mascot/xlfr4n-mascot.svg',
