@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -24,6 +24,103 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Integrate uploaded robot motion patch once
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="xlfr4n-robot-motion-patch.zip"
+          if [[ ! -f "$archive" ]]; then
+            echo "Robot patch archive not present; nothing to integrate."
+            exit 0
+          fi
+
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from xml.etree import ElementTree as ET
+          import re, struct
+
+          archive = Path("xlfr4n-robot-motion-patch.zip")
+          expected = {
+              "README-ROBOT-PATCH.md",
+              "assets/mascot/xlfr4n-logo-animated.svg",
+              "assets/mascot/xlfr4n-logo.png",
+              "assets/mascot/xlfr4n-logo.svg",
+              "assets/mascot/xlfr4n-mascot-animated.svg",
+              "assets/mascot/xlfr4n-mascot-expressions.png",
+              "assets/mascot/xlfr4n-mascot-expressions.svg",
+              "assets/mascot/xlfr4n-mascot-front.png",
+              "assets/mascot/xlfr4n-mascot-front.svg",
+              "assets/mascot/xlfr4n-mascot-side.png",
+              "assets/mascot/xlfr4n-mascot-side.svg",
+              "assets/mascot/xlfr4n-mascot.png",
+              "assets/mascot/xlfr4n-mascot.svg",
+              "assets/mascot/xlfr4n-wordmark-preview.svg",
+          }
+
+          with ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              if names != expected:
+                  raise SystemExit(
+                      "Unexpected ZIP entries. Missing="
+                      + repr(sorted(expected - names))
+                      + " Extra="
+                      + repr(sorted(names - expected))
+                  )
+
+              for name in sorted(expected):
+                  data = zf.read(name)
+                  if name.endswith(".svg"):
+                      root = ET.fromstring(data)
+                      ids = {el.attrib["id"] for el in root.iter() if "id" in el.attrib}
+                      for el in root.iter():
+                          if el.tag.rsplit("}", 1)[-1].lower() == "script":
+                              raise SystemExit(f"Embedded script rejected: {name}")
+                          for key, value in el.attrib.items():
+                              if key.lower().startswith("on"):
+                                  raise SystemExit(f"Event handler rejected: {name} {key}")
+                              if key.rsplit("}", 1)[-1].lower() == "href":
+                                  if value.startswith(("http:", "https:", "//", "data:")):
+                                      raise SystemExit(f"External SVG reference rejected: {name} {value}")
+                                  if value.startswith("#") and value[1:] not in ids:
+                                      raise SystemExit(f"Unresolved SVG fragment in {name}: {value}")
+                      text = data.decode("utf-8")
+                      refs = re.findall(r"url\(\s*#([^)]+)\s*\)", text)
+                      missing = sorted(set(refs) - ids)
+                      if missing:
+                          raise SystemExit(f"Unresolved SVG paint/filter refs in {name}: {missing}")
+                  elif name.endswith(".png"):
+                      if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 24:
+                          raise SystemExit(f"Invalid PNG: {name}")
+                      width, height = struct.unpack(">II", data[16:24])
+                      if width < 1 or height < 1:
+                          raise SystemExit(f"Invalid PNG dimensions: {name}")
+
+                  target = (
+                      Path("docs/ROBOT-MOTION-PATCH.md")
+                      if name == "README-ROBOT-PATCH.md"
+                      else Path(name)
+                  )
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+                  print(f"Installed {target} ({len(data)} bytes)")
+
+          archive.unlink()
+          print("Validated all 13 robot assets; removed the uploaded ZIP from the repository.")
+          PY
+
+          git show "${GITHUB_SHA}^:.github/workflows/pages.yml" > .github/workflows/pages.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets/mascot docs/ROBOT-MOTION-PATCH.md xlfr4n-robot-motion-patch.zip .github/workflows/pages.yml
+          if git diff --cached --quiet; then
+            echo "No repository changes were produced."
+            exit 0
+          fi
+          git commit -m "Integrate xLFr4n robot motion patch"
+          git push origin HEAD:main
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -125,6 +222,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: main
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload site
