@@ -583,3 +583,112 @@
 @-webkit-keyframes xlf-signature-hover{0%,100%{-webkit-transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{-webkit-transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
 @keyframes xlf-signature-hover{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
 @media(prefers-reduced-motion:reduce){.hero-mascot img,.intro-wordmark,.cinema-wordmark,.home-page .site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;will-change:auto}}
+
+
+/* iOS Safari performance profile: keep the brand alive, reduce competing layers. */
+@media(max-width:760px){
+  /* The canvas is desktop-only; mobile keeps its battery and memory for the brand. */
+  .hero-atmosphere{display:none!important}
+
+  /* Do not animate the hidden hero beneath the full-screen intro. */
+  .cinema-pending .home-page .site-shell .cinema-scene img,
+  .cinema-pending .home-page .site-shell .hero-mascot img,
+  .cinema-pending .home-page .site-shell .cinema-wordmark{
+    -webkit-animation:none!important;
+    animation:none!important;
+  }
+
+  /* Static cinematic architecture: no large-image zoom/filter recompositing. */
+  .cinema-scene img{
+    -webkit-animation:none!important;
+    animation:none!important;
+    -webkit-transform:none!important;
+    transform:none!important;
+    -webkit-filter:brightness(.92) saturate(.82)!important;
+    filter:brightness(.92) saturate(.82)!important;
+    will-change:auto!important;
+  }
+  .cinematic-intro-backdrop img,
+  .cinematic-intro.is-running .cinematic-intro-backdrop img{
+    -webkit-animation:none!important;
+    animation:none!important;
+    -webkit-transform:scale(1.035)!important;
+    transform:scale(1.035)!important;
+    -webkit-filter:brightness(.72) saturate(.8)!important;
+    filter:brightness(.72) saturate(.8)!important;
+    will-change:auto!important;
+  }
+
+  /* The orbit and beam become restrained static set dressing. */
+  .cinematic-intro .intro-orbit,
+  .cinematic-intro .intro-orbit:before,
+  .cinematic-intro .intro-orbit:after,
+  .cinematic-intro .intro-beam,
+  .cinematic-intro .intro-orbit-line{
+    -webkit-animation:none!important;
+    animation:none!important;
+    box-shadow:none!important;
+  }
+  .cinematic-intro .intro-orbit{opacity:.1!important}
+
+  /* Keep the two signature animations, using cheap transform/opacity only. */
+  .hero-mascot img{
+    -webkit-animation:xlf-mobile-mascot 5.2s ease-in-out infinite!important;
+    animation:xlf-mobile-mascot 5.2s ease-in-out infinite!important;
+    -webkit-filter:none!important;
+    filter:none!important;
+    will-change:auto!important;
+  }
+  .intro-wordmark,.cinema-wordmark{
+    -webkit-animation:xlf-mobile-wordmark 5.4s ease-in-out infinite!important;
+    animation:xlf-mobile-wordmark 5.4s ease-in-out infinite!important;
+    -webkit-filter:none!important;
+    filter:none!important;
+    will-change:auto!important;
+  }
+  .home-page .site-header .brand-name:before{
+    -webkit-animation:xlf-mobile-glow 4.8s ease-in-out infinite!important;
+    animation:xlf-mobile-glow 4.8s ease-in-out infinite!important;
+    -webkit-filter:none!important;
+    filter:none!important;
+    will-change:auto!important;
+  }
+  .home-footer .footer-brand-logo{
+    -webkit-animation:none!important;
+    animation:none!important;
+    -webkit-filter:none!important;
+    filter:none!important;
+    will-change:auto!important;
+  }
+
+  /* Keep project content; remove decorative motion below the fold on phones. */
+  .home-project-visual *{
+    -webkit-animation:none!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
+@-webkit-keyframes xlf-mobile-mascot{
+  0%,100%{-webkit-transform:translate3d(0,0,0)}
+  50%{-webkit-transform:translate3d(0,-5px,0)}
+}
+@keyframes xlf-mobile-mascot{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-5px,0)}
+}
+@-webkit-keyframes xlf-mobile-wordmark{
+  0%,100%{-webkit-transform:translate3d(0,0,0) scale(1);opacity:.94}
+  50%{-webkit-transform:translate3d(0,-2px,0) scale(1.008);opacity:1}
+}
+@keyframes xlf-mobile-wordmark{
+  0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.94}
+  50%{transform:translate3d(0,-2px,0) scale(1.008);opacity:1}
+}
+@-webkit-keyframes xlf-mobile-glow{
+  0%,100%{opacity:.84}
+  50%{opacity:1}
+}
+@keyframes xlf-mobile-glow{
+  0%,100%{opacity:.84}
+  50%{opacity:1}
+}

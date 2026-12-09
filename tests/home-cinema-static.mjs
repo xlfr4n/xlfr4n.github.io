@@ -153,3 +153,8 @@ for (const token of ['[data-copy-email]', 'navigator.clipboard.writeText', 'fall
 
 console.log('Home cinema static checks: PASS');
 console.log('Validated first-paint gate, replayable sequence, visible movement, reduced-motion fallback, restored homepage entry points and no fake progress.');
+
+assert.ok(controller.includes("const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches") && controller.includes("if (canvas && hero && !lowPowerViewport)"), 'touch-first/mobile devices must skip the continuously-redrawn particle canvas');
+assert.ok(controller.includes("let introFinished = !root.classList.contains('cinema-pending')") && controller.includes("document.addEventListener('cinema:intro-finished'") && controller.includes("|| !introFinished"), 'desktop canvas must wait until the cinematic intro has finished');
+assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-mascot') && css.includes('xlf-mobile-wordmark'), 'mobile must keep lightweight robot and wordmark motion without the canvas');
+assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');

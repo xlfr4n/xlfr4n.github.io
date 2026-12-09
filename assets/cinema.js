@@ -47,6 +47,7 @@
       if (shell) shell.inert = false;
       root.classList.remove('cinema-running');
       finishing = false;
+      window.dispatchEvent(new Event('cinema:intro-finished'));
       if (focusMain) main?.focus({ preventScroll: true });
     }, reducedMotion ? 40 : 850));
   };
@@ -148,8 +149,12 @@
   // Lightweight animated atmosphere: no external libraries, tracking or network calls.
   const canvas = document.querySelector('#hero-atmosphere');
   const hero = document.querySelector('.cinema-hero');
+  // Touch-first phones and tablets use the lightweight CSS brand motion instead
+  // of a continuously redrawn particle canvas.
+  const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches
+    || window.matchMedia('(pointer: coarse)').matches;
 
-  if (canvas && hero) {
+  if (canvas && hero && !lowPowerViewport) {
     const context = canvas.getContext('2d', { alpha: true });
     if (context) {
       const motionAllowed = !reducedMotion;
@@ -159,6 +164,7 @@
       let frame = 0;
       let lastFrame = 0;
       let visible = true;
+      let introFinished = !root.classList.contains('cinema-pending');
       const maxDpr = 1.5;
 
       const resize = () => {
@@ -258,9 +264,14 @@
       };
 
       const start = () => {
-        if (!motionAllowed || frame || !visible || document.hidden) return;
+        if (!motionAllowed || frame || !visible || document.hidden || !introFinished) return;
         frame = window.requestAnimationFrame(tick);
       };
+
+      document.addEventListener('cinema:intro-finished', () => {
+        introFinished = true;
+        start();
+      }, { once: true });
 
       if (typeof ResizeObserver === 'function') {
         const observer = new ResizeObserver(resize);
