@@ -100,7 +100,7 @@ assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && erro
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }
-assert.ok(home.includes('xLFr<span>4</span>n'), 'cinematic intro must display the exact xLFr4n spelling with amber 4');
+assert.ok(home.includes('alt="xLFr4n"') && read('assets/mascot/xlfr4n-wordmark.svg').includes('stroke="url(#am)"'), 'cinematic intro must show the exact xLFr4n vector wordmark with its amber 4');
 
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 
