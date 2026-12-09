@@ -375,3 +375,46 @@
     filter:none!important;will-change:auto
   }
 }
+
+
+/* xLFr4n unified motion: header, cinematic entrance, hero and footer
+   All wordmarks are real SVG <img> elements and share the footer's loop. */
+.site-header .brand-name::before,.home-page .site-header .brand-name::before{
+  content:none!important;display:none!important;background:none!important;animation:none!important
+}
+.site-header .brand-wordmark,.home-page .site-header .brand-wordmark{
+  display:block;flex:0 0 auto;width:clamp(108px,10.5vw,132px);max-width:100%;
+  height:auto;object-fit:contain;transform-origin:50% 70%
+}
+@media(max-width:980px){
+  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark{
+    width:clamp(86px,25vw,108px)!important;height:auto!important
+  }
+}
+/* Header and intro mascot use the same embedded facial/gesture animation as
+   the footer. Do not layer a second wrapper animation over the SVG timeline. */
+.site-header .brand-mascot-wrap,.home-page .site-header .brand-mascot-wrap,
+.intro-brand-lockup .intro-mascot{
+  -webkit-animation:none!important;animation:none!important;transform:none!important;
+  will-change:auto
+}
+/* The exact 7.2s multi-fade cycle that is already used by the footer. */
+@media(prefers-reduced-motion:no-preference){
+  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark,
+  .intro-brand-lockup .intro-wordmark,.home-page .cinema-wordmark,
+  .home-footer .footer-brand-wordmark,.home-page .home-footer .footer-brand-wordmark{
+    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    transform-origin:50% 70%;will-change:transform,opacity,filter
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark,
+  .intro-brand-lockup .intro-wordmark,.home-page .cinema-wordmark,
+  .home-footer .footer-brand-wordmark,.home-page .home-footer .footer-brand-wordmark,
+  .site-header .brand-mascot-wrap,.home-page .site-header .brand-mascot-wrap,
+  .intro-brand-lockup .intro-mascot{
+    -webkit-animation:none!important;animation:none!important;transform:none!important;
+    filter:none!important;will-change:auto
+  }
+}
