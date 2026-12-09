@@ -124,3 +124,16 @@ assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.g
 
 console.log('Portfolio xLFr4n smoke: PASS');
 console.log('Validated cinematic entry, shared design system, pages, search, challenge disclosure, terminal, MICRODOOM and metadata.');
+
+const mascotVariants = [
+  'assets/mascot/xlfr4n-mascot.svg',
+  'assets/mascot/xlfr4n-mascot-animated.svg',
+  'assets/mascot/xlfr4n-mascot-front.svg',
+  'assets/mascot/xlfr4n-mascot-expressions.svg',
+  'assets/mascot/xlfr4n-logo.svg',
+  'assets/mascot/xlfr4n-logo-animated.svg',
+  'assets/logo.svg',
+  'assets/xlfr4n-banner.svg'
+].map(read);
+assert.ok(mascotVariants.every((svg) => !svg.includes('#4da3ff') && !svg.includes('class="scan"') && !svg.includes('scan-sweep')), 'all robot identity SVGs must be free of the blue vertical visor scanner');
+assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'legacy identity SVGs must not restore the retired chest mark');

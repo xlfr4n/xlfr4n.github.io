@@ -32,7 +32,7 @@ const mascotFiles = [
 for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset missing: ' + path);
 const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
 assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
-assert.ok(home.includes('class="hero-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must feature the animated official mascot');
+assert.ok(!home.includes('class="hero-mascot"') && home.includes('class="brand-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must keep the mascot compact in the brand icon and remove the large hero robot');
 assert.ok(home.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'homepage footer must use the approved animated combined signature');
 assert.ok(home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') && home.includes('assets/mascot/xlfr4n-wordmark.svg'), 'homepage must integrate animated and static wordmark variants');
 assert.ok(css.includes('.home-page .site-header .brand-name::before'), 'shared header must show the compact wordmark beside the robot');
@@ -158,3 +158,7 @@ assert.ok(controller.includes("const lowPowerViewport = window.matchMedia('(max-
 assert.ok(controller.includes("let introFinished = !root.classList.contains('cinema-pending')") && controller.includes("document.addEventListener('cinema:intro-finished'") && controller.includes("|| !introFinished"), 'desktop canvas must wait until the cinematic intro has finished');
 assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-mascot') && css.includes('xlf-mobile-wordmark'), 'mobile must keep lightweight robot and wordmark motion without the canvas');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
+
+assert.ok(home.includes('Ver todos los repositorios') && home.includes('Perfil Hack The Box') && !home.includes('Repositorio OSINT') && !home.includes('Registro de evidencias'), 'hero proof links must show all repositories and Hack The Box only');
+assert.ok(home.includes('evidencia reproducible') && css.includes('.cinema-copy{') && css.includes('align-items:center') && css.includes('.home-hero-proof a{'), 'homepage hero must use stronger evidence-led copy and a truly centered mobile layout');
+assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large hero mascot presentation must be removed from homepage styles');
