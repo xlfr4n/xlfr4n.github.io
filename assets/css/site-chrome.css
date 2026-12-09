@@ -418,3 +418,75 @@
     filter:none!important;will-change:auto
   }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   xLFr4n · same live signature at header, welcome, hero and footer
+   Static underlay prevents the animated SVG's letter-in delay from
+   ever hiding the name on Safari. The animated overlay is the same
+   wordmark asset used in the footer.
+   ───────────────────────────────────────────────────────────── */
+.xlf-wordmark-stack{
+  position:relative;display:block;flex:0 0 auto;aspect-ratio:440/134;
+  isolation:isolate;overflow:visible;transform-origin:50% 70%
+}
+.xlf-wordmark-stack .xlf-wordmark-static,
+.xlf-wordmark-stack .xlf-wordmark-animated{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  max-width:none;object-fit:contain;pointer-events:none
+}
+.xlf-wordmark-stack .xlf-wordmark-static{z-index:0}
+.xlf-wordmark-stack .xlf-wordmark-animated{z-index:1}
+.site-header .brand-name .xlf-wordmark-stack{
+  width:clamp(108px,10.5vw,132px)
+}
+.intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
+.home-page .cinema-title--wordmark .xlf-wordmark-stack{
+  width:100%;max-width:none
+}
+/* The stack itself, not the inner SVG artwork, receives the footer's exact loop. */
+@media(prefers-reduced-motion:no-preference){
+  .site-header .brand-name .xlf-wordmark-stack,
+  .intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
+  .home-page .cinema-title--wordmark .xlf-wordmark-stack{
+    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    will-change:transform,opacity,filter
+  }
+  .site-header .brand-mascot.xlf-mascot-live,
+  .intro-brand-lockup .intro-mascot.xlf-mascot-live,
+  .home-footer .footer-mascot.xlf-mascot-live,
+  .home-page .home-footer .footer-mascot.xlf-mascot-live{
+    -webkit-animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
+    animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
+    transform-origin:50% 70%;will-change:transform
+  }
+}
+@-webkit-keyframes xlf-mascot-footer-loop{
+  0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg);transform:translate3d(0,0,0) rotate(0deg)}
+  50%{-webkit-transform:translate3d(0,-2px,0) rotate(-1deg);transform:translate3d(0,-2px,0) rotate(-1deg)}
+}
+@keyframes xlf-mascot-footer-loop{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(0,-2px,0) rotate(-1deg)}
+}
+@media(max-width:980px){
+  .site-header .brand-name .xlf-wordmark-stack{width:clamp(86px,25vw,108px)}
+}
+@media(max-width:760px){
+  .intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
+  .home-page .cinema-title--wordmark .xlf-wordmark-stack{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .xlf-wordmark-stack,.xlf-wordmark-stack *{
+    -webkit-animation:none!important;animation:none!important;transform:none!important;
+    filter:none!important;will-change:auto
+  }
+  .xlf-wordmark-stack .xlf-wordmark-animated{display:none!important}
+  .site-header .brand-mascot.xlf-mascot-live,
+  .intro-brand-lockup .intro-mascot.xlf-mascot-live,
+  .home-footer .footer-mascot.xlf-mascot-live,
+  .home-page .home-footer .footer-mascot.xlf-mascot-live{
+    -webkit-animation:none!important;animation:none!important;transform:none!important;will-change:auto
+  }
+}
