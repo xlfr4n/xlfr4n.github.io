@@ -156,7 +156,7 @@ console.log('Validated first-paint gate, replayable sequence, visible movement, 
 
 assert.ok(controller.includes("const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches") && controller.includes("if (canvas && hero && !lowPowerViewport)"), 'touch-first/mobile devices must skip the continuously-redrawn particle canvas');
 assert.ok(controller.includes("let introFinished = !root.classList.contains('cinema-pending')") && controller.includes("document.addEventListener('cinema:intro-finished'") && controller.includes("|| !introFinished"), 'desktop canvas must wait until the cinematic intro has finished');
-assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-mascot') && css.includes('xlf-mobile-wordmark'), 'mobile must keep lightweight robot and wordmark motion without the canvas');
+assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && controller.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'mobile must keep lightweight wordmark and compact animated robot icon without the canvas');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
 assert.ok(home.includes('Ver todos los repositorios') && home.includes('Perfil Hack The Box') && !home.includes('Repositorio OSINT') && !home.includes('Registro de evidencias'), 'hero proof links must show all repositories and Hack The Box only');
