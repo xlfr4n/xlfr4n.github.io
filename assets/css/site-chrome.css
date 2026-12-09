@@ -1,0 +1,19 @@
+/* Shared xLFr4n chrome: one identity lockup and signature across every route. */
+.site-header .brand{gap:12px}
+.site-header .brand-mascot-wrap{width:44px;height:52px}
+.site-header .brand-mascot{display:block;width:44px;height:52px;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(255,181,71,.2))}
+.site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px;-webkit-animation:xlf-wordmark-glow 4.2s ease-in-out infinite;animation:xlf-wordmark-glow 4.2s ease-in-out infinite}
+.site-header .brand-name .brand-sub{color:rgba(225,206,171,.68);font-size:8px}
+.home-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;width:min(1320px,calc(100% - 64px));margin:0 auto;padding:27px 0 37px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.home-footer .footer-brand{display:block;flex:0 0 auto;line-height:0}
+.home-footer .footer-brand-logo{display:block;width:160px;max-width:min(42vw,160px);height:auto;-webkit-animation:xlf-signature-hover 5.4s ease-in-out infinite;animation:xlf-signature-hover 5.4s ease-in-out infinite;transform-origin:50% 50%;will-change:transform,filter}
+.home-footer .footer-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.home-footer .footer-links a{color:var(--muted);font-size:10px}
+.home-footer .footer-links a:hover{color:var(--text)}
+.home-footer-motto{color:var(--muted-2);font-size:10px}
+.home-footer>span:last-child{white-space:nowrap}
+@keyframes xlf-wordmark-glow{0%,100%{opacity:.86;filter:brightness(.92) drop-shadow(0 3px 12px rgba(255,181,71,.1))}50%{opacity:1;filter:brightness(1.18) drop-shadow(0 4px 16px rgba(255,181,71,.28))}}
+@-webkit-keyframes xlf-signature-hover{0%,100%{-webkit-transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{-webkit-transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
+@keyframes xlf-signature-hover{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
+@media(max-width:760px){.site-header .brand{gap:9px}.site-header .brand-mascot-wrap{width:38px;height:46px}.site-header .brand-mascot{width:38px;height:46px}.site-header .brand-name::before{width:clamp(92px,24vw,112px);height:32px}.home-footer{width:calc(100% - 34px);justify-content:center;gap:16px;padding:24px 0 30px}.home-footer .footer-brand{flex-basis:100%}.home-footer .footer-brand-logo{width:142px;max-width:60vw;margin-inline:auto}.home-footer .footer-links{justify-content:center;gap:12px 15px}.home-footer-motto{flex:1 1 100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;transform:none!important;filter:none!important;will-change:auto}}

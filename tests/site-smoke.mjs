@@ -62,6 +62,17 @@ const livePages = [
   ['writeups/osint-provenance/index.html', article], ['writeups/template/index.html', reportTemplate],
   ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage]
 ];
+const sharedHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+const sharedFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
+const normalizeChrome = (markup) => markup?.replace(/\s+/g, ' ').trim();
+assert.ok(sharedHeader && sharedFooter, 'homepage must define the canonical site chrome');
+for (const [path, html] of livePages) {
+  const pageHeader = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+  const pageFooter = html.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
+  assert.equal(normalizeChrome(pageHeader), normalizeChrome(sharedHeader), 'header identity and navigation must be identical on ' + path);
+  assert.equal(normalizeChrome(pageFooter), normalizeChrome(sharedFooter), 'animated signature footer must be identical on ' + path);
+  assert.ok(html.includes('site-chrome.css'), 'shared chrome stylesheet must load on ' + path);
+}
 for (const [path, html] of livePages) {
   assert.ok(html.includes('Content-Security-Policy'), 'CSP must exist on ' + path);
   assert.ok(html.includes('portfolio.css'), 'shared stylesheet must be used on ' + path);
@@ -94,8 +105,8 @@ assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuesta
 
 assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs.includes("loadJson('../data/evidence.json')") && terminalJs.includes("loadJson('../data/timeline.json')"), 'terminal must consume shared data');
 assert.ok(terminalJs.includes('const commands={') && terminalJs.includes("bildu8:['") && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands without arbitrary code execution');
-assert.ok(play.includes('rel="canonical"') && play.includes('href="../proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
-assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo.svg'), 'MICRODOOM must use the shared mascot and official wordmark');
+assert.ok(play.includes('rel="canonical"') && play.includes('href="/proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
+assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
 assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
@@ -123,7 +134,7 @@ assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>'), 
 assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.github.io/.well-known/security.txt'), 'security.txt canonical must use the root domain');
 
 console.log('Portfolio xLFr4n smoke: PASS');
-console.log('Validated cinematic entry, shared design system, pages, search, challenge disclosure, terminal, MICRODOOM and metadata.');
+console.log('Validated one shared header/footer on every route, cinematic entry, search, challenge disclosure, terminal, MICRODOOM and metadata.');
 
 const mascotVariants = [
   'assets/mascot/xlfr4n-mascot.svg',
