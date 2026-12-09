@@ -78,6 +78,7 @@ assert.ok(article.includes('provenance.source_url') && article.includes('observe
 assert.ok(reportTemplate.includes('Scope') && reportTemplate.includes('Evidencia saneada') && reportTemplate.includes('Limitaciones') && reportTemplate.includes('Mitigación'), 'report template must cover scope, evidence, limitations and remediation');
 
 assert.ok(challenge.includes('EN PREPARACIÓN') && challenge.includes('No es posible garantizar que una IA no ayude'), 'challenge page must be honest about AI limitations');
+assert.ok(challenge.includes('observación y comprobación fuera de la web') && challenge.includes('no se publicará íntegra en el HTML, CSS o JavaScript'), 'challenge design must remain layered and must not expose decisive material to the client');
 assert.ok(challenge.includes('respuesta esperada no se incluirá en HTML, CSS, JavaScript'), 'challenge must not expose answer material to the client');
 assert.ok(challenge.includes('data-enabled="false"') && challenge.includes('Canje cerrado'), 'challenge validator must remain disabled until the physical challenge is finalized');
 assert.ok(challenge.includes('src="./challenge.js"') && challenge.includes('https://xlfr4n-crypto-challenge.xlfr4n.workers.dev'), 'challenge page must load the client and allow its exact Worker endpoint in CSP');
@@ -94,6 +95,13 @@ assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuesta
 assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs.includes("loadJson('../data/evidence.json')") && terminalJs.includes("loadJson('../data/timeline.json')"), 'terminal must consume shared data');
 assert.ok(terminalJs.includes('const commands={') && terminalJs.includes("bildu8:['") && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands without arbitrary code execution');
 assert.ok(play.includes('rel="canonical"') && play.includes('href="../proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
+assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo.svg'), 'MICRODOOM must use the shared mascot and official wordmark');
+assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg'), '404 page must use the shared mascot identity');
+for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
+  assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
+}
+assert.ok(home.includes('xLFr<span>4</span>n'), 'cinematic intro must display the exact xLFr4n spelling with amber 4');
+
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 
 assert.ok(Array.isArray(projects) && projects.some((item) => item.name === 'xLFr4n-OSINT'), 'project data must contain xLFr4n-OSINT');

@@ -21,6 +21,20 @@ const handoffIndex = controller.indexOf("document.dispatchEvent(new Event('cinem
 assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdog hand-off must happen after replay controls are bound');
 
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
+const mascotFiles = [
+  'assets/mascot/xlfr4n-favicon.svg','assets/mascot/xlfr4n-logo.svg','assets/mascot/xlfr4n-logo-animated.svg',
+  'assets/mascot/xlfr4n-mascot.svg','assets/mascot/xlfr4n-mascot-animated.svg','assets/mascot/xlfr4n-mascot-front.svg',
+  'assets/mascot/xlfr4n-mascot-side.svg','assets/mascot/xlfr4n-mascot-expressions.svg',
+  'assets/mascot/xlfr4n-favicon.png','assets/mascot/xlfr4n-logo.png','assets/mascot/xlfr4n-mascot.png',
+  'assets/mascot/xlfr4n-mascot-front.png','assets/mascot/xlfr4n-mascot-side.png','assets/mascot/xlfr4n-mascot-expressions.png'
+];
+for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset missing: ' + path);
+const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
+assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
+assert.ok(home.includes('class="hero-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must feature the animated official mascot');
+assert.ok(home.includes('assets/mascot/xlfr4n-logo.svg'), 'homepage footer must use the official wordmark');
+assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
+
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
 assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must be available before first paint');
 assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a skip control and real sequence stages');
@@ -79,9 +93,9 @@ assert.ok(home.includes('No son conceptos en una diapositiva.'), 'projects must 
 assert.ok(home.includes('Construyo herramientas y documento procesos de reconnaissance'), 'portfolio must retain its OSINT methodology statement');
 assert.ok(home.includes('Todos los repositorios ↗') && home.includes('github.com/xlfr4n?tab=repositories'), 'repository catalogue link must remain available');
 assert.ok(home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'original closing motto must remain visible');
-assert.ok(home.includes('HackerOne') && home.includes('Perfil pendiente de configurar'), 'HackerOne profile state must remain visible');
-assert.ok(home.includes('Bugcrowd') && home.includes('Perfil pendiente de configurar'), 'Bugcrowd profile state must remain visible');
-assert.ok(home.includes('nivel y rango pendientes de verificación'), 'HTB rank and level must not be presented as verified');
+assert.ok(!home.includes('HackerOne') && !home.includes('Perfil pendiente de configurar'), 'unconfigured HackerOne profile must stay out of the public homepage');
+assert.ok(!home.includes('Bugcrowd') && !home.includes('Perfil pendiente de configurar'), 'unconfigured Bugcrowd profile must stay out of the public homepage');
+assert.ok(!home.includes('nivel y rango pendientes de verificación'), 'unverified HTB rank and level placeholders must stay out of the public homepage');
 assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
 assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
