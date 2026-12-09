@@ -33,7 +33,7 @@ for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset mis
 const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
 assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
 assert.ok(home.includes('class="hero-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must feature the animated official mascot');
-assert.ok(home.includes('assets/mascot/xlfr4n-logo.svg'), 'homepage footer must keep the approved combined signature');
+assert.ok(home.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'homepage footer must use the approved animated combined signature');
 assert.ok(home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') && home.includes('assets/mascot/xlfr4n-wordmark.svg'), 'homepage must integrate animated and static wordmark variants');
 assert.ok(css.includes('.home-page .site-header .brand-name::before'), 'shared header must show the compact wordmark beside the robot');
 assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
