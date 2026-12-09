@@ -338,3 +338,43 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
   .cinematic-intro{display:none!important}
   [data-reveal],.reveal{opacity:1!important;transform:none!important}
 }
+
+
+/* Minimal shared header: local digital clock, no theme or hamburger controls. */
+.menu-toggle,
+.theme-toggle { display:none!important; }
+.header-clock {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:52px;height:36px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:7px;
+  background:rgba(255,255,255,.035);color:var(--text);
+  font:11px/1 var(--mono);font-variant-numeric:tabular-nums;
+  letter-spacing:.1em;white-space:nowrap;user-select:none
+}
+.site-header>.header-clock { margin-left:0; }
+.nav>.header-clock { margin-left:auto; }
+@media(max-width:720px) {
+  .site-header {
+    height:auto!important;min-height:68px;flex-wrap:wrap;align-content:center;
+    padding-top:8px;padding-bottom:7px;gap:8px 12px
+  }
+  .site-header .brand { flex:1 1 auto;min-width:0; }
+  .site-header>.header-clock { margin-left:auto; }
+  .site-header .header-cta,
+  .site-header .command-open { display:none!important; }
+  .site-header .primary-nav {
+    position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+    display:flex!important;order:3;flex:0 0 100%;width:100%;height:auto!important;min-height:0!important;
+    flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+    gap:17px!important;margin:0;padding:5px 0 4px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;
+    border:0!important;background:transparent!important;box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch
+  }
+  .site-header .primary-nav::-webkit-scrollbar { display:none; }
+  .site-header .primary-nav a {
+    flex:0 0 auto;padding:6px 0!important;border:0!important;
+    font-size:11px!important;white-space:nowrap
+  }
+}

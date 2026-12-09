@@ -20,36 +20,32 @@
     } catch { /* Ignore malformed or non-navigation links. */ }
   });
 
-  // Mobile navigation: closes after selection, Escape or an outside click.
-  const menuButton = doc.querySelector('.menu-toggle');
-  const navigation = doc.querySelector('#primary-nav');
-  if (menuButton && navigation) {
-    const closeMenu = (restoreFocus = false) => {
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Abrir navegación');
-      navigation.classList.remove('is-open');
-      doc.body.classList.remove('menu-open');
-      if (restoreFocus) menuButton.focus();
+  // Compact local clock replaces the former theme switch and mobile menu control.
+  const header = doc.querySelector('.site-header, .nav');
+  if (header && !header.querySelector('.header-clock')) {
+    const clock = doc.createElement('time');
+    clock.className = 'header-clock';
+    clock.setAttribute('aria-label', 'Hora local');
+    clock.title = 'Hora local';
+    const formatter = new Intl.DateTimeFormat('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+    let clockTimer = 0;
+    const updateClock = () => {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = formatter.format(now);
+      window.clearTimeout(clockTimer);
+      const untilNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+      clockTimer = window.setTimeout(updateClock, untilNextMinute + 25);
     };
-    menuButton.addEventListener('click', () => {
-      const opening = menuButton.getAttribute('aria-expanded') !== 'true';
-      menuButton.setAttribute('aria-expanded', String(opening));
-      menuButton.setAttribute('aria-label', opening ? 'Cerrar navegación' : 'Abrir navegación');
-      navigation.classList.toggle('is-open', opening);
-      doc.body.classList.toggle('menu-open', opening && window.matchMedia('(max-width: 720px)').matches);
-      if (opening && window.matchMedia('(max-width: 720px)').matches) {
-        const firstLink = navigation.querySelector('a');
-        if (firstLink) firstLink.focus();
-      }
+    header.append(clock);
+    updateClock();
+    doc.addEventListener('visibilitychange', () => {
+      if (!doc.hidden) updateClock();
     });
-    navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
-    doc.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') closeMenu(true); });
-    doc.addEventListener('click', (event) => {
-      if (menuButton.getAttribute('aria-expanded') === 'true' && !navigation.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
-    });
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 720 && menuButton.getAttribute('aria-expanded') === 'true') closeMenu();
-    }, { passive: true });
   }
 
   // Reveal motion is progressive enhancement; content remains visible without JS/Observer.
@@ -121,32 +117,6 @@
   const terminalOutput = doc.querySelector('#out');
   if (terminalOutput && !terminalOutput.dataset.bilduHint) {
     terminalOutput.dataset.bilduHint = 'ready';
-  }
-
-  const themeKey = 'xlfr4n-theme';
-  const header = doc.querySelector('.site-header, .nav');
-  let themeButton = doc.querySelector('.theme-toggle');
-  const applyTheme = (theme) => {
-    const next = theme === 'light' ? 'light' : 'dark';
-    doc.documentElement.dataset.theme = next;
-    try { localStorage.setItem(themeKey, next); } catch { /* Storage may be disabled. */ }
-    if (themeButton) {
-      themeButton.setAttribute('aria-label', next === 'light' ? 'Activar modo oscuro' : 'Activar modo claro');
-      themeButton.setAttribute('aria-pressed', String(next === 'light'));
-      const glyph = themeButton.querySelector('[aria-hidden="true"]');
-      if (glyph) glyph.textContent = next === 'light' ? '☾' : '☼';
-    }
-  };
-  if (header && !themeButton) {
-    themeButton = doc.createElement('button');
-    themeButton.className = 'theme-toggle';
-    themeButton.type = 'button';
-    themeButton.innerHTML = '<span aria-hidden="true">☼</span><span class="sr-only">Cambiar tema</span>';
-    header.append(themeButton);
-  }
-  if (themeButton) {
-    applyTheme(doc.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-    themeButton.addEventListener('click', () => applyTheme(doc.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
   }
 
   const copyButtons = [...doc.querySelectorAll('[data-copy-email]')];
