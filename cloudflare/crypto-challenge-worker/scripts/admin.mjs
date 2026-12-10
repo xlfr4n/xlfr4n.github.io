@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { constants } from "node:fs";
-import { chmod, lstat, mkdir, open, readFile, readdir, realpath, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readFile, readdir, realpath, stat, unlink } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInterface } from "node:readline/promises";
@@ -24,8 +24,10 @@ function printUsage() {
   console.error([
     "Uso:",
     "  node scripts/admin.mjs issue [CANTIDAD]",
+    "  node scripts/admin.mjs roster",
     "  node scripts/admin.mjs lookup ALIAS",
     "  node scripts/admin.mjs complete ALIAS",
+    "  node scripts/admin.mjs delete ALIAS",
     "",
     "issue emite de 1 a 50 tarjetas y las guarda en .secrets/cards/ con permisos 600.",
     "Requiere .secrets/completion-admin-token.txt y la administración habilitada en el Worker."
@@ -293,6 +295,118 @@ export async function hasVerifiedReview(participant, privateRootOverride = null)
   return false;
 }
 
+async function listParticipants(token) {
+  const result = await requestJson("/api/admin/participants", { token });
+  if (!Array.isArray(result.participants)) {
+    throw new Error("El servicio no devolvió una lista privada válida.");
+  }
+  console.log("Participaciones registradas: " + result.participants.length);
+  console.log("Alias | Estado | Tarjeta validada");
+  for (const participant of result.participants) {
+    if (!participant || !aliasPattern.test(participant.alias || "") ||
+        !/^[A-F0-9]{40,64}$/.test(participant.fingerprint || "") ||
+        !["in_progress", "completed"].includes(participant.status) ||
+        typeof participant.cardValidated !== "boolean") {
+      throw new Error("La lista privada contiene datos no válidos.");
+    }
+    console.log(
+      participant.alias + " | " + participant.status + " | " +
+      (participant.cardValidated ? "sí" : "no")
+    );
+  }
+}
+
+async function safeRemovePrivateFile(root, path) {
+  let info;
+  try {
+    info = await lstat(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+  if (info.isSymbolicLink() || !info.isFile() || (info.mode & 0o077) !== 0) {
+    throw new Error("Se encontró un archivo local no seguro; no se eliminó: " + path);
+  }
+  const actualPath = await realpath(path);
+  if (actualPath !== path || !isWithin(root, actualPath)) {
+    throw new Error("La ruta local no está dentro de .secrets/: " + path);
+  }
+  await unlink(actualPath);
+  return true;
+}
+
+async function safePrivateDirectory(root, name) {
+  const path = resolve(root, name);
+  let info;
+  try {
+    info = await lstat(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+  if (info.isSymbolicLink() || !info.isDirectory() || (info.mode & 0o077) !== 0) {
+    throw new Error("La carpeta local no es segura: " + path);
+  }
+  const actualPath = await realpath(path);
+  if (actualPath !== path || !isWithin(root, actualPath)) {
+    throw new Error("La carpeta local no está dentro de .secrets/: " + path);
+  }
+  return actualPath;
+}
+
+async function removeLocalParticipantFiles(alias) {
+  const root = await ensurePrivateRoot();
+  const participants = await safePrivateDirectory(root, "participants");
+  const review = await safePrivateDirectory(root, "review");
+  const incoming = await safePrivateDirectory(root, "incoming");
+  let removed = 0;
+
+  if (participants) {
+    for (const suffix of [".public.asc", ".fingerprint.txt"]) {
+      if (await safeRemovePrivateFile(root, resolve(participants, alias + suffix))) removed += 1;
+    }
+  }
+
+  for (const [directory, matches] of [
+    [review, (name) => name.startsWith(alias + "-") && name.endsWith("-verified.txt")],
+    [incoming, (name) => name.startsWith(alias + "-") && /\.(?:asc|pgp)$/i.test(name)]
+  ]) {
+    if (!directory) continue;
+    const entries = await readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile() || !matches(entry.name)) continue;
+      if (await safeRemovePrivateFile(root, resolve(directory, entry.name))) removed += 1;
+    }
+  }
+  return removed;
+}
+
+async function deleteParticipant(participant, token) {
+  const rl = createInterface({ input: stdin, output: stdout });
+  try {
+    const confirmation = await rl.question(
+      "\nPara borrar la participación " + participant.alias +
+      " y sus ficheros locales conocidos, escribe exactamente BORRAR " + participant.alias + ": "
+    );
+    if (confirmation !== "BORRAR " + participant.alias) {
+      console.log("Cancelado. No se ha eliminado ningún dato.");
+      return;
+    }
+  } finally {
+    rl.close();
+  }
+
+  await requestJson("/api/admin/delete-participant", {
+    method: "POST",
+    token,
+    body: { alias: participant.alias, fingerprint: participant.fingerprint }
+  });
+  const removed = await removeLocalParticipantFiles(participant.alias);
+  console.log("Registro eliminado del Worker y " + removed + " fichero(s) local(es) conocido(s) eliminado(s).");
+  console.log("El identificador de una tarjeta ya consumida se conserva para impedir su reutilización.");
+  console.log("Borra también el correo y sus adjuntos del buzón privado del organizador cuando proceda.");
+}
+
 async function completeParticipant(participant, token) {
   if (!await hasVerifiedReview(participant)) {
     throw new Error("No existe un informe local de entrega PGP verificada para este alias. Ejecuta primero npm run verify-submission -- ALIAS archivo.asc.");
@@ -340,6 +454,11 @@ async function completeParticipant(participant, token) {
 
 async function main() {
   const [action, argument, ...extra] = process.argv.slice(2);
+  if (action === "roster" && !argument && extra.length === 0) {
+    const token = await readAdminToken();
+    await listParticipants(token);
+    return;
+  }
   if (action === "issue") {
     const count = argument === undefined ? 20 : Number(argument);
     if (extra.length > 0 || !Number.isInteger(count) || count < 1 || count > 50) {
@@ -350,7 +469,7 @@ async function main() {
     return;
   }
 
-  if (!["lookup", "complete"].includes(action) || !argument || extra.length > 0) {
+  if (!["lookup", "complete", "delete"].includes(action) || !argument || extra.length > 0) {
     return printUsage();
   }
 
@@ -361,6 +480,8 @@ async function main() {
 
   if (action === "complete") {
     await completeParticipant(participant, token);
+  } else if (action === "delete") {
+    await deleteParticipant(participant, token);
   }
 }
 
