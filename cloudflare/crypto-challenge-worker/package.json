@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs",
-    "admin": "node scripts/admin.mjs"
+    "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs && node tests/submission-verifier.mjs",
+    "admin": "node scripts/admin.mjs",
+    "verify-submission": "node scripts/verify-submission.mjs"
   },
   "dependencies": {
     "openpgp": "6.3.3"

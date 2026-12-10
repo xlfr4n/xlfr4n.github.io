@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado (10 de diciembre de 2026):** formato de cifrado v1 y herramientas del Worker implementados en `main`; pruebas automáticas de cifrado, registro PGP, validación de tarjetas y gestión administrativa superadas en CI. El Worker más reciente todavía debe desplegarse en Cloudflare. Registro, canje y operación administrativa siguen desactivados; enigma, frase de apertura, reglas y prueba física reales pendientes.
+**Estado (10 de diciembre de 2026):** formato de cifrado v1, registro PGP, validación de tarjetas, consulta/completado administrativos y apertura local del sobre están implementados en `main`. La validación automatizada incluye pruebas de cifrado, interfaz local, registro PGP, validación de tarjetas, administración y verificación PGP de entregas. El Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. La matriz real debe generarse en `.secrets/`, instalarse en un lugar autorizado y validarse físicamente antes de redactar y publicar el sobre definitivo.
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 2. **Capa externa:** el dato decisivo estará en un soporte físico o privado fuera de la web y de GitHub. Cada tarjeta o participante tendrá un código largo, aleatorio, individual y de un solo uso.
 3. **Validación:** la web enviará el código a un Cloudflare Worker. El navegador recibirá únicamente un resultado de aceptación o rechazo; no habrá comparación local ni hash público de la respuesta.
 
-El formato técnico de cifrado v1 ya está definido e implementado en `reto/crypto-envelope.js`; todavía no se han elegido el texto de la instrucción, la frase de apertura, la ubicación física ni el contenido de las tarjetas. Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md). No se deben inventar ni publicar esos elementos sin definirlos.
+El formato técnico de cifrado v1 ya está definido e implementado en `reto/crypto-envelope.js`. La utilidad para generar el panel y derivar la frase se entrega por separado en un kit privado del organizador; no se incluye en el repositorio público. La estación física ya tiene un diseño técnico, pero el artefacto definitivo todavía debe generarse en `.secrets/`, colocarse en un punto autorizado del vehículo y comprobarse desde fuera. El texto definitivo del sobre y las tarjetas se prepararán después de validar la estación. Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
 
 El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. Se incorpora ahora `CHALLENGE_ENABLED=false` como bloqueo de servidor; habrá que desplegar esta última configuración desde Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
@@ -27,6 +27,8 @@ El código está preparado en `cloudflare/crypto-challenge-worker/`:
 - `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
 - `scripts/generate-codes.mjs`: genera tarjetas con un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma HMAC, sin guardar la salida en el repositorio.
+- `scripts/verify-submission.mjs` y `src/submission-verifier.js`: verifican fuera del Worker la firma PGP, la huella registrada y los campos de la entrega, sin enviar el texto en claro a Cloudflare.
+- `reto/open-envelope.js`: abre el sobre JSON en el dispositivo; la interfaz permanece oculta y desactivada hasta la publicación de la edición.
 - `wrangler.jsonc`: configuración del Worker y almacenamiento SQLite.
 - `README.md`: instrucciones privadas de despliegue y provisión.
 
@@ -57,9 +59,10 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
-- Códigos físicos: no generados.
-- Formato de cifrado v1: implementado y probado con texto ficticio; frase, ciphertext y texto de la instrucción reales pendientes.
-- Ubicación/soporte físico: pendiente de definir.
+- Tarjetas individuales definitivas: no generadas.
+- Estación física: diseño definido; el generador se conserva fuera del repositorio público. El SVG y la frase reales siguen pendientes de generación, instalación y comprobación en un lugar privado o autorizado.
+- Lugar exacto de instalación: debe ser privado o autorizado y no se publicará en el repositorio.
+- Formato de cifrado v1: implementado y probado con texto ficticio; el sobre real se preparará después de comprobar el soporte físico.
 - Activación del canje: pendiente; no activar hasta elegir la prueba humana, publicar reglas y generar tarjetas definitivas.
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.

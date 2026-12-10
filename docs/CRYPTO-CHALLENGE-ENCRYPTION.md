@@ -26,7 +26,7 @@ PBKDF2 es adecuado aquí por compatibilidad nativa con Web Crypto y por evitar d
 
 ## Frase de apertura y entropía
 
-La sal es pública y única; no es la clave. La frase de apertura es el secreto que aporta entropía. PBKDF2 encarece los intentos, pero no convierte una frase predecible en una contraseña fuerte. La frase definitiva deberá proceder de un conjunto de palabras elegido uniformemente al azar, no de una fecha, nombre, cita o palabra común. El soporte externo aportará la forma de descubrirla, pero la frase no debe aparecer en HTML, JavaScript, JSON, commits, issues o logs.
+La sal es pública y única; no es la clave. La frase de apertura es el secreto que aporta entropía. PBKDF2 encarece los intentos, pero no convierte una frase predecible en una contraseña fuerte. La edición usará una frase de 24 letras mayúsculas derivada de una matriz física aleatoria mediante una regla de posiciones que se conserva en la herramienta privada del organizador. Bajo el supuesto de selección uniforme e independiente, 24 letras del alfabeto de 26 símbolos representan aproximadamente 112,8 bits de entropía. La frase no debe aparecer en HTML, JavaScript, JSON, commits, issues ni logs.
 
 Para evitar errores de escritura, el diseño final debería utilizar una frase normalizada en NFC, sin espacios iniciales/finales; la implementación elimina esos espacios exteriores y aplica NFC. La longitud admitida por el módulo es de 24 a 512 bytes UTF-8.
 
@@ -52,15 +52,21 @@ Para evitar errores de escritura, el diseño final debería utilizar una frase n
 
 Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revisión del texto definitivo.
 
+## Interfaz de apertura local
+
+La página incorpora `reto/open-envelope.js` y una interfaz oculta por defecto. El formulario solo se muestra si su compuerta local se cambia expresamente a `data-enabled="true"`; además, exige HTTPS, descarga el JSON cifrado desde la misma ruta oficial y realiza el descifrado en el dispositivo mediante `openChallengeEnvelope`. La frase se borra del campo al terminar y no se almacena en `localStorage`, `sessionStorage` ni se envía al Worker.
+
+El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. No habilites el formulario ni crees ese archivo definitivo hasta que la estación física se haya instalado y comprobado, el texto de la instrucción esté revisado y el sobre se haya generado con la frase de la matriz real.
+
 ## Pendiente antes de publicar
 
-1. Diseñar la pista que conduce a la frase de apertura y la observación externa.
-2. Elegir el soporte/ubicación física con el organizador.
-3. Crear la frase aleatoria definitiva fuera del repositorio.
-4. Redactar el texto real que se cifrará.
-5. Generar el sobre desde un entorno local seguro y revisar que el texto claro no queda en el árbol público.
-6. Probar descifrado en iPhone Safari y navegador de escritorio.
-7. Publicar el ciphertext y las instrucciones únicamente cuando el soporte externo esté preparado.
+1. Cerrar el texto público de las pistas sin revelar el algoritmo de extracción.
+2. Confirmar con el organizador el lugar privado o autorizado y el soporte físico removible.
+3. Ejecutar el generador privado en `.secrets/` y comprobar el panel desde fuera del vehículo.
+4. Redactar el texto real que se cifrará, una vez comprobada la estación.
+5. Generar el sobre en un entorno privado y revisar que el texto en claro y la frase no entran en el árbol público.
+6. Probar el descifrado en Safari de iPhone y en un navegador de escritorio.
+7. Publicar el ciphertext y las instrucciones únicamente cuando la estación esté lista.
 
 No hay frase, solución, ubicación ni ciphertext real en esta implementación.
 

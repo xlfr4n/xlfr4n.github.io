@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const html = await readFile(resolve(root, "reto/index.html"), "utf8");
+const script = await readFile(resolve(root, "reto/open-envelope.js"), "utf8");
+
+assert.match(html, /<script type="module" src="\.\/open-envelope\.js"><\/script>/);
+assert.match(html, /data-envelope-panel hidden/);
+assert.match(html, /data-envelope-form data-enabled="false"/);
+assert.match(html, /data-envelope-file="\.\/edition-v1\.envelope\.json"/);
+assert.match(html, /name="passphrase"[^>]*disabled/);
+assert.match(html, /data-envelope-result hidden/);
+assert.match(script, /import \{ openChallengeEnvelope \} from "\.\/crypto-envelope\.js"/);
+assert.match(script, /form\.dataset\.enabled !== "true"/);
+assert.match(script, /credentials: "omit"/);
+assert.match(script, /cache: "no-store"/);
+assert.match(script, /output\.textContent = plaintext/);
+assert.match(script, /input\.value = ""/);
+assert.doesNotMatch(script, /localStorage|sessionStorage|console\.(log|debug)/);
+
+console.log("Challenge envelope UI tests: PASS");
+console.log("Local-only opening, closed-by-default gate, same-origin envelope fetch and no persistence verified.");

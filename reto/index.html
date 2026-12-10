@@ -4,7 +4,7 @@
 <meta name="description" content="Reto criptográfico de xLFr4n."><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://xlfr4n-crypto-challenge.xlfr4n.workers.dev; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://xlfr4n.github.io/reto/"><meta property="og:type" content="website"><meta property="og:title" content="Reto criptográfico — Portfolio xLFr4n"><meta property="og:description" content="Reto criptográfico de xLFr4n."><meta property="og:url" content="https://xlfr4n.github.io/reto/"><meta name="twitter:card" content="summary">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261210-inline-mascot"><script src="../assets/xlfr4n.js" defer></script><script src="./registration.js" defer></script><script src="./challenge.js" defer></script><title>Reto criptográfico — Portfolio xLFr4n</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261210-inline-mascot"><script src="../assets/xlfr4n.js" defer></script><script src="./registration.js" defer></script><script src="./challenge.js" defer></script><script type="module" src="./open-envelope.js"></script><title>Reto criptográfico — Portfolio xLFr4n</title>
   <script src="/assets/mascot/xlf-mascot-inline.js?v=20261210-js-mascot-fallback-hide" defer></script>
 </head><body><a class="skip-link" href="#contenido">Saltar al contenido</a><div class="site-shell">
 <header class="site-header">
@@ -31,6 +31,23 @@
   <p>El planteamiento combinará pistas digitales con observación y comprobación fuera de la web. La respuesta esperada no se incluirá en HTML, CSS, JavaScript. La información decisiva no se publicará íntegra en el HTML, CSS o JavaScript. No es posible garantizar que una IA no ayude; el objetivo es que el reto no pueda resolverse únicamente leyendo el contenido visible y que exija verificación contextual.</p>
 </section></section>
 <section class="challenge-panel"><div class="challenge-status"><span class="challenge-status-dot"></span> EN PREPARACIÓN</div><h2>Adivinanza criptográfica</h2></section>
+<section class="challenge-panel" data-envelope-panel hidden aria-labelledby="envelope-title">
+<div class="challenge-status"><span class="challenge-status-dot" aria-hidden="true"></span> SOBRE CIFRADO · CERRADO</div>
+<h2 id="envelope-title">Abrir el primer sobre</h2>
+<p>La apertura se realiza localmente en tu dispositivo. La frase no se envía a ningún servidor ni se guarda en el navegador.</p>
+<form class="challenge-form" data-envelope-form data-enabled="false" data-envelope-file="./edition-v1.envelope.json" novalidate>
+<label for="envelope-passphrase">Frase de apertura</label>
+<div class="challenge-form-controls">
+<input id="envelope-passphrase" name="passphrase" type="password" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Sobre todavía cerrado" disabled>
+<button class="button button-quiet" type="submit" disabled>Abrir sobre</button>
+</div>
+<p class="challenge-feedback" data-envelope-status role="status" aria-live="polite">La apertura permanece desactivada hasta que se publique la edición.</p>
+</form>
+<div data-envelope-result hidden aria-live="polite">
+<h3>Mensaje descifrado</h3>
+<pre data-envelope-output></pre>
+</div>
+</section>
 <section class="challenge-panel" aria-labelledby="challenge-stats-title">
 <div class="eyebrow">PARTICIPACIÓN</div><h2 id="challenge-stats-title">Actividad</h2>
 <div class="challenge-details">

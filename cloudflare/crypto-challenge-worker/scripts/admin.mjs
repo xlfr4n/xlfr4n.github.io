@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
@@ -84,9 +84,14 @@ async function lookupParticipant(alias, token) {
 
   const participantsDirectory = resolve(secretDirectory, "participants");
   await mkdir(participantsDirectory, { recursive: true, mode: 0o700 });
+  await chmod(participantsDirectory, 0o700);
   const publicKeyPath = resolve(participantsDirectory, alias + ".public.asc");
   await writeFile(publicKeyPath, participant.publicKey + "\n", { encoding: "utf8", mode: 0o600 });
-  return { ...participant, publicKeyPath };
+  await chmod(publicKeyPath, 0o600);
+  const fingerprintPath = resolve(participantsDirectory, alias + ".fingerprint.txt");
+  await writeFile(fingerprintPath, participant.fingerprint + "\n", { encoding: "utf8", mode: 0o600 });
+  await chmod(fingerprintPath, 0o600);
+  return { ...participant, publicKeyPath, fingerprintPath };
 }
 
 function printParticipant(participant) {

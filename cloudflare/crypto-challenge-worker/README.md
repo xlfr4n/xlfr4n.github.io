@@ -1,6 +1,6 @@
 # Validador privado del reto criptográfico
 
-**Estado (8 de diciembre de 2026):** existe una versión anterior del Worker desplegada y los dos secretos de producción ya están configurados en Cloudflare. La versión actual de `main`, que añade registro PGP y estadísticas agregadas, todavía debe desplegarse. GitHub Pages ya ha publicado el frontend actualizado. `CHALLENGE_ENABLED=false` y `REGISTRATION_ENABLED=false`: no se permite el canje ni el registro. No hay secretos ni códigos reales en el repositorio.
+**Estado (10 de diciembre de 2026):** `main` contiene el registro PGP, estadísticas agregadas y operaciones administrativas; el último commit y GitHub Pages han superado CI. El Worker actualizado todavía debe desplegarse en Cloudflare. Los secretos de producción existentes se conservan; no deben regenerarse. `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false` y `COMPLETION_ADMIN_ENABLED=false`: el registro, el canje y la administración permanecen cerrados. No hay secretos, sellos físicos ni códigos reales en el repositorio.
 
 Endpoint actual: [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev).
 
@@ -67,6 +67,27 @@ No crees ni cargues el token todavía. Se aprovisionará cuando se realice el de
 
 No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloudflare y el despliegue de código no requiere volver a introducirlos. Si Wrangler indica que falta alguno, detente y avísame; no generes uno nuevo ni lo sustituyas.
 
+## Preparar la estación física (herramienta privada)
+
+La herramienta de preparación se entrega por separado en el kit privado del organizador; no forma parte del código público. Debe copiarse directamente dentro de .secrets/ como .secrets/physical-station.mjs. No la guardes en scripts/ ni la subas a GitHub.
+
+Desde este directorio, crea la carpeta privada y limita sus permisos:
+
+```sh
+mkdir -p .secrets
+chmod 700 .secrets
+```
+
+Crea .secrets/station-seal.txt con el sello de tres letras acordado, aplica chmod 600 y ejecuta la herramienta privada:
+
+```sh
+chmod 600 .secrets/station-seal.txt
+node .secrets/physical-station.mjs --seal-file .secrets/station-seal.txt
+```
+
+El comando crea .secrets/physical-station-v1.svg y .secrets/edition-v1-passphrase.txt. No imprime el sello ni la frase y se niega a sobrescribir archivos existentes. Conserva ambos resultados fuera de GitHub. El SVG es el material que se imprime; la frase se utiliza para preparar el sobre cifrado mediante scripts/seal-challenge-envelope.mjs.
+
+Para la instalación, usa un soporte estático y removible dentro de una ventanilla lateral trasera, preferiblemente del lado del acompañante y fuera del campo de visión del conductor. Debe poder leerse desde fuera sin tocar, abrir ni entrar en el vehículo. No uses matrícula, VIN, adhesivos permanentes ni superficies de pintura; no publiques la ubicación exacta ni fotografías identificativas. La instalación solo se hará en un lugar privado o autorizado.
 ## Despliegue desde GitHub Codespaces (también desde iPhone)
 
 Esta es la ruta recomendada si no tienes el PC disponible. **Primero reutiliza el Codespace que ya abriste para este repositorio.** Solo si ya no existe o no puedes acceder a él, abre `xlfr4n/xlfr4n.github.io` en GitHub y crea uno desde **Code → Codespaces → Create codespace on main**. No hace falta modificar ni subir ficheros locales para completar este procedimiento.

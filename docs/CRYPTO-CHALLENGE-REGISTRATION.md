@@ -1,6 +1,6 @@
 # Registro PGP privado y estadísticas anónimas
 
-**Estado de esta fase:** implementación preparada para integrar en `main`; todavía no desplegada en producción. Tanto el registro como el canje permanecen cerrados en la configuración de producción.
+**Estado de esta fase (10 de diciembre de 2026):** registro PGP, estadísticas agregadas, consulta administrativa y completado manual están implementados en `main` y validados por CI. La versión actual del Worker aún debe desplegarse en Cloudflare. Registro, canje y administración permanecen cerrados.
 
 ## Decisiones de producto
 
@@ -27,7 +27,7 @@ La misma persona puede repetir el desafío con el mismo alias y la misma clave p
 
 ## Estados y estadísticas
 
-La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida, presentada junto con la credencial del participante, solo registra `card_validated_at` y consume la tarjeta en una transacción SQLite; **no marca al participante como completado**. El estado `completed` queda reservado para cuando se reciba y verifique la entrega final PGP cifrada y firmada. Esa ruta de finalización todavía no está implementada, por lo que el contador `completed` permanecerá a cero en esta fase.
+La base de datos mantiene los estados `in_progress` y `completed`, además de la fecha `card_validated_at`. El estado inicial es `in_progress`. Una tarjeta válida, presentada junto con la credencial del participante, solo registra `card_validated_at` y consume la tarjeta en una transacción SQLite; **no marca al participante como completado**. El estado `completed` queda reservado para cuando el organizador haya verificado fuera del Worker la entrega PGP cifrada y firmada, haya revisado la solución y ejecute la transición administrativa privada. No existe recepción ni descifrado automático de la entrega en Cloudflare. El contador `completed` solo aumentará después de esa revisión manual.
 
 El endpoint público `GET /api/stats` devuelve exclusivamente:
 
@@ -51,7 +51,7 @@ Durable Objects SQLite mantiene las tablas `participants`, `registration_challen
 
 Los alias y las huellas son seudónimos, no anonimato absoluto. La clave pública y la huella pueden revelar metadatos incluidos en el certificado OpenPGP; el participante debe revisar qué identidad y direcciones incluye su certificado antes de registrarse. La base de datos conserva las claves públicas y alias para operar el reto; deberá definirse un plazo de conservación y un procedimiento de borrado antes de abrir la participación al público.
 
-El Worker incluye una ruta administrativa privada para consultar la clave pública de un alias concreto y otra para cambiarlo a `completed`. El script `scripts/admin.mjs` permite operar ambas funciones desde el entorno local del organizador. Permanecen cerradas hasta aprovisionar el secreto administrativo y desplegar la versión actual. La recepción, descifrado y revisión de la entrega PGP final se realiza fuera del Worker; no existe un buzón ni un endpoint público que descifre las entregas. Por tanto, el contador `completed` solo se incrementará después de la revisión manual y de la operación administrativa. La credencial de participante es un secreto bearer: cualquiera que la robe podría intentar canjear en nombre del participante. Se mantiene en sessionStorage y no se comparte con el servidor salvo en el canje. Si se pierde, el participante puede demostrar de nuevo la posesión de la misma clave para recibir una nueva. La protección frente a XSS y la seguridad del propio dispositivo siguen siendo importantes.
+El Worker incluye una ruta administrativa privada para consultar la clave pública de un alias concreto y otra para cambiarlo a `completed`. El script `scripts/admin.mjs` permite operar ambas funciones desde el entorno local del organizador; `scripts/verify-submission.mjs` y `src/submission-verifier.js` verifican localmente la entrega PGP antes de que el organizador revise el contenido y autorice el completado. Permanecen cerradas hasta aprovisionar el secreto administrativo y desplegar la versión actual. La recepción, descifrado y revisión de la entrega PGP final se realiza fuera del Worker; no existe un buzón ni un endpoint público que descifre las entregas. Por tanto, el contador `completed` solo se incrementará después de la revisión manual y de la operación administrativa. La credencial de participante es un secreto bearer: cualquiera que la robe podría intentar canjear en nombre del participante. Se mantiene en sessionStorage y no se comparte con el servidor salvo en el canje. Si se pierde, el participante puede demostrar de nuevo la posesión de la misma clave para recibir una nueva. La protección frente a XSS y la seguridad del propio dispositivo siguen siendo importantes.
 
 ## Configuración cerrada
 
