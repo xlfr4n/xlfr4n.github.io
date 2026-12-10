@@ -64,6 +64,7 @@
       style.textContent = `
         :host{display:block;width:100%;height:100%;line-height:0;overflow:visible}
         svg{display:block;width:100%;height:100%;max-width:100%;overflow:visible}
+        :host([data-inline-ready="true"]) slot{display:none!important}
         svg #bot .eH,svg #bot .eT,svg #bot .eF{opacity:0}
         svg #bot .eye,svg #bot .hb,svg #bot .rg{transform-box:fill-box;transform-origin:center}
         svg #bot .tor{transform-box:fill-box;transform-origin:center bottom}
