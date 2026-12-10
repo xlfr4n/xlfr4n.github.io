@@ -20,6 +20,13 @@ const challengePage = readFileSync(join(root, "reto/index.html"), "utf8");
 const challengeClient = readFileSync(join(root, "reto/challenge.js"), "utf8");
 const challengePlan = readFileSync(join(root, "docs/CRYPTO-CHALLENGE.md"), "utf8");
 const adminClient = readFileSync(join(workerRoot, "scripts/admin.mjs"), "utf8");
+const adminCliHelp = spawnSync(process.execPath, [join(workerRoot, "scripts/admin.mjs")], {
+  encoding: "utf8",
+  timeout: 5000
+});
+assert.equal(adminCliHelp.status, 2, adminCliHelp.stderr || "admin CLI usage should exit with status 2");
+assert.match(adminCliHelp.stderr, /Uso:/, "admin CLI must load and display usage without requiring secrets");
+
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "xlfr4n-challenge-"));
 try {
