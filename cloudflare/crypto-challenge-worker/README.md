@@ -25,7 +25,7 @@ Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurado
 
 Los valores de los secretos no se pueden recuperar desde el repositorio y no deben copiarse a GitHub, capturas, terminales compartidos ni conversaciones. Un despliegue normal del Worker conserva los secretos existentes de Cloudflare.
 
-La revisión privada utilizará el secreto independiente `COMPLETION_ADMIN_TOKEN` en tres operaciones: `GET /api/admin/participant?alias=...` recupera únicamente la clave pública y metadatos de un alias concreto; `POST /api/admin/issue-cards` emite tarjetas firmadas de un solo uso; y `POST /api/admin/complete` marca la participación como completada tras la revisión externa. La consulta no permite listar participantes y ninguna de estas operaciones devuelve la credencial de sesión ni la clave privada.
+La administración privada utiliza `COMPLETION_ADMIN_TOKEN`: `GET /api/admin/participant?alias=...` consulta un alias; `GET /api/admin/participants` devuelve el roster solo al organizador; `POST /api/admin/issue-cards` emite tarjetas; `POST /api/admin/delete-participant` borra un registro por alias y huella; y `POST /api/admin/complete` marca la participación como completada después de la revisión. Ninguna ruta administrativa es pública ni devuelve credenciales de sesión o claves privadas.
 
 El secreto todavía no debe configurarse ni activarse: se aprovisionará en una fase posterior, una vez superadas las pruebas locales. Nunca reutilices `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET` para esta finalidad.
 
@@ -65,14 +65,16 @@ No sobrescribe claves existentes. Conserva una copia segura de la privada cifrad
 
 ### Administración privada de participantes
 
-Una vez que la operación administrativa esté activada en producción y exista el token local, puedes consultar un alias o completar una participación después de revisar su entrega:
+Una vez que la operación administrativa esté activada en producción y exista el token local, puedes consultar el roster privado, revisar un alias, completar una participación o tramitar un borrado:
 
 ```sh
+node scripts/admin.mjs roster
 node scripts/admin.mjs lookup ALIAS
 node scripts/admin.mjs complete ALIAS
+node scripts/admin.mjs delete ALIAS
 ```
 
-La clave pública se guarda en `.secrets/participants/ALIAS.public.asc`; el script no la imprime completa. El token se lee desde `.secrets/completion-admin-token.txt`. Ambos quedan dentro de `.secrets/`, excluido por el `.gitignore` del Worker. El archivo del token debe tener permisos `600`.
+La clave pública se guarda en `.secrets/participants/ALIAS.public.asc`; el script no la imprime completa. `roster` solo muestra alias, estado y validación de tarjeta en el terminal privado del organizador. `delete` exige escribir `BORRAR ALIAS`, elimina el registro de SQLite y los ficheros locales conocidos del alias. Para poder limpiar los adjuntos locales, el mensaje recibido se debe guardar como `ALIAS-nombre.asc` o `.pgp`. El correo original y sus metadatos deben borrarse aparte del buzón privado cuando proceda. El token se lee desde `.secrets/completion-admin-token.txt` y el archivo debe tener permisos `600`.
 
 El comando `complete` comprueba que la tarjeta está validada, muestra la lista de revisiones necesarias y exige escribir `APROBAR ALIAS`. Esta confirmación es administrativa: **no sustituye** el descifrado ni la verificación criptográfica de la entrega, que deben realizarse fuera del Worker.
 
