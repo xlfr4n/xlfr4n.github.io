@@ -756,3 +756,14 @@
     will-change:auto;
   }
 }
+
+
+/* Mount the existing footer-proven mascot SVG inline for reliable WebKit motion. */
+.site-header .footer-mascot-wrap xlf-mascot.footer-mascot,
+.intro-brand-lockup xlf-mascot.intro-mascot{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%;
+  flex:0 0 auto;
+}
