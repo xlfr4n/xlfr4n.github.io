@@ -730,3 +730,29 @@
     width:clamp(86px,25vw,96px)!important;
   }
 }
+
+
+/* xLFr4n mascot motion fix for iOS Safari.
+   The header and intro use the Safari-safe SVG variant. Keep the mascot's
+   internal 14s choreography and add a restrained external idle motion. */
+.site-header .footer-mascot-wrap{
+  -webkit-animation:xlf-mascot-idle 5.2s ease-in-out infinite!important;
+  animation:xlf-mascot-idle 5.2s ease-in-out infinite!important;
+  transform-origin:50% 75%;
+  will-change:transform;
+}
+.intro-brand-lockup .intro-mascot{
+  -webkit-animation:xlf-intro-mascot-float 5.2s ease-in-out infinite!important;
+  animation:xlf-intro-mascot-float 5.2s ease-in-out infinite!important;
+  transform-origin:50% 75%;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .footer-mascot-wrap,
+  .intro-brand-lockup .intro-mascot{
+    -webkit-animation:none!important;
+    animation:none!important;
+    transform:none!important;
+    will-change:auto;
+  }
+}
