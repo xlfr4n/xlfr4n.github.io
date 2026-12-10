@@ -144,7 +144,7 @@ El comando `admin.mjs lookup ALIAS` descarga la clave pública y guarda también
 npm run verify-submission -- ALIAS ALIAS-entrega.asc
 ```
 
-La clave privada oficial, cifrada y protegida con contraseña, se conserva en .secrets/organizer-private.asc. El verificador solicita su contraseña en una entrada de terminal oculta; no se guarda una copia de texto claro. Los archivos de clave, entrega y huella deben tener permisos 600; las carpetas privadas, permisos 700.
+La clave privada oficial cifrada se usa temporalmente desde `.secrets/organizer-private.asc`. Si el verificador se ejecuta en Codespaces, el archivo se encuentra dentro de la VM de GitHub; mantén además una copia cifrada independiente en almacenamiento privado bajo tu control. El verificador solicita la contraseña en una entrada de terminal oculta y no guarda una copia de texto claro. Los archivos de clave, entrega y huella deben tener permisos 600; las carpetas privadas, permisos 700.
 
 La comprobación criptográfica confirma que la entrega estaba cifrada para el organizador y firmada por la clave registrada. No decide si la respuesta es correcta: esa comparación sigue siendo humana. Tras comprobar la solución y la validación previa de tarjeta, el organizador puede ejecutar `npm run admin -- complete ALIAS`; el CLI exige que exista primero un informe local de verificación con el alias, la huella y una respuesta de 24 letras. Esa acción pide una confirmación explícita y cambia el contador agregado; no se ejecuta automáticamente al verificar la firma.
 
