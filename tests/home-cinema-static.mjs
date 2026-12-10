@@ -32,10 +32,23 @@ const mascotFiles = [
 for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset missing: ' + path);
 const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
 assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
-assert.ok(!home.includes('class="hero-mascot"') && home.includes('class="brand-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'homepage must keep the mascot compact in the brand icon and remove the large hero robot');
-assert.ok(home.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'homepage footer must use the approved animated combined signature');
-assert.ok(home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') && home.includes('assets/mascot/xlfr4n-wordmark.svg'), 'homepage must integrate animated and static wordmark variants');
-assert.ok(css.includes('.home-page .site-header .brand-name::before'), 'shared header must show the compact wordmark beside the robot');
+assert.ok(
+  !home.includes('class="hero-mascot"') &&
+  home.includes('class="intro-mascot footer-mascot"') &&
+  home.includes('class="footer-mascot-wrap"') &&
+  home.includes('class="brand-lockup"') &&
+  home.includes('assets/mascot/xlfr4n-mascot-animated.svg'),
+  'homepage must use the mascot in the intro and compact shared header, not as a large hero decoration'
+);
+assert.ok(
+  home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') &&
+  read('assets/mascot/xlfr4n-wordmark.svg').includes('<svg'),
+  'homepage must use the animated wordmark and retain the canonical static wordmark asset'
+);
+assert.ok(
+  read('assets/css/site-chrome.css').includes('.site-header .brand-lockup .site-header-wordmark'),
+  'shared header must align the animated wordmark beside the mascot in one brand lockup'
+);
 assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
 
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
@@ -156,7 +169,7 @@ console.log('Validated first-paint gate, replayable sequence, visible movement, 
 
 assert.ok(controller.includes("const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches") && controller.includes("if (canvas && hero && !lowPowerViewport)"), 'touch-first/mobile devices must skip the continuously-redrawn particle canvas');
 assert.ok(controller.includes("let introFinished = !root.classList.contains('cinema-pending')") && controller.includes("document.addEventListener('cinema:intro-finished'") && controller.includes("|| !introFinished"), 'desktop canvas must wait until the cinematic intro has finished');
-assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-mascot"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'mobile must keep lightweight wordmark and compact animated robot icon without the canvas');
+assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-lockup"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'mobile must keep lightweight wordmark and compact animated robot icon without the canvas');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
 const heroStartIndex = home.indexOf('<section class="cinema-hero"');
