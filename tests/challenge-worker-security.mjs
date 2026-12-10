@@ -300,6 +300,9 @@ try {
   assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
   assert.ok(adminClient.includes(".secrets/completion-admin-token.txt"));
+  assert.ok(adminClient.includes("O_NOFOLLOW"), "admin CLI must refuse symbolic-link file replacement");
+  assert.ok(adminClient.includes('redirect: "error"'), "admin CLI must not forward admin credentials through redirects");
+  assert.ok(adminClient.includes("isSymbolicLink()"), "admin CLI must reject symbolic-link secret directories");
   assert.ok(adminClient.includes("/api/admin/issue-cards"));
   assert.ok(adminClient.includes("edition-v1-cards-"));
   assert.ok(adminClient.includes('APROBAR " + participant.alias'));
