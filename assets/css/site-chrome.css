@@ -377,144 +377,40 @@
 }
 
 
-/* xLFr4n unified motion: header, cinematic entrance, hero and footer
-   All wordmarks are real SVG <img> elements and share the footer's loop. */
-.site-header .brand-name::before,.home-page .site-header .brand-name::before{
+/* Reuse the approved footer assets and motion at the header and intro.
+   The footer's own markup and declarations above remain unchanged. */
+.site-header .brand-name::before,
+.home-page .site-header .brand-name::before{
   content:none!important;display:none!important;background:none!important;animation:none!important
 }
-.site-header .brand-wordmark,.home-page .site-header .brand-wordmark{
-  display:block;flex:0 0 auto;width:clamp(108px,10.5vw,132px);max-width:100%;
-  height:auto;object-fit:contain;transform-origin:50% 70%
-}
-@media(max-width:980px){
-  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark{
-    width:clamp(86px,25vw,108px)!important;height:auto!important
-  }
-}
-/* Header and intro mascot use the same embedded facial/gesture animation as
-   the footer. Do not layer a second wrapper animation over the SVG timeline. */
-.site-header .brand-mascot-wrap,.home-page .site-header .brand-mascot-wrap,
-.intro-brand-lockup .intro-mascot{
-  -webkit-animation:none!important;animation:none!important;transform:none!important;
-  will-change:auto
-}
-/* The exact 7.2s multi-fade cycle that is already used by the footer. */
-@media(prefers-reduced-motion:no-preference){
-  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark,
-  .intro-brand-lockup .intro-wordmark,.home-page .cinema-wordmark,
-  .home-footer .footer-brand-wordmark,.home-page .home-footer .footer-brand-wordmark{
-    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    transform-origin:50% 70%;will-change:transform,opacity,filter
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  .site-header .brand-wordmark,.home-page .site-header .brand-wordmark,
-  .intro-brand-lockup .intro-wordmark,.home-page .cinema-wordmark,
-  .home-footer .footer-brand-wordmark,.home-page .home-footer .footer-brand-wordmark,
-  .site-header .brand-mascot-wrap,.home-page .site-header .brand-mascot-wrap,
-  .intro-brand-lockup .intro-mascot{
-    -webkit-animation:none!important;animation:none!important;transform:none!important;
-    filter:none!important;will-change:auto
-  }
-}
-
-
-/* ─────────────────────────────────────────────────────────────
-   xLFr4n · same live signature at header, welcome, hero and footer
-   Static underlay prevents the animated SVG's letter-in delay from
-   ever hiding the name on Safari. The animated overlay is the same
-   wordmark asset used in the footer.
-   ───────────────────────────────────────────────────────────── */
-.xlf-wordmark-stack{
-  position:relative;display:block;flex:0 0 auto;aspect-ratio:440/134;
-  isolation:isolate;overflow:visible;transform-origin:50% 70%
-}
-.xlf-wordmark-stack .xlf-wordmark-static,
-.xlf-wordmark-stack .xlf-wordmark-animated{
-  position:absolute;inset:0;display:block;width:100%;height:100%;
-  max-width:none;object-fit:contain;pointer-events:none
-}
-.xlf-wordmark-stack .xlf-wordmark-static{z-index:0}
-.xlf-wordmark-stack .xlf-wordmark-animated{z-index:1}
-.site-header .brand-name .xlf-wordmark-stack{
-  width:clamp(108px,10.5vw,132px)
-}
-.intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
-.home-page .cinema-title--wordmark .xlf-wordmark-stack{
-  width:100%;max-width:none
-}
-/* The stack itself, not the inner SVG artwork, receives the footer's exact loop. */
-@media(prefers-reduced-motion:no-preference){
-  .site-header .brand-name .xlf-wordmark-stack,
-  .intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
-  .home-page .cinema-title--wordmark .xlf-wordmark-stack{
-    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    will-change:transform,opacity,filter
-  }
-  .site-header .brand-mascot.xlf-mascot-live,
-  .intro-brand-lockup .intro-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live,
-  .home-page .home-footer .footer-mascot.xlf-mascot-live{
-    -webkit-animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    transform-origin:50% 70%;will-change:transform
-  }
-}
-@-webkit-keyframes xlf-mascot-footer-loop{
-  0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg);transform:translate3d(0,0,0) rotate(0deg)}
-  50%{-webkit-transform:translate3d(0,-2px,0) rotate(-1deg);transform:translate3d(0,-2px,0) rotate(-1deg)}
-}
-@keyframes xlf-mascot-footer-loop{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  50%{transform:translate3d(0,-2px,0) rotate(-1deg)}
-}
-@media(max-width:980px){
-  .site-header .brand-name .xlf-wordmark-stack{width:clamp(86px,25vw,108px)}
-}
-@media(max-width:760px){
-  .intro-brand-lockup .intro-title--wordmark .xlf-wordmark-stack,
-  .home-page .cinema-title--wordmark .xlf-wordmark-stack{width:100%}
-}
-@media(prefers-reduced-motion:reduce){
-  .xlf-wordmark-stack,.xlf-wordmark-stack *{
-    -webkit-animation:none!important;animation:none!important;transform:none!important;
-    filter:none!important;will-change:auto
-  }
-  .xlf-wordmark-stack .xlf-wordmark-animated{display:none!important}
-  .site-header .brand-mascot.xlf-mascot-live,
-  .intro-brand-lockup .intro-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live,
-  .home-page .home-footer .footer-mascot.xlf-mascot-live{
-    -webkit-animation:none!important;animation:none!important;transform:none!important;will-change:auto
-  }
-}
-
-
-/* ─────────────────────────────────────────────────────────────
-   EXACT FOOTER SIGNATURE REUSED AT HEADER + CINEMATIC INTRO/HERO
-   Same img sources, classes, SVG timelines and 7.2s wordmark loop.
-   ───────────────────────────────────────────────────────────── */
 .site-header .footer-mascot-wrap{
   display:grid;flex:0 0 44px;place-items:center;width:44px;height:48px;overflow:visible
 }
 .site-header .footer-mascot,
-.intro-brand-lockup .footer-mascot,
-.home-footer .footer-mascot{
+.intro-brand-lockup .footer-mascot{
   display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 5px 15px rgba(255,181,71,.17))
 }
+.site-header .brand-name{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:1px;min-width:0;line-height:1.1
+}
 .site-header .brand-name .footer-brand-wordmark{
-  display:block;flex:0 0 auto;width:clamp(100px,24vw,132px);max-width:132px;
+  display:block;flex:0 0 auto;width:clamp(104px,25vw,132px);max-width:132px;
   height:auto;margin:0;object-fit:contain;transform-origin:50% 70%
 }
+.site-header .brand-name .brand-sub{display:block;margin-top:1px}
+.intro-brand-lockup{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:min(92vw,560px);margin:18px auto 8px
+}
 .intro-brand-lockup .footer-mascot-wrap{
-  display:grid;flex:0 0 clamp(76px,10vw,108px);place-items:center;
-  width:clamp(76px,10vw,108px);height:clamp(82px,10.5vw,112px);overflow:visible
+  display:grid;flex:0 0 clamp(70px,12vw,104px);place-items:center;
+  width:clamp(70px,12vw,104px);height:clamp(76px,13vw,112px);overflow:visible
 }
 .intro-brand-lockup .intro-title--wordmark{
-  display:block;flex:1 1 auto;width:auto;min-width:0;max-width:none;margin:0;line-height:0
+  display:block;flex:1 1 0;width:0;min-width:0;max-width:440px;
+  height:auto;margin:0;padding:0;line-height:0
 }
 .intro-brand-lockup .footer-brand-wordmark{
   display:block;width:100%;max-width:440px;height:auto;object-fit:contain
@@ -522,234 +418,52 @@
 .home-page .cinema-title--wordmark .footer-brand-wordmark{
   display:block;width:100%;max-width:440px;height:auto;object-fit:contain
 }
-/* The exact footer keyframes are now applied to all three placements. */
+/* The identical wordmark fade cycle used by the approved footer. */
 @media(prefers-reduced-motion:no-preference){
-  .site-header .footer-mascot.xlf-mascot-live,
-  .intro-brand-lockup .footer-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live{
-    -webkit-animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    transform-origin:50% 70%;will-change:transform
-  }
   .site-header .brand-name .footer-brand-wordmark,
   .intro-brand-lockup .footer-brand-wordmark,
   .home-page .cinema-title--wordmark .footer-brand-wordmark,
-  .home-footer .footer-brand-wordmark{
+  .home-footer .footer-brand-wordmark,.home-page .home-footer .footer-brand-wordmark{
     -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
     animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
     transform-origin:50% 70%;will-change:transform,opacity,filter
   }
+  .site-header .footer-mascot-wrap,
+  .intro-brand-lockup .footer-mascot-wrap{
+    -webkit-animation:xlf-mascot-idle 5.2s ease-in-out infinite;
+    animation:xlf-mascot-idle 5.2s ease-in-out infinite;
+    transform-origin:50% 75%;will-change:transform
+  }
 }
 @media(max-width:980px){
-  .site-header .footer-mascot-wrap{
-    flex-basis:44px;width:44px;height:46px
-  }
-  .site-header .brand-name .footer-brand-wordmark{
-    width:clamp(96px,25vw,108px);max-width:108px
-  }
+  .site-header .footer-mascot-wrap{flex-basis:42px;width:42px;height:46px}
+  .site-header .brand-name .footer-brand-wordmark{width:clamp(96px,25vw,108px);max-width:108px}
   .intro-brand-lockup .footer-mascot-wrap{
-    flex-basis:clamp(62px,15vw,76px);width:clamp(62px,15vw,76px);
-    height:clamp(68px,16.5vw,84px)
+    flex-basis:clamp(62px,15vw,76px);width:clamp(62px,15vw,76px);height:clamp(68px,16.5vw,84px)
   }
 }
 @media(max-width:760px){
-  .site-header .brand .footer-mascot-wrap{
-    flex-basis:44px;width:44px;height:46px
-  }
-  .site-header .brand-name .footer-brand-wordmark{
-    width:clamp(96px,25vw,108px);max-width:108px
-  }
-  .intro-brand-lockup{
-    display:flex;align-items:center;justify-content:center;gap:9px;
-    width:min(100%,420px);margin:17px auto 8px
-  }
+  .site-header .footer-mascot-wrap{flex-basis:40px;width:40px;height:44px}
+  .site-header .brand-name .footer-brand-wordmark{width:clamp(92px,25vw,104px)}
+  .intro-brand-lockup{width:min(88vw,420px);gap:9px;margin:17px auto 8px}
   .intro-brand-lockup .footer-mascot-wrap{
-    flex:0 0 clamp(56px,16vw,74px);width:clamp(56px,16vw,74px);
-    height:clamp(60px,17vw,78px)
+    flex-basis:clamp(56px,16vw,74px);width:clamp(56px,16vw,74px);height:clamp(60px,17vw,78px)
   }
-  .intro-brand-lockup .footer-brand-wordmark{width:100%;max-width:100%}
+  .intro-brand-lockup .intro-title--wordmark{flex:1 1 0;width:0;min-width:0}
+  .intro-brand-lockup .footer-brand-wordmark{width:100%;max-width:none}
   .home-page .cinema-title--wordmark .footer-brand-wordmark{
     width:min(84vw,440px);max-width:100%;margin-inline:auto
   }
 }
 @media(max-width:360px){
-  .site-header .brand .footer-mascot-wrap{
-    flex-basis:40px;width:40px;height:42px
-  }
-  .site-header .brand-name .footer-brand-wordmark{
-    width:clamp(92px,25vw,100px)
-  }
+  .site-header .footer-mascot-wrap{flex-basis:38px;width:38px;height:40px}
+  .site-header .brand-name .footer-brand-wordmark{width:clamp(88px,25vw,96px)}
 }
 @media(prefers-reduced-motion:reduce){
-  .site-header .footer-mascot.xlf-mascot-live,
-  .intro-brand-lockup .footer-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live,
   .site-header .brand-name .footer-brand-wordmark,
   .intro-brand-lockup .footer-brand-wordmark,
   .home-page .cinema-title--wordmark .footer-brand-wordmark,
-  .home-footer .footer-brand-wordmark{
+  .site-header .footer-mascot-wrap,.intro-brand-lockup .footer-mascot-wrap{
     -webkit-animation:none!important;animation:none!important;transform:none!important;filter:none!important;will-change:auto
   }
-}
-
-
-/* FINAL SAFARI LOCKUP: visible wordmarks + the same footer motion */
-.home-page .site-header .brand-name::before,
-.site-header .brand-name::before{
-  content:""!important;display:block!important;flex:0 0 auto;
-  width:clamp(104px,25vw,132px)!important;height:auto!important;aspect-ratio:440/134;
-  background-image:url("../mascot/xlfr4n-wordmark-animated.svg")!important;
-  background-position:left center!important;background-repeat:no-repeat!important;
-  background-size:contain!important;opacity:1
-}
-.home-page .site-header .brand-name{
-  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0
-}
-.home-page .site-header .brand-name>strong{display:none!important}
-.home-page .site-header .brand-name .brand-sub{display:block;margin:0}
-.intro-brand-lockup .intro-title--wordmark{
-  display:block;flex:1 1 auto;width:auto;min-width:0;max-width:none;height:auto;margin:0;padding:0;
-  font-size:0!important;line-height:0!important;color:transparent!important;letter-spacing:0
-}
-.intro-brand-lockup .intro-title--wordmark::before{
-  content:"";display:block;width:100%;max-width:440px;aspect-ratio:440/134;
-  background:url("../mascot/xlfr4n-wordmark-animated.svg") center/contain no-repeat
-}
-.home-page .cinema-title--wordmark{
-  display:block;width:min(84vw,440px);max-width:100%;height:auto;margin:27px 0 16px;padding:0;
-  font-size:0!important;line-height:0!important;color:transparent!important;letter-spacing:0
-}
-.home-page .cinema-title--wordmark::before{
-  content:"";display:block;width:100%;aspect-ratio:440/134;
-  background:url("../mascot/xlfr4n-wordmark-animated.svg") center/contain no-repeat
-}
-@media(prefers-reduced-motion:no-preference){
-  .site-header .brand-name::before,
-  .intro-brand-lockup .intro-title--wordmark::before,
-  .home-page .cinema-title--wordmark::before,
-  .home-footer .footer-brand-wordmark{
-    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
-    transform-origin:50% 70%;will-change:transform,opacity,filter
-  }
-  .site-header .footer-mascot.xlf-mascot-live,
-  .intro-brand-lockup .footer-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live{
-    -webkit-animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    animation:xlf-mascot-footer-loop 3.5s ease-in-out infinite!important;
-    transform-origin:50% 70%;will-change:transform
-  }
-}
-@-webkit-keyframes xlf-mascot-footer-loop{
-  0%,100%{-webkit-transform:translate3d(0,0,0) rotate(0deg);transform:translate3d(0,0,0) rotate(0deg)}
-  50%{-webkit-transform:translate3d(0,-2px,0) rotate(-1deg);transform:translate3d(0,-2px,0) rotate(-1deg)}
-}
-@keyframes xlf-mascot-footer-loop{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  50%{transform:translate3d(0,-2px,0) rotate(-1deg)}
-}
-@media(max-width:980px){
-  .home-page .site-header .brand-name::before,.site-header .brand-name::before{width:clamp(94px,25vw,108px)!important}
-  .home-page .site-header .brand-name .brand-sub{font-size:7px!important;letter-spacing:.09em}
-}
-@media(max-width:760px){
-  .intro-brand-lockup{display:flex;align-items:center;justify-content:center;gap:9px;width:min(100%,420px);margin:17px auto 8px}
-  .intro-brand-lockup .footer-mascot-wrap{
-    flex:0 0 clamp(56px,16vw,74px);width:clamp(56px,16vw,74px);height:clamp(60px,17vw,78px)
-  }
-  .intro-brand-lockup .intro-title--wordmark{flex:1 1 0;width:0;min-width:0}
-  .intro-brand-lockup .intro-title--wordmark::before{width:100%;max-width:none}
-  .home-page .cinema-title--wordmark{width:min(84vw,440px);margin:22px auto 16px}
-}
-@media(prefers-reduced-motion:reduce){
-  .site-header .brand-name::before,.intro-brand-lockup .intro-title--wordmark::before,
-  .home-page .cinema-title--wordmark::before,.home-footer .footer-brand-wordmark,
-  .site-header .footer-mascot.xlf-mascot-live,.intro-brand-lockup .footer-mascot.xlf-mascot-live,
-  .home-footer .footer-mascot.xlf-mascot-live{
-    -webkit-animation:none!important;animation:none!important;transform:none!important;filter:none!important;will-change:auto
-  }
-}
-
-
-/* One combined xLFr4n signature SVG everywhere: robot + pointing gesture + letters.
-   Its internal 18s timeline is self-contained and repeats in sync. */
-.signature-logo{
-  display:block;flex:0 1 auto;height:auto;max-width:100%;
-  object-fit:contain;overflow:visible
-}
-.site-header .brand-signature{
-  display:flex;flex:0 1 190px;flex-direction:column;align-items:flex-start;
-  justify-content:center;gap:0;min-width:0
-}
-.site-header .signature-logo--header{
-  width:clamp(146px,38vw,178px);max-width:178px
-}
-.site-header .signature-tagline{
-  display:block;margin-top:-1px;color:rgba(225,206,171,.72);
-  font:7px/1.2 var(--mono);letter-spacing:.13em;white-space:nowrap
-}
-.intro-brand-lockup{
-  display:flex;align-items:center;justify-content:center;
-  width:min(92vw,470px);margin:18px auto 8px
-}
-.intro-title--signature{
-  display:block;width:100%;max-width:470px;margin:0;padding:0;
-  color:transparent;font-size:0!important;line-height:0!important;letter-spacing:0
-}
-.signature-logo--intro{width:100%;max-width:470px}
-.home-page .cinema-title--wordmark::before{content:none!important;display:none!important}
-.home-page .cinema-title--wordmark{
-  width:min(84vw,440px);height:auto;margin:27px 0 16px;
-  font-size:0!important;line-height:0!important
-}
-.home-footer .signature-logo--footer{
-  width:160px;max-width:min(42vw,160px)
-}
-.home-footer .footer-brand{
-  display:inline-flex;align-items:center;justify-self:start;line-height:0
-}
-@media(max-width:980px){
-  .site-header .brand-signature{
-    flex:1 1 0;min-width:0
-  }
-  .site-header .signature-logo--header{
-    width:clamp(144px,39vw,174px);max-width:174px
-  }
-  .home-footer .signature-logo--footer{width:150px;max-width:60vw}
-}
-@media(max-width:760px){
-  .site-header .brand-signature{
-    flex:1 1 0;align-items:flex-start;gap:0
-  }
-  .site-header .signature-logo--header{
-    width:clamp(140px,39vw,164px);max-width:164px
-  }
-  .site-header .signature-tagline{font-size:6.5px;letter-spacing:.11em}
-  .intro-brand-lockup{width:min(88vw,420px);margin:17px auto 8px}
-  .intro-title--signature{width:100%;max-width:420px}
-  .signature-logo--intro{width:100%;max-width:420px}
-  .home-footer .signature-logo--footer{width:150px;max-width:60vw}
-}
-@media(max-width:360px){
-  .site-header .signature-logo--header{width:clamp(130px,38vw,146px)}
-  .site-header .signature-tagline{font-size:6px}
-}
-
-
-.home-page .cinema-title--signature{
-  display:block;width:min(82vw,460px);max-width:460px;margin:18px 0 16px;
-  padding:0;font-size:0!important;line-height:0!important;letter-spacing:0
-}
-.signature-logo--hero{width:100%;max-width:460px}
-.intro-title--signature{
-  width:100%;max-width:470px;margin:0;padding:0;
-  font-size:0!important;line-height:0!important;letter-spacing:0
-}
-.signature-logo--intro{width:100%;max-width:470px}
-@media(max-width:760px){
-  .home-page .cinema-title--signature{
-    width:min(84vw,420px);margin:18px auto 16px
-  }
-  .signature-logo--hero{max-width:420px}
-  .intro-title--signature,.signature-logo--intro{max-width:420px}
 }
