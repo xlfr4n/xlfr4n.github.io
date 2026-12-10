@@ -21,11 +21,11 @@ Se utiliza un Durable Object SQLite porque las comprobaciones y consumos deben s
 
 ## Secretos de producción: conservar los existentes
 
-Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. **No generes otros, no los sustituyas y no ejecutes `wrangler secret put` durante esta actualización.** Rotar `CHALLENGE_SIGNING_KEY` invalidaría todas las tarjetas todavía no canjeadas; rotar cualquiera de los dos secretos sin un plan de migración podría romper la validación o los límites de intentos.
+Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. **No regeneres, sustituyas ni vuelvas a cargar estos dos secretos.** Rotar `CHALLENGE_SIGNING_KEY` invalidaría todas las tarjetas todavía no canjeadas; rotar cualquiera de los dos secretos sin un plan de migración podría romper la validación o los límites de intentos. Más adelante se creará un tercer secreto independiente, `COMPLETION_ADMIN_TOKEN`, siguiendo el procedimiento específico de este README.
 
 Los valores de los secretos no se pueden recuperar desde el repositorio y no deben copiarse a GitHub, capturas, terminales compartidos ni conversaciones. Un despliegue normal del Worker conserva los secretos existentes de Cloudflare.
 
-La revisión privada utilizará el mismo secreto independiente `COMPLETION_ADMIN_TOKEN` en dos operaciones: `GET /api/admin/participant?alias=...` recupera únicamente la clave pública y los metadatos de un alias concreto; `POST /api/admin/complete` marca la participación como completada tras la revisión externa. La consulta no permite listar participantes y ninguna de las operaciones devuelve la credencial de sesión ni la clave privada.
+La revisión privada utilizará el secreto independiente `COMPLETION_ADMIN_TOKEN` en tres operaciones: `GET /api/admin/participant?alias=...` recupera únicamente la clave pública y metadatos de un alias concreto; `POST /api/admin/issue-cards` emite tarjetas firmadas de un solo uso; y `POST /api/admin/complete` marca la participación como completada tras la revisión externa. La consulta no permite listar participantes y ninguna de estas operaciones devuelve la credencial de sesión ni la clave privada.
 
 El secreto todavía no debe configurarse ni activarse: se aprovisionará en una fase posterior, una vez superadas las pruebas locales. Nunca reutilices `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET` para esta finalidad.
 
@@ -179,7 +179,7 @@ El `dry-run` solo compila y valida: no publica cambios. El despliegue real se ha
 
 ### 4. No modificar secretos
 
-No ejecutes comandos `wrangler secret put`. Un `wrangler deploy` normal conserva los secretos ya configurados. Si Wrangler informa de una configuración incompleta, detente antes de desplegar y comprueba la cuenta con el propietario; nunca soluciones el aviso generando claves nuevas.
+En este paso no ejecutes `wrangler secret put`: el despliegue normal conserva `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET`. El único alta de secreto prevista es `COMPLETION_ADMIN_TOKEN`, y se realiza una sola vez en la sección «Crear el token administrativo». Si Wrangler informa de que falta alguno de los dos secretos existentes, detente; nunca los regeneres ni los sustituyas.
 
 ### 5. Comprobar el endpoint sin gastar intentos
 
