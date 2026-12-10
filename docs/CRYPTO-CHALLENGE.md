@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado (10 de diciembre de 2026):** formato AES v1, registro PGP, validación de tarjetas, emisión administrativa, verificación final PGP fuera del Worker y apertura local del sobre están implementados en `main`. La última versión superó CI y GitHub Pages; el Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. El coche del organizador se ha elegido como posible soporte, pero la estación física aún no está generada ni instalada. La ubicación autorizada y la comprobación in situ siguen pendientes. El sobre real, la clave oficial, el preludio público y las tarjetas finales todavía deben prepararse.
+**Estado (10 de diciembre de 2026):** base AES v1, preludio, registro PGP, estadísticas agregadas, verificación de tarjetas, emisión administrativa, roster/borrado privado y verificador PGP local están implementados en `main`. El último CI de validación y GitHub Pages pasó para `92dd01a645e797bd4d538229f4d8e93e07ba454c`. El Worker actualizado todavía no está desplegado en Cloudflare. Todas las compuertas siguen cerradas. El organizador confirma que la estación física ya está instalada; no regenerar matriz ni frase. Faltan el sobre cifrado real, la clave PGP oficial, el canal privado de entrega, las tarjetas definitivas, el aviso de privacidad aprobado y el ensayo integral.
 
 ## Objetivo
 
@@ -8,11 +8,11 @@ Publicar un reto por fases sin dependencia circular: un preludio inicial conduce
 
 ## Tres capas
 
-1. **Descubrimiento y estación física:** un preludio inicial conduce a la estación física que se instalará en el vehículo del organizador cuando se confirme el lugar autorizado; la observación permite derivar la frase de apertura.
+1. **Descubrimiento y estación física:** el preludio cerrado conduce a la estación que el organizador confirma ya instalada; la observación permite derivar la frase de apertura. No se publica el sello, la matriz, la frase ni la ubicación.
 2. **Capa digital:** el participante abre localmente el sobre AES-256-GCM. El texto descifrado explica registro, tarjeta y entrega final; no incluye códigos individuales ni secretos administrativos.
 3. **Prueba y validación:** registro PGP, tarjeta firmada de un solo uso y entrega final cifrada y firmada, revisada fuera del Worker.
 
-El formato técnico de cifrado v1 está implementado en `reto/crypto-envelope.js`. El kit de preparación física permanece privado y fuera del repositorio público. El coche se ha acordado como posible soporte, pero el panel real todavía no se ha generado ni instalado. No se debe ejecutar el generador hasta confirmar el punto autorizado de observación. El texto definitivo del sobre y el preludio público deben ajustarse a esta secuencia para evitar el ciclo «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
+El formato AES v1 está implementado en `reto/crypto-envelope.js`. El kit de estación permanece privado. La estación ya está instalada según el organizador; no ejecutar de nuevo el generador físico. La página contiene el preludio propuesto bajo una compuerta cerrada. La frase de la estación abre un sobre que todavía falta redactar y sellar. El orden evita la dependencia circular «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
 
 Existe una versión anterior del Worker en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev), y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. La versión actual de `main`, incluida la emisión administrativa de tarjetas, todavía debe desplegarse. El despliegue actual debe conservar los secretos sin volver a cargarlos. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
@@ -26,7 +26,8 @@ El código está preparado en `cloudflare/crypto-challenge-worker/`:
 - `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido, respuestas sin caché y compuerta de activación en servidor.
 - `src/security.js`: generación y verificación HMAC-SHA-256, creación de tarjetas con el secreto del Worker y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
-- `POST /api/admin/issue-cards` y `scripts/admin.mjs issue N`: emiten un lote autenticado con el secreto que ya conserva el Worker y guardan la salida únicamente en `.secrets/cards/` con permisos 600.\n- `GET /api/admin/participants` y `POST /api/admin/delete-participant`: roster privado del organizador y borrado de un alias/huella; nunca se muestran alias en la web pública.
+- `POST /api/admin/issue-cards` y `scripts/admin.mjs issue N`: emiten un lote autenticado con el secreto que ya conserva el Worker y guardan la salida únicamente en `.secrets/cards/` con permisos 600.
+- `GET /api/admin/participants` y `POST /api/admin/delete-participant`: roster privado del organizador y borrado de un alias/huella; nunca se muestran alias en la web pública.
 - `scripts/verify-submission.mjs` y `src/submission-verifier.js`: verifican fuera del Worker la firma PGP, la huella registrada y los campos de la entrega, sin enviar el texto en claro a Cloudflare.
 - `reto/open-envelope.js`: abre el sobre JSON en el dispositivo; la interfaz permanece oculta y desactivada hasta la publicación de la edición.
 - `wrangler.jsonc`: configuración del Worker y almacenamiento SQLite.
@@ -48,7 +49,7 @@ Un código único reduce el reuso después de su primer canje, pero no evita que
 
 ## Pruebas automáticas
 
-El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas HTTP/CORS, generación y rechazo de firmas alteradas, y un test local con `workerd` y SQLite. La integración local comprueba canje único, replay rechazado, dos canjes simultáneos de una tarjeta y límite de 10 intentos por IP. Última ejecución satisfactoria: [GitHub Actions #48108078134](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48108078134). GitHub Pages terminó correctamente para el mismo commit: [build y deployment #48108077106](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48108077106).
+El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas HTTP/CORS, generación y rechazo de firmas alteradas, y un test local con `workerd` y SQLite. La integración local comprueba canje único, replay rechazado, dos canjes simultáneos de una tarjeta y límite de 10 intentos por IP. Última ejecución satisfactoria comprobada para el commit `92dd01a`: [GitHub Actions #48603744653](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48603744653). GitHub Pages terminó correctamente para el mismo commit: [build y deployment #48603738659](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48603738659).
 
 ## Estado de publicación
 
@@ -60,12 +61,11 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
 - Tarjetas definitivas: todavía no emitidas; la emisión administrativa protegida ya está implementada y probada en CI.
-- Estación física: coche acordado como posible soporte; panel real, matriz y frase todavía no generados ni instalados. Pendiente confirmar ubicación autorizada y validar visibilidad segura; nunca publicar matrícula, ubicación ni fotografías identificativas.
-- Lugar exacto de instalación: no se almacena ni publica en el repositorio.
+- Estación física: el organizador confirma que el panel está instalado y visible. El sello, la matriz, la frase y la ubicación no se copian al repositorio público; no regenerar la estación.
 - Sobre real: no publicado; faltan preludio inicial, mensaje real y ciphertext generado con la frase existente.
 - Clave oficial: existe el generador local; falta crear la pareja real y publicar solo la clave pública.
 - Entrega final: verificador local y transición manual implementados; faltan dirección privada y prueba real entre aplicaciones.
-- Privacidad: falta aviso público con finalidad, datos, contacto y plazo de conservación.
+- Privacidad: hay un borrador privado. Antes de publicar faltan identidad del responsable, base jurídica revisada, proveedores/transferencias, aceptación de plazos y página pública de privacidad.
 - Activación: pendiente; no abrir hasta ensayo integral y revisión de privacidad.
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.
@@ -73,4 +73,4 @@ No se debe anunciar el reto como «imposible para IA». La formulación correcta
 
 ## Registro privado y contadores
 
-El registro PGP, las estadísticas agregadas, la consulta administrativa de clave pública, la emisión de tarjetas y la transición privada a `completed` están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.
+El registro PGP, las estadísticas agregadas, la consulta privada, el roster, el borrado autenticado, la emisión de tarjetas y la transición a `completed` condicionada a la revisión están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.
