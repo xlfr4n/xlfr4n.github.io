@@ -8,7 +8,7 @@
 
 La entrega final será un mensaje OpenPGP **firmado por la clave privada registrada del participante y cifrado para una clave pública específica del reto**.
 
-La clave privada correspondiente a la clave pública del reto se conservará fuera de GitHub y fuera de Cloudflare, bajo custodia del organizador. El Worker no tendrá que descifrar entregas ni almacenar la clave privada del organizador.
+La clave privada correspondiente a la clave pública del reto no se subirá al repositorio ni a Cloudflare. Si se genera desde GitHub Codespaces, el archivo cifrado reside temporalmente en una VM alojada por GitHub; antes del lanzamiento deberá exportarse una copia cifrada a un almacenamiento privado bajo control del organizador, conservando la contraseña por separado. El Worker no descifra entregas ni almacena esa clave.
 
 El mensaje se recibirá por el canal privado de entrega previsto para el reto (la documentación existente reserva Proton Mail para esta finalidad). La dirección definitiva todavía no se incorpora al repositorio ni se publica en la página.
 
