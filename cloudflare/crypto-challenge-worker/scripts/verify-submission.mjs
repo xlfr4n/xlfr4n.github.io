@@ -16,7 +16,7 @@ function isWithin(parent, candidate) {
 }
 
 function usage() {
-  process.stderr.write("Uso: node scripts/verify-submission.mjs ALIAS archivo.asc\n");
+  process.stderr.write("Uso: node scripts/verify-submission.mjs ALIAS ALIAS-entrega.asc\n");
   process.stderr.write("El mensaje cifrado debe estar dentro de .secrets/incoming/.\n");
   process.exitCode = 2;
 }
@@ -104,9 +104,9 @@ async function main() {
   const [alias, filename, ...extra] = process.argv.slice(2);
   if (!alias || !filename || extra.length > 0) return usage();
   if (!aliasPattern.test(alias)) throw new Error("Alias no válido.");
-  if (basename(filename) !== filename ||
+  if (basename(filename) !== filename || !filename.startsWith(alias + "-") ||
       !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.(?:asc|pgp)$/i.test(filename)) {
-    throw new Error("Indica solo el nombre de un archivo .asc o .pgp, sin rutas.");
+    throw new Error("El archivo debe ser un nombre simple ALIAS-... .asc o .pgp, sin rutas.");
   }
 
   await mkdir(secretDirectory, { recursive: true, mode: 0o700 });
