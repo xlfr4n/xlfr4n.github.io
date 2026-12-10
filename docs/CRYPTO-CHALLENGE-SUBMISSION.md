@@ -118,7 +118,8 @@ El endpoint público de estadísticas continuará exponiendo solo los contadores
 - Mantener la clave privada del organizador fuera de Cloudflare y de la web pública.
 - Mantener alias, huellas y claves públicas fuera de las estadísticas públicas.
 - No almacenar el texto descifrado ni el paquete entregado en SQLite.
-- Definir antes de abrir el reto el plazo de conservación de alias, huellas, claves públicas y correo de entrega, y el procedimiento para borrar esos datos cuando corresponda.
+- Aplicar el plazo propuesto: alias, huellas, claves públicas, hash de credencial y estado durante el reto y hasta 90 días tras su cierre; informes y entregas locales hasta 30 días después de la decisión final; identificadores HMAC de límite de intentos se limpian como máximo cada hora al procesar nuevas solicitudes una vez vencidas las 24 horas.
+- Tramitar solicitudes de supresión con el roster privado y `npm run admin -- delete ALIAS`; borrar también el mensaje y adjuntos del buzón de correo.
 - Conservar los códigos físicos definitivos fuera del repositorio.
 
 La clave pública del reto podrá publicarse para que los participantes cifren sus entregas. Su clave privada nunca se publica ni se envía al servicio de validación.
@@ -145,7 +146,7 @@ npm run verify-submission -- ALIAS ALIAS-entrega.asc
 
 La clave privada oficial, cifrada y protegida con contraseña, se conserva en .secrets/organizer-private.asc. El verificador solicita su contraseña en una entrada de terminal oculta; no se guarda una copia de texto claro. Los archivos de clave, entrega y huella deben tener permisos 600; las carpetas privadas, permisos 700.
 
-La comprobación criptográfica confirma que la entrega estaba cifrada para el organizador y firmada por la clave registrada. No decide si la respuesta es correcta: esa comparación sigue siendo humana. Tras comprobar la solución y la validación previa de tarjeta, el organizador puede ejecutar `npm run admin -- complete ALIAS`. Esa acción pide una confirmación explícita y cambia el contador agregado; no se ejecuta automáticamente al verificar la firma.
+La comprobación criptográfica confirma que la entrega estaba cifrada para el organizador y firmada por la clave registrada. No decide si la respuesta es correcta: esa comparación sigue siendo humana. Tras comprobar la solución y la validación previa de tarjeta, el organizador puede ejecutar `npm run admin -- complete ALIAS`; el CLI exige que exista primero un informe local de verificación con el alias, la huella y una respuesta de 24 letras. Esa acción pide una confirmación explícita y cambia el contador agregado; no se ejecuta automáticamente al verificar la firma.
 
 ## 10. Relación con el sistema ya implementado
 
