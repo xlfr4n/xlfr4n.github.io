@@ -90,7 +90,7 @@
           const motionMarker = '@media (prefers-reduced-motion:no-preference){';
           const motionStart = mascotCss.indexOf(motionMarker);
           if (motionStart >= 0) mascotCss = mascotCss.slice(0, motionStart);
-          style.textContent += '\\n' + mascotCss;
+          style.textContent += '\n' + mascotCss;
 
           svg.setAttribute('width', '100%');
           svg.setAttribute('height', '100%');
