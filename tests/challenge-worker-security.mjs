@@ -310,8 +310,11 @@ try {
   assert.ok(adminClient.includes("O_NOFOLLOW"), "admin CLI must refuse symbolic-link file replacement");
   assert.ok(adminClient.includes('redirect: "error"'), "admin CLI must not forward admin credentials through redirects");
   assert.ok(adminClient.includes("isSymbolicLink()"), "admin CLI must reject symbolic-link secret directories");
+  assert.ok(verifyCliSource.includes("isSymbolicLink()"), "offline submission verifier must reject symbolic-link paths");
   assert.ok(adminClient.includes("/api/admin/issue-cards"));
   assert.ok(adminClient.includes("edition-v1-cards-"));
+  assert.ok(adminClient.includes("hasVerifiedReview"), "admin completion must require a local verified report");
+  assert.ok(adminClient.includes("verified.txt"), "review reports must be clearly marked as verified");
   assert.ok(adminClient.includes('APROBAR " + participant.alias'));
   assert.ok(adminClient.includes("participant.cardValidated"), "admin CLI must check the participant card before completion");
   assert.ok(adminClient.includes("mode: 0o600"), "admin CLI must store participant public keys with restricted local permissions");

@@ -233,7 +233,56 @@ function printParticipant(participant) {
   console.log("Clave pública guardada en: " + participant.publicKeyPath);
 }
 
+async function hasVerifiedReview(participant) {
+  const root = await ensurePrivateRoot();
+  const reviewDirectory = resolve(root, "review");
+  let directoryInfo;
+  try {
+    directoryInfo = await lstat(reviewDirectory);
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+  if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) {
+    throw new Error("La carpeta de revisión debe ser un directorio privado real.");
+  }
+  const actualDirectory = await realpath(reviewDirectory);
+  if (!isWithin(root, actualDirectory) || actualDirectory !== reviewDirectory) {
+    throw new Error("La carpeta de revisión debe permanecer dentro de .secrets/.");
+  }
+  if ((directoryInfo.mode & 0o077) !== 0) {
+    throw new Error("La carpeta de revisión debe tener permisos 700.");
+  }
+
+  const entries = await readdir(actualDirectory, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile() ||
+        !entry.name.startsWith(participant.alias + "-") ||
+        !entry.name.endsWith("-verified.txt")) continue;
+    const path = resolve(actualDirectory, entry.name);
+    const info = await lstat(path);
+    if (info.isSymbolicLink() || !info.isFile() || (info.mode & 0o077) !== 0) continue;
+    const actualPath = await realpath(path);
+    if (actualPath !== path || !isWithin(root, actualPath) || info.size > 32_768) continue;
+    const contents = await readFile(actualPath, "utf8");
+    const lines = contents.replace(/\r\n/g, "\n").split("\n");
+    if (lines[0] !== "xLFr4n CRYPTO CHALLENGE — FINAL SUBMISSION") continue;
+    if (!lines.includes("Challenge-ID: XLFR4N-CRYPTO-001")) continue;
+    if (!lines.includes("Alias: " + participant.alias)) continue;
+    if (!lines.includes("Fingerprint: " + participant.fingerprint)) continue;
+    const answer = lines.find((line) => line.startsWith("Final-answer:"));
+    const reasoning = lines.find((line) => line.startsWith("Reasoning:"));
+    if (!answer || !/^Final-answer: [A-Z]{24}$/.test(answer) ||
+        !reasoning || reasoning.slice("Reasoning:".length).trim().length < 8) continue;
+    return true;
+  }
+  return false;
+}
+
 async function completeParticipant(participant, token) {
+  if (!await hasVerifiedReview(participant)) {
+    throw new Error("No existe un informe local de entrega PGP verificada para este alias. Ejecuta primero npm run verify-submission -- ALIAS archivo.asc.");
+  }
   if (!participant.cardValidated) {
     throw new Error("La tarjeta individual todavía no está validada. No se puede completar.");
   }

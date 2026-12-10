@@ -38,6 +38,9 @@ export function parseFinalSubmission(plaintext, expected) {
   const fingerprint = normalizeFingerprint(readUniqueField(lines, "Fingerprint"));
   const answer = readUniqueField(lines, "Final-answer");
   const reasoning = readUniqueField(lines, "Reasoning");
+  if (!/^[A-Z]{24}$/.test(answer)) {
+    throw new Error("La respuesta final debe contener exactamente 24 letras mayúsculas.");
+  }
 
   if (protocol !== "1") throw new Error("La versión del protocolo no es compatible.");
   if (challengeId !== expected.challengeId) throw new Error("La entrega pertenece a otra edición.");

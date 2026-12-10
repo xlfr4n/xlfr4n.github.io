@@ -39,6 +39,7 @@ const otherPrivate = await openpgp.decryptKey({
 });
 const fingerprint = participantPublicKey.getFingerprint().toUpperCase();
 const alias = "SOMBRA-027";
+const testAnswer = "ABCDEFGHIJKLMNOPQRSTUVWX";
 
 const plaintext = [
   "xLFr4n CRYPTO CHALLENGE — FINAL SUBMISSION",
@@ -46,7 +47,7 @@ const plaintext = [
   "Challenge-ID: " + DEFAULT_CHALLENGE_ID,
   "Alias: " + alias,
   "Fingerprint: " + fingerprint,
-  "Final-answer: RESPUESTA DE PRUEBA",
+  "Final-answer: " + testAnswer,
   "Reasoning: Explicación ficticia para validar la firma."
 ].join("\n");
 
@@ -72,9 +73,12 @@ const valid = await verifyFinalSubmission({
 
 assert.equal(valid.fields.alias, alias);
 assert.equal(valid.fields.challengeId, DEFAULT_CHALLENGE_ID);
-assert.equal(valid.fields.answer, "RESPUESTA DE PRUEBA");
+assert.equal(valid.fields.answer, testAnswer);
 assert.equal(valid.fingerprint, fingerprint);
 assert.equal(valid.plaintext, plaintext);
+assert.throws(() => parseFinalSubmission(plaintext.replace("Final-answer: " + testAnswer, "Final-answer: CORTA"), {
+  alias, fingerprint, challengeId: DEFAULT_CHALLENGE_ID
+}), /24 letras/);
 
 assert.throws(() => parseFinalSubmission(plaintext, {
   alias: "OTRO-ALIAS",

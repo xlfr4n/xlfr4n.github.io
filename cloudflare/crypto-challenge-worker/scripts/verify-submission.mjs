@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, open, readFile, realpath, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { stdin, stdout } from "node:process";
@@ -23,19 +23,29 @@ function usage() {
 
 async function ensurePrivateDirectory(path, privateRoot) {
   await mkdir(path, { recursive: true, mode: 0o700 });
+  const localInfo = await lstat(path);
+  if (localInfo.isSymbolicLink() || !localInfo.isDirectory()) {
+    throw new Error("Las carpetas privadas deben ser directorios reales, no enlaces simbólicos.");
+  }
+  await chmod(path, 0o700);
   const actualPath = await realpath(path);
   const info = await stat(actualPath);
-  if (!isWithin(privateRoot, actualPath) || !info.isDirectory() || (info.mode & 0o077) !== 0) {
-    throw new Error("Las carpetas privadas deben permanecer en .secrets/ y tener permisos 700.");
+  if (actualPath !== path || !isWithin(privateRoot, actualPath) ||
+      !info.isDirectory() || (info.mode & 0o077) !== 0) {
+    throw new Error("Las carpetas privadas deben permanecer dentro de .secrets/ y tener permisos 700.");
   }
   return actualPath;
 }
 
 async function readPrivateFile(path, privateRoot, maxBytes) {
+  const localInfo = await lstat(path);
+  if (localInfo.isSymbolicLink() || !localInfo.isFile()) {
+    throw new Error("Los archivos privados no pueden ser enlaces simbólicos.");
+  }
   const actualPath = await realpath(path);
   const info = await stat(actualPath);
-  if (!isWithin(privateRoot, actualPath) || !info.isFile() ||
-      (info.mode & 0o077) !== 0 || info.size > maxBytes) {
+  if (actualPath !== path || !isWithin(privateRoot, actualPath) ||
+      !info.isFile() || (info.mode & 0o077) !== 0 || info.size > maxBytes) {
     throw new Error("El archivo debe estar en .secrets/, tener permisos 600 y respetar el tamaño máximo.");
   }
   return readFile(actualPath, "utf8");
@@ -99,10 +109,16 @@ async function main() {
     throw new Error("Indica solo el nombre de un archivo .asc o .pgp, sin rutas.");
   }
 
+  await mkdir(secretDirectory, { recursive: true, mode: 0o700 });
+  const localRootInfo = await lstat(secretDirectory);
+  if (localRootInfo.isSymbolicLink() || !localRootInfo.isDirectory()) {
+    throw new Error(".secrets debe ser un directorio real, no un enlace simbólico.");
+  }
+  await chmod(secretDirectory, 0o700);
   const privateRoot = await realpath(secretDirectory);
   const rootInfo = await stat(privateRoot);
-  if (!rootInfo.isDirectory() || (rootInfo.mode & 0o077) !== 0) {
-    throw new Error("La carpeta .secrets debe tener permisos 700.");
+  if (privateRoot !== secretDirectory || !rootInfo.isDirectory() || (rootInfo.mode & 0o077) !== 0) {
+    throw new Error("La carpeta .secrets debe ser privada y no puede resolver fuera de su ruta local.");
   }
 
   const participants = await ensurePrivateDirectory(resolve(privateRoot, "participants"), privateRoot);
