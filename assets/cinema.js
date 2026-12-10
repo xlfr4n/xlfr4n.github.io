@@ -3,6 +3,7 @@
 
   const root = document.documentElement;
   const intro = document.querySelector('#cinematic-intro');
+  const introMascot = intro?.querySelector('.intro-mascot');
   const shell = document.querySelector('#site-shell');
   const main = document.querySelector('#contenido');
   const skip = document.querySelector('#skip-intro');
@@ -29,11 +30,12 @@
     finishing = true;
     clearSequenceTimers();
     root.classList.add('cinema-entered');
-    root.classList.remove('cinema-pending');
     intro.classList.add('is-leaving');
 
     timers.push(window.setTimeout(() => {
       intro.hidden = true;
+      if (introMascot) introMascot.hidden = true;
+      root.classList.remove('cinema-pending', 'cinema-running');
       intro.classList.remove('is-leaving', 'is-running');
       intro.style.removeProperty('opacity');
       intro.style.removeProperty('visibility');
@@ -60,6 +62,7 @@
     finishing = false;
 
     intro.hidden = false;
+    if (introMascot) introMascot.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
     // The CSS class boundary below restarts the single content-wrapper animation.
@@ -114,6 +117,7 @@
   };
 
   if (!intro || !root.classList.contains('cinema-pending')) {
+    if (introMascot) introMascot.hidden = true;
     if (shell) shell.inert = false;
     root.classList.remove('cinema-pending', 'cinema-running');
     root.classList.add('cinema-entered');
