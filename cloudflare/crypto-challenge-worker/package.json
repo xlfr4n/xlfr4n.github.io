@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs && node tests/submission-verifier.mjs",
     "admin": "node scripts/admin.mjs",
-    "verify-submission": "node scripts/verify-submission.mjs"
+    "verify-submission": "node scripts/verify-submission.mjs",
+    "generate-organizer-key": "node scripts/generate-organizer-key.mjs"
   },
   "dependencies": {
     "openpgp": "6.3.3"

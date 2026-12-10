@@ -1,10 +1,10 @@
 # Reto criptográfico — diseño y validación
 
-**Estado (10 de diciembre de 2026):** formato de cifrado v1, registro PGP, validación de tarjetas, consulta/completado administrativos y apertura local del sobre están implementados en `main`. La validación automatizada incluye pruebas de cifrado, interfaz local, registro PGP, validación de tarjetas, administración y verificación PGP de entregas. El Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. La matriz real debe generarse en `.secrets/`, instalarse en un lugar autorizado y validarse físicamente antes de redactar y publicar el sobre definitivo.
+**Estado (10 de diciembre de 2026):** formato AES v1, registro PGP, validación de tarjetas, emisión administrativa, verificación final PGP fuera del Worker y apertura local del sobre están implementados en `main`. La última versión superó CI y GitHub Pages; el Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. El organizador confirma que la estación física ya está instalada; no hay que regenerar ni reinstalar el panel. El sobre real, la clave oficial, el preludio público y las tarjetas finales todavía deben prepararse.
 
 ## Objetivo
 
-Publicar un reto en tres capas. Resolver la parte digital no debe revelar por sí sola el código final: debe conducir a una observación humana externa, cuya prueba se valide en un servicio separado.
+Publicar un reto por fases sin dependencia circular: un preludio inicial conduce a la estación física; la observación permite derivar la frase que abre el sobre AES local; después se registra el participante, se valida una tarjeta individual y se presenta una entrega PGP que el organizador revisa fuera del Worker.
 
 ## Tres capas
 
@@ -12,9 +12,9 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 2. **Capa externa:** el dato decisivo estará en un soporte físico o privado fuera de la web y de GitHub. Cada tarjeta o participante tendrá un código largo, aleatorio, individual y de un solo uso.
 3. **Validación:** la web enviará el código a un Cloudflare Worker. El navegador recibirá únicamente un resultado de aceptación o rechazo; no habrá comparación local ni hash público de la respuesta.
 
-El formato técnico de cifrado v1 ya está definido e implementado en `reto/crypto-envelope.js`. La utilidad para generar el panel y derivar la frase se entrega por separado en un kit privado del organizador; no se incluye en el repositorio público. La estación física ya tiene un diseño técnico, pero el artefacto definitivo todavía debe generarse en `.secrets/`, colocarse en un punto autorizado del vehículo y comprobarse desde fuera. El texto definitivo del sobre y las tarjetas se prepararán después de validar la estación. Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
+El formato técnico de cifrado v1 está implementado en `reto/crypto-envelope.js`. El kit de preparación física permanece privado y fuera del repositorio público. El organizador confirma que el panel ya está instalado; no debe generarse otro. El texto definitivo del sobre y el preludio público deben ajustarse a esta secuencia para evitar el ciclo «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
 
-El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. Se incorpora ahora `CHALLENGE_ENABLED=false` como bloqueo de servidor; habrá que desplegar esta última configuración desde Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
+Existe una versión anterior del Worker en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev), y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. La versión actual de `main`, incluida la emisión administrativa de tarjetas, todavía debe desplegarse. El despliegue actual debe conservar los secretos sin volver a cargarlos. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
 ## Seguridad del validador
 
@@ -24,9 +24,9 @@ El código está preparado en `cloudflare/crypto-challenge-worker/`:
 
 - `src/index.js`: punto de entrada Cloudflare y export de Durable Object.
 - `src/handler.js`: endpoint `POST /api/verify`, CORS limitado a `https://xlfr4n.github.io`, tamaño restringido, respuestas sin caché y compuerta de activación en servidor.
-- `src/security.js`: verificación HMAC-SHA-256 y derivación de claves de límite por IP.
+- `src/security.js`: generación y verificación HMAC-SHA-256, creación de tarjetas con el secreto del Worker y derivación de claves de límite por IP.
 - `src/challenge-state.js`: Durable Object SQLite con límite estricto de 10 intentos por IP cada 15 minutos y consumo atómico de cada tarjeta.
-- `scripts/generate-codes.mjs`: genera tarjetas con un identificador aleatorio de 128 bits, un nonce aleatorio de 256 bits y una firma HMAC, sin guardar la salida en el repositorio.
+- `POST /api/admin/issue-cards` y `scripts/admin.mjs issue N`: emiten un lote autenticado con el secreto que ya conserva el Worker y guardan la salida únicamente en `.secrets/cards/` con permisos 600. El generador offline sigue disponible para pruebas locales.
 - `scripts/verify-submission.mjs` y `src/submission-verifier.js`: verifican fuera del Worker la firma PGP, la huella registrada y los campos de la entrega, sin enviar el texto en claro a Cloudflare.
 - `reto/open-envelope.js`: abre el sobre JSON en el dispositivo; la interfaz permanece oculta y desactivada hasta la publicación de la edición.
 - `wrangler.jsonc`: configuración del Worker y almacenamiento SQLite.

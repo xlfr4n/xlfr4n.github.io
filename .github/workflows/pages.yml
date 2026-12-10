@@ -59,6 +59,7 @@ jobs:
           node --check cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs
           node --check cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs
           node --check cloudflare/crypto-challenge-worker/scripts/admin.mjs
+          node --check cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs
           npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist --config cloudflare/crypto-challenge-worker/wrangler.jsonc
           node tests/site-smoke.mjs
           node tests/home-cinema-static.mjs
@@ -95,7 +96,7 @@ jobs:
               "writeups/osint-provenance/index.html", "writeups/template/index.html", "reto/registration.js", "tests/portfolio-browser.mjs", "tests/challenge-worker-security.mjs", "tests/challenge-worker-runtime.mjs", ".github/workflows/pages.yml",
               "cloudflare/crypto-challenge-worker/README.md", "cloudflare/crypto-challenge-worker/package.json", "cloudflare/crypto-challenge-worker/wrangler.jsonc",
               "cloudflare/crypto-challenge-worker/src/index.js", "cloudflare/crypto-challenge-worker/src/handler.js", "cloudflare/crypto-challenge-worker/src/challenge-state.js", "cloudflare/crypto-challenge-worker/src/security.js", "cloudflare/crypto-challenge-worker/src/submission-verifier.js",
-              "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs", "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs", "cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs", "cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs",
+              "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs", "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs", "cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs", "cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs", "cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs",
           ]
           missing = [path for path in required if not (root / path).is_file()]
           if missing:

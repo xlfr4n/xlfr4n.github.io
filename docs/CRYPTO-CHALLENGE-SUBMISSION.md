@@ -1,7 +1,7 @@
 # Protocolo de entrega final PGP — xLFr4n
 
 **Fase:** 1 — diseño del protocolo  
-**Estado:** especificación técnica propuesta; todavía no está activada ni desplegada.  
+**Estado:** especificación y verificador local implementados; aún no está activado ni desplegado en Cloudflare.  
 **Objetivo:** cerrar el recorrido criptográfico del participante sin enviar claves privadas ni soluciones en claro al navegador o al Worker.
 
 ## 1. Decisión de arquitectura
@@ -50,7 +50,7 @@ Final-answer: <respuesta final>
 Reasoning: <explicación breve de cómo se obtuvo>
 ```
 
-Los valores exactos del identificador de edición, la respuesta esperada y las instrucciones se definirán al cerrar el enigma. No se incluirán en este documento.
+El identificador de edición implementado es `XLFR4N-CRYPTO-001`. La respuesta propuesta para esta edición es la frase de 24 letras obtenida en la estación física; su valor real y el razonamiento no se incluyen en el repositorio.
 
 No se exigirá que el participante revele nombre real, domicilio ni correo personal dentro del mensaje. La explicación debe aportar contexto suficiente para revisar la solución, pero no incluir datos personales innecesarios.
 
@@ -97,9 +97,9 @@ La actualización deberá:
 - No guardar la solución en claro, el contenido del correo ni el paquete cifrado en la base de datos.
 - No devolver alias, huellas ni datos personales a las estadísticas públicas.
 
-La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, y `POST /api/admin/complete` para efectuar la transición después de la revisión. Ambas operaciones requieren una credencial administrativa separada; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
+La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, `POST /api/admin/complete` para efectuar la transición después de la revisión y `POST /api/admin/issue-cards` para emitir tarjetas firmadas utilizando el secreto HMAC que ya existe dentro del Worker. Ambas operaciones requieren una credencial administrativa separada; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
 
-El verificador local `cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs` comprueba la firma y los campos de la entrega con OpenPGP.js 6.3.3; sus pruebas usan claves generadas únicamente para CI. El script `cloudflare/crypto-challenge-worker/scripts/admin.mjs` automatiza la consulta privada y la solicitud de completado con confirmación explícita. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de producción.
+El verificador local `cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs` comprueba la firma y los campos de la entrega con OpenPGP.js 6.3.3; sus pruebas usan claves generadas únicamente para CI. El script `cloudflare/crypto-challenge-worker/scripts/admin.mjs` automatiza la consulta privada y la solicitud de completado con confirmación explícita. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de preparación de producción. El comando `npm run admin -- issue N` guarda el lote de tarjetas en `.secrets/cards/` con permisos 600.
 
 ## 6. Estados y estadísticas
 
@@ -129,9 +129,9 @@ Antes de abrir la participación habrá que confirmar:
 1. Una clave OpenPGP específica del reto, con capacidad de cifrado y una clave privada conservada de forma segura fuera de línea.
 2. El canal y la dirección privada definitiva para recibir las entregas.
 3. La credencial administrativa independiente para autorizar el cambio de estado en producción.
-4. Los criterios exactos de aceptación de la respuesta final, una vez esté terminado el enigma.
+4. Los criterios exactos de aceptación: respuesta igual a la frase de 24 letras y razonamiento que demuestre la extracción.
 
-No se necesita realizar ninguna de estas acciones durante esta fase de diseño. Se solicitarán cuando el código y las instrucciones estén preparados para probarse.
+La clave oficial y el canal de entrega son decisiones de preparación que todavía debe ejecutar el organizador. El código local ya está preparado para generar la clave sin revelar la contraseña.
 
 ## 9. Verificación local de la entrega
 

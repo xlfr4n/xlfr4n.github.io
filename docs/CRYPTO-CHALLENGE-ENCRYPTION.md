@@ -1,10 +1,10 @@
 # Capa digital — formato del sobre criptográfico
 
-**Estado:** base técnica implementada y probada con texto ficticio. El enigma, la frase de apertura y la instrucción real siguen sin definirse ni publicarse.
+**Estado (10 de diciembre de 2026):** base técnica implementada y probada con texto ficticio. El organizador confirma que la estación ya está instalada y que existe un kit privado; no hay que generar otra matriz. Falta el preludio público, el mensaje real, el ciphertext final y la comprobación en Safari/iPhone.
 
 ## Objetivo
 
-Publicar un sobre cifrado que pueda abrirse localmente en la web oficial, sin enviar la frase de apertura a un servidor ni depender de servicios externos. El texto descifrado deberá indicar qué observar en la fase externa; no contendrá el código individual de tarjeta ni la solución de validación.
+Publicar un sobre cifrado que pueda abrirse localmente en la web oficial, sin enviar la frase de apertura a un servidor ni depender de servicios externos. El participante primero llega a la estación mediante un preludio inicial, deriva allí la frase y después abre el sobre. El texto descifrado explica registro, tarjeta y entrega final; no contiene códigos individuales ni secretos administrativos.
 
 ## Formato v1
 
@@ -56,7 +56,7 @@ Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revis
 
 La página incorpora `reto/open-envelope.js` y una interfaz oculta por defecto. El formulario solo se muestra si su compuerta local se cambia expresamente a `data-enabled="true"`; además, exige HTTPS, descarga el JSON cifrado desde la misma ruta oficial y realiza el descifrado en el dispositivo mediante `openChallengeEnvelope`. La frase se borra del campo al terminar y no se almacena en `localStorage`, `sessionStorage` ni se envía al Worker.
 
-El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. No habilites el formulario ni crees ese archivo definitivo hasta que la estación física se haya instalado y comprobado, el texto de la instrucción esté revisado y el sobre se haya generado con la frase de la matriz real.
+El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación física ya está instalada según el organizador: no volver a generarla. No habilites el formulario ni publiques el ciphertext hasta redactar el preludio y el mensaje definitivo y sellarlo con la frase de la matriz ya existente.
 
 ## Pendiente antes de publicar
 

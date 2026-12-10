@@ -1,6 +1,6 @@
 # Validador privado del reto criptográfico
 
-**Estado (10 de diciembre de 2026):** `main` contiene el registro PGP, estadísticas agregadas y operaciones administrativas; el último commit y GitHub Pages han superado CI. El Worker actualizado todavía debe desplegarse en Cloudflare. Los secretos de producción existentes se conservan; no deben regenerarse. `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false` y `COMPLETION_ADMIN_ENABLED=false`: el registro, el canje y la administración permanecen cerrados. No hay secretos, sellos físicos ni códigos reales en el repositorio.
+**Estado (10 de diciembre de 2026):** `main` contiene registro PGP, estadísticas agregadas, verificación final fuera del Worker, emisión administrativa de tarjetas y creación local de la clave PGP oficial. El último commit revisado y GitHub Pages han superado CI. El Worker actualizado todavía debe desplegarse en Cloudflare. Los secretos de producción existentes se conservan; no deben regenerarse. `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false` y `COMPLETION_ADMIN_ENABLED=false`: el registro, el canje y la administración permanecen cerrados. La estación física ya ha sido instalada por el organizador; no contiene su matriz, frase ni ubicación en este repositorio.
 
 Endpoint actual: [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev).
 
@@ -48,6 +48,21 @@ npx wrangler deploy
 
 El primer comando abre la autorización de Cloudflare en el navegador; el segundo permite comprobar qué cuenta se ha autenticado. El `dry-run` compila y valida la configuración sin publicar nada. El último comando crea el Worker y el namespace SQLite. En el primer despliegue, el endpoint responde `503` hasta que estén cargados los dos secretos.
 
+### Generar la clave PGP oficial
+
+Una vez que se vaya a preparar la edición, genera el par oficial con:
+
+```sh
+npm run generate-organizer-key
+```
+
+El programa solicita dos veces una contraseña (entrada oculta, mínimo 16 bytes), genera una clave de cifrado OpenPGP, comprueba que la privada puede abrirse con esa contraseña y guarda:
+
+- Privada cifrada: `.secrets/organizer-private.asc`, permisos `600`. **Nunca subir a GitHub ni a Cloudflare.**
+- Pública: `reto/challenge-public-key.asc`, permisos `644`. Esta sí se publicará para que los participantes cifren sus entregas.
+
+No sobrescribe claves existentes. Conserva una copia segura de la privada cifrada y guarda la contraseña por separado. Si se pierde la contraseña, la clave privada no se podrá recuperar.
+
 ### Administración privada de participantes
 
 Una vez que la operación administrativa esté activada en producción y exista el token local, puedes consultar un alias o completar una participación después de revisar su entrega:
@@ -63,31 +78,28 @@ El comando `complete` comprueba que la tarjeta está validada, muestra la lista 
 
 No crees ni cargues el token todavía. Se aprovisionará cuando se realice el despliegue del Worker actualizado.
 
+### Emisión privada de tarjetas
+
+La vía recomendada de producción no necesita recuperar ni copiar `CHALLENGE_SIGNING_KEY`. Una vez desplegada la versión actual del Worker, cargado el token administrativo y habilitado `COMPLETION_ADMIN_ENABLED=true` (manteniendo el registro y el canje cerrados), emite el lote:
+
+```sh
+npm run admin -- issue 20
+```
+
+El Worker firma los códigos con su secreto existente y devuelve el lote una sola vez a la CLI autenticada. La CLI valida el formato y lo guarda en `.secrets/cards/` con permisos `600`; no imprime los códigos. Cambia la cantidad según el número de tarjetas que se entregará, entre 1 y 50. Entrega una tarjeta por participante y conserva el listado privado. No incluyas el archivo en commits, capturas ni mensajes.
+
+El endpoint `POST /api/admin/issue-cards` exige el mismo token independiente `COMPLETION_ADMIN_TOKEN` que las demás operaciones administrativas. No devuelve la clave HMAC ni permite emitir tarjetas desde el navegador. El generador offline `scripts/generate-codes.mjs` se mantiene para pruebas/uso local controlado y requiere una copia local de la clave HMAC; no es la ruta recomendada para la edición de producción.
+
 ### No volver a cargar secretos
 
 No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloudflare y el despliegue de código no requiere volver a introducirlos. Si Wrangler indica que falta alguno, detente y avísame; no generes uno nuevo ni lo sustituyas.
 
-## Preparar la estación física (herramienta privada)
+## Estación física de esta edición
 
-La herramienta de preparación se entrega por separado en el kit privado del organizador; no forma parte del código público. Debe copiarse directamente dentro de .secrets/ como .secrets/physical-station.mjs. No la guardes en scripts/ ni la subas a GitHub.
+El organizador confirma que la estación física ya está instalada y visible. **No vuelvas a ejecutar `.secrets/physical-station.mjs` ni regeneres el panel** para esta edición: crearías una matriz y una frase distintas de las que ya están colocadas. El kit privado del organizador sigue siendo la referencia técnica; la matriz, la frase y la ubicación no se guardan en este repositorio.
 
-Desde este directorio, crea la carpeta privada y limita sus permisos:
+La frase existente se utilizará más adelante para preparar el sobre real con `scripts/seal-challenge-envelope.mjs`. No copies la frase a argumentos, terminales compartidos, commits, issues o conversaciones.
 
-```sh
-mkdir -p .secrets
-chmod 700 .secrets
-```
-
-Crea .secrets/station-seal.txt con el sello de tres letras acordado, aplica chmod 600 y ejecuta la herramienta privada:
-
-```sh
-chmod 600 .secrets/station-seal.txt
-node .secrets/physical-station.mjs --seal-file .secrets/station-seal.txt
-```
-
-El comando crea .secrets/physical-station-v1.svg y .secrets/edition-v1-passphrase.txt. No imprime el sello ni la frase y se niega a sobrescribir archivos existentes. Conserva ambos resultados fuera de GitHub. El SVG es el material que se imprime; la frase se utiliza para preparar el sobre cifrado mediante scripts/seal-challenge-envelope.mjs.
-
-Para la instalación, usa un soporte estático y removible dentro de una ventanilla lateral trasera, preferiblemente del lado del acompañante y fuera del campo de visión del conductor. Debe poder leerse desde fuera sin tocar, abrir ni entrar en el vehículo. No uses matrícula, VIN, adhesivos permanentes ni superficies de pintura; no publiques la ubicación exacta ni fotografías identificativas. La instalación solo se hará en un lugar privado o autorizado.
 ## Despliegue desde GitHub Codespaces (también desde iPhone)
 
 Esta es la ruta recomendada si no tienes el PC disponible. **Primero reutiliza el Codespace que ya abriste para este repositorio.** Solo si ya no existe o no puedes acceder a él, abre `xlfr4n/xlfr4n.github.io` en GitHub y crea uno desde **Code → Codespaces → Create codespace on main**. No hace falta modificar ni subir ficheros locales para completar este procedimiento.
