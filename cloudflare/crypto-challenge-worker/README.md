@@ -90,9 +90,24 @@ El Worker firma los códigos con su secreto existente y devuelve el lote una sol
 
 El endpoint `POST /api/admin/issue-cards` exige el mismo token independiente `COMPLETION_ADMIN_TOKEN` que las demás operaciones administrativas. No devuelve la clave HMAC ni permite emitir tarjetas desde el navegador. El generador offline `scripts/generate-codes.mjs` se mantiene para pruebas/uso local controlado y requiere una copia local de la clave HMAC; no es la ruta recomendada para la edición de producción.
 
+### Crear el token administrativo (solo preparación de producción)
+
+No lo crees hasta que se vaya a desplegar la versión actual del Worker. Genera un valor independiente de 32 bytes, guárdalo localmente con permisos 600 y súbelo por stdin para que no aparezca en pantalla:
+
+```sh
+umask 077
+mkdir -p .secrets
+chmod 700 .secrets
+openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n' > .secrets/completion-admin-token.txt
+chmod 600 .secrets/completion-admin-token.txt
+cat .secrets/completion-admin-token.txt | npx wrangler secret put COMPLETION_ADMIN_TOKEN
+```
+
+`wrangler secret put` crea una nueva versión del Worker y la despliega inmediatamente; en ese momento `COMPLETION_ADMIN_ENABLED` debe seguir en `false`. Después, para las operaciones privadas de administración, se habilitará esa compuerta manteniendo todavía `CHALLENGE_ENABLED=false` y `REGISTRATION_ENABLED=false`. El valor local y el de Cloudflare deben ser el mismo. No imprimas, pegues ni envíes el contenido del archivo.
+
 ### No volver a cargar secretos
 
-No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloudflare y el despliegue de código no requiere volver a introducirlos. Si Wrangler indica que falta alguno, detente y avísame; no generes uno nuevo ni lo sustituyas.
+No vuelvas a cargar `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`: los valores ya existen y el despliegue normal los conserva. El único `secret put` planificado es el del nuevo `COMPLETION_ADMIN_TOKEN`, siguiendo la sección anterior. Si Wrangler indica que falta uno de los dos secretos existentes, detente; no lo regeneres ni lo sustituyas.
 
 ## Estación física de esta edición
 
@@ -128,7 +143,7 @@ pwd
 git status --short
 ```
 
-No crees archivos `.secrets` ni generes claves. Los secretos de producción ya están configurados en Cloudflare y deben conservarse sin cambios.
+No regeneres los secretos de producción ni el panel físico de esta edición. La carpeta `.secrets` solo se utilizará en las fases descritas para crear el token administrativo y la clave PGP oficial; no guardes esos archivos en el repositorio.
 
 ### 2. Comprobar la autorización de Cloudflare
 
@@ -177,7 +192,7 @@ curl -i -X OPTIONS '<WORKER_URL>/api/verify' \
 
 Debe devolver `204` y `Access-Control-Allow-Origin: https://xlfr4n.github.io`. Esta comprobación no envía ningún código ni consume una oportunidad. No pruebes todavía tarjetas reales.
 
-**No generes los códigos físicos todavía.** Primero conecta y prueba el formulario web con un código de prueba controlado; después se generarán las tarjetas definitivas y se conservarán fuera de GitHub.
+**No emitas el lote definitivo todavía.** La ruta de producción será `npm run admin -- issue N` después de que el Worker actualizado esté desplegado, el token administrativo esté aprovisionado y `COMPLETION_ADMIN_ENABLED=true`. El registro y el canje permanecerán cerrados durante esa preparación.
 
 ## Generar códigos físicos
 
@@ -193,7 +208,7 @@ También puedes indicar un fichero de clave distinto:
 node scripts/generate-codes.mjs --count 20 --key-file .secrets/challenge-signing-key.txt
 ```
 
-Cada línea `CARD-nnn` contiene un código distinto. Imprime o copia cada uno a una tarjeta física y conserva el listado en un lugar privado fuera de GitHub. No introduzcas códigos reales en issues, commits, capturas ni conversaciones. El generador no escribe los códigos en ficheros.
+Este generador offline requiere una copia local de la clave HMAC original y no es la ruta recomendada para la edición de producción. Para emitir el lote definitivo, usa `npm run admin -- issue N`, que genera los códigos en el Worker y guarda el resultado local en `.secrets/cards/`.
 
 Si rotas `CHALLENGE_SIGNING_KEY`, todos los códigos aún no utilizados dejan de ser válidos. Los identificadores ya consumidos permanecen registrados.
 
@@ -203,11 +218,12 @@ La URL pública ya está añadida a `connect-src` de la CSP de `reto/index.html`
 
 Antes de abrir la participación todavía habrá que:
 
-1. Definir y probar el cifrado real y la instrucción que conduce a la observación humana externa.
-2. Elegir el objeto, la ubicación o el soporte físico y documentar las reglas de participación.
-3. Generar códigos individuales de prueba en un entorno controlado y comprobar aceptación, rechazo y replay.
-4. Preparar e imprimir los códigos definitivos, conservando el listado fuera de GitHub.
-5. Cuando todo lo anterior esté verificado, cambiar `CHALLENGE_ENABLED` a `true` en `wrangler.jsonc` y desplegar el Worker; después cambiar `data-enabled="false"` a `true` en la página y habilitar los controles.
+1. Redactar el preludio público y el texto final del sobre; la estación física ya está instalada y no debe regenerarse.
+2. Generar la clave PGP oficial con `npm run generate-organizer-key`; publicar únicamente `reto/challenge-public-key.asc`.
+3. Confirmar el canal de recepción privada y el aviso de privacidad.
+4. Desplegar la versión actual del Worker, provisionar el token administrativo y emitir las tarjetas definitivas con `npm run admin -- issue N`.
+5. Ensayar registro, apertura del sobre, canje único y entrega final desde Safari/iPhone y escritorio.
+6. Solo tras superar el ensayo, habilitar `REGISTRATION_ENABLED`, `CHALLENGE_ENABLED` y las tres compuertas `data-enabled` de la interfaz.
 
 Hasta completar esos pasos, `/reto/` debe seguir mostrando **EN PREPARACIÓN** y el canje debe permanecer cerrado.
 
