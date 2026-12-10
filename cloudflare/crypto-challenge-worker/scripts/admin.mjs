@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { chmod, constants, lstat, mkdir, open, readFile, realpath, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { chmod, lstat, mkdir, open, readFile, realpath, stat } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
