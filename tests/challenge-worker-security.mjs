@@ -295,6 +295,7 @@ try {
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS ip_limits"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS participants"));
   assert.ok(stateSource.includes("CREATE TABLE IF NOT EXISTS registration_challenges"));
+  assert.ok(stateSource.includes("DELETE FROM registration_challenges WHERE expires_at <= ?"), "expired PGP challenges must be purged on scheduled request cleanup");
   assert.ok(handlerSource.includes("/api/register/challenge") && handlerSource.includes("/api/register/complete"));
   assert.ok(config.includes('"REGISTRATION_ENABLED": "false"'));
   assert.ok(config.includes('"REQUIRE_REGISTERED_PARTICIPANT": "true"'));
