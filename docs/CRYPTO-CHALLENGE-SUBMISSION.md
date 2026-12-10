@@ -1,0 +1,146 @@
+# Protocolo de entrega final PGP — xLFr4n
+
+**Fase:** 1 — diseño del protocolo  
+**Estado:** especificación técnica propuesta; todavía no está activada ni desplegada.  
+**Objetivo:** cerrar el recorrido criptográfico del participante sin enviar claves privadas ni soluciones en claro al navegador o al Worker.
+
+## 1. Decisión de arquitectura
+
+La entrega final será un mensaje OpenPGP **firmado por la clave privada registrada del participante y cifrado para una clave pública específica del reto**.
+
+La clave privada correspondiente a la clave pública del reto se conservará fuera de GitHub y fuera de Cloudflare, bajo custodia del organizador. El Worker no tendrá que descifrar entregas ni almacenar la clave privada del organizador.
+
+El mensaje se recibirá por el canal privado de entrega previsto para el reto (la documentación existente reserva Proton Mail para esta finalidad). La dirección definitiva todavía no se incorpora al repositorio ni se publica en la página.
+
+Este diseño permite que:
+- El participante demuestre que controla la misma clave con la que se registró.
+- Solo el organizador, que conserva la clave privada de descifrado, pueda leer la solución.
+- El Worker no reciba ni almacene respuestas en claro.
+- La finalización sea una acción posterior a una comprobación criptográfica y de contenido.
+
+## 2. Identidad del participante
+
+El registro existente ya conserva:
+- Alias del participante.
+- Huella de su clave pública OpenPGP.
+- Clave pública registrada.
+- Hash de la credencial aleatoria de participante.
+- Estado `in_progress` o `completed`.
+- Fecha de validación de tarjeta, cuando corresponda.
+
+La entrega final debe estar firmada por la clave que coincide con la huella registrada para ese alias. No se debe confiar en una clave pública adjunta al mensaje final si no coincide con la ya registrada.
+
+La clave privada del participante:
+- Se utiliza localmente en su aplicación OpenPGP.
+- Nunca se pega en la web.
+- Nunca se envía al Worker.
+- Nunca se solicita al organizador.
+
+## 3. Formato lógico del mensaje final
+
+El contenido que se firma y cifra será texto UTF-8 normalizado, con un formato versionado y campos explícitos. Estructura propuesta:
+
+```text
+xLFr4n CRYPTO CHALLENGE — FINAL SUBMISSION
+Protocol: 1
+Challenge-ID: <identificador público de esta edición>
+Alias: <alias registrado>
+Fingerprint: <huella de la clave pública registrada>
+Final-answer: <respuesta final>
+Reasoning: <explicación breve de cómo se obtuvo>
+```
+
+Los valores exactos del identificador de edición, la respuesta esperada y las instrucciones se definirán al cerrar el enigma. No se incluirán en este documento.
+
+No se exigirá que el participante revele nombre real, domicilio ni correo personal dentro del mensaje. La explicación debe aportar contexto suficiente para revisar la solución, pero no incluir datos personales innecesarios.
+
+## 4. Operación OpenPGP
+
+El paquete que se entrega debe ser un mensaje OpenPGP que combine firma y cifrado:
+
+1. El participante construye el contenido con el formato anterior.
+2. Lo firma con la clave privada que controla y que ya utilizó en el registro.
+3. Cifra el mensaje firmado para la clave pública oficial del reto.
+4. Envía el bloque OpenPGP cifrado por el canal privado anunciado en las instrucciones.
+
+La implementación deberá comprobar compatibilidad real entre la aplicación PGP del participante y OpenPGP.js 6.3.3, que ya utiliza el Worker para el registro. No se fijará un algoritmo o formato adicional hasta probarlo con las herramientas que se vayan a admitir.
+
+El asunto del mensaje de correo, si se utiliza correo, será genérico; el alias y la respuesta viajarán dentro del paquete cifrado, no en el asunto.
+
+## 5. Verificación y decisión de completado
+
+La verificación propuesta tiene dos pasos separados:
+
+### A. Revisión privada del contenido
+
+El organizador:
+1. Recibe el paquete cifrado.
+2. Lo descifra localmente con la clave privada específica del reto.
+3. Verifica la firma contra la clave pública ya registrada para el alias.
+4. Comprueba que la huella del firmante coincide exactamente con la guardada en el registro.
+5. Comprueba que el identificador de edición y el alias corresponden a la participación.
+6. Revisa la respuesta y la explicación frente a los criterios oficiales del enigma.
+7. Comprueba que el participante ya validó su tarjeta individual.
+
+La firma válida demuestra control de la clave registrada; no demuestra por sí sola que la respuesta del enigma sea correcta. La revisión de contenido sigue siendo necesaria.
+
+### B. Actualización del estado
+
+Solo tras completar todas las comprobaciones se autorizará el cambio de `in_progress` a `completed`.
+
+La actualización deberá:
+- Ser atómica en SQLite.
+- Exigir que el participante exista y siga en `in_progress`.
+- Exigir que `card_validated_at` no sea nulo.
+- Guardar `completed_at`.
+- Ser idempotente: una segunda solicitud no debe duplicar el cambio ni alterar el registro.
+- No guardar la solución en claro, el contenido del correo ni el paquete cifrado en la base de datos.
+- No devolver alias, huellas ni datos personales a las estadísticas públicas.
+
+La vía administrativa de actualización será privada y autenticada, no un botón público ni una función disponible para los visitantes. Se implementará con una credencial administrativa separada y almacenada como secreto de Cloudflare; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
+
+La especificación de la credencial administrativa, su aprovisionamiento y el endpoint o procedimiento de actualización pertenecen a la Fase 2.
+
+## 6. Estados y estadísticas
+
+Los estados públicos seguirán siendo únicamente:
+- `in_progress`: registro PGP verificado; todavía no se ha aprobado la entrega final.
+- `completed`: tarjeta validada y entrega final descifrada, firma comprobada y solución aprobada.
+
+Validar una tarjeta no cambia el estado a completado. Recibir un correo tampoco. Un mensaje sin firma válida, firmado con otra clave, cifrado para otra clave o con una respuesta incorrecta no debe producir el cambio.
+
+El endpoint público de estadísticas continuará exponiendo solo los contadores agregados `inProgress` y `completed`.
+
+## 7. Datos, privacidad y custodia
+
+- No guardar claves privadas en GitHub, GitHub Pages, el Worker, SQLite ni el navegador.
+- No introducir respuestas, códigos de tarjeta reales ni secretos en commits, incidencias o capturas.
+- Mantener la clave privada del organizador fuera de Cloudflare y de la web pública.
+- Mantener alias, huellas y claves públicas fuera de las estadísticas públicas.
+- No almacenar el texto descifrado ni el paquete entregado en SQLite.
+- Definir antes de abrir el reto el plazo de conservación de alias, huellas, claves públicas y correo de entrega, y el procedimiento para borrar esos datos cuando corresponda.
+- Conservar los códigos físicos definitivos fuera del repositorio.
+
+La clave pública del reto podrá publicarse para que los participantes cifren sus entregas. Su clave privada nunca se publica ni se envía al servicio de validación.
+
+## 8. Dependencias que aún requieren intervención del organizador
+
+Antes de abrir la participación habrá que confirmar:
+1. Una clave OpenPGP específica del reto, con capacidad de cifrado y una clave privada conservada de forma segura fuera de línea.
+2. El canal y la dirección privada definitiva para recibir las entregas.
+3. La credencial administrativa independiente para autorizar el cambio de estado en producción.
+4. Los criterios exactos de aceptación de la respuesta final, una vez esté terminado el enigma.
+
+No se necesita realizar ninguna de estas acciones durante esta fase de diseño. Se solicitarán cuando el código y las instrucciones estén preparados para probarse.
+
+## 9. Relación con el sistema ya implementado
+
+Esta especificación reutiliza el registro y las tablas existentes descritas en:
+- `docs/CRYPTO-CHALLENGE-REGISTRATION.md`
+- `cloudflare/crypto-challenge-worker/src/pgp-registration.js`
+- `cloudflare/crypto-challenge-worker/src/handler.js`
+- `cloudflare/crypto-challenge-worker/src/challenge-state.js`
+
+Actualmente no existe la ruta de recepción/verificación final ni la operación administrativa de completado. Este documento define su comportamiento esperado; no afirma que estén implementadas.
+
+Las compuertas `REGISTRATION_ENABLED=false` y `CHALLENGE_ENABLED=false` deben permanecer cerradas hasta completar las pruebas de las fases posteriores.
