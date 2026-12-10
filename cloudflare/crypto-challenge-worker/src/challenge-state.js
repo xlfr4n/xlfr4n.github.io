@@ -103,6 +103,35 @@ export class ChallengeState extends DurableObject {
       }
     }
 
+    if (url.pathname === "/admin/participant" && request.method === "GET") {
+      const alias = (url.searchParams.get("alias") || "").trim();
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(alias)) {
+        return jsonResponse({ ok: false, message: "Alias no válido." }, 400);
+      }
+      try {
+        const participant = this.ctx.storage.sql.exec(
+          "SELECT alias, fingerprint, public_key, status, card_validated_at " +
+          "FROM participants WHERE alias=?",
+          alias
+        ).toArray()[0];
+        if (!participant) {
+          return jsonResponse({ ok: false, message: "Participación no encontrada." }, 404);
+        }
+        return jsonResponse({
+          ok: true,
+          participant: {
+            alias: participant.alias,
+            fingerprint: participant.fingerprint,
+            publicKey: participant.public_key,
+            status: participant.status,
+            cardValidated: participant.card_validated_at !== null
+          }
+        });
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo consultar la participación." }, 503);
+      }
+    }
+
     if (request.method !== "POST") {
       return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { Allow: "POST, GET" });
     }

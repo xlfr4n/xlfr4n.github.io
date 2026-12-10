@@ -25,7 +25,9 @@ Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurado
 
 Los valores de los secretos no se pueden recuperar desde el repositorio y no deben copiarse a GitHub, capturas, terminales compartidos ni conversaciones. Un despliegue normal del Worker conserva los secretos existentes de Cloudflare.
 
-La actualización de estado tras aprobar una entrega final utilizará además el secreto independiente `COMPLETION_ADMIN_TOKEN`. Todavía no debe configurarse ni activarse: se aprovisionará en una fase posterior, una vez superadas las pruebas locales. Nunca reutilices `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET` para esta finalidad.
+La revisión privada utilizará el mismo secreto independiente `COMPLETION_ADMIN_TOKEN` en dos operaciones: `GET /api/admin/participant?alias=...` recupera únicamente la clave pública y los metadatos de un alias concreto; `POST /api/admin/complete` marca la participación como completada tras la revisión externa. La consulta no permite listar participantes y ninguna de las operaciones devuelve la credencial de sesión ni la clave privada.
+
+El secreto todavía no debe configurarse ni activarse: se aprovisionará en una fase posterior, una vez superadas las pruebas locales. Nunca reutilices `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET` para esta finalidad.
 
 ### Autenticar y desplegar
 

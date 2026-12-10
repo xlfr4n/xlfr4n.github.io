@@ -97,9 +97,9 @@ La actualización deberá:
 - No guardar la solución en claro, el contenido del correo ni el paquete cifrado en la base de datos.
 - No devolver alias, huellas ni datos personales a las estadísticas públicas.
 
-La vía administrativa de actualización será privada y autenticada, no un botón público ni una función disponible para los visitantes. Se implementará con una credencial administrativa separada y almacenada como secreto de Cloudflare; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
+La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, y `POST /api/admin/complete` para efectuar la transición después de la revisión. Ambas operaciones requieren una credencial administrativa separada; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
 
-La especificación de la credencial administrativa, su aprovisionamiento y el endpoint o procedimiento de actualización pertenecen a la Fase 2.
+El código está preparado y probado en local. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de producción.
 
 ## 6. Estados y estadísticas
 

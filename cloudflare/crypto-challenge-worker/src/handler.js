@@ -6,6 +6,7 @@ const STATS_PATH = "/api/stats";
 const REGISTER_CHALLENGE_PATH = "/api/register/challenge";
 const REGISTER_COMPLETE_PATH = "/api/register/complete";
 const ADMIN_COMPLETE_PATH = "/api/admin/complete";
+const ADMIN_PARTICIPANT_PATH = "/api/admin/participant";
 const MAX_VERIFY_BODY_BYTES = 512;
 const MAX_REGISTRATION_BODY_BYTES = 28_672;
 const MAX_ADMIN_BODY_BYTES = 1_024;
@@ -80,6 +81,13 @@ function constantTimeTokenMatch(provided, expected) {
   return difference === 0;
 }
 
+function hasAdminAuthorization(request, expectedToken) {
+  if (typeof expectedToken !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(expectedToken)) return false;
+  const authorization = request.headers.get("Authorization") || "";
+  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
+  return Boolean(match && constantTimeTokenMatch(match[1], expectedToken));
+}
+
 async function readJson(request, maxBytes) {
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
@@ -124,7 +132,7 @@ export async function handleRequest(request, env) {
     return jsonResponse({ ok: false, message: "Origen no permitido." }, 403);
   }
 
-  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH];
+  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH, ADMIN_PARTICIPANT_PATH];
   if (!knownPaths.includes(url.pathname)) {
     return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404, cors);
   }
@@ -164,6 +172,40 @@ export async function handleRequest(request, env) {
     }
   }
 
+  if (url.pathname === ADMIN_PARTICIPANT_PATH) {
+    if (request.method !== "GET") {
+      return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { ...cors, Allow: "GET, OPTIONS" });
+    }
+    if (env.COMPLETION_ADMIN_ENABLED !== "true") {
+      return jsonResponse({ ok: false, message: "La consulta administrativa no está disponible." }, 503, cors);
+    }
+    if (!env.COMPLETION_ADMIN_TOKEN) {
+      return jsonResponse({ ok: false, message: "La consulta administrativa no está configurada." }, 503, cors);
+    }
+    if (!hasAdminAuthorization(request, env.COMPLETION_ADMIN_TOKEN)) {
+      return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
+    }
+    if (!env.CHALLENGE_STATE) {
+      return jsonResponse({ ok: false, message: "Registro no disponible." }, 503, cors);
+    }
+    const alias = normalizeParticipantAlias(url.searchParams.get("alias"));
+    if (!alias) {
+      return jsonResponse({ ok: false, message: "Alias no válido." }, 400, cors);
+    }
+    try {
+      const upstream = await stateRequest(
+        getState(env),
+        "/admin/participant?alias=" + encodeURIComponent(alias),
+        null,
+        "GET"
+      );
+      const result = await upstream.json();
+      return jsonResponse(result, upstream.status, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo consultar la participación." }, 503, cors);
+    }
+  }
+
   if (request.method !== "POST") {
     return jsonResponse(
       { ok: false, message: "Método no permitido." },
@@ -186,13 +228,8 @@ export async function handleRequest(request, env) {
   if (isAdminCompletion && !env.COMPLETION_ADMIN_TOKEN) {
     return jsonResponse({ ok: false, message: "La operación administrativa no está configurada." }, 503, cors);
   }
-  if (isAdminCompletion) {
-    const authorization = request.headers.get("Authorization") || "";
-    const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
-    if (!match || !/^[A-Za-z0-9_-]{43}$/.test(env.COMPLETION_ADMIN_TOKEN) ||
-        !constantTimeTokenMatch(match[1], env.COMPLETION_ADMIN_TOKEN)) {
-      return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
-    }
+  if (isAdminCompletion && !hasAdminAuthorization(request, env.COMPLETION_ADMIN_TOKEN)) {
+    return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
   }
 
   if (!env.CHALLENGE_STATE || !env.RATE_LIMIT_SECRET) {

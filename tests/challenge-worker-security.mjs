@@ -74,9 +74,11 @@ try {
         async fetch(url, init) {
           forwardedUrl = url;
           forwardedPayload = init.body ? JSON.parse(init.body) : null;
-          const body = url.endsWith("/admin/complete")
-            ? { ok: true, status: "completed", alreadyCompleted: false }
-            : { ok: true, message: "Prueba validada." };
+          const body = url.includes("/admin/participant?")
+            ? { ok: true, participant: { alias: "TEST-ALIAS", fingerprint: "A".repeat(40), publicKey: "PUBLIC-KEY-ARMOR", status: "in_progress", cardValidated: true } }
+            : url.endsWith("/admin/complete")
+              ? { ok: true, status: "completed", alreadyCompleted: false }
+              : { ok: true, message: "Prueba validada." };
           return new Response(JSON.stringify(body), {
             status: 200,
             headers: { "Content-Type": "application/json" }
@@ -207,6 +209,29 @@ try {
   }), { ...workerEnv, COMPLETION_ADMIN_TOKEN: undefined });
   assert.equal(missingAdminToken.status, 503, "admin operation must fail closed without its separate secret");
 
+  const participantLookupUrl = "https://worker.test/api/admin/participant?alias=TEST-ALIAS";
+  const privateLookup = await handleRequest(new Request(participantLookupUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + adminToken }
+  }), workerEnv);
+  assert.equal(privateLookup.status, 200);
+  assert.deepEqual(await privateLookup.json(), {
+    ok: true,
+    participant: {
+      alias: "TEST-ALIAS",
+      fingerprint: "A".repeat(40),
+      publicKey: "PUBLIC-KEY-ARMOR",
+      status: "in_progress",
+      cardValidated: true
+    }
+  });
+  assert.ok(forwardedUrl.endsWith("/admin/participant?alias=TEST-ALIAS"));
+  const deniedPrivateLookup = await handleRequest(new Request(participantLookupUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + "B".repeat(43) }
+  }), workerEnv);
+  assert.equal(deniedPrivateLookup.status, 403, "private participant lookup must require the admin secret");
+
   assert.ok(handlerSource.includes('request.headers.get("CF-Connecting-IP")'));
   assert.ok(handlerSource.includes('request.headers.get("Origin")'));
   assert.ok(handlerSource.includes('"/api/verify"'));
@@ -223,7 +248,9 @@ try {
   assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
   assert.ok(config.includes('"COMPLETION_ADMIN_ENABLED": "false"'), "administrative completion must default to closed");
   assert.ok(handlerSource.includes('"/api/admin/complete"'));
+  assert.ok(handlerSource.includes('"/api/admin/participant"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
+  assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));

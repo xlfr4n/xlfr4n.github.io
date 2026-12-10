@@ -277,6 +277,29 @@ try {
   const statsBefore = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
   assert.deepEqual(statsBefore, { inProgress: 1, completed: 0 });
 
+  const privateLookupUrl = baseUrl.replace("/api/verify", "/api/admin/participant?alias=RUNTIME-TEST");
+  const privateLookupResponse = await fetch(privateLookupUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + adminToken }
+  });
+  const privateLookup = await privateLookupResponse.json();
+  assert.equal(privateLookupResponse.status, 200);
+  assert.deepEqual(privateLookup, {
+    ok: true,
+    participant: {
+      alias: "RUNTIME-TEST",
+      fingerprint: participantFingerprint,
+      publicKey: keyPair.publicKey,
+      status: "in_progress",
+      cardValidated: false
+    }
+  });
+  const privateLookupDenied = await fetch(privateLookupUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + "B".repeat(43) }
+  });
+  assert.equal(privateLookupDenied.status, 403, "registered public keys must only be retrievable with admin authorization");
+
   const prematureCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint);
   assert.equal(prematureCompletion.status, 409, "a participant cannot complete before validating a card");
   const mismatchCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", "F".repeat(40));
