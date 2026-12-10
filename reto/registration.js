@@ -47,6 +47,7 @@
     const completeButton = form.querySelector('[data-complete-registration]');
     const feedback = form.querySelector("[data-registration-feedback]");
     const challengeStep = form.querySelector("[data-registration-step-two]");
+    const registrationSection = form.closest("section");
     const enabled = form.dataset.enabled === "true" && window.location.origin === allowedOrigin;
 
     const setFeedback = (message) => {
@@ -57,6 +58,7 @@
       for (const control of controls) control.disabled = true;
       setFeedback("El registro todavía no está abierto. No introduzcas claves ni firmas.");
     } else {
+      if (registrationSection) registrationSection.hidden = false;
       for (const control of controls) control.disabled = false;
 
       form.addEventListener("submit", (event) => event.preventDefault());

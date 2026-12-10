@@ -34,6 +34,9 @@
     return;
   }
 
+  const validatorSection = form.closest(".challenge-validator");
+  if (validatorSection) validatorSection.hidden = false;
+
   input.disabled = false;
   submitButton.disabled = false;
   submitButton.textContent = "Comprobar tarjeta";
