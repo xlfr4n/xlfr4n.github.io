@@ -50,14 +50,6 @@ export class ChallengeState extends DurableObject {
 
   rateLimit(rateKey, now) {
     const sql = this.ctx.storage.sql;
-    if (now >= this.nextRateCleanup) {
-      sql.exec(
-        "DELETE FROM ip_limits WHERE window_started < ?",
-        now - RATE_ROW_RETENTION_SECONDS
-      );
-      this.nextRateCleanup = now + 60 * 60;
-    }
-
     const current = sql.exec(
       "SELECT window_started, attempts FROM ip_limits WHERE client_key = ?",
       rateKey
@@ -86,6 +78,19 @@ export class ChallengeState extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const now = Math.floor(Date.now() / 1000);
+
+    if (now >= this.nextRateCleanup) {
+      const sql = this.ctx.storage.sql;
+      sql.exec(
+        "DELETE FROM ip_limits WHERE window_started < ?",
+        now - RATE_ROW_RETENTION_SECONDS
+      );
+      sql.exec(
+        "DELETE FROM registration_challenges WHERE expires_at <= ?",
+        now
+      );
+      this.nextRateCleanup = now + 60 * 60;
+    }
 
     if (url.pathname === "/stats" && request.method === "GET") {
       try {
