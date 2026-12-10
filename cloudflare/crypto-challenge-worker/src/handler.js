@@ -8,6 +8,8 @@ const REGISTER_COMPLETE_PATH = "/api/register/complete";
 const ADMIN_COMPLETE_PATH = "/api/admin/complete";
 const ADMIN_ISSUE_CARDS_PATH = "/api/admin/issue-cards";
 const ADMIN_PARTICIPANT_PATH = "/api/admin/participant";
+const ADMIN_PARTICIPANTS_PATH = "/api/admin/participants";
+const ADMIN_DELETE_PARTICIPANT_PATH = "/api/admin/delete-participant";
 const MAX_VERIFY_BODY_BYTES = 512;
 const MAX_REGISTRATION_BODY_BYTES = 28_672;
 const MAX_ADMIN_BODY_BYTES = 1_024;
@@ -133,7 +135,7 @@ export async function handleRequest(request, env) {
     return jsonResponse({ ok: false, message: "Origen no permitido." }, 403);
   }
 
-  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH, ADMIN_PARTICIPANT_PATH, ADMIN_ISSUE_CARDS_PATH];
+  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH, ADMIN_PARTICIPANT_PATH, ADMIN_PARTICIPANTS_PATH, ADMIN_DELETE_PARTICIPANT_PATH, ADMIN_ISSUE_CARDS_PATH];
   if (!knownPaths.includes(url.pathname)) {
     return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404, cors);
   }
@@ -170,6 +172,28 @@ export async function handleRequest(request, env) {
       });
     } catch {
       return jsonResponse({ ok: false, message: "Estadísticas no disponibles." }, 503, cors);
+    }
+  }
+
+  if (url.pathname === ADMIN_PARTICIPANTS_PATH) {
+    if (request.method !== "GET") {
+      return jsonResponse({ ok: false, message: "Método no permitido." }, 405, { ...cors, Allow: "GET, OPTIONS" });
+    }
+    if (env.COMPLETION_ADMIN_ENABLED !== "true" || !env.COMPLETION_ADMIN_TOKEN) {
+      return jsonResponse({ ok: false, message: "La consulta administrativa no está disponible." }, 503, cors);
+    }
+    if (!hasAdminAuthorization(request, env.COMPLETION_ADMIN_TOKEN)) {
+      return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
+    }
+    if (!env.CHALLENGE_STATE) {
+      return jsonResponse({ ok: false, message: "Registro no disponible." }, 503, cors);
+    }
+    try {
+      const upstream = await stateRequest(getState(env), "/admin/participants", null, "GET");
+      const result = await upstream.json();
+      return jsonResponse(result, upstream.status, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo consultar la lista privada." }, 503, cors);
     }
   }
 
@@ -218,7 +242,8 @@ export async function handleRequest(request, env) {
   const isRegistration = url.pathname === REGISTER_CHALLENGE_PATH || url.pathname === REGISTER_COMPLETE_PATH;
   const isAdminCompletion = url.pathname === ADMIN_COMPLETE_PATH;
   const isAdminIssueCards = url.pathname === ADMIN_ISSUE_CARDS_PATH;
-  const isAdminPostAction = isAdminCompletion || isAdminIssueCards;
+  const isAdminDeleteParticipant = url.pathname === ADMIN_DELETE_PARTICIPANT_PATH;
+  const isAdminPostAction = isAdminCompletion || isAdminIssueCards || isAdminDeleteParticipant;
   if (isRegistration && env.REGISTRATION_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "El registro todavía no está abierto." }, 503, cors);
   }
@@ -277,6 +302,23 @@ export async function handleRequest(request, env) {
       return jsonResponse({ ok: true, cards }, 201, cors);
     } catch {
       return jsonResponse({ ok: false, message: "No se pudieron emitir las tarjetas." }, 503, cors);
+    }
+  }
+
+  if (isAdminDeleteParticipant) {
+    const alias = normalizeParticipantAlias(payload.alias);
+    const fingerprint = typeof payload.fingerprint === "string"
+      ? payload.fingerprint.toUpperCase()
+      : "";
+    if (!alias || !/^[A-F0-9]{40,64}$/.test(fingerprint)) {
+      return jsonResponse({ ok: false, message: "Datos de eliminación no válidos." }, 400, cors);
+    }
+    try {
+      const upstream = await stateRequest(state, "/admin/delete-participant", { alias, fingerprint });
+      const result = await upstream.json();
+      return jsonResponse(result, upstream.status, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo eliminar la participación." }, 503, cors);
     }
   }
 
