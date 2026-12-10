@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 212" width="640" height="212" role="img" aria-label="xLFr4n — mascota y wordmark animados"><title>xLFr4n — firma animada</title><defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4bbc6"/><stop offset="1" stop-color="#545b67"/></linearGradient><linearGradient id="hg"><stop offset="0" stop-color="#ffb547"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></linearGradient></defs><style>
+.m{fill:url(#m);stroke:#7b8390;stroke-width:1.5}
+.d,.p{fill:#101216;stroke:#2c313a;stroke-width:1.5}
+.a{fill:#ffb547}
+.j{fill:#3a404a;stroke:#8a93a0;stroke-width:2}
+.l{fill:none;stroke:#8a93a0;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.eye,.eyes,.eN,.hb,.rg,.sh{transform-box:fill-box;transform-origin:center}
+.tor{transform-box:fill-box;transform-origin:center bottom}
+.eH,.eT,.eF{opacity:0}
+.w{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.hl{transform-box:fill-box;transform-origin:left;opacity:0;transform:scaleX(0)}
+@media (prefers-reduced-motion:no-preference){
+ .bd{-webkit-animation:body-cycle 18s ease-in-out infinite;animation:body-cycle 18s ease-in-out infinite}
+ .fl{-webkit-animation:float-cycle 3.5s ease-in-out infinite;animation:float-cycle 3.5s ease-in-out infinite}
+ .sh{-webkit-animation:shadow-cycle 3.5s ease-in-out infinite;animation:shadow-cycle 3.5s ease-in-out infinite}
+ .tor{-webkit-animation:torso-cycle 5s ease-in-out infinite;animation:torso-cycle 5s ease-in-out infinite}
+ .hw{-webkit-animation:head-idle 18s ease-in-out infinite;animation:head-idle 18s ease-in-out infinite}
+ .head{-webkit-animation:head-look 18s cubic-bezier(.45,0,.2,1) infinite;animation:head-look 18s cubic-bezier(.45,0,.2,1) infinite}
+ .eyes{-webkit-animation:eye-look 18s ease-in-out infinite;animation:eye-look 18s ease-in-out infinite}
+ .eye{-webkit-animation:blink 5.8s ease-in-out infinite;animation:blink 5.8s ease-in-out infinite}
+ .aR{-webkit-animation:point-cycle 18s cubic-bezier(.3,.7,.2,1) infinite;animation:point-cycle 18s cubic-bezier(.3,.7,.2,1) infinite}
+ .aL{-webkit-animation:left-arm-cycle 18s ease-in-out infinite;animation:left-arm-cycle 18s ease-in-out infinite}
+ .bolt{-webkit-animation:bolt-cycle 18s ease-in-out infinite;animation:bolt-cycle 18s ease-in-out infinite}
+ .w{-webkit-animation:word-cycle 18s cubic-bezier(.18,.7,.2,1) var(--d) infinite;animation:word-cycle 18s cubic-bezier(.18,.7,.2,1) var(--d) infinite}
+ .hl{-webkit-animation:line-cycle 18s ease-in-out 7.6s infinite;animation:line-cycle 18s ease-in-out 7.6s infinite}
+}
+@-webkit-keyframes body-cycle{0%,100%{opacity:.18}7%,88%{opacity:1}94%{opacity:.38}}
+@keyframes body-cycle{0%,100%{opacity:.18}7%,88%{opacity:1}94%{opacity:.38}}
+@-webkit-keyframes float-cycle{0%,100%{-webkit-transform:translateY(0);transform:translateY(0)}50%{-webkit-transform:translateY(-3px);transform:translateY(-3px)}}
+@keyframes float-cycle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@-webkit-keyframes shadow-cycle{0%,100%{-webkit-transform:scaleX(1);transform:scaleX(1);opacity:.35}50%{-webkit-transform:scaleX(.9);transform:scaleX(.9);opacity:.24}}
+@keyframes shadow-cycle{0%,100%{transform:scaleX(1);opacity:.35}50%{transform:scaleX(.9);opacity:.24}}
+@-webkit-keyframes torso-cycle{0%,100%{-webkit-transform:scaleY(1);transform:scaleY(1)}50%{-webkit-transform:scaleY(1.014);transform:scaleY(1.014)}}
+@keyframes torso-cycle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.014)}}
+@-webkit-keyframes head-idle{0%,100%{-webkit-transform:rotate(0);transform:rotate(0)}25%{-webkit-transform:rotate(1.4deg);transform:rotate(1.4deg)}75%{-webkit-transform:rotate(-1.4deg);transform:rotate(-1.4deg)}}
+@keyframes head-idle{0%,100%{transform:rotate(0)}25%{transform:rotate(1.4deg)}75%{transform:rotate(-1.4deg)}}
+@-webkit-keyframes head-look{0%,27%{-webkit-transform:translateY(4px) rotate(7deg);transform:translateY(4px) rotate(7deg)}34%{-webkit-transform:none;transform:none}40%,68%{-webkit-transform:rotate(-7deg);transform:rotate(-7deg)}74%,100%{-webkit-transform:none;transform:none}}
+@keyframes head-look{0%,27%{transform:translateY(4px) rotate(7deg)}34%{transform:none}40%,68%{transform:rotate(-7deg)}74%,100%{transform:none}}
+@-webkit-keyframes eye-look{0%,36%{-webkit-transform:translateX(0);transform:translateX(0)}43%,68%{-webkit-transform:translateX(5px);transform:translateX(5px)}76%,100%{-webkit-transform:translateX(0);transform:translateX(0)}}
+@keyframes eye-look{0%,36%{transform:translateX(0)}43%,68%{transform:translateX(5px)}76%,100%{transform:translateX(0)}}
+@-webkit-keyframes blink{0%,43%,46%,76%,79%,100%{-webkit-transform:scaleY(1);transform:scaleY(1)}44.5%,77.5%{-webkit-transform:scaleY(.08);transform:scaleY(.08)}}
+@keyframes blink{0%,43%,46%,76%,79%,100%{transform:scaleY(1)}44.5%,77.5%{transform:scaleY(.08)}}
+@-webkit-keyframes point-cycle{0%,35%{-webkit-transform:rotate(0);transform:rotate(0)}40%{-webkit-transform:rotate(-118deg);transform:rotate(-118deg)}45%{-webkit-transform:rotate(-140deg);transform:rotate(-140deg)}51%{-webkit-transform:rotate(-124deg);transform:rotate(-124deg)}56%,71%{-webkit-transform:rotate(-132deg);transform:rotate(-132deg)}78%,100%{-webkit-transform:rotate(0);transform:rotate(0)}}
+@keyframes point-cycle{0%,35%{transform:rotate(0)}40%{transform:rotate(-118deg)}45%{transform:rotate(-140deg)}51%{transform:rotate(-124deg)}56%,71%{transform:rotate(-132deg)}78%,100%{transform:rotate(0)}}
+@-webkit-keyframes left-arm-cycle{0%,24%,100%{-webkit-transform:rotate(0);transform:rotate(0)}30%{-webkit-transform:rotate(10deg);transform:rotate(10deg)}36%{-webkit-transform:rotate(0);transform:rotate(0)}}
+@keyframes left-arm-cycle{0%,24%,100%{transform:rotate(0)}30%{transform:rotate(10deg)}36%{transform:rotate(0)}}
+@-webkit-keyframes bolt-cycle{0%,36%,78%,100%{opacity:.3}45%,68%{opacity:1}}
+@keyframes bolt-cycle{0%,36%,78%,100%{opacity:.3}45%,68%{opacity:1}}
+@-webkit-keyframes word-cycle{0%,3%{stroke-dashoffset:1;opacity:0}10%{stroke-dashoffset:0;opacity:1}20%{stroke-dashoffset:0;opacity:1}26%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+@keyframes word-cycle{0%,3%{stroke-dashoffset:1;opacity:0}10%{stroke-dashoffset:0;opacity:1}20%{stroke-dashoffset:0;opacity:1}26%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+@-webkit-keyframes line-cycle{0%,5%{-webkit-transform:scaleX(0);transform:scaleX(0);opacity:0}10%{-webkit-transform:scaleX(1);transform:scaleX(1);opacity:1}20%{-webkit-transform:scaleX(1);transform:scaleX(1);opacity:1}26%,100%{-webkit-transform:scaleX(0);transform:scaleX(0);opacity:0}}
+@keyframes line-cycle{0%,5%{transform:scaleX(0);opacity:0}10%{transform:scaleX(1);opacity:1}20%{transform:scaleX(1);opacity:1}26%,100%{transform:scaleX(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .bd{opacity:1!important;animation:none!important;-webkit-animation:none!important}
+ .fl,.sh,.tor,.hw,.head,.eyes,.eye,.aR,.aL,.bolt{animation:none!important;-webkit-animation:none!important;transform:none!important}
+ .w{stroke-dashoffset:0!important;opacity:1!important;animation:none!important;-webkit-animation:none!important}
+ .hl{opacity:.75!important;transform:scaleX(1)!important;animation:none!important;-webkit-animation:none!important}
+}
+</style><g transform="translate(95,108)" class="bd"><ellipse class="sh" cy="88" rx="44" ry="6" fill="#000" opacity=".35"/><g class="fl"><rect class="m" x="-26" y="50" width="18" height="26" rx="7"/><rect class="m" x="8" y="50" width="18" height="26" rx="7"/><rect class="m" x="-33" y="70" width="30" height="13" rx="6.5"/><rect class="m" x="3" y="70" width="30" height="13" rx="6.5"/><rect fill="#3a404a" stroke="#8a93a0" stroke-width="1.5" x="-7" y="-36" width="14" height="14"/><g class="tor"><rect class="m" x="-36" y="-24" width="72" height="82" rx="26"/><rect class="p" x="-18" y="-8" width="36" height="36" rx="10"/><g class="bolt"><path class="a" d="M2-12L-8 3H-2L-4 13L8-4H2Z" transform="translate(0,10) scale(1.1)"/></g></g><g transform="translate(-36,-8)"><g class="aL"><path class="l" d="M0 0L-14 20"/><circle class="j" r="6"/><g transform="translate(-14,20)"><g class="fL"><path class="l" d="M0 0L4 20"/><circle class="j" r="4.5"/><g transform="translate(4,20)"><g class="wL"><rect class="m" x="-4" y="-2" width="8" height="12" rx="4"/></g></g></g></g></g></g><g transform="translate(36,-8)"><g class="aR"><path class="l" d="M0 0L14 20"/><circle class="j" r="6"/><g transform="translate(14,20)"><g class="fR"><path class="l" d="M0 0L-4 20"/><circle class="j" r="4.5"/><g transform="translate(-4,20)"><g class="wR"><rect class="m" x="-4" y="-2" width="8" height="12" rx="4"/></g></g></g></g></g></g><g transform="translate(0,-30)"><g class="hw"><g class="head" transform="rotate(0)"><rect class="m" x="-52" y="-46" width="7" height="22" rx="3"/><rect class="m" x="45" y="-46" width="7" height="22" rx="3"/><rect class="m" x="-46" y="-66" width="92" height="64" rx="26"/><rect class="d" x="-36" y="-56" width="72" height="40" rx="20"/><g class="eyes" transform="translate(0,0)"><g class="eN"><g class="eye"><ellipse class="a" cx="-16" cy="-36" rx="8" ry="10"/><circle cx="-18.5" cy="-40" r="2.2" fill="#fff" opacity=".85"/></g><g class="eye"><ellipse class="a" cx="16" cy="-36" rx="8" ry="10"/><circle cx="13.5" cy="-40" r="2.2" fill="#fff" opacity=".85"/></g></g></g></g></g></g></g></g><g transform="translate(205,146) scale(1.75)"><g fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path class="w" pathLength="1" d="M0-38L30 0M30-38L0 0" transform="translate(0,0)" stroke="#f2ede4" style="--d:7.0s"/><path class="w" pathLength="1" d="M0-56V0H28" transform="translate(44,0)" stroke="#f2ede4" style="--d:7.25s"/><path class="w" pathLength="1" d="M0 0V-56H28M0-30H22" transform="translate(86,0)" stroke="#f2ede4" style="--d:7.5s"/><path class="w" pathLength="1" d="M0-38V0M0-22Q2-38 20-38" transform="translate(128,0)" stroke="#f2ede4" style="--d:7.75s"/><path class="w" pathLength="1" d="M26 0V-56L0-16H34" transform="translate(162,0)" stroke="#ffb547" style="--d:8.0s"/><path class="w" pathLength="1" d="M0-38V0M0-24Q2-38 16-38Q28-38 28-24V0" transform="translate(210,0)" stroke="#f2ede4" style="--d:8.25s"/></g></g><rect class="hl" x="205" y="164.75" width="395" height="2.5" rx="1.25" fill="url(#hg)"/></svg>
