@@ -58,10 +58,10 @@ npm run generate-organizer-key
 
 El programa solicita dos veces una contraseña (entrada oculta, mínimo 16 bytes), genera una clave de cifrado OpenPGP, comprueba que la privada puede abrirse con esa contraseña y guarda:
 
-- Privada cifrada: `.secrets/organizer-private.asc`, permisos `600`. **Nunca subir a GitHub ni a Cloudflare.**
+- Privada cifrada: `.secrets/organizer-private.asc`, permisos `600`. **Nunca subir al repositorio ni a Cloudflare.**
 - Pública: `reto/challenge-public-key.asc`, permisos `644`. Esta sí se publicará para que los participantes cifren sus entregas.
 
-No sobrescribe claves existentes. Conserva una copia segura de la privada cifrada y guarda la contraseña por separado. Si se pierde la contraseña, la clave privada no se podrá recuperar.
+**Custodia importante:** si ejecutas el generador desde GitHub Codespaces, el archivo privado cifrado queda temporalmente en una VM alojada por GitHub, aunque esté excluido de Git. Descarga una copia cifrada a un almacenamiento privado bajo tu control y conserva la contraseña por separado; no dependas solo de la persistencia del Codespace. No compartas la clave ni la contraseña. Si se pierde la contraseña, la clave privada no se podrá recuperar.
 
 ### Administración privada de participantes
 
