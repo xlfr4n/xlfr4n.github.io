@@ -321,6 +321,32 @@ try {
     headers: { Origin: allowedOrigin, Authorization: "Bearer " + "B".repeat(43) }
   });
   assert.equal(privateLookupDenied.status, 403, "registered public keys must only be retrievable with admin authorization");
+  const rosterUrl = baseUrl.replace("/api/verify", "/api/admin/participants");
+  const rosterResponse = await fetch(rosterUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + adminToken }
+  });
+  const rosterPayload = await rosterResponse.json();
+  assert.equal(rosterResponse.status, 200);
+  assert.deepEqual(rosterPayload, {
+    ok: true,
+    participants: [{
+      alias: "RUNTIME-TEST",
+      fingerprint: participantFingerprint,
+      status: "in_progress",
+      cardValidated: false,
+      createdAt: rosterPayload.participants[0].createdAt,
+      completedAt: null
+    }]
+  });
+  assert.equal(typeof rosterPayload.participants[0].createdAt, "number");
+  assert.ok(!JSON.stringify(rosterPayload).includes("-----BEGIN PGP PUBLIC KEY BLOCK-----"));
+  const deniedRoster = await fetch(rosterUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + "B".repeat(43) }
+  });
+  assert.equal(deniedRoster.status, 403, "the private roster must require the admin secret");
+
 
   const prematureCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint);
   assert.equal(prematureCompletion.status, 409, "a participant cannot complete before validating a card");
@@ -345,6 +371,65 @@ try {
   assert.deepEqual(repeatedCompletion.body, { ok: true, status: "completed", alreadyCompleted: true });
   const statsCompleted = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
   assert.deepEqual(statsCompleted, { inProgress: 0, completed: 1 });
+  const deleteParticipantResponse = await fetch(baseUrl.replace("/api/verify", "/api/admin/delete-participant"), {
+    method: "POST",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      Origin: allowedOrigin,
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + adminToken
+    },
+    body: JSON.stringify({ alias: "RUNTIME-TEST", fingerprint: participantFingerprint })
+  });
+  const deleteParticipantPayload = await deleteParticipantResponse.json();
+  assert.equal(deleteParticipantResponse.status, 200);
+  assert.deepEqual(deleteParticipantPayload, { ok: true, status: "deleted" });
+  const statsAfterDeletion = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
+  assert.deepEqual(statsAfterDeletion, { inProgress: 0, completed: 0 });
+
+  const deletedLookup = await fetch(privateLookupUrl, {
+    method: "GET",
+    headers: { Origin: allowedOrigin, Authorization: "Bearer " + adminToken }
+  });
+  assert.equal(deletedLookup.status, 404, "a deleted participant must no longer be present in the private roster/lookup");
+
+  const newChallenge = await fetch(challengeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({ alias: "RUNTIME-TEST" })
+  });
+  const newChallengeResult = await newChallenge.json();
+  assert.equal(newChallenge.status, 201);
+  const newDetached = await openpgp.sign({
+    message: await openpgp.createMessage({ text: newChallengeResult.challenge }),
+    signingKeys: privateKey,
+    detached: true
+  });
+  const reRegistration = await fetch(completeUrl, {
+    method: "POST",
+    headers: registrationHeaders,
+    body: JSON.stringify({
+      alias: "RUNTIME-TEST",
+      challengeId: newChallengeResult.challengeId,
+      publicKey: keyPair.publicKey,
+      signature: newDetached
+    })
+  });
+  const reRegistrationResult = await reRegistration.json();
+  assert.equal(reRegistration.status, 201);
+  const replayAfterDeletion = await submit(baseUrl, issuedCodes[4], reRegistrationResult.participantToken, "198.51.100.11");
+  assert.equal(replayAfterDeletion.body.ok, false, "deleting participant data must not make a consumed card reusable");
+  const finalDeletion = await fetch(baseUrl.replace("/api/verify", "/api/admin/delete-participant"), {
+    method: "POST",
+    headers: {
+      Origin: allowedOrigin,
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + adminToken
+    },
+    body: JSON.stringify({ alias: "RUNTIME-TEST", fingerprint: participantFingerprint })
+  });
+  assert.equal(finalDeletion.status, 200);
+
 
   console.log("PGP proof, private alias registration and aggregate progress counters passed.");
   console.log("Manual final-review completion gate, authorization and idempotence passed.");
