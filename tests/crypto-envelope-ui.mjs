@@ -15,7 +15,7 @@ assert.match(html, /data-envelope-panel hidden/);
 assert.match(html, /data-challenge-prelude data-enabled="false" hidden/);
 assert.doesNotMatch(html, /\bKYC\b|edition-v1-passphrase|physical-station-v1/);
 assert.match(preludeScript, /prelude\.dataset\.enabled !== "true"/);
-assert.match(preludeScript, /window\.location\.origin !== "https:\\/\\/xlfr4n\\.github\\.io"/);
+assert.ok(preludeScript.includes('window.location.origin !== "https://xlfr4n.github.io"'));
 assert.match(preludeScript, /prelude\.hidden = false/);
 assert.match(html, /data-envelope-form data-enabled="false"/);
 assert.match(html, /data-envelope-file="\.\/edition-v1\.envelope\.json"/);
