@@ -1,6 +1,6 @@
 # Capa digital — formato del sobre criptográfico
 
-**Estado (10 de diciembre de 2026):** base técnica implementada y probada con texto ficticio. Hay un kit privado para generar la estación; el coche se ha elegido como posible soporte, pero el panel real, la matriz y la frase todavía no se han generado ni instalado. Falta confirmar un lugar autorizado, diseñar el preludio público, redactar el mensaje real, generar el ciphertext final y comprobarlo en Safari/iPhone.
+**Estado (10 de diciembre de 2026):** base técnica implementada y probada con datos ficticios. El organizador confirma que la estación física ya está instalada; no se debe regenerar. El preludio está integrado y cerrado por defecto. Faltan redactar el mensaje real del sobre, sellarlo con la frase ya existente, probar el rendimiento en Safari/iPhone y publicar el ciphertext.
 
 ## Objetivo
 
@@ -56,14 +56,14 @@ Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revis
 
 La página incorpora `reto/open-envelope.js` y una interfaz oculta por defecto. El formulario solo se muestra si su compuerta local se cambia expresamente a `data-enabled="true"`; además, exige HTTPS, descarga el JSON cifrado desde la misma ruta oficial y realiza el descifrado en el dispositivo mediante `openChallengeEnvelope`. La frase se borra del campo al terminar y no se almacena en `localStorage`, `sessionStorage` ni se envía al Worker.
 
-El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación física aún no está instalada: el coche se ha elegido como soporte posible, pero la ubicación y el panel real siguen pendientes. No habilites el formulario ni publiques el ciphertext hasta instalar y comprobar la estación, redactar el preludio y el mensaje definitivo y sellarlo con la frase recién generada.
+El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación ya está instalada; no ejecutar de nuevo el generador físico. No habilites el formulario ni publiques el ciphertext hasta redactar el mensaje definitivo, sellarlo con la frase existente y probarlo en Safari/iPhone y escritorio.
 
 ## Pendiente antes de publicar
 
 1. Redactar el preludio inicial que conduce a la estación sin publicar la solución ni la ubicación.
 2. Redactar el mensaje que se cifrará y que explica registro PGP, tarjeta individual y entrega final.
 3. Utilizar la frase de la estación ya instalada; no volver a ejecutar el generador físico.
-4. Sellar el texto con `scripts/seal-challenge-envelope.mjs` desde `.secrets/` y revisar que texto claro y frase no entran en el árbol público.
+4. Sellar el texto con `scripts/seal-challenge-envelope.mjs` desde `.secrets/` usando la frase ya guardada por el organizador; no crear una frase nueva. Revisar que texto claro y frase no entran en el árbol público.
 5. Probar el descifrado y el tiempo de PBKDF2 en Safari de iPhone y en escritorio.
 6. Publicar el ciphertext únicamente cuando la edición completa esté lista.
 
