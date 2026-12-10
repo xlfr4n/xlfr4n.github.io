@@ -73,8 +73,11 @@ try {
       return {
         async fetch(url, init) {
           forwardedUrl = url;
-          forwardedPayload = JSON.parse(init.body);
-          return new Response(JSON.stringify({ ok: true, message: "Prueba validada." }), {
+          forwardedPayload = init.body ? JSON.parse(init.body) : null;
+          const body = url.endsWith("/admin/complete")
+            ? { ok: true, status: "completed", alreadyCompleted: false }
+            : { ok: true, message: "Prueba validada." };
+          return new Response(JSON.stringify(body), {
             status: 200,
             headers: { "Content-Type": "application/json" }
           });
@@ -82,11 +85,14 @@ try {
       };
     }
   };
+  const adminToken = randomBytes(32).toString("base64url");
   const workerEnv = {
     ALLOWED_ORIGIN: allowedOrigin,
     CHALLENGE_ENABLED: "true",
     CHALLENGE_SIGNING_KEY: signingKey,
     RATE_LIMIT_SECRET: rateSecret,
+    COMPLETION_ADMIN_ENABLED: "true",
+    COMPLETION_ADMIN_TOKEN: adminToken,
     CHALLENGE_STATE: fakeNamespace
   };
 
@@ -171,6 +177,36 @@ try {
     "the Worker must pass only a pseudonymous IP key to its state object"
   );
 
+  const adminUrl = "https://worker.test/api/admin/complete";
+  const adminBody = { alias: "TEST-ALIAS", fingerprint: "A".repeat(40) };
+  const closedAdmin = await handleRequest(new Request(adminUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
+    body: JSON.stringify(adminBody)
+  }), { ...workerEnv, COMPLETION_ADMIN_ENABLED: "false" });
+  assert.equal(closedAdmin.status, 503, "admin completion must be disabled by default");
+  const wrongAdminToken = await handleRequest(new Request(adminUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + "B".repeat(43) },
+    body: JSON.stringify(adminBody)
+  }), workerEnv);
+  assert.equal(wrongAdminToken.status, 403, "invalid administrative credentials must be rejected");
+  const authorizedAdmin = await handleRequest(new Request(adminUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
+    body: JSON.stringify(adminBody)
+  }), workerEnv);
+  assert.equal(authorizedAdmin.status, 200);
+  assert.deepEqual(await authorizedAdmin.json(), { ok: true, status: "completed", alreadyCompleted: false });
+  assert.equal(forwardedUrl, "https://challenge-state.internal/admin/complete");
+  assert.deepEqual(forwardedPayload, adminBody);
+  const missingAdminToken = await handleRequest(new Request(adminUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify(adminBody)
+  }), { ...workerEnv, COMPLETION_ADMIN_TOKEN: undefined });
+  assert.equal(missingAdminToken.status, 503, "admin operation must fail closed without its separate secret");
+
   assert.ok(handlerSource.includes('request.headers.get("CF-Connecting-IP")'));
   assert.ok(handlerSource.includes('request.headers.get("Origin")'));
   assert.ok(handlerSource.includes('"/api/verify"'));
@@ -185,6 +221,10 @@ try {
   assert.ok(config.includes('"REQUIRE_REGISTERED_PARTICIPANT": "true"'));
   assert.ok(config.includes('"storage": "sqlite"'));
   assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
+  assert.ok(config.includes('"COMPLETION_ADMIN_ENABLED": "false"'), "administrative completion must default to closed");
+  assert.ok(handlerSource.includes('"/api/admin/complete"'));
+  assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
+  assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
   assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));

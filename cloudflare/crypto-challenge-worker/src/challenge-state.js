@@ -240,6 +240,45 @@ export class ChallengeState extends DurableObject {
       return jsonResponse({ ok: true, message: "Registro verificado.", status: "in_progress" }, 201);
     }
 
+    if (url.pathname === "/admin/complete") {
+      const alias = typeof payload.alias === "string" ? payload.alias.trim() : "";
+      const fingerprint = typeof payload.fingerprint === "string" ? payload.fingerprint.toUpperCase() : "";
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(alias) ||
+          !/^[A-F0-9]{40,64}$/.test(fingerprint)) {
+        return jsonResponse({ ok: false, message: "Datos de finalización no válidos." }, 400);
+      }
+      try {
+        const outcome = this.ctx.storage.transactionSync(() => {
+          const sql = this.ctx.storage.sql;
+          const participant = sql.exec(
+            "SELECT fingerprint, status, card_validated_at FROM participants WHERE alias=?",
+            alias
+          ).toArray()[0];
+          if (!participant || participant.fingerprint !== fingerprint) return "not_found";
+          if (participant.card_validated_at === null) return "card_not_validated";
+          if (participant.status === "completed") return "already_completed";
+          sql.exec(
+            "UPDATE participants SET status='completed', completed_at=? " +
+            "WHERE alias=? AND fingerprint=? AND status='in_progress' AND card_validated_at IS NOT NULL",
+            now, alias, fingerprint
+          );
+          return "completed";
+        });
+        if (outcome === "not_found") {
+          return jsonResponse({ ok: false, message: "Participación no encontrada." }, 404);
+        }
+        if (outcome === "card_not_validated") {
+          return jsonResponse({ ok: false, message: "La tarjeta individual todavía no ha sido validada." }, 409);
+        }
+        if (outcome === "already_completed") {
+          return jsonResponse({ ok: true, status: "completed", alreadyCompleted: true }, 200);
+        }
+        return jsonResponse({ ok: true, status: "completed", alreadyCompleted: false }, 200);
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo actualizar el estado." }, 503);
+      }
+    }
+
     if (url.pathname !== "/verify") {
       return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404);
     }

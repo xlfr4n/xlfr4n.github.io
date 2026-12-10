@@ -8,7 +8,8 @@
     "ALLOWED_ORIGIN": "https://xlfr4n.github.io",
     "CHALLENGE_ENABLED": "false",
     "REGISTRATION_ENABLED": "false",
-    "REQUIRE_REGISTERED_PARTICIPANT": "true"
+    "REQUIRE_REGISTERED_PARTICIPANT": "true",
+    "COMPLETION_ADMIN_ENABLED": "false"
   },
   "durable_objects": {
     "bindings": [

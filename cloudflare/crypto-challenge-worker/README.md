@@ -25,6 +25,8 @@ Los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurado
 
 Los valores de los secretos no se pueden recuperar desde el repositorio y no deben copiarse a GitHub, capturas, terminales compartidos ni conversaciones. Un despliegue normal del Worker conserva los secretos existentes de Cloudflare.
 
+La actualización de estado tras aprobar una entrega final utilizará además el secreto independiente `COMPLETION_ADMIN_TOKEN`. Todavía no debe configurarse ni activarse: se aprovisionará en una fase posterior, una vez superadas las pruebas locales. Nunca reutilices `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET` para esta finalidad.
+
 ### Autenticar y desplegar
 
 Desde este directorio, con Node.js y npm disponibles, instala primero OpenPGP.js, necesario para verificar las firmas de los participantes:

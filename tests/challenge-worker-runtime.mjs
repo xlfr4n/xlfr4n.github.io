@@ -18,6 +18,7 @@ const keyFile = join(temporaryRoot, "signing-key.txt");
 const allowedOrigin = "https://xlfr4n.github.io";
 const signingKey = randomBytes(32).toString("base64url");
 const rateLimitSecret = randomBytes(32).toString("base64url");
+const adminToken = randomBytes(32).toString("base64url");
 const output = [];
 let serverProcess;
 let serverSpawnError = null;
@@ -111,6 +112,20 @@ async function submit(baseUrl, code, participantToken = null, ip = "198.51.100.1
   };
 }
 
+async function markParticipantCompleted(workerBaseUrl, alias, fingerprint, token = adminToken) {
+  const response = await fetch(workerBaseUrl.replace("/api/verify", "/api/admin/complete"), {
+    method: "POST",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      Origin: allowedOrigin,
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ alias, fingerprint })
+  });
+  return { status: response.status, body: await response.json() };
+}
+
 try {
   cpSync(sourceWorkerRoot, localWorkerRoot, {
     recursive: true,
@@ -127,12 +142,14 @@ try {
   localConfig.vars.CHALLENGE_ENABLED = "true";
   localConfig.vars.REGISTRATION_ENABLED = "true";
   localConfig.vars.REQUIRE_REGISTERED_PARTICIPANT = "false";
+  localConfig.vars.COMPLETION_ADMIN_ENABLED = "true";
   writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + "\n");
 
   writeFileSync(
     join(localWorkerRoot, ".dev.vars"),
     "CHALLENGE_SIGNING_KEY=" + signingKey + "\n" +
-    "RATE_LIMIT_SECRET=" + rateLimitSecret + "\n",
+    "RATE_LIMIT_SECRET=" + rateLimitSecret + "\n" +
+    "COMPLETION_ADMIN_TOKEN=" + adminToken + "\n",
     { mode: 0o600 }
   );
   writeFileSync(keyFile, signingKey, { mode: 0o600 });
@@ -254,9 +271,18 @@ try {
   assert.equal(registrationResult.ok, true);
   assert.equal(typeof registrationResult.participantToken, "string");
   assert.match(registrationResult.participantToken, /^[A-Za-z0-9_-]{43}$/);
+  const registeredPublicKey = await openpgp.readKey({ armoredKey: keyPair.publicKey });
+  const participantFingerprint = registeredPublicKey.getFingerprint().toUpperCase();
 
   const statsBefore = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
   assert.deepEqual(statsBefore, { inProgress: 1, completed: 0 });
+
+  const prematureCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint);
+  assert.equal(prematureCompletion.status, 409, "a participant cannot complete before validating a card");
+  const mismatchCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", "F".repeat(40));
+  assert.equal(mismatchCompletion.status, 404, "admin completion must match the registered PGP fingerprint");
+  const unauthenticatedCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint, "Z".repeat(43));
+  assert.equal(unauthenticatedCompletion.status, 403, "admin completion must require the separate secret");
 
   const registeredCompletion = await submit(baseUrl, codes[4], registrationResult.participantToken, "198.51.100.11");
   assert.equal(registeredCompletion.status, 200);
@@ -266,7 +292,17 @@ try {
   const secondCardForSameParticipant = await submit(baseUrl, codes[3], registrationResult.participantToken, "198.51.100.11");
   assert.equal(secondCardForSameParticipant.body.ok, false, "one participant must not validate multiple cards");
 
+  const completed = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint);
+  assert.equal(completed.status, 200);
+  assert.deepEqual(completed.body, { ok: true, status: "completed", alreadyCompleted: false });
+  const repeatedCompletion = await markParticipantCompleted(baseUrl, "RUNTIME-TEST", participantFingerprint);
+  assert.equal(repeatedCompletion.status, 200);
+  assert.deepEqual(repeatedCompletion.body, { ok: true, status: "completed", alreadyCompleted: true });
+  const statsCompleted = await (await fetch(statsUrl, { headers: { Origin: allowedOrigin } })).json();
+  assert.deepEqual(statsCompleted, { inProgress: 0, completed: 1 });
+
   console.log("PGP proof, private alias registration and aggregate progress counters passed.");
+  console.log("Manual final-review completion gate, authorization and idempotence passed.");
   console.log("Testing signed card redemption and replay protection...");
 
   const rejectedOrigin = await fetch(baseUrl, {

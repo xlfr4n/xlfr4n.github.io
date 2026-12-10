@@ -5,8 +5,10 @@ const VERIFY_PATH = "/api/verify";
 const STATS_PATH = "/api/stats";
 const REGISTER_CHALLENGE_PATH = "/api/register/challenge";
 const REGISTER_COMPLETE_PATH = "/api/register/complete";
+const ADMIN_COMPLETE_PATH = "/api/admin/complete";
 const MAX_VERIFY_BODY_BYTES = 512;
 const MAX_REGISTRATION_BODY_BYTES = 28_672;
+const MAX_ADMIN_BODY_BYTES = 1_024;
 
 async function readLimitedBody(request, maxBytes) {
   const reader = request.body?.getReader();
@@ -67,6 +69,17 @@ async function sha256Hex(value) {
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function constantTimeTokenMatch(provided, expected) {
+  const left = new TextEncoder().encode(provided);
+  const right = new TextEncoder().encode(expected);
+  let difference = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let index = 0; index < length; index += 1) {
+    difference |= (left[index] || 0) ^ (right[index] || 0);
+  }
+  return difference === 0;
+}
+
 async function readJson(request, maxBytes) {
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
@@ -111,7 +124,7 @@ export async function handleRequest(request, env) {
     return jsonResponse({ ok: false, message: "Origen no permitido." }, 403);
   }
 
-  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH];
+  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH];
   if (!knownPaths.includes(url.pathname)) {
     return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404, cors);
   }
@@ -160,11 +173,26 @@ export async function handleRequest(request, env) {
   }
 
   const isRegistration = url.pathname === REGISTER_CHALLENGE_PATH || url.pathname === REGISTER_COMPLETE_PATH;
+  const isAdminCompletion = url.pathname === ADMIN_COMPLETE_PATH;
   if (isRegistration && env.REGISTRATION_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "El registro todavía no está abierto." }, 503, cors);
   }
   if (url.pathname === VERIFY_PATH && env.CHALLENGE_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "El reto todavía no está activo." }, 503, cors);
+  }
+  if (isAdminCompletion && env.COMPLETION_ADMIN_ENABLED !== "true") {
+    return jsonResponse({ ok: false, message: "La operación administrativa no está disponible." }, 503, cors);
+  }
+  if (isAdminCompletion && !env.COMPLETION_ADMIN_TOKEN) {
+    return jsonResponse({ ok: false, message: "La operación administrativa no está configurada." }, 503, cors);
+  }
+  if (isAdminCompletion) {
+    const authorization = request.headers.get("Authorization") || "";
+    const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
+    if (!match || !/^[A-Za-z0-9_-]{43}$/.test(env.COMPLETION_ADMIN_TOKEN) ||
+        !constantTimeTokenMatch(match[1], env.COMPLETION_ADMIN_TOKEN)) {
+      return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
+    }
   }
 
   if (!env.CHALLENGE_STATE || !env.RATE_LIMIT_SECRET) {
@@ -176,7 +204,9 @@ export async function handleRequest(request, env) {
 
   const parsed = await readJson(
     request,
-    isRegistration ? MAX_REGISTRATION_BODY_BYTES : MAX_VERIFY_BODY_BYTES
+    isRegistration ? MAX_REGISTRATION_BODY_BYTES
+      : isAdminCompletion ? MAX_ADMIN_BODY_BYTES
+      : MAX_VERIFY_BODY_BYTES
   );
   if (parsed.error) {
     return jsonResponse(parsed.error.payload, parsed.error.status, cors);
@@ -194,6 +224,23 @@ export async function handleRequest(request, env) {
   }
 
   const state = getState(env);
+
+  if (isAdminCompletion) {
+    const alias = normalizeParticipantAlias(payload.alias);
+    const fingerprint = typeof payload.fingerprint === "string"
+      ? payload.fingerprint.toUpperCase()
+      : "";
+    if (!alias || !/^[A-F0-9]{40,64}$/.test(fingerprint)) {
+      return jsonResponse({ ok: false, message: "Datos de finalización no válidos." }, 400, cors);
+    }
+    try {
+      const upstream = await stateRequest(state, "/admin/complete", { alias, fingerprint });
+      const result = await upstream.json();
+      return jsonResponse(result, upstream.status, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudo actualizar el estado." }, 503, cors);
+    }
+  }
 
   if (url.pathname === REGISTER_CHALLENGE_PATH) {
     const alias = normalizeParticipantAlias(payload.alias);
