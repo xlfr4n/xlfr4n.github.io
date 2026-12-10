@@ -13,7 +13,7 @@ const preludeScript = await readFile(resolve(root, "reto/prelude.js"), "utf8");
 assert.match(html, /<script type="module" src="\.\/open-envelope\.js"><\/script>/);
 assert.match(html, /data-envelope-panel hidden/);
 assert.match(html, /data-challenge-prelude data-enabled="false" hidden/);
-assert.doesNotMatch(html, /\\bKYC\\b|edition-v1-passphrase|physical-station-v1/);
+assert.doesNotMatch(html, /\bKYC\b|edition-v1-passphrase|physical-station-v1/);
 assert.match(preludeScript, /prelude\.dataset\.enabled !== "true"/);
 assert.match(preludeScript, /window\.location\.origin !== "https:\\/\\/xlfr4n\\.github\\.io"/);
 assert.match(preludeScript, /prelude\.hidden = false/);
