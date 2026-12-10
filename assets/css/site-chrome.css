@@ -606,3 +606,127 @@
   }
 }
 
+
+
+/* xLFr4n wordmark visibility fix — stable sizing for Safari/WebKit.
+   Intentionally scoped to header, intro and hero; footer rules remain untouched. */
+.site-header .brand-lockup{
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
+}
+.site-header .brand-lockup .site-header-wordmark{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:clamp(106px,10.5vw,132px)!important;
+  max-width:100%!important;
+  height:auto!important;
+  object-fit:contain;
+}
+.site-header .brand-lockup .brand-sub{
+  display:block!important;
+  max-width:100%;
+  margin-top:1px;
+  white-space:nowrap;
+}
+
+/* The previous flex item used width:0 and a 100%-wide child.
+   Grid gives the mascot and wordmark two measurable columns on iOS Safari. */
+.intro-brand-lockup{
+  display:grid!important;
+  grid-template-columns:minmax(56px,clamp(66px,15vw,108px)) minmax(0,1fr)!important;
+  align-items:center;
+  justify-content:stretch;
+  gap:clamp(9px,2.4vw,16px);
+  width:min(100%,560px)!important;
+  margin:18px auto 8px;
+}
+.intro-brand-lockup .intro-mascot{
+  display:block!important;
+  width:100%!important;
+  max-width:108px;
+  height:auto!important;
+  object-fit:contain;
+}
+.intro-brand-lockup .intro-title--wordmark{
+  display:block!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:440px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:0!important;
+}
+.intro-brand-lockup .footer-brand-wordmark{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  object-fit:contain;
+}
+
+/* The central hero uses the same SVG art, without the robot. */
+.home-page .cinema-title--wordmark{
+  display:block!important;
+  width:min(470px,100%)!important;
+  max-width:100%!important;
+  height:auto!important;
+}
+.home-page .cinema-title--wordmark .cinema-wordmark,
+.home-page .cinema-title--wordmark .footer-brand-wordmark{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  margin:0 auto!important;
+  object-fit:contain;
+}
+
+/* Reuse the footer's proven 7.2s outer wordmark breathing loop. */
+@media(prefers-reduced-motion:no-preference){
+  .site-header .brand-lockup .site-header-wordmark,
+  .intro-brand-lockup .footer-brand-wordmark,
+  .home-page .cinema-title--wordmark .footer-brand-wordmark{
+    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    transform-origin:50% 70%;
+  }
+}
+@media(max-width:980px){
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(96px,25vw,120px)!important;
+  }
+}
+@media(max-width:760px){
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(92px,24vw,112px)!important;
+  }
+  .site-header .brand-lockup .brand-sub{
+    font-size:7px!important;
+    letter-spacing:.09em!important;
+  }
+  .intro-brand-lockup{
+    grid-template-columns:clamp(56px,16vw,74px) minmax(0,1fr)!important;
+    gap:9px;
+    width:min(88vw,420px)!important;
+    margin:17px auto 8px;
+  }
+  .intro-brand-lockup .intro-mascot{max-width:74px}
+  .home-page .cinema-title--wordmark{
+    width:min(84vw,440px)!important;
+    margin:22px auto 16px!important;
+  }
+}
+@media(max-width:360px){
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(86px,25vw,96px)!important;
+  }
+}
