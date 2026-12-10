@@ -20,6 +20,7 @@ const challengePage = readFileSync(join(root, "reto/index.html"), "utf8");
 const challengeClient = readFileSync(join(root, "reto/challenge.js"), "utf8");
 const challengePlan = readFileSync(join(root, "docs/CRYPTO-CHALLENGE.md"), "utf8");
 const adminClient = readFileSync(join(workerRoot, "scripts/admin.mjs"), "utf8");
+const verifyCliSource = readFileSync(join(workerRoot, "scripts/verify-submission.mjs"), "utf8");
 const adminCliHelp = spawnSync(process.execPath, [join(workerRoot, "scripts/admin.mjs")], {
   encoding: "utf8",
   timeout: 5000
