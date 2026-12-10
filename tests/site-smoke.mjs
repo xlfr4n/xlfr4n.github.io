@@ -139,7 +139,7 @@ assert.ok(bildu8Css.includes('@keyframes b8-glitch') && bildu8Css.includes('@key
 assert.ok(!read('sitemap.xml').includes('/bildu8/'), 'hidden Bildu8 archive must stay out of the public sitemap');
 
 assert.ok(play.includes('rel="canonical"') && play.includes('href="/proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
-assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-logo-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
+assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-wordmark-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
 assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
