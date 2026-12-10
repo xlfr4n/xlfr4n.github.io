@@ -12,7 +12,7 @@ Publicar un reto en tres capas. Resolver la parte digital no debe revelar por s�
 2. **Capa externa:** el dato decisivo estará en un soporte físico o privado fuera de la web y de GitHub. Cada tarjeta o participante tendrá un código largo, aleatorio, individual y de un solo uso.
 3. **Validación:** la web enviará el código a un Cloudflare Worker. El navegador recibirá únicamente un resultado de aceptación o rechazo; no habrá comparación local ni hash público de la respuesta.
 
-No se ha elegido todavía el cifrado, el texto de la instrucción, la ubicación física ni el contenido de las tarjetas. No se deben inventar ni publicar esos elementos sin definirlos.
+El formato técnico de cifrado v1 ya está definido e implementado en `reto/crypto-envelope.js`; todavía no se han elegido el texto de la instrucción, la frase de apertura, la ubicación física ni el contenido de las tarjetas. Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md). No se deben inventar ni publicar esos elementos sin definirlos.
 
 El Worker está desplegado en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev) y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` están configurados directamente en Cloudflare. La autorización se completó desde GitHub Codespaces. Se incorpora ahora `CHALLENGE_ENABLED=false` como bloqueo de servidor; habrá que desplegar esta última configuración desde Codespaces. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
@@ -58,7 +58,7 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
 - Códigos físicos: no generados.
-- Cifrado e instrucción: pendientes de definir.
+- Formato de cifrado v1: implementado y probado con texto ficticio; frase, ciphertext y texto de la instrucción reales pendientes.
 - Ubicación/soporte físico: pendiente de definir.
 - Activación del canje: pendiente; no activar hasta elegir la prueba humana, publicar reglas y generar tarjetas definitivas.
 

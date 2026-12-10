@@ -1,0 +1,65 @@
+# Capa digital — formato del sobre criptográfico
+
+**Estado:** base técnica implementada y probada con texto ficticio. El enigma, la frase de apertura y la instrucción real siguen sin definirse ni publicarse.
+
+## Objetivo
+
+Publicar un sobre cifrado que pueda abrirse localmente en la web oficial, sin enviar la frase de apertura a un servidor ni depender de servicios externos. El texto descifrado deberá indicar qué observar en la fase externa; no contendrá el código individual de tarjeta ni la solución de validación.
+
+## Formato v1
+
+El módulo `reto/crypto-envelope.js` implementa un sobre JSON con estos parámetros fijos:
+
+- Derivación: PBKDF2-HMAC-SHA-256.
+- Iteraciones: 600.000.
+- Sal aleatoria: 16 bytes por sobre.
+- Cifrado: AES-256-GCM.
+- IV aleatorio: 12 bytes por sobre.
+- Etiqueta de autenticación: 128 bits.
+- Contexto autenticado adicional (AAD): `xLFr4n:reto-criptografico:envelope:v1`.
+
+El sobre publica los nombres de algoritmos, versión, iteraciones, sal, IV y texto cifrado. No publica la frase de apertura ni contiene el texto en claro. La AAD vincula el ciphertext al protocolo v1: un cambio de contexto/versionado invalida la autenticación.
+
+AES-GCM se elige porque proporciona cifrado autenticado. MDN recomienda preferir modos autenticados y documenta AES-GCM y sus parámetros de IV/AAD/tag; NIST SP 800-38D especifica GCM como modo de cifrado autenticado con datos asociados. Fuentes: [MDN — SubtleCrypto.encrypt](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt), [MDN — AesGcmParams](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams), [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final).
+
+PBKDF2 es adecuado aquí por compatibilidad nativa con Web Crypto y por evitar dependencias adicionales. NIST SP 800-132 describe derivación de claves desde contraseñas/frases para proteger datos almacenados. OWASP recomienda 600.000 iteraciones para PBKDF2-HMAC-SHA-256 cuando se requiere PBKDF2/FIPS; ese valor es una referencia operativa, no una garantía independiente de seguridad para cualquier frase. Fuentes: [NIST SP 800-132](https://csrc.nist.gov/pubs/sp/800/132/final), [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+
+## Frase de apertura y entropía
+
+La sal es pública y única; no es la clave. La frase de apertura es el secreto que aporta entropía. PBKDF2 encarece los intentos, pero no convierte una frase predecible en una contraseña fuerte. La frase definitiva deberá proceder de un conjunto de palabras elegido uniformemente al azar, no de una fecha, nombre, cita o palabra común. El soporte externo aportará la forma de descubrirla, pero la frase no debe aparecer en HTML, JavaScript, JSON, commits, issues o logs.
+
+Para evitar errores de escritura, el diseño final debería utilizar una frase normalizada en NFC, sin espacios iniciales/finales; la implementación elimina esos espacios exteriores y aplica NFC. La longitud admitida por el módulo es de 24 a 512 bytes UTF-8.
+
+## Compatibilidad y límites
+
+- El módulo usa Web Crypto API, disponible en contextos seguros HTTPS y ampliamente implementada según MDN: [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API).
+- No usa CDN, API, backend, librería externa ni base de datos.
+- La derivación se realiza en el dispositivo del participante.
+- El sobre v1 fija las iteraciones y tamaños permitidos, evitando que un sobre manipulado fuerce parámetros de coste arbitrarios.
+- El código rechaza errores de autenticación con un mensaje genérico, tanto para frase incorrecta como para ciphertext alterado.
+- No se ha medido todavía el tiempo de derivación en Safari real de iPhone. Antes de publicar el reto habrá que probar la apertura en iOS y ajustar el diseño si la espera resulta excesiva, sin rebajar parámetros a ciegas.
+- El módulo limita el texto claro a 32 KiB y la frase a 512 bytes.
+
+## Pruebas
+
+`tests/crypto-envelope.mjs` usa solo Web Crypto de Node para comprobar:
+- Cifrado y descifrado con una frase ficticia.
+- Error con frase incorrecta.
+- Rechazo de ciphertext manipulado.
+- Rechazo de parámetros/versiones no admitidos.
+- Sal e IV diferentes en cada cifrado.
+- Ausencia del texto de prueba en el sobre.
+
+Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revisión del texto definitivo.
+
+## Pendiente antes de publicar
+
+1. Diseñar la pista que conduce a la frase de apertura y la observación externa.
+2. Elegir el soporte/ubicación física con el organizador.
+3. Crear la frase aleatoria definitiva fuera del repositorio.
+4. Redactar el texto real que se cifrará.
+5. Generar el sobre desde un entorno local seguro y revisar que el texto claro no queda en el árbol público.
+6. Probar descifrado en iPhone Safari y navegador de escritorio.
+7. Publicar el ciphertext y las instrucciones únicamente cuando el soporte externo esté preparado.
+
+No hay frase, solución, ubicación ni ciphertext real en esta implementación.
