@@ -62,9 +62,9 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
 - Tarjetas definitivas: todavía no emitidas; la emisión administrativa protegida ya está implementada y probada en CI.
 - Estación física: el organizador confirma que el panel está instalado y visible. El sello, la matriz, la frase y la ubicación no se copian al repositorio público; no regenerar la estación.
-- Sobre real: no publicado; faltan preludio inicial, mensaje real y ciphertext generado con la frase existente.
+- Sobre real: no publicado; el preludio está integrado y cerrado; faltan el mensaje real, el ciphertext generado con la frase existente y la prueba en Safari/iPhone.
 - Clave oficial: existe el generador local; falta crear la pareja real y publicar solo la clave pública.
-- Entrega final: verificador local y transición manual implementados; faltan dirección privada y prueba real entre aplicaciones.
+- Entrega final: verificador local y transición manual implementados; falta confirmar la dirección privada y ensayar el intercambio real con la aplicación PGP que se vaya a admitir.
 - Privacidad: hay un borrador privado. Antes de publicar faltan identidad del responsable, base jurídica revisada, proveedores/transferencias, aceptación de plazos y página pública de privacidad.
 - Activación: pendiente; no abrir hasta ensayo integral y revisión de privacidad.
 
