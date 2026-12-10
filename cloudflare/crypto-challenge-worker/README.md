@@ -76,7 +76,7 @@ node scripts/admin.mjs delete ALIAS
 
 La clave pública se guarda en `.secrets/participants/ALIAS.public.asc`; el script no la imprime completa. `roster` solo muestra alias, estado y validación de tarjeta en el terminal privado del organizador. `delete` exige escribir `BORRAR ALIAS`, elimina el registro de SQLite y los ficheros locales conocidos del alias. Para poder limpiar los adjuntos locales, el mensaje recibido se debe guardar como `ALIAS-nombre.asc` o `.pgp`. El correo original y sus metadatos deben borrarse aparte del buzón privado cuando proceda. El token se lee desde `.secrets/completion-admin-token.txt` y el archivo debe tener permisos `600`.
 
-El comando `complete` comprueba que la tarjeta está validada, muestra la lista de revisiones necesarias y exige escribir `APROBAR ALIAS`. Esta confirmación es administrativa: **no sustituye** el descifrado ni la verificación criptográfica de la entrega, que deben realizarse fuera del Worker.
+El comando `complete` exige un informe local `ALIAS-...-verified.txt` creado por `verify-submission`, comprueba que la tarjeta está validada y que el informe contiene alias, huella y respuesta de 24 letras; después muestra la lista de revisiones y exige escribir `APROBAR ALIAS`. La decisión final sigue siendo humana. El comando `delete` exige `BORRAR ALIAS`, elimina el registro de SQLite y los ficheros locales conocidos; el correo del buzón privado se elimina manualmente.
 
 No crees ni cargues el token todavía. Se aprovisionará cuando se realice el despliegue del Worker actualizado.
 
