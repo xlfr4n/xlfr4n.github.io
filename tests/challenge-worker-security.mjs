@@ -308,6 +308,7 @@ try {
   assert.ok(handlerSource.includes('"/api/admin/delete-participant"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/participants"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/delete-participant"'));
+  assert.ok(verifyCliSource.includes('filename.startsWith(alias + "-")'), "submission attachments must be alias-prefixed for safe local erasure");
   assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
