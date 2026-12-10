@@ -97,7 +97,7 @@ La actualización deberá:
 - No guardar la solución en claro, el contenido del correo ni el paquete cifrado en la base de datos.
 - No devolver alias, huellas ni datos personales a las estadísticas públicas.
 
-La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, `POST /api/admin/complete` para efectuar la transición después de la revisión y `POST /api/admin/issue-cards` para emitir tarjetas firmadas utilizando el secreto HMAC que ya existe dentro del Worker. Las tres rutas administrativas requieren el token independiente `COMPLETION_ADMIN_TOKEN`; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
+La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...`, `GET /api/admin/participants` (roster privado solo para el organizador), `POST /api/admin/issue-cards`, `POST /api/admin/delete-participant` y `POST /api/admin/complete`. Todas requieren el token independiente `COMPLETION_ADMIN_TOKEN`; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. El roster nunca se expone en estadísticas públicas. La interfaz pública no contendrá esa credencial.
 
 El verificador local `cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs` comprueba la firma y los campos de la entrega con OpenPGP.js 6.3.3; sus pruebas usan claves generadas únicamente para CI. El script `cloudflare/crypto-challenge-worker/scripts/admin.mjs` automatiza la consulta privada y la solicitud de completado con confirmación explícita. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de preparación de producción. El comando `npm run admin -- issue N` guarda el lote de tarjetas en `.secrets/cards/` con permisos 600.
 
@@ -135,17 +135,17 @@ La clave oficial y el canal de entrega son decisiones de preparación que todav�
 
 ## 9. Verificación local de la entrega
 
-El verificador fuera del Worker vive en cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs. Descifra localmente el mensaje recibido, exige una única firma OpenPGP válida de la clave pública ya registrada y comprueba alias, huella, identificador de edición y campos requeridos. El texto descifrado se guarda en un archivo privado de revisión con permisos 600; no se imprime en el terminal ni se envía al Worker.
+El verificador fuera del Worker vive en cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs. Descifra localmente el mensaje recibido, exige una única firma OpenPGP válida de la clave pública ya registrada y comprueba alias, huella, identificador de edición y campos requeridos. El texto descifrado se guarda en un archivo privado de revisión `ALIAS-...-verified.txt` con permisos 600; no se imprime en el terminal ni se envía al Worker. El prefijo permite asociar y eliminar los ficheros locales al tramitar una solicitud de supresión.
 
-El comando admin.mjs lookup ALIAS descarga la clave pública y guarda también la huella devuelta por el registro en .secrets/participants/. Después se coloca el mensaje cifrado en .secrets/incoming/ y se ejecuta:
+El comando `admin.mjs lookup ALIAS` descarga la clave pública y guarda también la huella devuelta por el registro en `.secrets/participants/`. Guarda el mensaje cifrado en `.secrets/incoming/` usando un nombre que comience por `ALIAS-`, por ejemplo `SOMBRA-027-entrega.asc`, y ejecuta:
 
 ```sh
-npm run verify-submission -- ALIAS archivo.asc
+npm run verify-submission -- ALIAS ALIAS-entrega.asc
 ```
 
 La clave privada oficial, cifrada y protegida con contraseña, se conserva en .secrets/organizer-private.asc. El verificador solicita su contraseña en una entrada de terminal oculta; no se guarda una copia de texto claro. Los archivos de clave, entrega y huella deben tener permisos 600; las carpetas privadas, permisos 700.
 
-La comprobación criptográfica confirma que la entrega estaba cifrada para el organizador y firmada por la clave registrada. No decide si la respuesta es correcta: esa comparación sigue siendo humana. Tras comprobar la solución y la validación previa de tarjeta, el organizador puede ejecutar npm run admin -- complete ALIAS. Esa acción pide una confirmación explícita y cambia el contador agregado; no se ejecuta automáticamente al verificar la firma.
+La comprobación criptográfica confirma que la entrega estaba cifrada para el organizador y firmada por la clave registrada. No decide si la respuesta es correcta: esa comparación sigue siendo humana. Tras comprobar la solución y la validación previa de tarjeta, el organizador puede ejecutar `npm run admin -- complete ALIAS`. Esa acción pide una confirmación explícita y cambia el contador agregado; no se ejecuta automáticamente al verificar la firma.
 
 ## 10. Relación con el sistema ya implementado
 
