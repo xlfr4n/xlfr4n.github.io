@@ -19,6 +19,7 @@ const ignore = readFileSync(join(workerRoot, ".gitignore"), "utf8");
 const challengePage = readFileSync(join(root, "reto/index.html"), "utf8");
 const challengeClient = readFileSync(join(root, "reto/challenge.js"), "utf8");
 const challengePlan = readFileSync(join(root, "docs/CRYPTO-CHALLENGE.md"), "utf8");
+const adminClient = readFileSync(join(workerRoot, "scripts/admin.mjs"), "utf8");
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "xlfr4n-challenge-"));
 try {
@@ -252,6 +253,10 @@ try {
   assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
+  assert.ok(adminClient.includes(".secrets/completion-admin-token.txt"));
+  assert.ok(adminClient.includes('APROBAR " + participant.alias'));
+  assert.ok(adminClient.includes("participant.cardValidated"), "admin CLI must check the participant card before completion");
+  assert.ok(adminClient.includes("mode: 0o600"), "admin CLI must store participant public keys with restricted local permissions");
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
   assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));

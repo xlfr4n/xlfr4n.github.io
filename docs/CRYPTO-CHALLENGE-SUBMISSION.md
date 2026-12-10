@@ -99,7 +99,7 @@ La actualización deberá:
 
 La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, y `POST /api/admin/complete` para efectuar la transición después de la revisión. Ambas operaciones requieren una credencial administrativa separada; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
 
-El código está preparado y probado en local. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de producción.
+El código está preparado y probado en local. El script `cloudflare/crypto-challenge-worker/scripts/admin.mjs` automatiza la consulta privada y la solicitud de completado con confirmación explícita. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de producción.
 
 ## 6. Estados y estadísticas
 
@@ -141,6 +141,6 @@ Esta especificación reutiliza el registro y las tablas existentes descritas en:
 - `cloudflare/crypto-challenge-worker/src/handler.js`
 - `cloudflare/crypto-challenge-worker/src/challenge-state.js`
 
-Actualmente no existe la ruta de recepción/verificación final ni la operación administrativa de completado. Este documento define su comportamiento esperado; no afirma que estén implementadas.
+No existe una ruta automática que reciba y descifre la entrega final. La consulta privada de clave pública y la operación administrativa de completado sí están implementadas y probadas localmente; el descifrado y la revisión del contenido se realizan fuera del Worker. El secreto administrativo y su activación en producción siguen pendientes.
 
 Las compuertas `REGISTRATION_ENABLED=false` y `CHALLENGE_ENABLED=false` deben permanecer cerradas hasta completar las pruebas de las fases posteriores.

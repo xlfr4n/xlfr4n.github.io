@@ -48,6 +48,21 @@ npx wrangler deploy
 
 El primer comando abre la autorización de Cloudflare en el navegador; el segundo permite comprobar qué cuenta se ha autenticado. El `dry-run` compila y valida la configuración sin publicar nada. El último comando crea el Worker y el namespace SQLite. En el primer despliegue, el endpoint responde `503` hasta que estén cargados los dos secretos.
 
+### Administración privada de participantes
+
+Una vez que la operación administrativa esté activada en producción y exista el token local, puedes consultar un alias o completar una participación después de revisar su entrega:
+
+```sh
+node scripts/admin.mjs lookup ALIAS
+node scripts/admin.mjs complete ALIAS
+```
+
+La clave pública se guarda en `.secrets/participants/ALIAS.public.asc`; el script no la imprime completa. El token se lee desde `.secrets/completion-admin-token.txt`. Ambos quedan dentro de `.secrets/`, excluido por el `.gitignore` del Worker. El archivo del token debe tener permisos `600`.
+
+El comando `complete` comprueba que la tarjeta está validada, muestra la lista de revisiones necesarias y exige escribir `APROBAR ALIAS`. Esta confirmación es administrativa: **no sustituye** el descifrado ni la verificación criptográfica de la entrega, que deben realizarse fuera del Worker.
+
+No crees ni cargues el token todavía. Se aprovisionará cuando se realice el despliegue del Worker actualizado.
+
 ### No volver a cargar secretos
 
 No ejecutes `wrangler secret put` en esta fase. Los secretos ya existen en Cloudflare y el despliegue de código no requiere volver a introducirlos. Si Wrangler indica que falta alguno, detente y avísame; no generes uno nuevo ni lo sustituyas.

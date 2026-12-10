@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado:** Worker desplegado y secretos configurados; cliente web integrado pero con el canje desactivado; enunciado, reglas y prueba física pendientes.
+**Estado (10 de diciembre de 2026):** formato de cifrado v1 y herramientas del Worker implementados en `main`; pruebas automáticas de cifrado, registro PGP, validación de tarjetas y gestión administrativa superadas en CI. El Worker más reciente todavía debe desplegarse en Cloudflare. Registro, canje y operación administrativa siguen desactivados; enigma, frase de apertura, reglas y prueba física reales pendientes.
 
 ## Objetivo
 
@@ -53,7 +53,7 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Página pública: `/reto/`, muestra `EN PREPARACIÓN` y un formulario desactivado con `data-enabled="false"`.
 - Worker: desplegado en `https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`; Durable Object SQLite enlazado.
 - Secretos: ambos configurados como secretos de Cloudflare; ninguno está en GitHub ni en el JavaScript público.
-- Bloqueo del servidor: configuración versionada con `CHALLENGE_ENABLED=false`; queda pendiente desplegar esta versión del Worker para que también rechace canjes directos.
+- Bloqueos del servidor: configuración versionada con `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false` y `COMPLETION_ADMIN_ENABLED=false`; queda pendiente desplegar esta versión del Worker.
 - Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
@@ -67,4 +67,4 @@ No se debe anunciar el reto como «imposible para IA». La formulación correcta
 
 ## Registro privado y contadores
 
-La fase de registro PGP y estadísticas agregadas se implementa en desarrollo y todavía no está desplegada. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro y el canje siguen cerrados por defecto; no generar tarjetas definitivas ni activar las compuertas.
+El registro PGP, las estadísticas agregadas, la consulta administrativa de clave pública y la transición privada a `completed` están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.

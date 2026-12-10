@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs"
+    "test": "node ../../tests/challenge-worker-security.mjs && node ../../tests/challenge-worker-runtime.mjs",
+    "admin": "node scripts/admin.mjs"
   },
   "dependencies": {
     "openpgp": "6.3.3"
