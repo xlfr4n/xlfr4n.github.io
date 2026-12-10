@@ -103,6 +103,25 @@ export class ChallengeState extends DurableObject {
       }
     }
 
+    if (url.pathname === "/admin/participants" && request.method === "GET") {
+      try {
+        const participants = this.ctx.storage.sql.exec(
+          "SELECT alias, fingerprint, status, card_validated_at, created_at, completed_at " +
+          "FROM participants ORDER BY created_at ASC"
+        ).toArray().map((participant) => ({
+          alias: participant.alias,
+          fingerprint: participant.fingerprint,
+          status: participant.status,
+          cardValidated: participant.card_validated_at !== null,
+          createdAt: Number(participant.created_at),
+          completedAt: participant.completed_at === null ? null : Number(participant.completed_at)
+        }));
+        return jsonResponse({ ok: true, participants });
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo consultar la lista privada." }, 503);
+      }
+    }
+
     if (url.pathname === "/admin/participant" && request.method === "GET") {
       const alias = (url.searchParams.get("alias") || "").trim();
       if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(alias)) {
@@ -267,6 +286,38 @@ export class ChallengeState extends DurableObject {
         return jsonResponse({ ok: false, message: "El alias o la clave ya están registrados." }, 409);
       }
       return jsonResponse({ ok: true, message: "Registro verificado.", status: "in_progress" }, 201);
+    }
+
+    if (url.pathname === "/admin/delete-participant") {
+      const alias = typeof payload.alias === "string" ? payload.alias.trim() : "";
+      const fingerprint = typeof payload.fingerprint === "string" ? payload.fingerprint.toUpperCase() : "";
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(alias) ||
+          !/^[A-F0-9]{40,64}$/.test(fingerprint)) {
+        return jsonResponse({ ok: false, message: "Datos de eliminación no válidos." }, 400);
+      }
+      try {
+        const deleted = this.ctx.storage.transactionSync(() => {
+          const sql = this.ctx.storage.sql;
+          const participant = sql.exec(
+            "SELECT fingerprint FROM participants WHERE alias=?",
+            alias
+          ).toArray()[0];
+          if (!participant || participant.fingerprint !== fingerprint) return false;
+          sql.exec("DELETE FROM registration_challenges WHERE alias=?", alias);
+          sql.exec(
+            "DELETE FROM participants WHERE alias=? AND fingerprint=?",
+            alias, fingerprint
+          );
+          return true;
+        });
+        if (!deleted) {
+          return jsonResponse({ ok: false, message: "Participación no encontrada." }, 404);
+        }
+        // Keep used_codes: a previously consumed card must never become reusable.
+        return jsonResponse({ ok: true, status: "deleted" }, 200);
+      } catch {
+        return jsonResponse({ ok: false, message: "No se pudo eliminar la participación." }, 503);
+      }
     }
 
     if (url.pathname === "/admin/complete") {
