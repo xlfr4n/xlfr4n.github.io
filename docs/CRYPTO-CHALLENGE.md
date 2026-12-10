@@ -49,7 +49,7 @@ Un código único reduce el reuso después de su primer canje, pero no evita que
 
 ## Pruebas automáticas
 
-El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas HTTP/CORS, generación y rechazo de firmas alteradas, y un test local con `workerd` y SQLite. La integración local comprueba canje único, replay rechazado, dos canjes simultáneos de una tarjeta y límite de 10 intentos por IP. Última ejecución satisfactoria comprobada para el commit `92dd01a`: [GitHub Actions #48603744653](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48603744653). GitHub Pages terminó correctamente para el mismo commit: [build y deployment #48603738659](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48603738659).
+El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas HTTP/CORS, generación y rechazo de firmas alteradas, y un test local con `workerd` y SQLite. La integración local comprueba canje único, replay rechazado, dos canjes simultáneos de una tarjeta y límite de 10 intentos por IP. Última ejecución satisfactoria comprobada para el commit `0da9b812ac7ceca44a96b749863677ad6f6383f0`: [GitHub Actions #48605826075](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48605826075). GitHub Pages terminó correctamente para el mismo commit: [build y deployment #48605823347](https://github.com/xlfr4n/xlfr4n.github.io/actions/runs/48605823347).
 
 ## Estado de publicación
 
