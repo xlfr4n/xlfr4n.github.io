@@ -63,3 +63,19 @@ Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revis
 7. Publicar el ciphertext y las instrucciones únicamente cuando el soporte externo esté preparado.
 
 No hay frase, solución, ubicación ni ciphertext real en esta implementación.
+
+
+## Herramienta local de preparación
+
+`cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs` prepara el JSON cifrado desde dos archivos separados. Ambos archivos de entrada deben estar dentro de `cloudflare/crypto-challenge-worker/.secrets/`; el programa resuelve también sus rutas reales para rechazar enlaces simbólicos que salgan de esa carpeta. La herramienta solo escribe el sobre cifrado por stdout: no imprime el texto ni la frase.
+
+Ejemplo de uso futuro desde la raíz del repositorio:
+
+```sh
+node cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs \
+  --input-file cloudflare/crypto-challenge-worker/.secrets/edition-v1-message.txt \
+  --passphrase-file cloudflare/crypto-challenge-worker/.secrets/edition-v1-passphrase.txt \
+  > reto/edition-v1.envelope.json
+```
+
+La ruta de salida se creará como fichero público solo después de comprobar el resultado. Los dos archivos de entrada permanecerán en `.secrets/`, que está excluido por `.gitignore`. Nunca se debe redirigir texto descifrado ni copiar la frase a argumentos del comando.

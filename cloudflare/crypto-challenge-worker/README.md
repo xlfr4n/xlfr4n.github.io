@@ -191,3 +191,10 @@ La configuración mantiene `REGISTRATION_ENABLED=false`, `CHALLENGE_ENABLED=fals
 
 
 **Importante sobre los contadores:** canjear la tarjeta solo registra que la tarjeta fue validada. No cambia el participante a `completed`. El estado de completado se reservará para la fase posterior en la que se reciba y verifique la entrega final PGP cifrada y firmada. Hasta entonces, los participantes registrados permanecen en progreso.
+
+
+## Preparación local del sobre cifrado
+
+El sobre de la capa digital se prepara localmente, sin enviar la frase ni el texto claro al Worker. La herramienta `scripts/seal-challenge-envelope.mjs` exige que ambos archivos de entrada estén dentro de `.secrets/` (también comprueba las rutas reales para impedir salidas mediante enlaces simbólicos) y devuelve solo el JSON cifrado por stdout.
+
+No crees todavía los archivos de contenido reales ni generes el ciphertext definitivo: primero se cerrarán el enigma y la prueba física. Cuando llegue esa fase, el texto y la frase se guardarán en dos archivos privados separados dentro de `.secrets/`; el JSON cifrado resultante podrá incorporarse a `reto/` después de su revisión.
