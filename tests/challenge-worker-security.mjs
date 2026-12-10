@@ -304,6 +304,10 @@ try {
   assert.ok(handlerSource.includes('"/api/admin/complete"'));
   assert.ok(handlerSource.includes('"/api/admin/issue-cards"'));
   assert.ok(handlerSource.includes('"/api/admin/participant"'));
+  assert.ok(handlerSource.includes('"/api/admin/participants"'));
+  assert.ok(handlerSource.includes('"/api/admin/delete-participant"'));
+  assert.ok(stateSource.includes('url.pathname === "/admin/participants"'));
+  assert.ok(stateSource.includes('url.pathname === "/admin/delete-participant"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
