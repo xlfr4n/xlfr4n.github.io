@@ -1,6 +1,6 @@
 # Capa digital — formato del sobre criptográfico
 
-**Estado (10 de diciembre de 2026):** base técnica implementada y probada con texto ficticio. El organizador confirma que la estación ya está instalada y que existe un kit privado; no hay que generar otra matriz. Falta el preludio público, el mensaje real, el ciphertext final y la comprobación en Safari/iPhone.
+**Estado (10 de diciembre de 2026):** base técnica implementada y probada con texto ficticio. Hay un kit privado para generar la estación; el coche se ha elegido como posible soporte, pero el panel real, la matriz y la frase todavía no se han generado ni instalado. Falta confirmar un lugar autorizado, diseñar el preludio público, redactar el mensaje real, generar el ciphertext final y comprobarlo en Safari/iPhone.
 
 ## Objetivo
 
@@ -56,7 +56,7 @@ Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revis
 
 La página incorpora `reto/open-envelope.js` y una interfaz oculta por defecto. El formulario solo se muestra si su compuerta local se cambia expresamente a `data-enabled="true"`; además, exige HTTPS, descarga el JSON cifrado desde la misma ruta oficial y realiza el descifrado en el dispositivo mediante `openChallengeEnvelope`. La frase se borra del campo al terminar y no se almacena en `localStorage`, `sessionStorage` ni se envía al Worker.
 
-El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación física ya está instalada según el organizador: no volver a generarla. No habilites el formulario ni publiques el ciphertext hasta redactar el preludio y el mensaje definitivo y sellarlo con la frase de la matriz ya existente.
+El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación física aún no está instalada: el coche se ha elegido como soporte posible, pero la ubicación y el panel real siguen pendientes. No habilites el formulario ni publiques el ciphertext hasta instalar y comprobar la estación, redactar el preludio y el mensaje definitivo y sellarlo con la frase recién generada.
 
 ## Pendiente antes de publicar
 

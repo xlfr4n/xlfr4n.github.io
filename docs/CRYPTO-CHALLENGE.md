@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado (10 de diciembre de 2026):** formato AES v1, registro PGP, validación de tarjetas, emisión administrativa, verificación final PGP fuera del Worker y apertura local del sobre están implementados en `main`. La última versión superó CI y GitHub Pages; el Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. El organizador confirma que la estación física ya está instalada; no hay que regenerar ni reinstalar el panel. El sobre real, la clave oficial, el preludio público y las tarjetas finales todavía deben prepararse.
+**Estado (10 de diciembre de 2026):** formato AES v1, registro PGP, validación de tarjetas, emisión administrativa, verificación final PGP fuera del Worker y apertura local del sobre están implementados en `main`. La última versión superó CI y GitHub Pages; el Worker actualizado todavía debe desplegarse en Cloudflare. Registro, canje y administración siguen desactivados. El coche del organizador se ha elegido como posible soporte, pero la estación física aún no está generada ni instalada. La ubicación autorizada y la comprobación in situ siguen pendientes. El sobre real, la clave oficial, el preludio público y las tarjetas finales todavía deben prepararse.
 
 ## Objetivo
 
@@ -8,11 +8,11 @@ Publicar un reto por fases sin dependencia circular: un preludio inicial conduce
 
 ## Tres capas
 
-1. **Descubrimiento y estación física:** un preludio inicial conduce a la estación que el organizador ya instaló; la observación permite derivar la frase de apertura.
+1. **Descubrimiento y estación física:** un preludio inicial conduce a la estación física que se instalará en el vehículo del organizador cuando se confirme el lugar autorizado; la observación permite derivar la frase de apertura.
 2. **Capa digital:** el participante abre localmente el sobre AES-256-GCM. El texto descifrado explica registro, tarjeta y entrega final; no incluye códigos individuales ni secretos administrativos.
 3. **Prueba y validación:** registro PGP, tarjeta firmada de un solo uso y entrega final cifrada y firmada, revisada fuera del Worker.
 
-El formato técnico de cifrado v1 está implementado en `reto/crypto-envelope.js`. El kit de preparación física permanece privado y fuera del repositorio público. El organizador confirma que el panel ya está instalado; no debe generarse otro. El texto definitivo del sobre y el preludio público deben ajustarse a esta secuencia para evitar el ciclo «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
+El formato técnico de cifrado v1 está implementado en `reto/crypto-envelope.js`. El kit de preparación física permanece privado y fuera del repositorio público. El coche se ha acordado como posible soporte, pero el panel real todavía no se ha generado ni instalado. No se debe ejecutar el generador hasta confirmar el punto autorizado de observación. El texto definitivo del sobre y el preludio público deben ajustarse a esta secuencia para evitar el ciclo «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
 
 Existe una versión anterior del Worker en [`https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`](https://xlfr4n-crypto-challenge.xlfr4n.workers.dev), y los secretos `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están configurados en Cloudflare. La versión actual de `main`, incluida la emisión administrativa de tarjetas, todavía debe desplegarse. El despliegue actual debe conservar los secretos sin volver a cargarlos. La guía operativa permanece en [`cloudflare/crypto-challenge-worker/README.md`](../cloudflare/crypto-challenge-worker/README.md#despliegue-desde-github-codespaces-tambi%C3%A9n-desde-iphone).
 
@@ -60,7 +60,7 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
 - Tarjetas definitivas: todavía no emitidas; la emisión administrativa protegida ya está implementada y probada en CI.
-- Estación física: el organizador confirma que ya está instalada; no regenerar matriz ni frase ni añadir ubicación o fotos identificativas al repositorio.
+- Estación física: coche acordado como posible soporte; panel real, matriz y frase todavía no generados ni instalados. Pendiente confirmar ubicación autorizada y validar visibilidad segura; nunca publicar matrícula, ubicación ni fotografías identificativas.
 - Lugar exacto de instalación: no se almacena ni publica en el repositorio.
 - Sobre real: no publicado; faltan preludio inicial, mensaje real y ciphertext generado con la frase existente.
 - Clave oficial: existe el generador local; falta crear la pareja real y publicar solo la clave pública.
