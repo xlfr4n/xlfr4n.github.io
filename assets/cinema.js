@@ -93,21 +93,24 @@
       return;
     }
 
-    announceStage('Despertando la escena', '01 / 03');
+    announceStage('Despertando la escena', '01 / 04');
     timers.push(window.setTimeout(() => {
-      if (token === runToken) announceStage('Atravesando el espacio', '02 / 03');
+      if (token === runToken) announceStage('Preparando la identidad', '02 / 04');
     }, 1550));
     timers.push(window.setTimeout(() => {
-      if (token === runToken) announceStage('Llegando al portfolio', '03 / 03');
+      if (token === runToken) announceStage('Revelando xLFr4n', '03 / 04');
     }, 3550));
     timers.push(window.setTimeout(() => {
+      if (token === runToken) announceStage('Completando las expresiones', '04 / 04');
+    }, 10450));
+    timers.push(window.setTimeout(() => {
       if (token === runToken) finishIntro(true);
-    }, 5450));
+    }, 14350));
 
     // A final safety release is independent of the animation sequence.
     timers.push(window.setTimeout(() => {
       if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
-    }, 8200));
+    }, 16500));
   };
 
   if (!intro || !root.classList.contains('cinema-pending')) {
