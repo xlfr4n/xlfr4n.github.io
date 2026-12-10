@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { chmod, mkdir, open, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { chmod, constants, lstat, mkdir, open, readFile, realpath, stat } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
@@ -42,7 +42,14 @@ function validateAlias(value) {
 async function ensurePrivateRoot() {
   await mkdir(secretDirectory, { recursive: true, mode: 0o700 });
   await chmod(secretDirectory, 0o700);
+  const localInfo = await lstat(secretDirectory);
+  if (localInfo.isSymbolicLink() || !localInfo.isDirectory()) {
+    throw new Error(".secrets debe ser un directorio real, no un enlace simbólico.");
+  }
   const root = await realpath(secretDirectory);
+  if (root !== secretDirectory) {
+    throw new Error(".secrets no puede resolver fuera de su ruta local.");
+  }
   const info = await stat(root);
   if (!info.isDirectory() || (info.mode & 0o077) !== 0) {
     throw new Error("La carpeta .secrets debe ser un directorio privado con permisos 700.");
@@ -79,6 +86,7 @@ async function requestJson(path, { method = "GET", token, body } = {}) {
     cache: "no-store",
     credentials: "omit",
     signal: AbortSignal.timeout(10_000),
+    redirect: "error",
     headers: {
       Origin: allowedOrigin,
       Accept: "application/json",
@@ -98,10 +106,14 @@ async function writeCardsPrivately(cards) {
   const root = await ensurePrivateRoot();
   const cardsDirectory = resolve(root, "cards");
   await mkdir(cardsDirectory, { recursive: true, mode: 0o700 });
+  const cardsInfo = await lstat(cardsDirectory);
+  if (cardsInfo.isSymbolicLink() || !cardsInfo.isDirectory()) {
+    throw new Error("La carpeta de tarjetas debe ser un directorio real.");
+  }
   await chmod(cardsDirectory, 0o700);
   const actualDirectory = await realpath(cardsDirectory);
-  if (!isWithin(root, actualDirectory)) {
-    throw new Error("La carpeta de tarjetas debe permanecer dentro de .secrets/.");
+  if (!isWithin(root, actualDirectory) || actualDirectory !== cardsDirectory) {
+    throw new Error("La carpeta de tarjetas debe permanecer dentro de .secrets/ y no ser un enlace simbólico.");
   }
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -156,6 +168,30 @@ async function issueCards(count, token) {
   console.log("Permisos: 600. Conserva una única copia segura y entrega cada tarjeta una sola vez.");
 }
 
+async function writePrivateImmutableFile(path, contents) {
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL |
+    (constants.O_NOFOLLOW || 0);
+  try {
+    const handle = await open(path, flags, 0o600);
+    try {
+      await handle.writeFile(contents, "utf8");
+    } finally {
+      await handle.close();
+    }
+    await chmod(path, 0o600);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    const info = await lstat(path);
+    if (info.isSymbolicLink() || !info.isFile() || (info.mode & 0o077) !== 0) {
+      throw new Error("El archivo privado existente no es seguro.");
+    }
+    const existing = await readFile(path, "utf8");
+    if (existing !== contents) {
+      throw new Error("Ya existe un archivo privado con contenido distinto. No se sobrescribió.");
+    }
+  }
+}
+
 async function lookupParticipant(alias, token) {
   const result = await requestJson("/api/admin/participant?alias=" + encodeURIComponent(alias), { token });
   const participant = result.participant;
@@ -171,18 +207,20 @@ async function lookupParticipant(alias, token) {
   const root = await ensurePrivateRoot();
   const participantsDirectory = resolve(root, "participants");
   await mkdir(participantsDirectory, { recursive: true, mode: 0o700 });
+  const participantsInfo = await lstat(participantsDirectory);
+  if (participantsInfo.isSymbolicLink() || !participantsInfo.isDirectory()) {
+    throw new Error("La carpeta de participantes debe ser un directorio real.");
+  }
   await chmod(participantsDirectory, 0o700);
   const actualDirectory = await realpath(participantsDirectory);
-  if (!isWithin(root, actualDirectory)) {
-    throw new Error("La carpeta de participantes debe permanecer dentro de .secrets/.");
+  if (!isWithin(root, actualDirectory) || actualDirectory !== participantsDirectory) {
+    throw new Error("La carpeta de participantes debe permanecer dentro de .secrets/ y no ser un enlace simbólico.");
   }
 
   const publicKeyPath = resolve(actualDirectory, alias + ".public.asc");
-  await writeFile(publicKeyPath, participant.publicKey + "\n", { encoding: "utf8", mode: 0o600 });
-  await chmod(publicKeyPath, 0o600);
   const fingerprintPath = resolve(actualDirectory, alias + ".fingerprint.txt");
-  await writeFile(fingerprintPath, participant.fingerprint + "\n", { encoding: "utf8", mode: 0o600 });
-  await chmod(fingerprintPath, 0o600);
+  await writePrivateImmutableFile(publicKeyPath, participant.publicKey + "\n");
+  await writePrivateImmutableFile(fingerprintPath, participant.fingerprint + "\n");
   return { ...participant, publicKeyPath, fingerprintPath };
 }
 
