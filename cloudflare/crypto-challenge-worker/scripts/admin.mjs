@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { constants } from "node:fs";
-import { chmod, lstat, mkdir, open, readFile, realpath, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readFile, readdir, realpath, stat } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 
@@ -233,8 +233,22 @@ function printParticipant(participant) {
   console.log("Clave pública guardada en: " + participant.publicKeyPath);
 }
 
-async function hasVerifiedReview(participant) {
-  const root = await ensurePrivateRoot();
+export async function hasVerifiedReview(participant, privateRootOverride = null) {
+  if (!participant || !aliasPattern.test(participant.alias || "") ||
+      !/^[A-F0-9]{40,64}$/.test(participant.fingerprint || "")) return false;
+
+  const root = privateRootOverride
+    ? resolve(privateRootOverride)
+    : await ensurePrivateRoot();
+  const rootInfo = await lstat(root);
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory() || (rootInfo.mode & 0o077) !== 0) {
+    throw new Error("La carpeta privada debe ser un directorio real con permisos 700.");
+  }
+  const actualRoot = await realpath(root);
+  if (actualRoot !== root) {
+    throw new Error("La carpeta privada no puede resolver fuera de su ruta.");
+  }
+
   const reviewDirectory = resolve(root, "review");
   let directoryInfo;
   try {
@@ -350,7 +364,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error.message || "Error en la operación administrativa.");
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error(error.message || "Error en la operación administrativa.");
+    process.exitCode = 1;
+  });
+}
