@@ -14,8 +14,18 @@ function decodeBase64Url(value) {
   return bytes;
 }
 
+function encodeBase64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
 function toHex(bytes) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function randomBytes(length) {
+  return crypto.getRandomValues(new Uint8Array(length));
 }
 
 async function importHmacKey(secret, usages) {
@@ -30,6 +40,37 @@ async function importHmacKey(secret, usages) {
     false,
     usages
   );
+}
+
+export async function createCardCodes(signingSecret, count) {
+  if (!Number.isInteger(count) || count < 1 || count > 50) {
+    throw new RangeError("Card batch size must be an integer between 1 and 50.");
+  }
+
+  const key = await importHmacKey(signingSecret, ["sign"]);
+  const identifiers = new Set();
+  const cards = [];
+
+  for (let index = 0; index < count; index += 1) {
+    let id;
+    do {
+      id = toHex(randomBytes(16));
+    } while (identifiers.has(id));
+    identifiers.add(id);
+
+    const nonce = encodeBase64Url(randomBytes(32));
+    const payload = "v1." + id + "." + nonce;
+    const signature = new Uint8Array(
+      await crypto.subtle.sign("HMAC", key, encoder.encode(payload))
+    );
+
+    cards.push({
+      label: "CARD-" + String(index + 1).padStart(3, "0"),
+      code: payload + "." + encodeBase64Url(signature)
+    });
+  }
+
+  return cards;
 }
 
 export async function deriveRateLimitKey(secret, clientIp) {

@@ -53,6 +53,17 @@ try {
   assert.equal(await security.verifyCardCode(firstCodeParts.join("."), signingKey), null);
   assert.equal(await security.verifyCardCode("respuesta-corta", signingKey), null);
 
+  const workerIssuedCards = await security.createCardCodes(signingKey, 3);
+  assert.equal(workerIssuedCards.length, 3);
+  assert.deepEqual(workerIssuedCards.map((card) => card.label), ["CARD-001", "CARD-002", "CARD-003"]);
+  assert.equal(new Set(workerIssuedCards.map((card) => card.code)).size, 3);
+  for (const card of workerIssuedCards) {
+    assert.match(card.code, security.CARD_CODE_PATTERN);
+    assert.match(await security.verifyCardCode(card.code, signingKey) || "", /^[a-f0-9]{32}$/);
+  }
+  await assert.rejects(() => security.createCardCodes(signingKey, 0), /between 1 and 50/);
+  await assert.rejects(() => security.createCardCodes(signingKey, 51), /between 1 and 50/);
+
   const firstRateKey = await security.deriveRateLimitKey(signingKey, "192.0.2.10");
   const repeatedRateKey = await security.deriveRateLimitKey(signingKey, "192.0.2.10");
   const secondRateKey = await security.deriveRateLimitKey(signingKey, "192.0.2.11");
@@ -180,6 +191,40 @@ try {
     "the Worker must pass only a pseudonymous IP key to its state object"
   );
 
+
+  const issueCardsUrl = "https://worker.test/api/admin/issue-cards";
+  const issueCardsBody = { count: 3 };
+  const closedCardIssuance = await handleRequest(new Request(issueCardsUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
+    body: JSON.stringify(issueCardsBody)
+  }), { ...workerEnv, COMPLETION_ADMIN_ENABLED: "false" });
+  assert.equal(closedCardIssuance.status, 503, "administrative card issuance must remain closed by default");
+  const deniedCardIssuance = await handleRequest(new Request(issueCardsUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + "B".repeat(43) },
+    body: JSON.stringify(issueCardsBody)
+  }), workerEnv);
+  assert.equal(deniedCardIssuance.status, 403, "card issuance must require the independent admin token");
+  const invalidCardBatch = await handleRequest(new Request(issueCardsUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
+    body: JSON.stringify({ count: 51 })
+  }), workerEnv);
+  assert.equal(invalidCardBatch.status, 400, "card issuance must enforce a maximum batch size");
+  const issuedCardBatch = await handleRequest(new Request(issueCardsUrl, {
+    method: "POST",
+    headers: { Origin: allowedOrigin, "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
+    body: JSON.stringify(issueCardsBody)
+  }), workerEnv);
+  const issuedCardPayload = await issuedCardBatch.json();
+  assert.equal(issuedCardBatch.status, 201);
+  assert.equal(issuedCardPayload.cards.length, 3);
+  assert.ok(!JSON.stringify(issuedCardPayload).includes(signingKey), "the signing secret must never be returned by card issuance");
+  for (const card of issuedCardPayload.cards) {
+    assert.match(await security.verifyCardCode(card.code, signingKey) || "", /^[a-f0-9]{32}$/);
+  }
+
   const adminUrl = "https://worker.test/api/admin/complete";
   const adminBody = { alias: "TEST-ALIAS", fingerprint: "A".repeat(40) };
   const closedAdmin = await handleRequest(new Request(adminUrl, {
@@ -249,11 +294,14 @@ try {
   assert.ok(config.includes('"CHALLENGE_ENABLED": "false"'), "the deployed Worker must default to a server-side closed state");
   assert.ok(config.includes('"COMPLETION_ADMIN_ENABLED": "false"'), "administrative completion must default to closed");
   assert.ok(handlerSource.includes('"/api/admin/complete"'));
+  assert.ok(handlerSource.includes('"/api/admin/issue-cards"'));
   assert.ok(handlerSource.includes('"/api/admin/participant"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/complete"'));
   assert.ok(stateSource.includes('url.pathname === "/admin/participant"'));
   assert.ok(stateSource.includes("card_validated_at IS NOT NULL"));
   assert.ok(adminClient.includes(".secrets/completion-admin-token.txt"));
+  assert.ok(adminClient.includes("/api/admin/issue-cards"));
+  assert.ok(adminClient.includes("edition-v1-cards-"));
   assert.ok(adminClient.includes('APROBAR " + participant.alias'));
   assert.ok(adminClient.includes("participant.cardValidated"), "admin CLI must check the participant card before completion");
   assert.ok(adminClient.includes("mode: 0o600"), "admin CLI must store participant public keys with restricted local permissions");

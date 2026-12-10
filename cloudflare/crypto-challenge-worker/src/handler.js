@@ -1,4 +1,4 @@
-import { deriveRateLimitKey } from "./security.js";
+import { createCardCodes, deriveRateLimitKey } from "./security.js";
 import { normalizeParticipantAlias, verifyRegistrationProof } from "./pgp-registration.js";
 
 const VERIFY_PATH = "/api/verify";
@@ -6,6 +6,7 @@ const STATS_PATH = "/api/stats";
 const REGISTER_CHALLENGE_PATH = "/api/register/challenge";
 const REGISTER_COMPLETE_PATH = "/api/register/complete";
 const ADMIN_COMPLETE_PATH = "/api/admin/complete";
+const ADMIN_ISSUE_CARDS_PATH = "/api/admin/issue-cards";
 const ADMIN_PARTICIPANT_PATH = "/api/admin/participant";
 const MAX_VERIFY_BODY_BYTES = 512;
 const MAX_REGISTRATION_BODY_BYTES = 28_672;
@@ -132,7 +133,7 @@ export async function handleRequest(request, env) {
     return jsonResponse({ ok: false, message: "Origen no permitido." }, 403);
   }
 
-  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH, ADMIN_PARTICIPANT_PATH];
+  const knownPaths = [VERIFY_PATH, STATS_PATH, REGISTER_CHALLENGE_PATH, REGISTER_COMPLETE_PATH, ADMIN_COMPLETE_PATH, ADMIN_PARTICIPANT_PATH, ADMIN_ISSUE_CARDS_PATH];
   if (!knownPaths.includes(url.pathname)) {
     return jsonResponse({ ok: false, message: "Ruta no disponible." }, 404, cors);
   }
@@ -216,19 +217,21 @@ export async function handleRequest(request, env) {
 
   const isRegistration = url.pathname === REGISTER_CHALLENGE_PATH || url.pathname === REGISTER_COMPLETE_PATH;
   const isAdminCompletion = url.pathname === ADMIN_COMPLETE_PATH;
+  const isAdminIssueCards = url.pathname === ADMIN_ISSUE_CARDS_PATH;
+  const isAdminPostAction = isAdminCompletion || isAdminIssueCards;
   if (isRegistration && env.REGISTRATION_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "El registro todavía no está abierto." }, 503, cors);
   }
   if (url.pathname === VERIFY_PATH && env.CHALLENGE_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "El reto todavía no está activo." }, 503, cors);
   }
-  if (isAdminCompletion && env.COMPLETION_ADMIN_ENABLED !== "true") {
+  if (isAdminPostAction && env.COMPLETION_ADMIN_ENABLED !== "true") {
     return jsonResponse({ ok: false, message: "La operación administrativa no está disponible." }, 503, cors);
   }
-  if (isAdminCompletion && !env.COMPLETION_ADMIN_TOKEN) {
+  if (isAdminPostAction && !env.COMPLETION_ADMIN_TOKEN) {
     return jsonResponse({ ok: false, message: "La operación administrativa no está configurada." }, 503, cors);
   }
-  if (isAdminCompletion && !hasAdminAuthorization(request, env.COMPLETION_ADMIN_TOKEN)) {
+  if (isAdminPostAction && !hasAdminAuthorization(request, env.COMPLETION_ADMIN_TOKEN)) {
     return jsonResponse({ ok: false, message: "No autorizado." }, 403, cors);
   }
 
@@ -242,7 +245,7 @@ export async function handleRequest(request, env) {
   const parsed = await readJson(
     request,
     isRegistration ? MAX_REGISTRATION_BODY_BYTES
-      : isAdminCompletion ? MAX_ADMIN_BODY_BYTES
+      : isAdminPostAction ? MAX_ADMIN_BODY_BYTES
       : MAX_VERIFY_BODY_BYTES
   );
   if (parsed.error) {
@@ -261,6 +264,21 @@ export async function handleRequest(request, env) {
   }
 
   const state = getState(env);
+
+  if (isAdminIssueCards) {
+    if (!Number.isInteger(payload.count) || payload.count < 1 || payload.count > 50) {
+      return jsonResponse({ ok: false, message: "La cantidad debe estar entre 1 y 50 tarjetas." }, 400, cors);
+    }
+    if (!env.CHALLENGE_SIGNING_KEY) {
+      return jsonResponse({ ok: false, message: "La emisión de tarjetas no está configurada." }, 503, cors);
+    }
+    try {
+      const cards = await createCardCodes(env.CHALLENGE_SIGNING_KEY, payload.count);
+      return jsonResponse({ ok: true, cards }, 201, cors);
+    } catch {
+      return jsonResponse({ ok: false, message: "No se pudieron emitir las tarjetas." }, 503, cors);
+    }
+  }
 
   if (isAdminCompletion) {
     const alias = normalizeParticipantAlias(payload.alias);

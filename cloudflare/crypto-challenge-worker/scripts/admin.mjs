@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { chmod, mkdir, open, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
@@ -12,14 +12,22 @@ const tokenPath = resolve(secretDirectory, "completion-admin-token.txt");
 const workerUrl = "https://xlfr4n-crypto-challenge.xlfr4n.workers.dev";
 const allowedOrigin = "https://xlfr4n.github.io";
 const aliasPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/;
+const cardCodePattern = /^v1\.[a-f0-9]{32}\.[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/;
+
+function isWithin(parent, candidate) {
+  const path = relative(parent, candidate);
+  return path !== "" && path !== ".." && !path.startsWith(".." + sep);
+}
 
 function printUsage() {
   console.error([
     "Uso:",
+    "  node scripts/admin.mjs issue [CANTIDAD]",
     "  node scripts/admin.mjs lookup ALIAS",
     "  node scripts/admin.mjs complete ALIAS",
     "",
-    "Requiere .secrets/completion-admin-token.txt, aprovisionado en la fase de producción."
+    "issue emite de 1 a 50 tarjetas y las guarda en .secrets/cards/ con permisos 600.",
+    "Requiere .secrets/completion-admin-token.txt y la administración habilitada en el Worker."
   ].join("\n"));
   process.exitCode = 2;
 }
@@ -31,18 +39,34 @@ function validateAlias(value) {
   return value;
 }
 
-async function readAdminToken() {
-  let info;
-  try {
-    info = await stat(tokenPath);
-  } catch {
-    throw new Error("Falta .secrets/completion-admin-token.txt. Se creará en la fase de despliegue.");
+async function ensurePrivateRoot() {
+  await mkdir(secretDirectory, { recursive: true, mode: 0o700 });
+  await chmod(secretDirectory, 0o700);
+  const root = await realpath(secretDirectory);
+  const info = await stat(root);
+  if (!info.isDirectory() || (info.mode & 0o077) !== 0) {
+    throw new Error("La carpeta .secrets debe ser un directorio privado con permisos 700.");
   }
-  if ((info.mode & 0o077) !== 0) {
-    throw new Error("El archivo del token debe tener permisos 600. Ejecuta chmod 600 sobre él.");
+  return root;
+}
+
+async function readAdminToken() {
+  const root = await ensurePrivateRoot();
+  let actualPath;
+  try {
+    actualPath = await realpath(tokenPath);
+  } catch {
+    throw new Error("Falta .secrets/completion-admin-token.txt. Se creará en la fase de preparación de producción.");
+  }
+  if (!isWithin(root, actualPath)) {
+    throw new Error("El token administrativo debe permanecer dentro de .secrets/.");
+  }
+  const info = await stat(actualPath);
+  if (!info.isFile() || (info.mode & 0o077) !== 0) {
+    throw new Error("El archivo del token debe ser un archivo privado con permisos 600.");
   }
 
-  const token = (await readFile(tokenPath, "utf8")).trim();
+  const token = (await readFile(actualPath, "utf8")).trim();
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
     throw new Error("El token administrativo local no tiene el formato esperado.");
   }
@@ -70,6 +94,68 @@ async function requestJson(path, { method = "GET", token, body } = {}) {
   return result;
 }
 
+async function writeCardsPrivately(cards) {
+  const root = await ensurePrivateRoot();
+  const cardsDirectory = resolve(root, "cards");
+  await mkdir(cardsDirectory, { recursive: true, mode: 0o700 });
+  await chmod(cardsDirectory, 0o700);
+  const actualDirectory = await realpath(cardsDirectory);
+  if (!isWithin(root, actualDirectory)) {
+    throw new Error("La carpeta de tarjetas debe permanecer dentro de .secrets/.");
+  }
+
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const filename = "edition-v1-cards-" + timestamp + ".txt";
+  const filePath = resolve(actualDirectory, filename);
+  const contents = [
+    "xLFr4n CRYPTO CHALLENGE — TARJETAS PRIVADAS",
+    "Emitidas: " + new Date().toISOString(),
+    "No subir a GitHub, no enviar por canales públicos y no incluir en capturas.",
+    "",
+    ...cards.map((card) => card.label + ": " + card.code),
+    ""
+  ].join("\n");
+
+  const handle = await open(filePath, "wx", 0o600);
+  try {
+    await handle.writeFile(contents, "utf8");
+  } finally {
+    await handle.close();
+  }
+  await chmod(filePath, 0o600);
+  return { filename, filePath };
+}
+
+async function issueCards(count, token) {
+  const result = await requestJson("/api/admin/issue-cards", {
+    method: "POST",
+    token,
+    body: { count }
+  });
+  if (!Array.isArray(result.cards) || result.cards.length !== count) {
+    throw new Error("El Worker no devolvió la cantidad esperada de tarjetas. No se ha guardado ningún archivo.");
+  }
+
+  const labels = new Set();
+  const codes = new Set();
+  for (let index = 0; index < result.cards.length; index += 1) {
+    const card = result.cards[index];
+    const expectedLabel = "CARD-" + String(index + 1).padStart(3, "0");
+    if (!card || card.label !== expectedLabel || typeof card.code !== "string" ||
+        !cardCodePattern.test(card.code) || labels.has(card.label) || codes.has(card.code)) {
+      throw new Error("El Worker devolvió una tarjeta con formato incorrecto. No se ha guardado ningún archivo.");
+    }
+    labels.add(card.label);
+    codes.add(card.code);
+  }
+
+  const saved = await writeCardsPrivately(result.cards);
+  console.log("Tarjetas emitidas y guardadas fuera del repositorio.");
+  console.log("Cantidad: " + count);
+  console.log("Archivo privado: " + saved.filePath);
+  console.log("Permisos: 600. Conserva una única copia segura y entrega cada tarjeta una sola vez.");
+}
+
 async function lookupParticipant(alias, token) {
   const result = await requestJson("/api/admin/participant?alias=" + encodeURIComponent(alias), { token });
   const participant = result.participant;
@@ -82,13 +168,19 @@ async function lookupParticipant(alias, token) {
     throw new Error("El servicio devolvió datos de participante incompletos o no válidos.");
   }
 
-  const participantsDirectory = resolve(secretDirectory, "participants");
+  const root = await ensurePrivateRoot();
+  const participantsDirectory = resolve(root, "participants");
   await mkdir(participantsDirectory, { recursive: true, mode: 0o700 });
   await chmod(participantsDirectory, 0o700);
-  const publicKeyPath = resolve(participantsDirectory, alias + ".public.asc");
+  const actualDirectory = await realpath(participantsDirectory);
+  if (!isWithin(root, actualDirectory)) {
+    throw new Error("La carpeta de participantes debe permanecer dentro de .secrets/.");
+  }
+
+  const publicKeyPath = resolve(actualDirectory, alias + ".public.asc");
   await writeFile(publicKeyPath, participant.publicKey + "\n", { encoding: "utf8", mode: 0o600 });
   await chmod(publicKeyPath, 0o600);
-  const fingerprintPath = resolve(participantsDirectory, alias + ".fingerprint.txt");
+  const fingerprintPath = resolve(actualDirectory, alias + ".fingerprint.txt");
   await writeFile(fingerprintPath, participant.fingerprint + "\n", { encoding: "utf8", mode: 0o600 });
   await chmod(fingerprintPath, 0o600);
   return { ...participant, publicKeyPath, fingerprintPath };
@@ -145,13 +237,22 @@ async function completeParticipant(participant, token) {
 }
 
 async function main() {
-  const [action, rawAlias, ...extra] = process.argv.slice(2);
-  if (!["lookup", "complete"].includes(action) || !rawAlias || extra.length > 0) {
-    printUsage();
+  const [action, argument, ...extra] = process.argv.slice(2);
+  if (action === "issue") {
+    const count = argument === undefined ? 20 : Number(argument);
+    if (extra.length > 0 || !Number.isInteger(count) || count < 1 || count > 50) {
+      return printUsage();
+    }
+    const token = await readAdminToken();
+    await issueCards(count, token);
     return;
   }
 
-  const alias = validateAlias(rawAlias);
+  if (!["lookup", "complete"].includes(action) || !argument || extra.length > 0) {
+    return printUsage();
+  }
+
+  const alias = validateAlias(argument);
   const token = await readAdminToken();
   const participant = await lookupParticipant(alias, token);
   printParticipant(participant);
