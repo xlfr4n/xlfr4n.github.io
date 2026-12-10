@@ -324,7 +324,8 @@ try {
   assert.ok(adminClient.includes("verified.txt"), "review reports must be clearly marked as verified");
   assert.ok(adminClient.includes('APROBAR " + participant.alias'));
   assert.ok(adminClient.includes("participant.cardValidated"), "admin CLI must check the participant card before completion");
-  assert.ok(adminClient.includes("mode: 0o600"), "admin CLI must store participant public keys with restricted local permissions");
+  assert.ok(adminClient.includes("writePrivateImmutableFile"), "admin CLI must create participant files without overwriting existing files");
+  assert.ok(adminClient.includes("open(path, flags, 0o600)"), "admin CLI must create participant files with restricted permissions");
   assert.ok(ignore.includes(".secrets/") && ignore.includes(".dev.vars"));
   assert.ok(stateSource.includes("const MAX_ATTEMPTS = 10"));
   assert.ok(stateSource.includes("const WINDOW_SECONDS = 15 * 60"));
