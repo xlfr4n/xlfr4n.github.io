@@ -72,7 +72,7 @@
             '@media (prefers-reduced-motion:no-preference){'
           );
           style.textContent += '\n' + mascotCss +
-            '\\n@media(prefers-reduced-motion:reduce){svg #bot *{animation:none!important;-webkit-animation:none!important}}';
+            '\n@media(prefers-reduced-motion:reduce){svg #bot *{animation:none!important;-webkit-animation:none!important}}';
 
           svg.setAttribute('width', '100%');
           svg.setAttribute('height', '100%');
