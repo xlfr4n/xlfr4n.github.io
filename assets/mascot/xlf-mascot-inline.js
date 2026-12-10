@@ -85,7 +85,12 @@
 
           const svg = document.importNode(parsed.documentElement, true);
           const sourceStyle = svg.querySelector('style');
+          let mascotCss = sourceStyle ? sourceStyle.textContent : '';
           if (sourceStyle) sourceStyle.remove();
+          const motionMarker = '@media (prefers-reduced-motion:no-preference){';
+          const motionStart = mascotCss.indexOf(motionMarker);
+          if (motionStart >= 0) mascotCss = mascotCss.slice(0, motionStart);
+          style.textContent += '\\n' + mascotCss;
 
           svg.setAttribute('width', '100%');
           svg.setAttribute('height', '100%');
