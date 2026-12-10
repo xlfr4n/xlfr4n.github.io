@@ -60,13 +60,13 @@ El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación
 
 ## Pendiente antes de publicar
 
-1. Cerrar el texto público de las pistas sin revelar el algoritmo de extracción.
-2. Confirmar con el organizador el lugar privado o autorizado y el soporte físico removible.
-3. Ejecutar el generador privado en `.secrets/` y comprobar el panel desde fuera del vehículo.
-4. Redactar el texto real que se cifrará, una vez comprobada la estación.
-5. Generar el sobre en un entorno privado y revisar que el texto en claro y la frase no entran en el árbol público.
-6. Probar el descifrado en Safari de iPhone y en un navegador de escritorio.
-7. Publicar el ciphertext y las instrucciones únicamente cuando la estación esté lista.
+1. Redactar el preludio inicial que conduce a la estación sin publicar la solución ni la ubicación.
+2. Redactar el mensaje que se cifrará y que explica registro PGP, tarjeta individual y entrega final.
+3. Utilizar la frase de la estación ya instalada; no volver a ejecutar el generador físico.
+4. Sellar el texto con `scripts/seal-challenge-envelope.mjs` desde `.secrets/` y revisar que texto claro y frase no entran en el árbol público.
+5. Probar el descifrado y el tiempo de PBKDF2 en Safari de iPhone y en escritorio.
+6. Publicar el ciphertext únicamente cuando la edición completa esté lista.
+
 
 No hay frase, solución, ubicación ni ciphertext real en esta implementación.
 

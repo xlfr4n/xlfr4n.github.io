@@ -8,9 +8,9 @@ Publicar un reto por fases sin dependencia circular: un preludio inicial conduce
 
 ## Tres capas
 
-1. **Capa digital:** cifrado real y verificable. El texto descifrado contendrá una instrucción sobre qué observar, no la respuesta de validación.
-2. **Capa externa:** el dato decisivo estará en un soporte físico o privado fuera de la web y de GitHub. Cada tarjeta o participante tendrá un código largo, aleatorio, individual y de un solo uso.
-3. **Validación:** la web enviará el código a un Cloudflare Worker. El navegador recibirá únicamente un resultado de aceptación o rechazo; no habrá comparación local ni hash público de la respuesta.
+1. **Descubrimiento y estación física:** un preludio inicial conduce a la estación que el organizador ya instaló; la observación permite derivar la frase de apertura.
+2. **Capa digital:** el participante abre localmente el sobre AES-256-GCM. El texto descifrado explica registro, tarjeta y entrega final; no incluye códigos individuales ni secretos administrativos.
+3. **Prueba y validación:** registro PGP, tarjeta firmada de un solo uso y entrega final cifrada y firmada, revisada fuera del Worker.
 
 El formato técnico de cifrado v1 está implementado en `reto/crypto-envelope.js`. El kit de preparación física permanece privado y fuera del repositorio público. El organizador confirma que el panel ya está instalado; no debe generarse otro. El texto definitivo del sobre y el preludio público deben ajustarse a esta secuencia para evitar el ciclo «sobre necesario para llegar a la estación / estación necesaria para abrir el sobre». Consulta [CRYPTO-CHALLENGE-ENCRYPTION.md](./CRYPTO-CHALLENGE-ENCRYPTION.md).
 
@@ -52,22 +52,25 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 
 ## Estado de publicación
 
-- Página pública: `/reto/`, muestra `EN PREPARACIÓN` y un formulario desactivado con `data-enabled="false"`.
-- Worker: desplegado en `https://xlfr4n-crypto-challenge.xlfr4n.workers.dev`; Durable Object SQLite enlazado.
-- Secretos: ambos configurados como secretos de Cloudflare; ninguno está en GitHub ni en el JavaScript público.
-- Bloqueos del servidor: configuración versionada con `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false` y `COMPLETION_ADMIN_ENABLED=false`; queda pendiente desplegar esta versión del Worker.
+- Página pública: `/reto/`, muestra `EN PREPARACIÓN`; sobre, registro y canje permanecen desactivados con `data-enabled="false"`.
+- Worker: hay una versión anterior en `workers.dev`; la versión actual de `main` todavía debe desplegarse.
+- Secretos: `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están en Cloudflare; no deben regenerarse ni volver a cargarse.
+- Bloqueos del servidor: `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false`, `COMPLETION_ADMIN_ENABLED=false`; la versión actual de esta configuración sigue pendiente de despliegue.
 - Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
 - Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
 - Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
-- Tarjetas individuales definitivas: no generadas.
-- Estación física: diseño definido; el generador se conserva fuera del repositorio público. El SVG y la frase reales siguen pendientes de generación, instalación y comprobación en un lugar privado o autorizado.
-- Lugar exacto de instalación: debe ser privado o autorizado y no se publicará en el repositorio.
-- Formato de cifrado v1: implementado y probado con texto ficticio; el sobre real se preparará después de comprobar el soporte físico.
-- Activación del canje: pendiente; no activar hasta elegir la prueba humana, publicar reglas y generar tarjetas definitivas.
+- Tarjetas definitivas: todavía no emitidas; la emisión administrativa protegida ya está implementada y probada en CI.
+- Estación física: el organizador confirma que ya está instalada; no regenerar matriz ni frase ni añadir ubicación o fotos identificativas al repositorio.
+- Lugar exacto de instalación: no se almacena ni publica en el repositorio.
+- Sobre real: no publicado; faltan preludio inicial, mensaje real y ciphertext generado con la frase existente.
+- Clave oficial: existe el generador local; falta crear la pareja real y publicar solo la clave pública.
+- Entrega final: verificador local y transición manual implementados; faltan dirección privada y prueba real entre aplicaciones.
+- Privacidad: falta aviso público con finalidad, datos, contacto y plazo de conservación.
+- Activación: pendiente; no abrir hasta ensayo integral y revisión de privacidad.
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.
 
 
 ## Registro privado y contadores
 
-El registro PGP, las estadísticas agregadas, la consulta administrativa de clave pública y la transición privada a `completed` están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.
+El registro PGP, las estadísticas agregadas, la consulta administrativa de clave pública, la emisión de tarjetas y la transición privada a `completed` están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.

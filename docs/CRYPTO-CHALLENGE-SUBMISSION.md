@@ -97,7 +97,7 @@ La actualización deberá:
 - No guardar la solución en claro, el contenido del correo ni el paquete cifrado en la base de datos.
 - No devolver alias, huellas ni datos personales a las estadísticas públicas.
 
-La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, `POST /api/admin/complete` para efectuar la transición después de la revisión y `POST /api/admin/issue-cards` para emitir tarjetas firmadas utilizando el secreto HMAC que ya existe dentro del Worker. Ambas operaciones requieren una credencial administrativa separada; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
+La vía administrativa de actualización es privada y autenticada, no un botón público ni una función disponible para los visitantes. El Worker incorpora `GET /api/admin/participant?alias=...` para recuperar solo la clave pública y los metadatos de un alias concreto, `POST /api/admin/complete` para efectuar la transición después de la revisión y `POST /api/admin/issue-cards` para emitir tarjetas firmadas utilizando el secreto HMAC que ya existe dentro del Worker. Las tres rutas administrativas requieren el token independiente `COMPLETION_ADMIN_TOKEN`; no se reutilizarán `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`. La interfaz pública no contendrá esa credencial.
 
 El verificador local `cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs` comprueba la firma y los campos de la entrega con OpenPGP.js 6.3.3; sus pruebas usan claves generadas únicamente para CI. El script `cloudflare/crypto-challenge-worker/scripts/admin.mjs` automatiza la consulta privada y la solicitud de completado con confirmación explícita. El aprovisionamiento de `COMPLETION_ADMIN_TOKEN`, la activación del interruptor administrativo y el despliegue de esta versión del Worker quedan para la fase de preparación de producción. El comando `npm run admin -- issue N` guarda el lote de tarjetas en `.secrets/cards/` con permisos 600.
 
@@ -126,7 +126,7 @@ La clave pública del reto podrá publicarse para que los participantes cifren s
 ## 8. Dependencias que aún requieren intervención del organizador
 
 Antes de abrir la participación habrá que confirmar:
-1. Una clave OpenPGP específica del reto, con capacidad de cifrado y una clave privada conservada de forma segura fuera de línea.
+1. Una clave OpenPGP específica del reto, generada con `npm run generate-organizer-key`; conservar la clave privada cifrada fuera del repositorio y publicar solo `reto/challenge-public-key.asc`.
 2. El canal y la dirección privada definitiva para recibir las entregas.
 3. La credencial administrativa independiente para autorizar el cambio de estado en producción.
 4. Los criterios exactos de aceptación: respuesta igual a la frase de 24 letras y razonamiento que demuestre la extracción.
@@ -156,6 +156,6 @@ Esta especificación reutiliza el registro y las tablas existentes descritas en:
 - `cloudflare/crypto-challenge-worker/src/handler.js`
 - `cloudflare/crypto-challenge-worker/src/challenge-state.js`
 
-No existe una ruta automática que reciba y descifre la entrega final. La consulta privada de clave pública y la operación administrativa de completado sí están implementadas y probadas localmente; el descifrado y la revisión del contenido se realizan fuera del Worker. El secreto administrativo y su activación en producción siguen pendientes.
+No existe una ruta automática que reciba y descifre la entrega final. La consulta privada de clave pública, emisión protegida de tarjetas y operación administrativa de completado están implementadas y probadas en CI; el descifrado y la revisión del contenido se realizan fuera del Worker. El token administrativo y el despliegue de producción siguen pendientes.
 
 Las compuertas `REGISTRATION_ENABLED=false` y `CHALLENGE_ENABLED=false` deben permanecer cerradas hasta completar las pruebas de las fases posteriores.
