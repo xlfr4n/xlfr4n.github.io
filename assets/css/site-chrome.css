@@ -485,3 +485,124 @@
     filter:none!important;will-change:auto
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   xLFr4n · animation unification from the approved footer
+   The footer markup, assets and keyframes above remain untouched.
+   The mascot SVG supplies its own complete 14s facial/arm choreography.
+   Only the three wordmark instances reuse the footer's 7.2s outer loop.
+   ───────────────────────────────────────────────────────────── */
+
+/* Header: use the same SVG image asset and a correctly matched wrapper. */
+.site-header .footer-mascot-wrap{
+  display:grid;
+  flex:0 0 48px;
+  place-items:center;
+  width:48px;
+  height:52px;
+  overflow:visible;
+  -webkit-animation:none!important;
+  animation:none!important;
+  will-change:auto;
+}
+.site-header .footer-mascot{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 5px 15px rgba(255,181,71,.17));
+}
+.site-header .brand-lockup{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
+}
+.site-header .brand-lockup .site-header-wordmark{
+  display:block;
+  width:clamp(106px,10.5vw,132px);
+  height:auto;
+  max-width:100%;
+  object-fit:contain;
+  transform-origin:50% 70%;
+}
+.site-header .brand-lockup .brand-sub{
+  display:block;
+  margin-top:1px;
+  color:rgba(225,206,171,.72);
+  font-size:8px;
+  line-height:1.2;
+  letter-spacing:.11em;
+  white-space:nowrap;
+}
+
+/* The robot's internal SVG keyframes are authoritative: no extra float. */
+.intro-brand-lockup .intro-mascot{
+  -webkit-animation:none!important;
+  animation:none!important;
+  will-change:auto;
+}
+
+/* Reuse the exact footer wordmark fade loop (7.2s), not alternate 4.8/5.1/5.6s loops. */
+@media(prefers-reduced-motion:no-preference){
+  .site-header .brand-lockup .footer-brand-wordmark,
+  .intro-brand-lockup .footer-brand-wordmark,
+  .home-page .cinema-title--wordmark .footer-brand-wordmark{
+    -webkit-animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    animation:xlf-brand-fade-loop 7.2s ease-in-out infinite!important;
+    transform-origin:50% 70%;
+    will-change:transform,opacity,filter;
+  }
+}
+@media(max-width:980px){
+  .site-header .footer-mascot-wrap{
+    flex-basis:42px;
+    width:42px;
+    height:46px;
+  }
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(96px,25vw,120px);
+  }
+}
+@media(max-width:760px){
+  .site-header .brand{
+    gap:8px;
+  }
+  .site-header .footer-mascot-wrap{
+    flex-basis:42px;
+    width:42px;
+    height:46px;
+  }
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(92px,24vw,112px);
+  }
+  .site-header .brand-lockup .brand-sub{
+    font-size:7px;
+    letter-spacing:.09em;
+  }
+}
+@media(max-width:360px){
+  .site-header .footer-mascot-wrap{
+    flex-basis:38px;
+    width:38px;
+    height:42px;
+  }
+  .site-header .brand-lockup .site-header-wordmark{
+    width:clamp(86px,25vw,96px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .brand-lockup .footer-brand-wordmark,
+  .intro-brand-lockup .intro-mascot,
+  .intro-brand-lockup .footer-brand-wordmark,
+  .home-page .cinema-title--wordmark .footer-brand-wordmark{
+    -webkit-animation:none!important;
+    animation:none!important;
+    transform:none!important;
+    filter:none!important;
+    will-change:auto;
+  }
+}
+
