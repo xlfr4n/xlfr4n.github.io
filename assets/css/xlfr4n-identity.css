@@ -1,0 +1,8 @@
+/* xLFr4n · identidad 3D. Los canvas se superponen a los SVG (que siguen en el DOM como fallback y texto accesible). */
+.xlf3d-host{position:relative}
+.xlf3d-canvas{position:absolute;display:block;width:0;height:0;pointer-events:none;z-index:2;max-width:none}
+/* Al renderizar el primer fotograma 3D, el SVG original se oculta sin salir del flujo: cero cambios de maquetación. */
+.xlf3d-host.xlf3d-on :is(.footer-mascot,.footer-brand-wordmark,.intro-mascot,.intro-wordmark,.cinema-wordmark){opacity:0!important;-webkit-animation:none!important;animation:none!important;transition:none!important}
+/* En móvil el lema de la cabecera chocaría con las letras 3D: se retira solo mientras el 3D está activo. */
+@media (max-width:760px){.site-header .brand.xlf3d-on .brand-sub{display:none}}
+@media print{.xlf3d-canvas{display:none}.xlf3d-host.xlf3d-on :is(.footer-mascot,.footer-brand-wordmark,.intro-mascot,.intro-wordmark,.cinema-wordmark){opacity:1!important}}

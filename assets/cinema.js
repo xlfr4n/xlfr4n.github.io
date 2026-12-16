@@ -14,6 +14,7 @@
   let runToken = 0;
   let timers = [];
   let finishing = false;
+  let introStartedAt = 0;
 
   const clearSequenceTimers = () => {
     timers.forEach((timer) => window.clearTimeout(timer));
@@ -96,6 +97,7 @@
       return;
     }
 
+    introStartedAt = performance.now();
     announceStage('Despertando la escena', '01 / 04');
     timers.push(window.setTimeout(() => {
       if (token === runToken) announceStage('Preparando la identidad', '02 / 04');
@@ -107,12 +109,24 @@
       if (token === runToken) announceStage('Completando las expresiones', '04 / 04');
     }, 10450));
     timers.push(window.setTimeout(() => {
-      if (token === runToken) finishIntro(true);
+      if (token !== runToken) return;
+      // Con la identidad 3D en carga o reproduciéndose, el final real lo marca el evento xlfr4n:intro-complete.
+      const identity = root.dataset.identityIntro;
+      if (identity === 'playing' || identity === 'loading') return;
+      finishIntro(true);
     }, 14350));
 
     // A final safety release is independent of the animation sequence.
     timers.push(window.setTimeout(() => {
-      if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
+      if (token !== runToken || !root.classList.contains('cinema-running')) return;
+      if (root.dataset.identityIntro === 'playing') {
+        // La secuencia 3D sigue en marcha: se amplía la seguridad una sola vez.
+        timers.push(window.setTimeout(() => {
+          if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
+        }, 6000));
+        return;
+      }
+      finishIntro(true);
     }, 16500));
   };
 
@@ -124,6 +138,14 @@
   } else {
     playIntro();
   }
+
+  // La identidad 3D avisa del final real de su secuencia o de que no está disponible.
+  window.addEventListener('xlfr4n:intro-complete', () => {
+    if (root.classList.contains('cinema-running')) finishIntro(true);
+  });
+  window.addEventListener('xlfr4n:identity-off', () => {
+    if (root.classList.contains('cinema-running') && performance.now() - introStartedAt >= 14350) finishIntro(true);
+  });
 
   skip?.addEventListener('click', () => finishIntro(true));
 
