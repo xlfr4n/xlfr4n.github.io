@@ -65,6 +65,11 @@ assert.ok(home.includes('id="intro-progress"') && home.includes('id="intro-value
 assert.ok(controller.includes("xlfr4n:identity-ready") && controller.includes("xlfr4n:identity-playing") && controller.includes("MOTOR 3D PREPARADO"), 'intro progress must follow actual identity lifecycle events');
 assert.ok(home.includes('data-intro-log="interface"') && home.includes('data-intro-log="scene"') && home.includes('data-intro-log="identity"') && home.includes('data-intro-log="reveal"'), 'terminal initialization log must expose the four truthful milestones');
 assert.ok(css.includes('.intro-terminal') && css.includes('.intro-code-columns') && css.includes('.intro-progress-track'), 'intro must use the terminal visual system and subtle technical background');
+assert.ok(home.includes('class="intro-code-columns"') && !home.includes('class="intro-grid"') && !home.includes('class="intro-beam"') && !home.includes('class="intro-orbit"'), 'intro background must retain only the Matrix code columns');
+assert.ok(css.includes('@keyframes intro-matrix-fall') && css.includes('animation:intro-matrix-fall'), 'Matrix code columns must animate vertically');
+assert.ok(controller.includes('typeNextCharacter') && controller.includes('progressQueue') && controller.includes('step.duration'), 'initialization text and progress must advance with paced animations');
+assert.ok(css.includes('[data-state="waiting"]') && css.includes('intro-type-cursor') && css.includes('intro-skip svg'), 'log lines must type in and the skip control must use a restrained vector arrow');
+assert.ok(identity3d.includes('xlfr4n:identity-playing') && identity3d.includes("i.mode === 'intro'"), 'identity reveal milestone must also fire on intro replay');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
 assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
 const scene = read('assets/scene/hero-atrium.svg');

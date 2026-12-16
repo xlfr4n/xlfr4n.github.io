@@ -70,7 +70,7 @@
   const tick = (now) => {
     for (const i of inst) {
       const a = isActive(i);
-      if (a && !i.was) { i.t0 = now; i.done = false; i.layoutAt = 0; if (i.mode === 'intro') root.dataset.identityIntro = reduced ? 'off' : 'playing'; }
+      if (a && !i.was) { i.t0 = now; i.done = false; i.layoutAt = 0; if (i.mode === 'intro') { root.dataset.identityIntro = reduced ? 'off' : 'playing'; if (!reduced) window.dispatchEvent(new CustomEvent('xlfr4n:identity-playing')); } }
       if (!a && i.was && i.mode === 'intro' && root.dataset.identityIntro === 'playing') root.dataset.identityIntro = 'idle';
       i.was = a; if (!a || !i.vis) continue;
       if (now - i.layoutAt > 800) { i.layoutAt = now; layout(i); }
@@ -86,7 +86,7 @@
         if (perf.n >= 12) { if (perf.ema > 70 || (quality < 1 && perf.ema > 45)) { fail('rendimiento insuficiente (' + Math.round(perf.ema) + ' ms/fotograma)'); return; }
           if (perf.ema > 45) { quality = .6; perf.n = 0; inst.forEach(k => { k.layoutAt = 0; }); } }
       }
-      if (!i.shown) { i.shown = true; i.host.classList.add('xlf3d-on'); if (i.mode === 'intro' && !reduced) window.dispatchEvent(new CustomEvent('xlfr4n:identity-playing')); } api.frames++; i.frames++;
+      if (!i.shown) { i.shown = true; i.host.classList.add('xlf3d-on'); } api.frames++; i.frames++;
       i.dirty = false; // con movimiento reducido solo se redibuja si cambia el tamaño o la visibilidad
     }
   };

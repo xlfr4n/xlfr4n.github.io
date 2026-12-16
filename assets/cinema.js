@@ -15,10 +15,23 @@
   let timers = [];
   let finishing = false;
   let introStartedAt = 0;
+  let progressFrame = 0;
+  let progressRunId = 0;
+  let progressQueue = [];
+  let progressAnimating = false;
 
   const clearSequenceTimers = () => {
     timers.forEach((timer) => window.clearTimeout(timer));
     timers = [];
+    progressRunId += 1;
+    if (progressFrame) window.cancelAnimationFrame(progressFrame);
+    progressFrame = 0;
+    progressQueue = [];
+    progressAnimating = false;
+  };
+
+  const scheduleSequence = (callback, delay) => {
+    timers.push(window.setTimeout(callback, delay));
   };
 
   const announceStage = (message, count) => {
@@ -33,7 +46,79 @@
   const introLogs = new Map(
     [...(intro?.querySelectorAll('[data-intro-log]') || [])].map((row) => [row.dataset.introLog, row])
   );
+  const introLogDefaults = new Map(
+    [...introLogs].map(([name, row]) => [name, row.querySelector('[data-log-message]')?.textContent || ''])
+  );
+  const introLogMessages = new Map(introLogDefaults);
+  const introLogOrder = ['interface', 'scene', 'identity', 'reveal'];
   let progressNow = 0;
+  let progressTarget = 0;
+  let logMilestones = {};
+  let nextLogIndex = 0;
+  let logTyping = false;
+
+  const renderIntroProgress = (value) => {
+    progressNow = value;
+    const displayed = Math.round(value);
+    if (progressTrack) {
+      progressTrack.setAttribute('aria-valuenow', String(displayed));
+      progressTrack.style.setProperty('--intro-progress', value + '%');
+    }
+    if (progressFill) progressFill.style.width = value + '%';
+    if (progressValue && progressValue.textContent !== String(displayed).padStart(2, '0') + '%') {
+      progressValue.textContent = String(displayed).padStart(2, '0') + '%';
+    }
+  };
+
+  const runNextIntroProgress = () => {
+    if (progressAnimating || !progressQueue.length) return;
+    const step = progressQueue.shift();
+    const from = progressNow;
+    const to = Math.max(from, step.value);
+    const runId = ++progressRunId;
+    if (step.label && progressLabel) progressLabel.textContent = step.label;
+    if (reducedMotion || to <= from) {
+      renderIntroProgress(to);
+      runNextIntroProgress();
+      return;
+    }
+    progressAnimating = true;
+    const startedAt = performance.now();
+    const tick = (now) => {
+      if (runId !== progressRunId) return;
+      const ratio = Math.min(1, (now - startedAt) / step.duration);
+      const eased = 1 - Math.pow(1 - ratio, 3);
+      renderIntroProgress(from + (to - from) * eased);
+      if (ratio < 1) {
+        progressFrame = window.requestAnimationFrame(tick);
+      } else {
+        progressFrame = 0;
+        progressAnimating = false;
+        renderIntroProgress(to);
+        runNextIntroProgress();
+      }
+    };
+    progressFrame = window.requestAnimationFrame(tick);
+  };
+
+  const setIntroProgress = (value, label, duration = 720) => {
+    const next = Math.max(progressTarget, Math.min(100, value));
+    if (next <= progressTarget) return;
+    progressTarget = next;
+    progressQueue.push({ value: next, label, duration: Math.max(460, duration) });
+    runNextIntroProgress();
+  };
+
+  const setIntroProgressImmediate = (value, label) => {
+    progressRunId += 1;
+    if (progressFrame) window.cancelAnimationFrame(progressFrame);
+    progressFrame = 0;
+    progressQueue = [];
+    progressAnimating = false;
+    progressTarget = Math.max(0, Math.min(100, value));
+    renderIntroProgress(progressTarget);
+    if (label && progressLabel) progressLabel.textContent = label;
+  };
 
   const setIntroLog = (name, state, message) => {
     const row = introLogs.get(name);
@@ -42,81 +127,121 @@
     const prefix = row.querySelector('.intro-log-prefix');
     const copy = row.querySelector('[data-log-message]');
     if (prefix) prefix.textContent = state === 'done' ? '[OK]' : state === 'active' ? '[>>]' : '[--]';
-    if (message && copy) copy.textContent = message;
+    if (message !== undefined) {
+      introLogMessages.set(name, message);
+      if (copy) copy.textContent = message;
+    }
   };
 
-  const setIntroProgress = (value, label) => {
-    const next = Math.round(Math.max(progressNow, Math.min(100, value)));
-    progressNow = next;
-    if (progressTrack) {
-      progressTrack.setAttribute('aria-valuenow', String(next));
-      progressTrack.style.setProperty('--intro-progress', `${next}%`);
-    }
-    if (progressFill) progressFill.style.width = `${next}%`;
-    if (progressValue) progressValue.textContent = `${String(next).padStart(2, '0')}%`;
-    if (label && progressLabel) progressLabel.textContent = label;
+  const processIntroLogs = (token = runToken) => {
+    if (logTyping || token !== runToken || !root.classList.contains('cinema-running')) return;
+    const name = introLogOrder[nextLogIndex];
+    if (!name || !logMilestones[name]) return;
+    const row = introLogs.get(name);
+    const copy = row?.querySelector('[data-log-message]');
+    if (!row || !copy) return;
+    logTyping = true;
+    setIntroLog(name, 'active');
+    const message = introLogMessages.get(name) || '';
+    let character = 0;
+    const typeNextCharacter = () => {
+      if (token !== runToken || !root.classList.contains('cinema-running')) return;
+      character += 1;
+      copy.textContent = message.slice(0, character);
+      if (character < message.length) {
+        scheduleSequence(typeNextCharacter, 22);
+        return;
+      }
+      setIntroLog(name, 'done', message);
+      nextLogIndex += 1;
+      logTyping = false;
+      processIntroLogs(token);
+    };
+    scheduleSequence(typeNextCharacter, 120);
   };
 
   const resetIntroFeedback = () => {
     progressNow = 0;
-    setIntroLog('interface', 'done', 'INTERFAZ INICIALIZADA');
-    setIntroLog('scene', 'waiting', 'ESCENA BASE PREPARADA');
-    setIntroLog('identity', 'waiting', 'MOTOR 3D PREPARADO');
-    setIntroLog('reveal', 'waiting', 'IDENTIDAD EN REVELACIÓN');
-    setIntroProgress(8, 'INICIALIZANDO INTERFAZ');
-    announceStage('REVELANDO XLFR4N', '01 / 04');
+    progressTarget = 0;
+    progressQueue = [];
+    progressAnimating = false;
+    if (progressFrame) window.cancelAnimationFrame(progressFrame);
+    progressFrame = 0;
+    nextLogIndex = 0;
+    logTyping = false;
+    logMilestones = { interface: true, scene: false, identity: false, reveal: false };
+    introLogOrder.forEach((name) => {
+      introLogMessages.set(name, introLogDefaults.get(name) || '');
+      const row = introLogs.get(name);
+      const copy = row?.querySelector('[data-log-message]');
+      if (copy) copy.textContent = '';
+      setIntroLog(name, 'waiting');
+    });
+    renderIntroProgress(0);
+    if (progressLabel) progressLabel.textContent = 'INICIALIZANDO INTERFAZ';
+    setIntroProgress(8, 'INICIALIZANDO INTERFAZ', 520);
+    announceStage('PREPARANDO INTERFAZ', '01 / 04');
+    processIntroLogs(runToken);
   };
 
   const markSceneReady = () => {
-    if (!intro || !root.classList.contains('cinema-running')) return;
-    setIntroLog('scene', 'done');
-    if (progressNow < 58) {
-      setIntroLog('identity', 'active');
-      setIntroProgress(34, 'RECURSOS DE ESCENA DISPONIBLES');
-      announceStage('REVELANDO XLFR4N', '02 / 04');
-    }
+    if (!intro || !root.classList.contains('cinema-running') || logMilestones.scene) return;
+    logMilestones.scene = true;
+    setIntroProgress(34, 'PREPARANDO ESCENA', 780);
+    announceStage('PREPARANDO ESCENA', '02 / 04');
+    processIntroLogs();
   };
 
   const markIdentityReady = () => {
-    if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
-    setIntroLog('identity', 'done');
-    setIntroLog('reveal', 'active');
-    setIntroProgress(58, 'MOTOR 3D PREPARADO');
-    announceStage('REVELANDO XLFR4N', '03 / 04');
+    if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.identity) return;
+    logMilestones.identity = true;
+    setIntroProgress(58, 'MOTOR 3D PREPARADO', 820);
+    announceStage('PREPARANDO IDENTIDAD', '03 / 04');
+    processIntroLogs();
   };
 
   const markIdentityPlaying = () => {
-    if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
-    setIntroLog('reveal', 'active', 'REVELANDO IDENTIDAD');
-    setIntroProgress(72, 'REVELANDO IDENTIDAD 3D');
-    announceStage('REVELANDO XLFR4N', '03 / 04');
+    if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
+    logMilestones.reveal = true;
+    setIntroProgress(72, 'REVELANDO IDENTIDAD 3D', 900);
+    announceStage('REVELANDO XLFR4N', '04 / 04');
+    processIntroLogs();
   };
 
   const markIdentityFallback = () => {
     if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
-    setIntroLog('identity', 'done', 'MODO COMPATIBLE ACTIVADO');
-    setIntroLog('reveal', 'active', 'PREPARANDO ENTRADA');
-    setIntroProgress(84, 'MODO COMPATIBLE ACTIVADO');
-    announceStage('REVELANDO XLFR4N', '03 / 04');
+    if (!logMilestones.identity) {
+      logMilestones.identity = true;
+      setIntroLog('identity', 'waiting', 'MODO COMPATIBLE ACTIVADO');
+      setIntroProgress(58, 'MODO COMPATIBLE', 760);
+      announceStage('PREPARANDO IDENTIDAD', '03 / 04');
+    }
+    if (!logMilestones.reveal) {
+      logMilestones.reveal = true;
+      setIntroLog('reveal', 'waiting', 'ENTRADA PREPARADA');
+      setIntroProgress(84, 'MODO COMPATIBLE ACTIVADO', 860);
+      announceStage('ENTRADA PREPARADA', '04 / 04');
+    }
+    processIntroLogs();
   };
 
   const completeIntroFeedback = (skipped = false) => {
     if (skipped) {
-      ['scene', 'identity', 'reveal'].forEach((name) => {
-        setIntroLog(name, 'skipped', 'OMITIDO POR EL USUARIO');
-      });
+      setIntroLog('interface', 'done', introLogDefaults.get('interface'))
+      ;['scene', 'identity', 'reveal'].forEach((name) => setIntroLog(name, 'skipped', 'NO EJECUTADO'));
       if (stage) stage.textContent = 'ENTRADA OMITIDA';
-      setIntroProgress(progressNow, 'ENTRADA OMITIDA');
+      if (progressLabel) progressLabel.textContent = 'ENTRADA OMITIDA';
       return;
     }
-    setIntroLog('interface', 'done');
-    setIntroLog('scene', 'done');
-    setIntroLog('identity', 'done');
-    setIntroLog('reveal', 'done', 'IDENTIDAD LISTA');
-    setIntroProgress(100, 'INICIALIZACIÓN COMPLETADA');
+    const fallback = window.XLFR4N_IDENTITY?.state === 'off';
+    introLogOrder.forEach((name) => {
+      const message = fallback && name === 'identity' ? 'MODO COMPATIBLE ACTIVADO'
+        : fallback && name === 'reveal' ? 'ENTRADA PREPARADA' : introLogDefaults.get(name);
+      setIntroLog(name, 'done', message);
+    });
+    setIntroProgressImmediate(100, 'INICIALIZACIÓN COMPLETADA');
     announceStage('ENTRADA LISTA', reducedMotion ? '01 / 01' : '04 / 04');
   };
-
   const finishIntro = (focusMain = true, skipped = false) => {
     if (!intro || finishing) return;
     finishing = true;
@@ -187,10 +312,12 @@
     if (focus) skip?.focus({ preventScroll: true });
 
     if (reducedMotion) {
+      clearSequenceTimers();
+      setIntroLog('interface', 'done', introLogDefaults.get('interface'));
       setIntroLog('scene', 'done', 'ESCENA ESTÁTICA PREPARADA');
       setIntroLog('identity', 'done', 'MODO ESTÁTICO ACTIVADO');
       setIntroLog('reveal', 'done', 'ENTRADA PREPARADA');
-      setIntroProgress(100, 'ENTORNO PREPARADO');
+      setIntroProgressImmediate(100, 'ENTORNO PREPARADO');
       announceStage('ENTRADA LISTA', '01 / 01');
       timers.push(window.setTimeout(() => {
         if (token === runToken) finishIntro(true);
