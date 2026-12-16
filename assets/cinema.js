@@ -39,6 +39,13 @@
     if (stageCount) stageCount.textContent = count;
   };
 
+  let introStageIndex = 0;
+  const announceIntroMilestone = (index, message) => {
+    if (index < introStageIndex) return;
+    introStageIndex = index;
+    announceStage(message, String(index).padStart(2, '0') + ' / 04');
+  };
+
   const progressTrack = intro?.querySelector('#intro-progress');
   const progressFill = progressTrack?.querySelector('.intro-progress-fill');
   const progressValue = intro?.querySelector('#intro-value');
@@ -142,6 +149,7 @@
     if (!row || !copy) return;
     logTyping = true;
     setIntroLog(name, 'active');
+    copy.textContent = '';
     const message = introLogMessages.get(name) || '';
     let character = 0;
     const typeNextCharacter = () => {
@@ -169,6 +177,7 @@
     progressFrame = 0;
     nextLogIndex = 0;
     logTyping = false;
+    introStageIndex = 1;
     logMilestones = { interface: true, scene: false, identity: false, reveal: false };
     introLogOrder.forEach((name) => {
       introLogMessages.set(name, introLogDefaults.get(name) || '');
@@ -180,7 +189,7 @@
     renderIntroProgress(0);
     if (progressLabel) progressLabel.textContent = 'INICIALIZANDO INTERFAZ';
     setIntroProgress(8, 'INICIALIZANDO INTERFAZ', 520);
-    announceStage('PREPARANDO INTERFAZ', '01 / 04');
+    announceIntroMilestone(1, 'PREPARANDO INTERFAZ');
     processIntroLogs(runToken);
   };
 
@@ -188,7 +197,7 @@
     if (!intro || !root.classList.contains('cinema-running') || logMilestones.scene) return;
     logMilestones.scene = true;
     setIntroProgress(34, 'PREPARANDO ESCENA', 780);
-    announceStage('PREPARANDO ESCENA', '02 / 04');
+    announceIntroMilestone(2, 'PREPARANDO ESCENA');
     processIntroLogs();
   };
 
@@ -196,7 +205,7 @@
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.identity) return;
     logMilestones.identity = true;
     setIntroProgress(58, 'MOTOR 3D PREPARADO', 820);
-    announceStage('PREPARANDO IDENTIDAD', '03 / 04');
+    announceIntroMilestone(3, 'PREPARANDO IDENTIDAD');
     processIntroLogs();
   };
 
@@ -204,7 +213,7 @@
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
     logMilestones.reveal = true;
     setIntroProgress(72, 'REVELANDO IDENTIDAD 3D', 900);
-    announceStage('REVELANDO XLFR4N', '04 / 04');
+    announceIntroMilestone(4, 'REVELANDO XLFR4N');
     processIntroLogs();
   };
 
@@ -214,13 +223,13 @@
       logMilestones.identity = true;
       setIntroLog('identity', 'waiting', 'MODO COMPATIBLE ACTIVADO');
       setIntroProgress(58, 'MODO COMPATIBLE', 760);
-      announceStage('PREPARANDO IDENTIDAD', '03 / 04');
+      announceIntroMilestone(3, 'PREPARANDO IDENTIDAD');
     }
     if (!logMilestones.reveal) {
       logMilestones.reveal = true;
       setIntroLog('reveal', 'waiting', 'ENTRADA PREPARADA');
       setIntroProgress(84, 'MODO COMPATIBLE ACTIVADO', 860);
-      announceStage('ENTRADA PREPARADA', '04 / 04');
+      announceIntroMilestone(4, 'ENTRADA PREPARADA');
     }
     processIntroLogs();
   };
