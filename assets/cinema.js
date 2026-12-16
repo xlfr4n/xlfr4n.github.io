@@ -282,7 +282,7 @@
   const markSceneReady = () => {
     if (!intro || !root.classList.contains('cinema-running') || logMilestones.scene) return;
     logMilestones.scene = true;
-    setIntroProgress(34, 'PREPARANDO ESCENA', 780);
+    if (!identityProgressActive) setIntroProgress(34, 'PREPARANDO ESCENA', 780);
     announceIntroMilestone(2, 'PREPARANDO ESCENA');
     processIntroLogs();
   };
@@ -290,7 +290,7 @@
   const markIdentityReady = () => {
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.identity) return;
     logMilestones.identity = true;
-    setIntroProgress(58, 'MOTOR 3D PREPARADO', 820);
+    if (!identityProgressActive) setIntroProgress(58, 'MOTOR 3D PREPARADO', 820);
     announceIntroMilestone(3, 'PREPARANDO IDENTIDAD');
     processIntroLogs();
   };

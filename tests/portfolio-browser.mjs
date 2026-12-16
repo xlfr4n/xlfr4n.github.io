@@ -186,6 +186,25 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       'sequence must pass through opening and scene preparation stages');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
+    // When WebGL is available, progress must continue moving with the active identity clip.
+    await page.waitForFunction(() => {
+      const state = document.documentElement.dataset.identityIntro;
+      return state === 'playing' || state === 'off' || state === 'done';
+    }, null, { timeout: 15000 });
+    const identityProgressStart = await page.evaluate(() => ({
+      state: document.documentElement.dataset.identityIntro,
+      value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
+    }));
+    if (identityProgressStart.state === 'playing') {
+      await wait(900);
+      const identityProgressNext = await page.evaluate(() => ({
+        state: document.documentElement.dataset.identityIntro,
+        value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
+      }));
+      assert.ok(identityProgressNext.value > identityProgressStart.value && identityProgressNext.value < 100,
+        `progress must advance gradually with the GLB animation (before=${identityProgressStart.value}, after=${identityProgressNext.value}, state=${identityProgressNext.state})`);
+    }
+
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 45000 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
