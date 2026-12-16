@@ -35,6 +35,9 @@ jobs:
           node --check assets/xlfr4n.js
           node --check assets/cinema-boot.js
           node --check assets/cinema.js
+          node --check assets/3d/xlfr4n-glb.js
+          node --check assets/3d/xlfr4n-identity.js
+          gzip -t assets/3d/xlfr4n-identity.glb.gz
           node --check tests/portfolio-browser.mjs
           node --check assets/github-public.js
           node --check terminal/terminal.js
