@@ -24,39 +24,67 @@
   <script src="./assets/theme-init.js"></script>
   <script src="./assets/cinema-boot.js"></script>
   <link rel="stylesheet" href="./assets/css/portfolio.css?v=20261216-identity-3d2">
-  <link rel="stylesheet" href="./assets/css/home-cinema.css">
+  <link rel="stylesheet" href="./assets/css/home-cinema.css?v=20261216-intro-01">
   <link rel="stylesheet" href="./assets/css/site-chrome.css?v=20261216-identity-3d2">
   <script src="./assets/xlfr4n.js" defer></script>
-  <script src="./assets/cinema.js?v=20261216-identity-3d2" defer></script>
+  <script src="./assets/cinema.js?v=20261216-intro-01" defer></script>
   <title>Portfolio xLFr4n — Seguridad ofensiva, desarrollo e investigación</title>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"Portfolio xLFr4n","url":"https://xlfr4n.github.io/","mainEntity":{"@type":"Person","name":"xLFr4n","url":"https://xlfr4n.github.io/","sameAs":["https://github.com/xlfr4n","https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44"]}}</script>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d2">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
-  <script src="/assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
+  <script src="/assets/3d/xlfr4n-identity.js?v=intro-01" defer></script>
 </head>
 <body class="home-page">
   <div class="cinematic-intro" id="cinematic-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="cinematic-intro-backdrop" aria-hidden="true">
       <img src="./assets/scene/hero-atrium.svg" alt="">
     </div>
+    <div class="intro-grid" aria-hidden="true"></div>
+    <div class="intro-code-columns" aria-hidden="true">
+      <span>01001000 01011001 01000100 01010010 01000001 01010100 01000101 01000100 01000101 01001110</span>
+      <span>00110101 01011000 01001100 01000110 01110010 00110100 01101110 01001111 01010011 01001001 01001110 01010100</span>
+      <span>01000011 01001111 01010010 01000101 01010011 01010100 01000001 01010100 01000101 01010011</span>
+      <span>01010010 01000101 01010011 01000101 01000001 01010010 01000011 01001000 01000101 01010110 01001001 01000100</span>
+    </div>
     <div class="intro-orbit" aria-hidden="true"><span class="intro-orbit-line"></span></div>
     <div class="intro-beam" aria-hidden="true"></div>
     <div class="intro-content">
       <div class="intro-content-inner">
-        <div class="intro-eyebrow">Portfolio personal</div>
+        <div class="intro-eyebrow"><span>PORTFOLIO PERSONAL</span></div>
         <div class="intro-brand-lockup">
-          <h1 class="intro-title intro-title--wordmark" id="intro-title" aria-label="xLFr4n">
+          <div class="intro-title intro-title--wordmark" id="intro-title" role="heading" aria-level="2" aria-label="xLFr4n">
             <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
-          </h1>
+          </div>
         </div>
         <p class="intro-subtitle">Seguridad · Desarrollo · Investigación</p>
         <div class="intro-divider" aria-hidden="true"></div>
-        <div class="intro-sequence" aria-live="polite">
-          <span id="intro-status">Despertando la escena</span>
-          <span id="intro-stage-count">01 / 03</span>
+        <section class="intro-terminal" aria-label="Registro de inicialización">
+          <div class="intro-terminal-head">
+            <span>INICIALIZACIÓN / SISTEMA</span>
+            <span class="intro-terminal-indicator" aria-hidden="true"></span>
+          </div>
+          <div class="intro-terminal-logs" role="log" aria-live="polite" aria-relevant="additions text">
+            <p data-intro-log="interface" data-state="done"><span class="intro-log-prefix">[OK]</span><span data-log-message>INTERFAZ INICIALIZADA</span></p>
+            <p data-intro-log="scene" data-state="waiting"><span class="intro-log-prefix">[--]</span><span data-log-message>ESCENA BASE PREPARADA</span></p>
+            <p data-intro-log="identity" data-state="waiting"><span class="intro-log-prefix">[--]</span><span data-log-message>MOTOR 3D PREPARADO</span></p>
+            <p data-intro-log="reveal" data-state="waiting"><span class="intro-log-prefix">[--]</span><span data-log-message>IDENTIDAD EN REVELACIÓN</span></p>
+          </div>
+        </section>
+        <div class="intro-progress-area">
+          <div class="intro-progress-head">
+            <span id="intro-progress-label">INICIALIZANDO INTERFAZ</span>
+            <output id="intro-value" aria-live="off">08%</output>
+          </div>
+          <div class="intro-progress-track" id="intro-progress" role="progressbar" aria-label="Progreso de inicialización" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8">
+            <span class="intro-progress-fill"></span>
+          </div>
         </div>
-        <button class="intro-skip" id="skip-intro" type="button">Saltar entrada</button>
+        <div class="intro-sequence" aria-live="polite">
+          <span id="intro-status">REVELANDO XLFR4N</span>
+          <span id="intro-stage-count">01 / 04</span>
+        </div>
+        <button class="intro-skip" id="skip-intro" type="button"><span>SALTAR ENTRADA</span></button>
       </div>
     </div>
     <div class="intro-corner" aria-hidden="true">xLFr4n / Portfolio</div>

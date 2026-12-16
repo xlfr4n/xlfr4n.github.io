@@ -61,7 +61,10 @@ assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('ni
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"') && home.includes('aria-modal="true"'), 'cinematic intro must be an accessible modal layer');
 assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must be available before first paint');
 assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a skip control and real sequence stages');
-assert.ok(!home.includes('id="intro-progress"') && !home.includes('id="intro-value"'), 'intro must not show a fabricated loading percentage');
+assert.ok(home.includes('id="intro-progress"') && home.includes('id="intro-value"') && home.includes('role="progressbar"'), 'intro must expose an accessible milestone-based progress bar');
+assert.ok(controller.includes("xlfr4n:identity-ready") && controller.includes("xlfr4n:identity-playing") && controller.includes("MOTOR 3D PREPARADO"), 'intro progress must follow actual identity lifecycle events');
+assert.ok(home.includes('data-intro-log="interface"') && home.includes('data-intro-log="scene"') && home.includes('data-intro-log="identity"') && home.includes('data-intro-log="reveal"'), 'terminal initialization log must expose the four truthful milestones');
+assert.ok(css.includes('.intro-terminal') && css.includes('.intro-code-columns') && css.includes('.intro-progress-track'), 'intro must use the terminal visual system and subtle technical background');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
 assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
 const scene = read('assets/scene/hero-atrium.svg');

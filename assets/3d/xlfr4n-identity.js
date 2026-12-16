@@ -86,7 +86,7 @@
         if (perf.n >= 12) { if (perf.ema > 70 || (quality < 1 && perf.ema > 45)) { fail('rendimiento insuficiente (' + Math.round(perf.ema) + ' ms/fotograma)'); return; }
           if (perf.ema > 45) { quality = .6; perf.n = 0; inst.forEach(k => { k.layoutAt = 0; }); } }
       }
-      if (!i.shown) { i.shown = true; i.host.classList.add('xlf3d-on'); } api.frames++; i.frames++;
+      if (!i.shown) { i.shown = true; i.host.classList.add('xlf3d-on'); if (i.mode === 'intro' && !reduced) window.dispatchEvent(new CustomEvent('xlfr4n:identity-playing')); } api.frames++; i.frames++;
       i.dirty = false; // con movimiento reducido solo se redibuja si cambia el tamaño o la visibilidad
     }
   };
@@ -100,7 +100,7 @@
       });
       const ro = 'ResizeObserver' in window ? new ResizeObserver(() => inst.forEach(i => { i.layoutAt = 0; i.dirty = true; })) : null; if (ro) inst.forEach(i => ro.observe(i.host));
       addEventListener('resize', () => inst.forEach(i => { i.layoutAt = 0; i.dirty = true; }), { passive: true });
-      api.state = 'ready'; api.model = model; if (hasIntro && root.dataset.identityIntro === 'loading') root.dataset.identityIntro = 'idle';
+      api.state = 'ready'; api.model = model; if (hasIntro && root.dataset.identityIntro === 'loading') root.dataset.identityIntro = 'idle'; window.dispatchEvent(new CustomEvent('xlfr4n:identity-ready'));
             raf = requestAnimationFrame(frame);
     } catch (e) { fail(e); }
   };

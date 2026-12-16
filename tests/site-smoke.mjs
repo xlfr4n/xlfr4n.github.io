@@ -42,7 +42,7 @@ assert.ok(home.includes('<title>Portfolio xLFr4n'), 'home title must use the sim
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
 assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
-assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a three-stage sequence without fake loading percentage');
+assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="projects"') && home.includes('id="investigacion"') && home.includes('id="reto"') && home.includes('id="contacto"'), 'home must expose key sections');
 assert.ok(home.includes('id="project-grid"') && home.includes('id="project-search"'), 'project list must remain searchable and filterable');
 assert.ok(home.includes('href="./reto/"'), 'home must link the crypto challenge');

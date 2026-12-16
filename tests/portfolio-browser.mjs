@@ -161,9 +161,9 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     try {
       // Observe the stage transition itself. WebKit can load the page after the
-      // 02 / 03 interval has started, so checking only the current text is racy.
+      // 02 / 04 interval has started, so checking only the current text is racy.
       await page.waitForFunction(
-        () => window.__portfolioIntroStages?.includes('02 / 03'),
+        () => window.__portfolioIntroStages?.includes('02 / 04'),
         null,
         { timeout: 5500 }
       );
@@ -182,8 +182,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       throw new Error(`Intro stages were ${JSON.stringify(diagnostic)}. ${error.message}`);
     }
     const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
-    assert.ok(observedStages.includes('01 / 03') && observedStages.includes('02 / 03'),
-      'sequence must pass through opening and camera traversal stages');
+    assert.ok(observedStages.includes('01 / 04') && observedStages.includes('02 / 04'),
+      'sequence must pass through opening and scene preparation stages');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 9000 });

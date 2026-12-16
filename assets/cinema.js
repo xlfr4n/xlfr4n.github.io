@@ -26,10 +26,102 @@
     if (stageCount) stageCount.textContent = count;
   };
 
-  const finishIntro = (focusMain = true) => {
+  const progressTrack = intro?.querySelector('#intro-progress');
+  const progressFill = progressTrack?.querySelector('.intro-progress-fill');
+  const progressValue = intro?.querySelector('#intro-value');
+  const progressLabel = intro?.querySelector('#intro-progress-label');
+  const introLogs = new Map(
+    [...(intro?.querySelectorAll('[data-intro-log]') || [])].map((row) => [row.dataset.introLog, row])
+  );
+  let progressNow = 0;
+
+  const setIntroLog = (name, state, message) => {
+    const row = introLogs.get(name);
+    if (!row) return;
+    row.dataset.state = state;
+    const prefix = row.querySelector('.intro-log-prefix');
+    const copy = row.querySelector('[data-log-message]');
+    if (prefix) prefix.textContent = state === 'done' ? '[OK]' : state === 'active' ? '[>>]' : '[--]';
+    if (message && copy) copy.textContent = message;
+  };
+
+  const setIntroProgress = (value, label) => {
+    const next = Math.round(Math.max(progressNow, Math.min(100, value)));
+    progressNow = next;
+    if (progressTrack) {
+      progressTrack.setAttribute('aria-valuenow', String(next));
+      progressTrack.style.setProperty('--intro-progress', `${next}%`);
+    }
+    if (progressFill) progressFill.style.width = `${next}%`;
+    if (progressValue) progressValue.textContent = `${String(next).padStart(2, '0')}%`;
+    if (label && progressLabel) progressLabel.textContent = label;
+  };
+
+  const resetIntroFeedback = () => {
+    progressNow = 0;
+    setIntroLog('interface', 'done', 'INTERFAZ INICIALIZADA');
+    setIntroLog('scene', 'waiting', 'ESCENA BASE PREPARADA');
+    setIntroLog('identity', 'waiting', 'MOTOR 3D PREPARADO');
+    setIntroLog('reveal', 'waiting', 'IDENTIDAD EN REVELACIÓN');
+    setIntroProgress(8, 'INICIALIZANDO INTERFAZ');
+    announceStage('REVELANDO XLFR4N', '01 / 04');
+  };
+
+  const markSceneReady = () => {
+    if (!intro || !root.classList.contains('cinema-running')) return;
+    setIntroLog('scene', 'done');
+    if (progressNow < 58) {
+      setIntroLog('identity', 'active');
+      setIntroProgress(34, 'RECURSOS DE ESCENA DISPONIBLES');
+      announceStage('REVELANDO XLFR4N', '02 / 04');
+    }
+  };
+
+  const markIdentityReady = () => {
+    if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
+    setIntroLog('identity', 'done');
+    setIntroLog('reveal', 'active');
+    setIntroProgress(58, 'MOTOR 3D PREPARADO');
+    announceStage('REVELANDO XLFR4N', '03 / 04');
+  };
+
+  const markIdentityPlaying = () => {
+    if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
+    setIntroLog('reveal', 'active', 'REVELANDO IDENTIDAD');
+    setIntroProgress(72, 'REVELANDO IDENTIDAD 3D');
+    announceStage('REVELANDO XLFR4N', '03 / 04');
+  };
+
+  const markIdentityFallback = () => {
+    if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
+    setIntroLog('identity', 'done', 'MODO COMPATIBLE ACTIVADO');
+    setIntroLog('reveal', 'active', 'PREPARANDO ENTRADA');
+    setIntroProgress(84, 'MODO COMPATIBLE ACTIVADO');
+    announceStage('REVELANDO XLFR4N', '03 / 04');
+  };
+
+  const completeIntroFeedback = (skipped = false) => {
+    if (skipped) {
+      ['scene', 'identity', 'reveal'].forEach((name) => {
+        setIntroLog(name, 'skipped', 'OMITIDO POR EL USUARIO');
+      });
+      if (stage) stage.textContent = 'ENTRADA OMITIDA';
+      setIntroProgress(progressNow, 'ENTRADA OMITIDA');
+      return;
+    }
+    setIntroLog('interface', 'done');
+    setIntroLog('scene', 'done');
+    setIntroLog('identity', 'done');
+    setIntroLog('reveal', 'done', 'IDENTIDAD LISTA');
+    setIntroProgress(100, 'INICIALIZACIÓN COMPLETADA');
+    announceStage('ENTRADA LISTA', reducedMotion ? '01 / 01' : '04 / 04');
+  };
+
+  const finishIntro = (focusMain = true, skipped = false) => {
     if (!intro || finishing) return;
     finishing = true;
     clearSequenceTimers();
+    completeIntroFeedback(skipped);
     root.classList.add('cinema-entered');
     intro.classList.add('is-leaving');
 
@@ -86,11 +178,20 @@
     // Force a style boundary so the entrance keyframes restart after the reset.
     void intro.offsetWidth;
     intro.classList.add('is-running');
+    resetIntroFeedback();
+    if (document.readyState === 'complete') markSceneReady();
+    const identityApi = window.XLFR4N_IDENTITY;
+    if (identityApi?.state === 'ready') markIdentityReady();
+    else if (identityApi?.state === 'off' && !reducedMotion) markIdentityFallback();
 
     if (focus) skip?.focus({ preventScroll: true });
 
     if (reducedMotion) {
-      announceStage('Entrada simplificada', '01 / 01');
+      setIntroLog('scene', 'done', 'ESCENA ESTÁTICA PREPARADA');
+      setIntroLog('identity', 'done', 'MODO ESTÁTICO ACTIVADO');
+      setIntroLog('reveal', 'done', 'ENTRADA PREPARADA');
+      setIntroProgress(100, 'ENTORNO PREPARADO');
+      announceStage('ENTRADA LISTA', '01 / 01');
       timers.push(window.setTimeout(() => {
         if (token === runToken) finishIntro(true);
       }, 1200));
@@ -98,37 +199,30 @@
     }
 
     introStartedAt = performance.now();
-    announceStage('Despertando la escena', '01 / 04');
-    timers.push(window.setTimeout(() => {
-      if (token === runToken) announceStage('Preparando la identidad', '02 / 04');
-    }, 1550));
-    timers.push(window.setTimeout(() => {
-      if (token === runToken) announceStage('Revelando xLFr4n', '03 / 04');
-    }, 3550));
-    timers.push(window.setTimeout(() => {
-      if (token === runToken) announceStage('Completando las expresiones', '04 / 04');
-    }, 10450));
+
+    // Progress is tied to actual document, scene and 3D identity milestones.
+    if (document.readyState === 'complete') markSceneReady();
     timers.push(window.setTimeout(() => {
       if (token !== runToken) return;
-      // Con la identidad 3D en carga o reproduciéndose, el final real lo marca el evento xlfr4n:intro-complete.
       const identity = root.dataset.identityIntro;
-      if (identity === 'playing' || identity === 'loading') return;
-      finishIntro(true);
-    }, 14350));
-
-    // A final safety release is independent of the animation sequence.
-    timers.push(window.setTimeout(() => {
-      if (token !== runToken || !root.classList.contains('cinema-running')) return;
-      if (root.dataset.identityIntro === 'playing') {
-        // La secuencia 3D sigue en marcha: se amplía la seguridad una sola vez.
+      if (identity === 'playing' || identity === 'loading') {
         timers.push(window.setTimeout(() => {
           if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
         }, 6000));
         return;
       }
       finishIntro(true);
-    }, 16500));
+    }, 14350));
+
+    // Independent safety release if the browser never reports the identity animation end.
+    timers.push(window.setTimeout(() => {
+      if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
+    }, 20500));
   };
+
+  window.addEventListener('load', markSceneReady, { once: true });
+  window.addEventListener('xlfr4n:identity-ready', markIdentityReady);
+  window.addEventListener('xlfr4n:identity-playing', markIdentityPlaying);
 
   if (!intro || !root.classList.contains('cinema-pending')) {
     if (introMascot) introMascot.hidden = true;
@@ -144,15 +238,16 @@
     if (root.classList.contains('cinema-running')) finishIntro(true);
   });
   window.addEventListener('xlfr4n:identity-off', () => {
+    if (!reducedMotion) markIdentityFallback();
     if (root.classList.contains('cinema-running') && performance.now() - introStartedAt >= 14350) finishIntro(true);
   });
 
-  skip?.addEventListener('click', () => finishIntro(true));
+  skip?.addEventListener('click', () => finishIntro(true, true));
 
   intro?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      finishIntro(true);
+      finishIntro(true, true);
       return;
     }
     if (event.key === 'Tab') {
