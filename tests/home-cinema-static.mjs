@@ -9,6 +9,8 @@ const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
 const browserTest = read('tests/portfolio-browser.mjs');
 const shared = read('assets/xlfr4n.js');
+const identityCss = read('assets/css/xlfr4n-identity.css');
+const identity3d = read('assets/3d/xlfr4n-identity.js');
 
 assert.ok(boot.includes("root.classList.add('cinema-pending', 'cinema-booting')"), 'boot must mark the first-visit fallback window');
 assert.ok(boot.includes("const watchdogTimer = window.setTimeout"), 'boot must create a cancellable first-visit fallback timer');
@@ -22,32 +24,37 @@ assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdo
 
 assert.ok(home.includes('Portfolio xLFr4n'), 'portfolio name must remain simple');
 const mascotFiles = [
-  'assets/mascot/xlfr4n-favicon.svg','assets/mascot/xlfr4n-logo.svg','assets/mascot/xlfr4n-logo-animated.svg',
-  'assets/mascot/xlfr4n-wordmark.svg','assets/mascot/xlfr4n-wordmark-animated.svg','assets/mascot/xlfr4n-wordmark-small.svg',
-  'assets/mascot/xlfr4n-mascot.svg','assets/mascot/xlfr4n-mascot-animated.svg','assets/mascot/xlfr4n-mascot-front.svg',
-  'assets/mascot/xlfr4n-mascot-side.svg','assets/mascot/xlfr4n-mascot-expressions.svg',
-  'assets/mascot/xlfr4n-favicon.png','assets/mascot/xlfr4n-logo.png','assets/mascot/xlfr4n-wordmark.png','assets/mascot/xlfr4n-mascot.png',
-  'assets/mascot/xlfr4n-mascot-front.png','assets/mascot/xlfr4n-mascot-side.png','assets/mascot/xlfr4n-mascot-expressions.png'
+  'assets/archive/identity-past/xlfr4n-favicon.svg','assets/archive/identity-past/xlfr4n-logo.svg','assets/archive/identity-past/xlfr4n-logo-animated.svg',
+  'assets/archive/identity-past/xlfr4n-wordmark.svg','assets/archive/identity-past/xlfr4n-wordmark-animated.svg','assets/archive/identity-past/xlfr4n-wordmark-small.svg',
+  'assets/archive/identity-past/xlfr4n-mascot.svg','assets/archive/identity-past/xlfr4n-mascot-animated.svg','assets/archive/identity-past/xlfr4n-mascot-front.svg',
+  'assets/archive/identity-past/xlfr4n-mascot-side.svg','assets/archive/identity-past/xlfr4n-mascot-expressions.svg',
+  'assets/archive/identity-past/xlfr4n-favicon.png','assets/archive/identity-past/xlfr4n-logo.png','assets/archive/identity-past/xlfr4n-wordmark.png','assets/archive/identity-past/xlfr4n-mascot.png',
+  'assets/archive/identity-past/xlfr4n-mascot-front.png','assets/archive/identity-past/xlfr4n-mascot-side.png','assets/archive/identity-past/xlfr4n-mascot-expressions.png'
 ];
 for (const path of mascotFiles) assert.ok(fs.existsSync(path), 'mascot asset missing: ' + path);
 const mascotSvgFiles = mascotFiles.filter((path) => path.endsWith('.svg')).map(read);
 assert.ok(mascotSvgFiles.every((svg) => !/L-1046|L1046/.test(svg)), 'mascot SVGs must not contain incomplete arm path coordinates');
 assert.ok(
   !home.includes('class="hero-mascot"') &&
-  home.includes('class="intro-mascot footer-mascot"') &&
-  home.includes('class="footer-mascot-wrap"') &&
+  home.includes('identity-anchor--full') &&
   home.includes('class="brand-lockup"') &&
-  home.includes('assets/mascot/xlfr4n-mascot-animated.svg'),
-  'homepage must use the mascot in the intro and compact shared header, not as a large hero decoration'
+  home.includes('/assets/3d/xlfr4n-identity.js') &&
+  !home.includes('xlfr4n-mascot-animated.svg'),
+  'homepage must use the shared 3D identity in intro, header and footer without loading the archived mascot SVG'
 );
 assert.ok(
-  home.includes('assets/mascot/xlfr4n-wordmark-animated.svg') &&
-  read('assets/mascot/xlfr4n-wordmark.svg').includes('<svg'),
-  'homepage must use the animated wordmark and retain the canonical static wordmark asset'
+  home.includes('identity-anchor--letters') &&
+  home.includes('xlfr4n-identity-social.svg') &&
+  read('assets/brand/xlfr4n-identity-social.svg').includes('viewBox="0 0 1200 630"') &&
+  read('assets/logo.svg').includes('xLFr4n'),
+  'homepage must use the new GLB wordmark anchor and current identity social/static assets'
 );
 assert.ok(
-  read('assets/css/site-chrome.css').includes('.site-header .brand-lockup .site-header-wordmark'),
-  'shared header must align the animated wordmark beside the mascot in one brand lockup'
+  identityCss.includes('.site-header .brand-lockup .identity-anchor--full') &&
+  identityCss.includes('.home-footer .footer-brand .identity-anchor--full') &&
+  identity3d.includes("mode: 'header'") && identity3d.includes("mode: 'footer'") &&
+  identity3d.includes('stableBrand ? 0'),
+  'shared header and footer must use one stable 3D robot-plus-wordmark lockup'
 );
 assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
 
@@ -169,7 +176,7 @@ console.log('Validated first-paint gate, replayable sequence, visible movement, 
 
 assert.ok(controller.includes("const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches") && controller.includes("if (canvas && hero && !lowPowerViewport)"), 'touch-first/mobile devices must skip the continuously-redrawn particle canvas');
 assert.ok(controller.includes("let introFinished = !root.classList.contains('cinema-pending')") && controller.includes("document.addEventListener('cinema:intro-finished'") && controller.includes("|| !introFinished"), 'desktop canvas must wait until the cinematic intro has finished');
-assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-lockup"') && home.includes('assets/mascot/xlfr4n-mascot-animated.svg'), 'mobile must keep lightweight wordmark and compact animated robot icon without the canvas');
+assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-lockup"') && home.includes('identity-anchor--full') && identityCss.includes('@media(max-width:760px)') && home.includes('/assets/3d/xlfr4n-identity.js'), 'mobile must keep the measured 3D lockup, its responsive sizing and lightweight hero behavior');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
 const heroStartIndex = home.indexOf('<section class="cinema-hero"');
