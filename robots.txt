@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /assets/archive/identity-past/
 Sitemap: https://xlfr4n.github.io/sitemap.xml

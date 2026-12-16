@@ -1,10 +1,10 @@
 # xLFr4n · Robot Motion Patch
 
-Parche solo del robot. No contiene el proyecto completo, ni el wordmark, ni copias sin modificar. Todos los archivos llevan **el mismo nombre y ruta** que los del paquete original (`xlfr4n-identidad.zip`), así que se sustituyen uno a uno. El original no se ha tocado.
+Documento histórico del parche del robot. Los recursos enumerados aquí ya no se sirven desde la interfaz activa: se conservaron íntegros en `assets/archive/identity-past/` al sustituirse la identidad visible por el modelo 3D maestro. No extraigas estos archivos sobre las rutas activas.
 
 ## Lista exacta de archivos (13 + este README)
 
-SVG (8), en `assets/mascot/`:
+SVG (8), en `assets/archive/identity-past/`:
 - `xlfr4n-mascot-animated.svg`: reescrito (ciclo de 14 s, 6 expresiones, cuerpo completo, 8 estados independientes)
 - `xlfr4n-mascot.svg`, `xlfr4n-mascot-front.svg`, `xlfr4n-mascot-side.svg`: robot estático actualizado
 - `xlfr4n-mascot-expressions.svg`: ahora 6 expresiones (Normal, Afecto, Hacker >_, Foco, Sorpresa, Sueño)
@@ -33,9 +33,9 @@ Mismos nombres. Cambios que pueden afectar a tu CSS o HTML:
 
 ## Sustitución
 
-1. Haz copia de seguridad de `assets/mascot/`.
-2. Extrae este zip en la raíz del repositorio y acepta sobrescribir los 13 archivos.
-3. Revisa que ningún CSS dependa de `.armR`, `.armL` o `.scan`.
+1. Consulta los recursos preservados en `assets/archive/identity-past/` solo como referencia histórica.
+2. No restaures estos recursos sobre las rutas activas.
+3. La identidad vigente está en `assets/3d/` y `assets/css/xlfr4n-identity.css`.
 
 ## Pruebas ejecutadas (Chromium en un entorno de pruebas)
 

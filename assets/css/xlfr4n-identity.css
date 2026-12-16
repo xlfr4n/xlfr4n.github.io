@@ -1,8 +1,46 @@
-/* xLFr4n · identidad 3D. Los canvas se superponen a los SVG (que siguen en el DOM como fallback y texto accesible). */
+/* xLFr4n · identidad 3D única. Los anclajes mantienen el espacio y el canvas ocupa exactamente su caja. */
 .xlf3d-host{position:relative}
 .xlf3d-canvas{position:absolute;display:block;width:0;height:0;pointer-events:none;z-index:2;max-width:none}
-/* Al renderizar el primer fotograma 3D, el SVG original se oculta sin salir del flujo: cero cambios de maquetación. */
-.xlf3d-host.xlf3d-on :is(.footer-mascot,.footer-brand-wordmark,.intro-mascot,.intro-wordmark,.cinema-wordmark){opacity:0!important;-webkit-animation:none!important;animation:none!important;transition:none!important}
-/* En móvil el lema de la cabecera chocaría con las letras 3D: se retira solo mientras el 3D está activo. */
-@media (max-width:760px){.site-header .brand.xlf3d-on .brand-sub{display:none}}
-@media print{.xlf3d-canvas{display:none}.xlf3d-host.xlf3d-on :is(.footer-mascot,.footer-brand-wordmark,.intro-mascot,.intro-wordmark,.cinema-wordmark){opacity:1!important}}
+.identity-anchor{position:relative;display:block;flex:0 0 auto;overflow:visible;line-height:0}
+.identity-anchor--full{aspect-ratio:3.3}
+.identity-anchor--letters{aspect-ratio:3.13}
+.identity-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#d7dce4;font-family:Arial,Helvetica,sans-serif;font-size:clamp(24px,3vw,34px);font-weight:300;line-height:1;letter-spacing:.015em;white-space:nowrap;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.identity-four{color:#ffb547;font-weight:500}
+.xlf3d-host.xlf3d-on .identity-fallback{opacity:0!important;visibility:hidden!important;transition:none!important}
+
+/* Cabecera: un solo lienzo robot+wordmark; sin segunda animación SVG ni movimiento de cámara. */
+.site-header .brand-lockup .identity-anchor--full{width:clamp(148px,13vw,178px)}
+.site-header .brand-lockup .identity-fallback{font-size:clamp(27px,2.4vw,34px)}
+.site-header .brand-lockup .brand-sub{margin-top:1px}
+
+/* Pie: el mismo GLB, modo bucle y caja estable. */
+.home-footer .footer-brand .identity-anchor--full{width:clamp(158px,16vw,196px)}
+.home-footer .footer-brand .identity-fallback{font-size:clamp(28px,3vw,38px)}
+
+/* Intro: un único encuadre completo, no un robot SVG y letras SVG por separado. */
+.intro-brand-lockup{display:block!important;width:min(100%,620px);margin:18px 0 8px}
+.intro-brand-lockup .intro-title--wordmark{display:block;width:100%;max-width:none;margin:0;line-height:0}
+.intro-brand-lockup .identity-anchor--full{width:100%}
+.intro-brand-lockup .identity-fallback{font-size:clamp(50px,8vw,92px)}
+
+/* Wordmark principal: solo letras del mismo modelo maestro. */
+.home-page .cinema-title--wordmark .identity-anchor--letters{width:min(100%,440px);max-width:100%;margin-inline:0}
+.home-page .cinema-title--wordmark .identity-fallback{font-size:clamp(54px,9vw,104px)}
+
+/* 404: identidad maestra también en el estado de error. */
+.error-identity{width:min(360px,92vw);margin:22px 0 8px}
+.error-identity .identity-anchor--full{width:100%}
+.error-identity .identity-fallback{font-size:clamp(42px,8vw,78px)}
+
+@media(max-width:760px){
+  .site-header .brand-lockup .identity-anchor--full{width:clamp(138px,39vw,156px)}
+  .site-header .brand-lockup .identity-fallback{font-size:clamp(26px,7vw,32px)}
+  .home-footer .footer-brand .identity-anchor--full{width:clamp(154px,48vw,174px)}
+  .intro-brand-lockup{width:min(100%,420px);margin:17px auto 8px}
+  .intro-brand-lockup .identity-fallback{font-size:clamp(44px,12vw,70px)}
+  .home-page .cinema-title--wordmark .identity-anchor--letters{width:min(100%,440px)}
+}
+@media print{
+  .xlf3d-canvas{display:none!important}
+  .xlf3d-host.xlf3d-on .identity-fallback{opacity:1!important;visibility:visible!important}
+}

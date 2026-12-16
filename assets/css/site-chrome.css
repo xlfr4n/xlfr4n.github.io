@@ -2,7 +2,7 @@
 .site-header .brand{gap:12px}
 .site-header .brand-mascot-wrap{width:44px;height:52px}
 .site-header .brand-mascot{display:block;width:44px;height:52px;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(255,181,71,.2))}
-.site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px;background-image:url("../mascot/xlfr4n-wordmark-animated.svg");-webkit-animation:xlf-wordmark-glow 5.4s ease-in-out infinite;animation:xlf-wordmark-glow 5.4s ease-in-out infinite}
+.site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px;background-image:none;-webkit-animation:xlf-wordmark-glow 5.4s ease-in-out infinite;animation:xlf-wordmark-glow 5.4s ease-in-out infinite}
 .site-header .brand-name .brand-sub{color:rgba(225,206,171,.68);font-size:8px}
 .home-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;width:min(1320px,calc(100% - 64px));margin:0 auto;padding:27px 0 37px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
 .home-footer .footer-brand{display:block;flex:0 0 auto;line-height:0}
@@ -51,7 +51,7 @@
 .site-header .brand-mascot,.home-page .site-header .brand-mascot{display:block;width:100%;height:100%;object-fit:contain}
 .site-header .brand-name,.home-page .site-header .brand-name{min-width:0}
 .site-header .brand-name::before,.home-page .site-header .brand-name::before{
-  width:clamp(108px,10.5vw,132px);height:36px;background-image:url("../mascot/xlfr4n-wordmark-animated.svg");
+  width:clamp(108px,10.5vw,132px);height:36px;background-image:none;
   background-position:left center;background-repeat:no-repeat;background-size:contain
 }
 .site-header .brand-name .brand-sub,.home-page .site-header .brand-name .brand-sub{
