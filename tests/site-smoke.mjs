@@ -9,6 +9,8 @@ const css = read('assets/css/portfolio.css');
 const homeCss = read('assets/css/home-cinema.css');
 const sharedJs = read('assets/xlfr4n.js');
 const chromeCss = read('assets/css/site-chrome.css');
+const identityCss = read('assets/css/xlfr4n-identity.css');
+const identityJs = read('assets/3d/xlfr4n-identity.js');
 const cinemaJs = read('assets/cinema.js');
 const projectsPage = read('proyectos/index.html');
 const evidencePage = read('evidencia/index.html');
@@ -38,7 +40,7 @@ const contact = readJson('data/contact.json');
 
 assert.ok(home.includes('<title>Portfolio xLFr4n'), 'home title must use the simple portfolio name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
-assert.ok(chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header must use the animated letter-drawing xLFr4n wordmark');
+assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a three-stage sequence without fake loading percentage');
 assert.ok(home.includes('id="projects"') && home.includes('id="investigacion"') && home.includes('id="reto"') && home.includes('id="contacto"'), 'home must expose key sections');
@@ -47,7 +49,7 @@ assert.ok(home.includes('href="./reto/"'), 'home must link the crypto challenge'
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the shared stylesheet and existing site script');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261216-identity-3d2"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the cache-busted shared stylesheet and existing site script');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('data-tag="python"') && sharedJs.includes("mode === 'tag'"), 'homepage technology filters must be wired to the shared filter logic');
 
@@ -139,17 +141,17 @@ assert.ok(bildu8Css.includes('@keyframes b8-glitch') && bildu8Css.includes('@key
 assert.ok(!read('sitemap.xml').includes('/bildu8/'), 'hidden Bildu8 archive must stay out of the public sitemap');
 
 assert.ok(play.includes('rel="canonical"') && play.includes('href="/proyectos/"') && !play.includes('href="../status/"'), 'MICRODOOM canonical route and project link must remain');
-assert.ok(play.includes('assets/mascot/xlfr4n-mascot-animated.svg') && play.includes('assets/mascot/xlfr4n-wordmark-animated.svg'), 'MICRODOOM must use the shared mascot and animated official signature');
-assert.ok(errorPage.includes('assets/mascot/xlfr4n-mascot-animated.svg') && errorPage.includes('assets/mascot/xlfr4n-wordmark.svg'), '404 page must use both parts of the shared identity');
-for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg']) {
+assert.ok(play.includes('identity-anchor--full') && !play.includes('xlfr4n-mascot-animated.svg') && !play.includes('xlfr4n-wordmark-animated.svg'), 'MICRODOOM must use the shared 3D identity without legacy SVG layers');
+assert.ok(errorPage.includes('class="error-identity"') && errorPage.includes('identity-anchor--full') && !errorPage.includes('xlfr4n-mascot-animated.svg') && !errorPage.includes('xlfr4n-wordmark.svg'), '404 page must use the shared 3D identity');
+for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg','assets/archive/identity-past/README.md']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }
-assert.ok(home.includes('alt="xLFr4n"') && read('assets/mascot/xlfr4n-wordmark.svg').includes('stroke="url(#am)"'), 'cinematic intro must show the exact xLFr4n vector wordmark with its amber 4');
-assert.ok(!read('assets/mascot/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
-const robotMotion = read('assets/mascot/xlfr4n-mascot-animated.svg');
+assert.ok(home.includes('identity-anchor--full') && home.includes('identity-anchor--letters') && home.includes('assets/brand/xlfr4n-identity-social.svg') && read('assets/logo.svg').includes('xLFr4n'), 'cinematic intro and social preview must use the current 3D xLFr4n identity');
+assert.ok(!read('assets/archive/identity-past/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
+const robotMotion = read('assets/archive/identity-past/xlfr4n-mascot-animated.svg');
 assert.ok(robotMotion.includes('viewBox="-100 -112 200 216"') && robotMotion.includes('@keyframes fl') && robotMotion.includes('.fl{animation:fl 3.5s ease-in-out infinite}') && robotMotion.includes('.aR{animation:c3 14s ease-in-out infinite}') && robotMotion.includes('@media (prefers-reduced-motion:no-preference)'), 'robot SVG must include the new floating idle motion, articulated arm cycle and reduced-motion handling');
-assert.ok(homeCss.includes('@keyframes xlf-mascot-hover') && homeCss.includes('@keyframes xlf-wordmark-live'), 'homepage must animate robot and wordmark image elements for WebKit');
-assert.ok(!read('assets/mascot/xlfr4n-wordmark-animated.svg').includes('var(--i)*.12s'), 'animated wordmark must not rely on unsupported CSS multiplication in calc()');
+assert.ok(identityJs.includes('model.pose(clip, t)') && identityJs.includes("mode: 'intro'") && identityJs.includes("mode: 'wordmark'") && identityCss.includes('.identity-anchor--full'), 'homepage must animate the shared GLB identity with the 3D controller');
+assert.ok(!read('assets/archive/identity-past/xlfr4n-wordmark-animated.svg').includes('var(--i)*.12s'), 'animated wordmark must not rely on unsupported CSS multiplication in calc()');
 
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 
@@ -168,15 +170,15 @@ assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>'), 
 assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.github.io/.well-known/security.txt'), 'security.txt canonical must use the root domain');
 
 console.log('Portfolio xLFr4n smoke: PASS');
-console.log('Validated one shared header/footer on every route, animated header wordmark, Bildu8 QA layers, cinematic entry, search, challenge disclosure, terminal, MICRODOOM and metadata.');
+console.log('Validated one shared stable 3D identity lockup on every route, legacy identity archival, Bildu8 QA layers, cinematic entry, search, challenge disclosure, terminal, MICRODOOM and metadata.');
 
 const mascotVariants = [
-  'assets/mascot/xlfr4n-mascot.svg',
-  'assets/mascot/xlfr4n-mascot-animated.svg',
-  'assets/mascot/xlfr4n-mascot-front.svg',
-  'assets/mascot/xlfr4n-mascot-expressions.svg',
-  'assets/mascot/xlfr4n-logo.svg',
-  'assets/mascot/xlfr4n-logo-animated.svg',
+  'assets/archive/identity-past/xlfr4n-mascot.svg',
+  'assets/archive/identity-past/xlfr4n-mascot-animated.svg',
+  'assets/archive/identity-past/xlfr4n-mascot-front.svg',
+  'assets/archive/identity-past/xlfr4n-mascot-expressions.svg',
+  'assets/archive/identity-past/xlfr4n-logo.svg',
+  'assets/archive/identity-past/xlfr4n-logo-animated.svg',
   'assets/logo.svg',
   'assets/xlfr4n-banner.svg'
 ].map(read);
