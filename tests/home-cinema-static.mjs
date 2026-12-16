@@ -70,6 +70,10 @@ assert.ok(css.includes('@keyframes intro-matrix-fall') && css.includes('animatio
 assert.ok(controller.includes('typeNextCharacter') && controller.includes('progressQueue') && controller.includes('step.duration'), 'initialization text and progress must advance with paced animations');
 assert.ok(css.includes('[data-state="waiting"]') && css.includes('intro-type-cursor') && css.includes('intro-skip svg'), 'log lines must type in and the skip control must use a restrained vector arrow');
 assert.ok(identity3d.includes('xlfr4n:identity-playing') && identity3d.includes("i.mode === 'intro'"), 'identity reveal milestone must also fire on intro replay');
+assert.ok(identity3d.includes('detail: { duration: model.clips.intro.duration }'), 'GLB intro event must publish the exact clip duration');
+assert.ok(controller.includes('startIdentityProgress(event?.detail?.duration') && controller.includes('event?.detail?.duration') && controller.includes('ratio < 1'), 'loading progress must track the actual GLB clip timeline');
+assert.ok(controller.includes('ESPERANDO FIN DE ANIMACIÓN') && controller.includes('identityProgressActive'), 'progress must remain below 100 and the reveal log active until the GLB completion event');
+assert.ok(!controller.includes('}, 20500));'), 'a fixed global timeout must not cut off a longer GLB intro animation');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
 assert.ok(home.includes('assets/cinema-boot.js') && home.includes('assets/cinema.js') && home.includes('assets/css/home-cinema.css'), 'home must load boot script, controller and home stylesheet');
 const scene = read('assets/scene/hero-atrium.svg');

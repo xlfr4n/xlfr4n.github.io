@@ -186,7 +186,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       'sequence must pass through opening and scene preparation stages');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
-    await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 9000 });
+    await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 45000 });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
@@ -196,7 +196,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }, null, { timeout: 3000 });
     await wait(250);
     const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
-    assert.ok(completedStages.includes('03 / 03'), 'sequence must reach the final arrival stage');
+    assert.ok(completedStages.includes('04 / 04'), 'sequence must reach the final GLB identity arrival stage');
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
 
     // Start a real manual replay after the first sequence has fully closed.
@@ -327,7 +327,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
       throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
-    // Confirm the replayed title and stage are visible before the 5.45s intro ends.
+    // Confirm the replayed title, stage and lockup remain visible during the longer GLB identity animation.
     // A longer timeout would inspect only the already-hidden final page.
     try {
       await page.waitForFunction(() => {

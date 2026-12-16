@@ -19,6 +19,7 @@
   let progressRunId = 0;
   let progressQueue = [];
   let progressAnimating = false;
+  let identityProgressActive = false;
 
   const clearSequenceTimers = () => {
     timers.forEach((timer) => window.clearTimeout(timer));
@@ -28,6 +29,7 @@
     progressFrame = 0;
     progressQueue = [];
     progressAnimating = false;
+    identityProgressActive = false;
   };
 
   const scheduleSequence = (callback, delay) => {
@@ -127,6 +129,90 @@
     if (label && progressLabel) progressLabel.textContent = label;
   };
 
+  const startIdentityProgress = (durationSeconds, token = runToken) => {
+    const seconds = Number(durationSeconds);
+    const durationMs = Number.isFinite(seconds) && seconds > 0
+      ? Math.max(1800, seconds * 1000)
+      : 12000;
+
+    progressRunId += 1;
+    const runId = progressRunId;
+    if (progressFrame) window.cancelAnimationFrame(progressFrame);
+    progressFrame = 0;
+    progressQueue = [];
+    progressAnimating = false;
+    identityProgressActive = true;
+    progressTarget = progressNow;
+
+    const startedAt = performance.now();
+    const startValue = progressNow;
+    const earlyTarget = Math.max(startValue, 28);
+    let lastPhase = '';
+
+    const phases = [
+      { at: 0, label: 'REVELANDO IDENTIDAD 3D', status: 'REVELANDO XLFR4N' },
+      { at: 0.28, label: 'SINCRONIZANDO MOVIMIENTOS', status: 'SINCRONIZANDO MOVIMIENTOS' },
+      { at: 0.58, label: 'AJUSTANDO EXPRESIONES', status: 'AJUSTANDO EXPRESIONES' },
+      { at: 0.84, label: 'FINALIZANDO IDENTIDAD', status: 'FINALIZANDO IDENTIDAD' }
+    ];
+
+    const tick = (now) => {
+      if (runId !== progressRunId || token !== runToken || !root.classList.contains('cinema-running')) return;
+
+      const ratio = Math.min(1, (now - startedAt) / durationMs);
+      const handoffRatio = 0.14;
+      let value;
+      if (ratio < handoffRatio) {
+        const local = ratio / handoffRatio;
+        const eased = 1 - Math.pow(1 - local, 3);
+        value = startValue + (earlyTarget - startValue) * eased;
+      } else {
+        const local = (ratio - handoffRatio) / (1 - handoffRatio);
+        value = earlyTarget + (97 - earlyTarget) * local;
+      }
+
+      renderIntroProgress(value);
+
+      let phase = phases[0];
+      for (const candidate of phases) {
+        if (ratio >= candidate.at) phase = candidate;
+      }
+      if (phase.label !== lastPhase) {
+        lastPhase = phase.label;
+        if (progressLabel) progressLabel.textContent = phase.label;
+        announceIntroMilestone(4, phase.status);
+      }
+
+      if (ratio < 1) {
+        progressFrame = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      progressFrame = 0;
+      identityProgressActive = false;
+      progressAnimating = false;
+      progressNow = 97;
+      progressTarget = 97;
+      renderIntroProgress(97);
+      if (progressLabel) progressLabel.textContent = 'ESPERANDO FIN DE ANIMACIÓN';
+    };
+
+    progressFrame = window.requestAnimationFrame(tick);
+
+    // Failsafe is based on the real clip length plus a grace period.
+    // If the tab is backgrounded, defer the failsafe until it is visible again.
+    const checkClipFailsafe = () => {
+      if (token !== runToken || !root.classList.contains('cinema-running')
+        || root.dataset.identityIntro === 'done') return;
+      if (document.hidden) {
+        scheduleSequence(checkClipFailsafe, 2500);
+        return;
+      }
+      finishIntro(true);
+    };
+    scheduleSequence(checkClipFailsafe, durationMs + 5000);
+  };
+
   const setIntroLog = (name, state, message) => {
     const row = introLogs.get(name);
     if (!row) return;
@@ -160,7 +246,7 @@
         scheduleSequence(typeNextCharacter, 22);
         return;
       }
-      setIntroLog(name, 'done', message);
+      setIntroLog(name, name === 'reveal' && identityProgressActive ? 'active' : 'done', message);
       nextLogIndex += 1;
       logTyping = false;
       processIntroLogs(token);
@@ -209,10 +295,10 @@
     processIntroLogs();
   };
 
-  const markIdentityPlaying = () => {
+  const markIdentityPlaying = (event) => {
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
     logMilestones.reveal = true;
-    setIntroProgress(72, 'REVELANDO IDENTIDAD 3D', 900);
+    startIdentityProgress(event?.detail?.duration, runToken);
     announceIntroMilestone(4, 'REVELANDO XLFR4N');
     processIntroLogs();
   };
@@ -338,22 +424,14 @@
 
     // Progress is tied to actual document, scene and 3D identity milestones.
     if (document.readyState === 'complete') markSceneReady();
+    // If WebGL never starts, release the fallback intro. Once the GLB clip starts,
+    // its own duration + completion event controls both progress and the hand-off.
     timers.push(window.setTimeout(() => {
-      if (token !== runToken) return;
+      if (token !== runToken || !root.classList.contains('cinema-running')) return;
       const identity = root.dataset.identityIntro;
-      if (identity === 'playing' || identity === 'loading') {
-        timers.push(window.setTimeout(() => {
-          if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
-        }, 6000));
-        return;
-      }
+      if (identity === 'playing' || identity === 'loading') return;
       finishIntro(true);
     }, 14350));
-
-    // Independent safety release if the browser never reports the identity animation end.
-    timers.push(window.setTimeout(() => {
-      if (token === runToken && root.classList.contains('cinema-running')) finishIntro(true);
-    }, 20500));
   };
 
   window.addEventListener('load', markSceneReady, { once: true });

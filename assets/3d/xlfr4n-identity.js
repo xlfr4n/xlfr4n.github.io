@@ -70,7 +70,7 @@
   const tick = (now) => {
     for (const i of inst) {
       const a = isActive(i);
-      if (a && !i.was) { i.t0 = now; i.done = false; i.layoutAt = 0; if (i.mode === 'intro') { root.dataset.identityIntro = reduced ? 'off' : 'playing'; if (!reduced) window.dispatchEvent(new CustomEvent('xlfr4n:identity-playing')); } }
+      if (a && !i.was) { i.t0 = now; i.done = false; i.layoutAt = 0; if (i.mode === 'intro') { root.dataset.identityIntro = reduced ? 'off' : 'playing'; if (!reduced) window.dispatchEvent(new CustomEvent('xlfr4n:identity-playing', { detail: { duration: model.clips.intro.duration } })); } }
       if (!a && i.was && i.mode === 'intro' && root.dataset.identityIntro === 'playing') root.dataset.identityIntro = 'idle';
       i.was = a; if (!a || !i.vis) continue;
       if (now - i.layoutAt > 800) { i.layoutAt = now; layout(i); }
