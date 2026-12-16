@@ -4,10 +4,11 @@ Esta carpeta es únicamente para recibir y revisar el paquete. No forma parte de
 
 ## Cómo subir el paquete
 
-1. Descomprime el ZIP en tu dispositivo.
-2. En GitHub, abre esta carpeta y usa **Add file → Upload files**.
-3. Sube aquí todo el contenido descomprimido, conservando los nombres y subcarpetas originales.
-4. No subas el ZIP dentro de esta carpeta y no crees una carpeta adicional que envuelva todo el contenido.
-5. No sobrescribas este README; déjalo junto al resto de archivos.
+**Opción recomendada desde iPhone:** sube aquí el ZIP original completo, sin descomprimirlo. Es suficiente; conservará todas las carpetas y archivos dentro del archivo comprimido.
 
-Cuando termines, avísame para revisar el modelo GLB, los scripts, los estilos y los tests antes de integrar nada en las páginas activas.
+1. Abre esta carpeta en GitHub.
+2. Pulsa **Add file → Upload files**.
+3. Selecciona el ZIP original y súbelo aquí.
+4. No hace falta extraerlo ni crear carpetas manualmente.
+
+Cuando termines, avísame para revisar el contenido del ZIP y comprobar el modelo GLB, los scripts, los estilos y los tests antes de integrar nada en las páginas activas.
