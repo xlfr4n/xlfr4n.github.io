@@ -5,6 +5,8 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const home = read('index.html');
 const projects = JSON.parse(read('data/projects.json'));
 const css = read('assets/css/home-cinema.css');
+const refreshCss = read('assets/css/home-refresh.css');
+const iconSprite = read('assets/stack-icons.svg');
 const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
 const browserTest = read('tests/portfolio-browser.mjs');
@@ -87,24 +89,14 @@ assert.ok(css.includes('width:min(26vw,360px)') && css.includes('width:min(52vw,
 assert.ok(!css.includes('width:min(77vw,1030px)') && !css.includes('width:110vw'), 'the decorative intro ring must not dominate the cinematic scene');
 assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-cinema.css'), 'boot script must run before styles to avoid an initial content flash');
 assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
-assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'project grid must retain hooks used by shared filtering');
-assert.ok(home.includes('id="project-search"') && home.includes('id="project-count"') && home.includes('id="empty-projects"'), 'project search, count and empty state must remain');
+assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'the selected projects grid must remain connected to shared behavior');
 assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
-assert.ok(shared.includes("filter === 'software'") && shared.includes("'engineering'"), 'legacy software category hashes must map to engineering');
-assert.ok(home.includes('data-filter="security"') && home.includes('data-filter="systems"') && home.includes('data-filter="engineering"'), 'project category filters must remain');
-assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
-assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
-assert.ok(home.includes('class="home-profile-panel"') && home.includes('programas autorizados') && home.includes('divulgación responsable'), 'personal research profile and responsible-work context must remain on the homepage');
-for (const projectId of ['xlfr4n-osint','xlfr4n-entorno','habbo-furni-radar','fmcp-labs','microdoom']) {
-  assert.ok(home.includes('data-project-id="' + projectId + '"'), 'homepage project missing stable data identity: ' + projectId);
-}
-for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python']) {
-  assert.ok(home.includes('evidencia/#' + anchor), 'homepage stack must link to its matching evidence section: ' + anchor);
-}
-assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
+assert.ok(home.includes('id="stack"') && home.includes('id="investigacion"') && home.includes('id="contacto"'), 'the compact homepage sections must remain available');
+assert.ok(home.includes('Francisco') && home.includes('24 años') && home.includes('xLFr4n'), 'homepage must identify the owner and age clearly');
+assert.ok(home.includes('En formación en ciberseguridad y desarrollo.'), 'homepage must describe the professional direction without overstating experience');
 
-const projectCards = [...home.matchAll(/<article\b[^>]*data-project-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
-assert.equal(projectCards.length, projects.length, 'homepage must retain every project listed in data/projects.json');
+const projectCards = [...home.matchAll(/<article\\b[^>]*data-project-id="([^"]+)"[^>]*>([\\s\\S]*?)<\\/article>/g)];
+assert.equal(projectCards.length, projects.length, 'homepage must retain every selected project');
 const projectCardMap = new Map(projectCards.map((match) => [match[1], match[0]]));
 for (const project of projects) {
   const card = projectCardMap.get(project.id);
@@ -112,28 +104,48 @@ for (const project of projects) {
   assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
   assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
   assert.ok(card.includes(project.name), 'project title must match catalog for ' + project.id);
-  assert.ok(card.includes(project.description), 'project description must match data/projects.json for ' + project.id);
-  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
+  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\\.\\.\\//, './') : project.url;
   assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
-  const tags = (card.match(/data-tags="([^"]+)"/) || [])[1]?.split(/\s+/) || [];
-  const cardTagButtons = [...card.matchAll(/<button\b[^>]*data-tag="([^"]+)"[^>]*>/g)].map((match) => match[1]);
-  for (const tag of project.tags) {
-    const token = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    assert.ok(tags.includes(token), 'project card must retain catalog tag ' + tag + ' for ' + project.id);
-    assert.ok(cardTagButtons.includes(token), 'project card tag must remain an interactive filter: ' + tag + ' for ' + project.id);
-  }
 }
-assert.ok(home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'research approach statement must remain visible');
-assert.ok(home.includes('Seguridad ofensiva con evidencia'), 'original site positioning must remain visible');
-assert.ok(home.includes('No son conceptos en una diapositiva.'), 'projects must retain their verifiable-work statement');
-assert.ok(home.includes('Construyo herramientas y documento procesos de reconnaissance'), 'portfolio must retain its OSINT methodology statement');
-assert.ok(home.includes('Todos los repositorios ↗') && home.includes('github.com/xlfr4n?tab=repositories'), 'repository catalogue link must remain available');
-assert.ok(home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'original closing motto must remain visible');
-assert.ok(!home.includes('HackerOne') && !home.includes('Perfil pendiente de configurar'), 'unconfigured HackerOne profile must stay out of the public homepage');
-assert.ok(!home.includes('Bugcrowd') && !home.includes('Perfil pendiente de configurar'), 'unconfigured Bugcrowd profile must stay out of the public homepage');
-assert.ok(!home.includes('nivel y rango pendientes de verificación'), 'unverified HTB rank and level placeholders must stay out of the public homepage');
-assert.ok(home.includes('Fuentes y actividad') && home.includes('Registro de evidencias'), 'investigation section must point to evidence instead of duplicating the OSINT writeup');
-assert.ok((home.match(/Procedencia y revisión de evidencias/g) || []).length === 1, 'OSINT writeup should appear once, not be duplicated in the research section');
+for (const visual of ['visual-network','visual-terminal','visual-radar','visual-browser','visual-game']) {
+  assert.ok(home.includes(visual), 'project card must have its own visual treatment: ' + visual);
+}
+
+const techIcons = [...home.matchAll(/class="tech-icon"/g)];
+const iconRefs = [...home.matchAll(/stack-icons\\.svg#([a-z0-9]+)/g)].map((match) => match[1]);
+const spriteIds = [...iconSprite.matchAll(/<symbol id="([a-z0-9]+)"/g)].map((match) => match[1]);
+assert.equal(techIcons.length, 40, 'homepage must display exactly 40 technology icons');
+assert.equal(new Set(iconRefs).size, 40, 'all 40 technology icons must be unique');
+assert.equal(spriteIds.length, 40, 'the local icon sprite must contain exactly 40 symbols');
+assert.ok(iconRefs.every((id) => spriteIds.includes(id)), 'every homepage technology icon must resolve to a local SVG symbol');
+assert.ok(techIcons.every((match) => /aria-label=/.test(match[0])), 'technology icons must remain accessible');
+
+const timelineItems = [...home.matchAll(/<li><time datetime="2026-/g)];
+assert.equal(timelineItems.length, 6, 'homepage timeline must combine the recent activity into one chronological list');
+assert.ok(home.includes('Fuentes y actividad') && home.includes('Ver fuente'), 'activity timeline must expose its source links');
+assert.ok(home.includes('https://github.com/xlfr4n/xlfr4n.github.io/commits/main'), 'latest portfolio activity must link to its public commit history');
+assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
+assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
+assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
+assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
+assert.ok(!home.includes('HackerOne') && !home.includes('Bugcrowd'), 'unconfigured security profiles must stay out of the public homepage');
+assert.ok(!home.includes('evidencia reproducible') && !home.includes('No son conceptos en una diapositiva.'), 'the homepage must not reintroduce the previous explanatory copy');
+assert.ok(!home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'the homepage must not duplicate the old profile section');
+assert.ok(!home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'the visible homepage must not retain the old closing motto');
+assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
+
+const projectData = JSON.parse(read('data/projects.json'));
+assert.equal(projectData.length, 5, 'project data should retain all five published/experimental entries');
+for (const item of projectData) {
+  assert.ok(item.description && item.description.length > 70, 'the full project catalog remains substantive outside the compact homepage: ' + item.id);
+}
+for (const token of ['.profile-hero', '.profile-name', '.home-project-card', '.visual-network', '.visual-terminal', '.visual-radar', '.visual-browser', '.visual-game', '.tech-grid', '.home-timeline', '.contact-panel', '@media(max-width:720px)', 'prefers-reduced-motion']) {
+  assert.ok(refreshCss.includes(token), 'new homepage stylesheet missing ' + token);
+}
+for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyframes radar-turn','@keyframes browser-scan','@keyframes game-float']) {
+  assert.ok(refreshCss.includes(token), 'project-specific motion missing ' + token);
+}
+assert.ok(refreshCss.includes('@media(prefers-reduced-motion:reduce)'), 'homepage animations must respect reduced-motion preferences');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
@@ -192,9 +204,10 @@ assert.ok(controller.includes("let introFinished = !root.classList.contains('cin
 assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-lockup"') && home.includes('identity-anchor--full') && identityCss.includes('@media(max-width:760px)') && home.includes('/assets/3d/xlfr4n-identity.js'), 'mobile must keep the measured 3D lockup, its responsive sizing and lightweight hero behavior');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
-const heroStartIndex = home.indexOf('<section class="cinema-hero"');
+const heroStartIndex = home.indexOf('<section class="cinema-hero profile-hero"');
 const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
 const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
-assert.ok(heroMarkup.includes('Ver todos los repositorios') && heroMarkup.includes('Perfil Hack The Box') && !heroMarkup.includes('Repositorio OSINT') && !heroMarkup.includes('Registro de evidencias'), 'hero proof links must show all repositories and Hack The Box only');
-assert.ok(home.includes('evidencia reproducible') && css.includes('.cinema-copy{') && css.includes('align-items:center') && css.includes('.home-hero-proof a{'), 'homepage hero must use stronger evidence-led copy and a truly centered mobile layout');
-assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large hero mascot presentation must be removed from homepage styles');
+assert.ok(heroMarkup.includes('Francisco') && heroMarkup.includes('24 años') && heroMarkup.includes('ciberseguridad') && heroMarkup.includes('contacto'), 'homepage hero must serve as the personal biography and point directly to work/contact');
+assert.ok(heroMarkup.includes('cinema-title--wordmark') && heroMarkup.includes('identity-anchor--letters'), 'hero must retain the animated xLFr4n 3D wordmark anchor');
+assert.ok(refreshCss.includes('.home-refresh .profile-name') && refreshCss.includes('.home-refresh .profile-brand'), 'the new personal hero styling must load independently from the other site pages');
+assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large duplicate mascot presentation must remain removed from homepage styles');
