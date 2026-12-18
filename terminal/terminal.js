@@ -116,6 +116,105 @@
   //   { clear: true }                 limpia la terminal
   //   { status }                      estado transitorio en la barra
   //   { state, flash }                estado final de la barra
+  function detectEnvironment() {
+    const nav = window.navigator || {};
+    const ua = String(nav.userAgent || '');
+    const touchMac = /Macintosh/i.test(ua) && Number(nav.maxTouchPoints || 0) > 1;
+    const device = /iPhone/i.test(ua) ? 'iPhone' : (/iPad/i.test(ua) || touchMac) ? 'iPad' : /Android/i.test(ua) ? 'Android device' : /Windows/i.test(ua) ? 'PC' : /Macintosh|Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux device' : 'Browser device';
+    const platform = /iPhone|iPad|iPod/i.test(ua) || touchMac ? 'iOS / iPadOS' :
+      /Android/i.test(ua) ? 'Android' :
+      /Windows NT/i.test(ua) ? 'Windows' :
+      /Mac OS X/i.test(ua) ? 'macOS' :
+      /Linux/i.test(ua) ? 'Linux' : (nav.platform || 'No identificado');
+    const browser = /EdgiOS|Edg\//i.test(ua) ? 'Microsoft Edge' :
+      /CriOS/i.test(ua) ? 'Chrome' :
+      /FxiOS|Firefox/i.test(ua) ? 'Firefox' :
+      /OPiOS|OPR\//i.test(ua) ? 'Opera' :
+      /SamsungBrowser/i.test(ua) ? 'Samsung Internet' :
+      /Chrome\//i.test(ua) ? 'Chrome / Chromium' :
+      /Safari\//i.test(ua) ? 'Safari / WebKit' : 'Navegador no identificado';
+    const viewport = Math.round(document.documentElement.clientWidth) + ' × ' + Math.round(window.innerHeight) + ' px';
+    const dpr = Number(window.devicePixelRatio || 1).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    let timezone = 'No disponible';
+    try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || timezone; } catch (error) { /* API opcional */ }
+    const duration = Math.max(0, Date.now() - startedAt);
+    const totalSeconds = Math.floor(duration / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const session = hours ? hours + 'h ' + minutes + 'm' : minutes ? minutes + 'm ' + seconds + 's' : seconds + 's';
+    return [
+      ['HOST', window.location.host || 'local'],
+      ['PLATFORM', platform + ' · ' + device],
+      ['BROWSER', browser],
+      ['VIEWPORT', viewport],
+      ['PIXEL RATIO', dpr + '×'],
+      ['LANGUAGE', nav.language || 'No disponible'],
+      ['TIME ZONE', timezone],
+      ['NETWORK HINT', nav.onLine === false ? 'OFFLINE' : 'ONLINE'],
+      ['CPU THREADS', Number.isFinite(nav.hardwareConcurrency) ? String(nav.hardwareConcurrency) : 'No expuesto'],
+      ['SESSION UPTIME', session]
+    ];
+  }
+
+  function buildNeofetchCard() {
+    const card = document.createElement('section');
+    card.className = 'neofetch-card';
+    card.setAttribute('aria-label', 'Resumen visual del entorno de ejecución');
+    const header = document.createElement('div');
+    header.className = 'neofetch-header';
+    const identity = document.createElement('div');
+    identity.className = 'neofetch-identity';
+    const mark = document.createElement('pre');
+    mark.className = 'neofetch-mark';
+    mark.textContent = ['       ▲', '      ╱ ╲', '     ╱ ⚡ ╲', '    ╱_____╲'].join('\n');
+    const wordmark = document.createElement('strong');
+    wordmark.className = 'neofetch-wordmark';
+    wordmark.textContent = 'xLFr4n';
+    const subtitle = document.createElement('span');
+    subtitle.className = 'neofetch-subtitle';
+    subtitle.textContent = 'PERSONAL LAB / WEB RUNTIME';
+    identity.append(mark, wordmark, subtitle);
+    const heading = document.createElement('div');
+    heading.className = 'neofetch-heading';
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'neofetch-eyebrow';
+    eyebrow.textContent = 'SYSTEM SNAPSHOT';
+    const title = document.createElement('strong');
+    title.textContent = 'Entorno de ejecución';
+    const timestamp = document.createElement('span');
+    timestamp.className = 'neofetch-timestamp';
+    timestamp.textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    heading.append(eyebrow, title, timestamp);
+    header.append(identity, heading);
+    const divider = document.createElement('div');
+    divider.className = 'neofetch-divider';
+    const grid = document.createElement('div');
+    grid.className = 'neofetch-grid';
+    detectEnvironment().forEach(([label, value], index) => {
+      const item = document.createElement('div');
+      item.className = 'neofetch-item';
+      const key = document.createElement('span');
+      key.className = 'neofetch-key';
+      key.textContent = label;
+      const val = document.createElement('strong');
+      val.className = 'neofetch-value';
+      val.textContent = value;
+      item.append(key, val);
+      if (index < 2) item.classList.add('neofetch-item--wide');
+      grid.appendChild(item);
+    });
+    const footer = document.createElement('div');
+    footer.className = 'neofetch-footer';
+    const signature = document.createElement('span');
+    signature.textContent = 'READ ONLY · NO SYSTEM SHELL';
+    const live = document.createElement('span');
+    live.textContent = 'LIVE DATA / ' + new Date().toISOString().slice(0, 10);
+    footer.append(signature, live);
+    card.append(header, divider, grid, footer);
+    return card;
+  }
+
   async function emit(items, ctx) {
     const resolved = await items;
     if (resolved === undefined || resolved === null) return;
@@ -125,6 +224,8 @@
         print(item);
       } else if (Array.isArray(item) || (item && typeof item.then === 'function')) {
         await emit(item, ctx);
+      } else if (item && item.widget === 'neofetch') {
+        appendNode(buildNeofetchCard());
       } else if (item && item.clear) {
         out.replaceChildren();
         ctx.clear = true;
@@ -381,21 +482,7 @@
 
     whoami: () => ['xLFr4n', 'software · Linux · seguridad · análisis técnico · automatización'],
 
-    neofetch: () => {
-      const minutes = Math.floor((Date.now() - startedAt) / 60000);
-      return [
-        '       ⚡ xLFr4n',
-        '       --------------------------------',
-        '       SISTEMA   GitHub Pages',
-        '       TERMINAL  xLFr4n-web',
-        '       MÉTODO    CONSTRUIR / COMPROBAR',
-        '       ENFOQUE   sistemas · análisis · desarrollo web',
-        '                 OSINT · automatización · experimentos',
-        '       PANTALLA  ' + window.innerWidth + '×' + window.innerHeight,
-        '       IDIOMA    ' + ((window.navigator && window.navigator.language) || 'n/d'),
-        '       SESIÓN    ' + (minutes < 1 ? 'menos de 1 min' : minutes + ' min')
-      ];
-    },
+    neofetch: () => ({ widget: 'neofetch' }),
 
     labs: () => getJson('../data/projects.json').then((result) => {
       const items = asList(result);
@@ -805,6 +892,87 @@
   } catch (error) { /* noop */ }
   workbench.dataset.theme = terminalTheme;
 
+  function startMatrixBackground() {
+    const canvas = document.querySelector('#terminal-matrix');
+    if (!canvas) return;
+    const context = canvas.getContext && canvas.getContext('2d');
+    if (!context) { canvas.hidden = true; return; }
+    const motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const glyphs = '01アカサタナハマヤラワ<>/{}[];$#';
+    const fontSize = 13;
+    let width = 0;
+    let height = 0;
+    let density = 1;
+    let columns = [];
+    let frameId = 0;
+    let lastFrame = 0;
+    let running = false;
+
+    function resize() {
+      width = Math.max(1, window.innerWidth);
+      height = Math.max(1, window.innerHeight);
+      density = Math.min(1.25, Math.max(1, Number(window.devicePixelRatio || 1)));
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      context.setTransform(density, 0, 0, density, 0, 0);
+      columns = Array.from({ length: Math.ceil(width / 27) }, () => ({
+        y: Math.random() * height * -1,
+        speed: 0.35 + Math.random() * 0.9,
+        opacity: 0.09 + Math.random() * 0.12
+      }));
+      context.clearRect(0, 0, width, height);
+    }
+
+    function draw(now) {
+      if (!running || document.hidden) { running = false; frameId = 0; return; }
+      if (now - lastFrame < 48) { frameId = window.requestAnimationFrame(draw); return; }
+      lastFrame = now;
+      context.clearRect(0, 0, width, height);
+      context.font = fontSize + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+      context.textAlign = 'center';
+      columns.forEach((column, index) => {
+        const x = index * 27 + 12;
+        for (let trail = 0; trail < 4; trail += 1) {
+          if (Math.random() > 0.72) continue;
+          const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const alpha = column.opacity * (1 - trail * 0.19);
+          context.fillStyle = Math.random() > 0.992 && trail === 0
+            ? 'rgba(125, 190, 255, 0.32)'
+            : 'rgba(91, 190, 139, ' + alpha + ')';
+          context.fillText(glyph, x, column.y - trail * 15);
+        }
+        column.y += column.speed * 1.7;
+        if (column.y > height + 80) {
+          column.y = -Math.random() * height * 0.25;
+          column.speed = 0.35 + Math.random() * 0.9;
+          column.opacity = 0.09 + Math.random() * 0.12;
+        }
+      });
+      frameId = window.requestAnimationFrame(draw);
+    }
+
+    function stop() {
+      running = false;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      frameId = 0;
+    }
+    function start() {
+      if (motion && motion.matches) { canvas.hidden = true; stop(); return; }
+      canvas.hidden = false;
+      if (running || document.hidden) return;
+      running = true;
+      frameId = window.requestAnimationFrame(draw);
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    if (motion && motion.addEventListener) motion.addEventListener('change', () => motion.matches ? stop() : start());
+    else if (motion && motion.addListener) motion.addListener(() => motion.matches ? stop() : start());
+    start();
+  }
+
   function syncVisualViewport() {
     if (!window.visualViewport) return;
     const height = Math.round(window.visualViewport.height);
@@ -822,6 +990,8 @@
   if (deepCommand && /^[a-z][a-z0-9_-]{0,30}$/i.test(deepCommand)) {
     window.setTimeout(() => { if (commands[deepCommand.toLowerCase()]) run(deepCommand); }, 100);
   }
+
+  startMatrixBackground();
 
   const whenIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn) : window.setTimeout(fn, 1200));
   whenIdle(() => {
