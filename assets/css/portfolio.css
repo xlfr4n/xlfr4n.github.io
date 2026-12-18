@@ -347,3 +347,41 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
   .brand-terminal-name::before{width:100px;height:29px}
   .brand-name .brand-sub,.brand-terminal-name>small{font-size:7px;letter-spacing:.11em}
 }
+
+
+/* OSINT Provenance artwork: full-width landscape presentation on the projects page. */
+.project-featured{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  min-height:0;
+}
+.project-featured .project-visual--image{
+  grid-column:1/-1;
+  width:100%;
+  height:auto;
+  min-height:0;
+  aspect-ratio:16 / 9;
+  border:0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  background:#070b10;
+}
+.project-visual--image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 54%;
+}
+@media(max-width:480px){
+  .project-featured{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+  }
+  .project-featured .project-visual--image{
+    width:100%;
+    height:auto;
+    min-height:0;
+    aspect-ratio:16 / 9;
+  }
+}
