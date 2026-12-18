@@ -111,7 +111,7 @@ for (const visual of ['visual-network','visual-terminal','visual-radar','visual-
   assert.ok(home.includes(visual), 'project card must have its own visual treatment: ' + visual);
 }
 
-const techIcons = [...home.matchAll(/class="tech-icon"/g)];
+const techIcons = [...home.matchAll(/<span class="tech-icon"[^>]*>/g)];
 const iconRefs = [...home.matchAll(/stack-icons\.svg#([a-z0-9]+)/g)].map((match) => match[1]);
 const spriteIds = [...iconSprite.matchAll(/<symbol id="([a-z0-9]+)"/g)].map((match) => match[1]);
 assert.equal(techIcons.length, 40, 'homepage must display exactly 40 technology icons');
