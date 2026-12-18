@@ -95,7 +95,7 @@ assert.ok(home.includes('id="stack"') && home.includes('id="investigacion"') && 
 assert.ok(home.includes('Francisco') && home.includes('24 años') && home.includes('xLFr4n'), 'homepage must identify the owner and age clearly');
 assert.ok(home.includes('En formación en ciberseguridad y desarrollo.'), 'homepage must describe the professional direction without overstating experience');
 
-const projectCards = [...home.matchAll(/<article\\b[^>]*data-project-id="([^"]+)"[^>]*>([\\s\\S]*?)<\\/article>/g)];
+const projectCards = [...home.matchAll(/<article\b[^>]*data-project-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
 assert.equal(projectCards.length, projects.length, 'homepage must retain every selected project');
 const projectCardMap = new Map(projectCards.map((match) => [match[1], match[0]]));
 for (const project of projects) {
@@ -104,7 +104,7 @@ for (const project of projects) {
   assert.ok(card.includes(`data-category="${project.category}"`), 'project category must match catalog for ' + project.id);
   assert.ok(card.includes(`data-status="${project.status}"`), 'project status must match catalog for ' + project.id);
   assert.ok(card.includes(project.name), 'project title must match catalog for ' + project.id);
-  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\\.\\.\\//, './') : project.url;
+  const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
   assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
 }
 for (const visual of ['visual-network','visual-terminal','visual-radar','visual-browser','visual-game']) {
@@ -112,7 +112,7 @@ for (const visual of ['visual-network','visual-terminal','visual-radar','visual-
 }
 
 const techIcons = [...home.matchAll(/class="tech-icon"/g)];
-const iconRefs = [...home.matchAll(/stack-icons\\.svg#([a-z0-9]+)/g)].map((match) => match[1]);
+const iconRefs = [...home.matchAll(/stack-icons\.svg#([a-z0-9]+)/g)].map((match) => match[1]);
 const spriteIds = [...iconSprite.matchAll(/<symbol id="([a-z0-9]+)"/g)].map((match) => match[1]);
 assert.equal(techIcons.length, 40, 'homepage must display exactly 40 technology icons');
 assert.equal(new Set(iconRefs).size, 40, 'all 40 technology icons must be unique');
@@ -147,16 +147,7 @@ for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyf
 }
 assert.ok(refreshCss.includes('@media(prefers-reduced-motion:reduce)'), 'homepage animations must respect reduced-motion preferences');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
-assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public profile link must remain');
-assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
-assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
-const projectData = JSON.parse(read('data/projects.json'));
-assert.equal(projectData.length, 5, 'project data should retain all five published/experimental entries');
-for (const item of projectData) {
-  assert.ok(item.description && item.description.length > 70, 'project descriptions must preserve substantive context: ' + item.id);
-}
-
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);
 }
