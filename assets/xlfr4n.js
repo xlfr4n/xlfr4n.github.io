@@ -158,7 +158,8 @@
     filterButtons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter || 'all')));
     projectSearch?.addEventListener('input', () => applyFilter(activeFilter, activeMode));
     const savedFilter = new URLSearchParams(location.hash.slice(1)).get('filter');
-    if (savedFilter) { const [mode, filter] = savedFilter.split(':'); if (['category','tag'].includes(mode) && filter) applyFilter(filter, mode, false); }
+    const hasFilterControls = filterButtons.length > 0 || tagFilters.length > 0 || Boolean(projectSearch);
+    if (savedFilter && hasFilterControls) { const [mode, filter] = savedFilter.split(':'); if (['category','tag'].includes(mode) && filter) applyFilter(filter, mode, false); }
     tagFilters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.tag || '', 'tag')));
   }
 
