@@ -18,6 +18,11 @@ const timelinePage = read('timeline/index.html');
 const writeupsPage = read('writeups/index.html');
 const article = read('writeups/osint-provenance/index.html');
 const reportTemplate = read('writeups/template/index.html');
+const entornoNote = read('writeups/xlfr4n-entorno/index.html');
+const entornoNoteCss = read('assets/css/entorno-note.css');
+const entornoNoteJs = read('assets/js/entorno-note.js');
+const alfredOrbJs = read('assets/js/alfred-energy-orb.js');
+const alfredOrbCss = read('assets/css/alfred-energy-orb.css');
 const challenge = read('reto/index.html');
 const challengeJs = read('reto/challenge.js');
 const registrationJs = read('reto/registration.js');
@@ -66,7 +71,7 @@ for (const token of ['playIntro', 'skip-intro', 'data-replay-intro', 'ResizeObse
 const livePages = [
   ['index.html', home], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
   ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage],
-  ['writeups/osint-provenance/index.html', article], ['writeups/template/index.html', reportTemplate],
+  ['writeups/osint-provenance/index.html', article], ['writeups/xlfr4n-entorno/index.html', entornoNote], ['writeups/template/index.html', reportTemplate],
   ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage], ['bildu8/index.html', bildu8]
 ];
 const sharedHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
@@ -109,8 +114,15 @@ assert.ok(projectsPage.includes('xLFr4n-OSINT') && projectsPage.includes('REPO P
 assert.ok(projectsPage.includes('id="github-public-load"') && githubSync.includes('api.github.com/users/xlfr4n/repos'), 'opt-in GitHub public lookup must remain');
 assert.ok(evidencePage.includes('id="stack-burp"') && evidencePage.includes('id="stack-nmap"') && evidencePage.includes('id="stack-wireshark"') && evidencePage.includes('id="stack-python"'), 'evidence register anchors must remain');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'timeline route and data must exist');
-assert.ok(writeupsPage.includes('NOTE_001') && writeupsPage.includes('application/atom+xml') && writeupsPage.includes('../feed.xml') && writeupsPage.includes('./template/'), 'writeups index must expose publication, feed and report template');
+assert.ok(writeupsPage.includes('NOTE_001') && writeupsPage.includes('NOTE_002') && writeupsPage.includes('application/atom+xml') && writeupsPage.includes('../feed.xml') && writeupsPage.includes('./template/'), 'writeups index must expose publication, feed and report template');
 assert.ok(article.includes('provenance.source_url') && article.includes('observed_at'), 'OSINT note must document provenance');
+assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('private-repo-dialog'), 'Entorno note must have its own identity and private-repository notice');
+assert.ok(entornoNote.includes('id="alfred-energy-orb-home"') && entornoNote.includes('data-orb-mode="working"') && entornoNote.includes('Vista de demostración'), 'Entorno note must embed ALFRED orb and disclose manual preview states');
+assert.ok(entornoNote.includes('no controla BSPWM') && entornoNote.includes('no ejecuta comandos') && entornoNote.includes('integración con el escritorio todavía no está activa'), 'ALFRED integration must state current limits accurately');
+assert.ok(entornoNoteCss.includes('#entorno-matrix') && entornoNoteCss.includes('prefers-reduced-motion') && entornoNoteCss.includes('.entorno-private-dialog'), 'Entorno note CSS must include Matrix, reduced motion and private dialog styling');
+assert.ok(entornoNoteJs.includes('IntersectionObserver') && entornoNoteJs.includes('sessionStorage') && entornoNoteJs.includes('data-orb-mode') && entornoNoteJs.includes('visibilitychange'), 'Entorno note JS must include reveal, notice, orb preview and page-visibility handling');
+assert.ok(alfredOrbJs.includes('ALFRED Energy Orb') && alfredOrbJs.includes('webglcontextlost') && alfredOrbJs.includes('__alfredOrbDispose'), 'Embedded orb must retain ALFRED WebGL lifecycle');
+assert.ok(alfredOrbCss.includes('.presence-home-glow') && alfredOrbCss.includes('blue idle aura') && alfredOrbCss.includes('warm gold core'), 'Embedded orb must preserve ALFRED blue aura and warm core identity');
 assert.ok(reportTemplate.includes('Scope') && reportTemplate.includes('Evidencia saneada') && reportTemplate.includes('Limitaciones') && reportTemplate.includes('Mitigación'), 'report template must cover scope, evidence, limitations and remediation');
 
 assert.ok(challenge.includes('EN PREPARACIÓN') && challenge.includes('No es posible garantizar que una IA no ayude'), 'challenge page must be honest about AI limitations');
@@ -156,17 +168,17 @@ assert.ok(!read('assets/archive/identity-past/xlfr4n-wordmark-animated.svg').inc
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 
 assert.ok(Array.isArray(projects) && projects.some((item) => item.name === 'xLFr4n-OSINT'), 'project data must contain xLFr4n-OSINT');
-assert.ok(projects.some((item) => item.name === 'Kali BSPWM' && item.status === 'private'), 'private Kali repository must remain marked private');
+assert.ok(projects.some((item) => item.name === 'xLFr4n-Entorno' && item.status === 'private' && !item.url), 'private Kali repository must remain marked private');
 assert.ok(Array.isArray(evidence) && evidence.length > 0, 'evidence data must remain');
 assert.ok(Object.hasOwn(platforms, 'hackerone') && Object.hasOwn(platforms, 'bugcrowd'), 'security profiles must remain represented');
 assert.ok(htb.profile_url.includes('profile.hackthebox.com') && htb.level === null && htb.rank === null && htb.verified_at === null, 'HTB level and rank must stay unverified');
-assert.ok(Array.isArray(writeups) && writeups.some((item) => item.slug === 'osint-provenance' && item.url === '/writeups/osint-provenance/'), 'writeup data must retain root paths');
+assert.ok(Array.isArray(writeups) && writeups.some((item) => item.slug === 'osint-provenance' && item.url === '/writeups/osint-provenance/') && writeups.some((item) => item.slug === 'xlfr4n-entorno' && item.url === '/writeups/xlfr4n-entorno/'), 'writeup data must retain root paths');
 assert.ok(contact.email && contact.github, 'contact data must remain available');
 assert.ok(read('sitemap.xml').includes('https://xlfr4n.github.io/reto/'), 'sitemap must include challenge route');
 assert.ok(read('README.md').includes('/reto/'), 'README must document challenge route');
-assert.ok(read('feed.xml').includes('https://xlfr4n.github.io/writeups/'), 'Atom feed must use root-domain URL');
+assert.ok(read('feed.xml').includes('https://xlfr4n.github.io/writeups/') && read('feed.xml').includes('https://xlfr4n.github.io/writeups/xlfr4n-entorno/'), 'Atom feed must use root-domain URL');
 assert.ok(read('robots.txt').includes('Sitemap: https://xlfr4n.github.io/sitemap.xml'), 'robots must advertise root sitemap');
-assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>'), 'sitemap must include the root');
+assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>') && read('sitemap.xml').includes('https://xlfr4n.github.io/writeups/xlfr4n-entorno/'), 'sitemap must include the root');
 assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.github.io/.well-known/security.txt'), 'security.txt canonical must use the root domain');
 
 console.log('Portfolio xLFr4n smoke: PASS');

@@ -37,6 +37,8 @@ jobs:
           node --check assets/cinema.js
           node --check assets/3d/xlfr4n-glb.js
           node --check assets/3d/xlfr4n-identity.js
+          node --check assets/js/entorno-note.js
+          node --check assets/js/alfred-energy-orb.js
           gzip -t assets/3d/xlfr4n-identity.glb.gz
           node --check tests/portfolio-browser.mjs
           node --check assets/github-public.js
@@ -105,7 +107,7 @@ jobs:
               "assets/archive/identity-past/xlfr4n-favicon.png", "assets/archive/identity-past/xlfr4n-logo.png", "assets/archive/identity-past/xlfr4n-mascot.png", "assets/archive/identity-past/xlfr4n-mascot-front.png",
               "assets/archive/identity-past/xlfr4n-mascot-side.png", "assets/archive/identity-past/xlfr4n-mascot-expressions.png", "assets/xlfr4n-banner.svg", "status/index.html", "proyectos/index.html", "evidencia/index.html", "timeline/index.html", "assets/github-public.js", "data/security-platforms.json", "data/timeline.json", "data/projects.json", "data/evidence.json", "data/htb.json", "feed.xml",
               "terminal/index.html", "play/index.html", "writeups/index.html", "reto/index.html", "reto/crypto-envelope.js", "reto/open-envelope.js", "reto/prelude.js", "tests/crypto-envelope.mjs", "tests/crypto-envelope-ui.mjs", "tests/crypto-envelope-cli.mjs", "docs/CRYPTO-CHALLENGE.md", "docs/CRYPTO-CHALLENGE-REGISTRATION.md", "docs/CRYPTO-CHALLENGE-ENCRYPTION.md",
-              "writeups/osint-provenance/index.html", "writeups/template/index.html", "reto/registration.js", "tests/portfolio-browser.mjs", "tests/challenge-worker-security.mjs", "tests/challenge-worker-runtime.mjs", ".github/workflows/pages.yml",
+              "writeups/osint-provenance/index.html", "writeups/xlfr4n-entorno/index.html", "writeups/template/index.html", "assets/css/entorno-note.css", "assets/js/entorno-note.js", "assets/css/alfred-energy-orb.css", "assets/js/alfred-energy-orb.js", "reto/registration.js", "tests/portfolio-browser.mjs", "tests/challenge-worker-security.mjs", "tests/challenge-worker-runtime.mjs", ".github/workflows/pages.yml",
               "cloudflare/crypto-challenge-worker/README.md", "cloudflare/crypto-challenge-worker/package.json", "cloudflare/crypto-challenge-worker/wrangler.jsonc",
               "cloudflare/crypto-challenge-worker/src/index.js", "cloudflare/crypto-challenge-worker/src/handler.js", "cloudflare/crypto-challenge-worker/src/challenge-state.js", "cloudflare/crypto-challenge-worker/src/security.js", "cloudflare/crypto-challenge-worker/src/submission-verifier.js",
               "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs", "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs", "cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs", "cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs", "cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs", "cloudflare/crypto-challenge-worker/tests/admin-review-evidence.mjs", "cloudflare/crypto-challenge-worker/tests/organizer-keygen.mjs",

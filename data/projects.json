@@ -20,7 +20,6 @@
     "name": "xLFr4n-Entorno",
     "category": "systems",
     "status": "private",
-    "url": "https://github.com/xlfr4n/xLFr4n-Kali-BSPWM",
     "description": "Entorno Linux personal centrado en BSPWM: configuración del escritorio, terminal, scripts y automatización. La base está planteada para evolucionar hacia Arch Linux.",
     "tags": [
       "Linux",

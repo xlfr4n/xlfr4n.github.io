@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#030907"><meta name="color-scheme" content="dark">
+<meta name="description" content="Nota técnica de xLFr4n-Entorno: organización del escritorio Linux con BSPWM, evolución prevista hacia Arch Linux e integración futura con ALFRED."><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+<link rel="canonical" href="https://xlfr4n.github.io/writeups/xlfr4n-entorno/">
+<meta property="og:type" content="article"><meta property="og:title" content="xLFr4n-Entorno — Un escritorio Linux que acompaña el trabajo"><meta property="og:description" content="BSPWM, Linux, Arch Linux y la evolución prevista de ALFRED como asistente del entorno."><meta property="og:url" content="https://xlfr4n.github.io/writeups/xlfr4n-entorno/"><meta property="og:locale" content="es_ES"><meta property="og:image" content="https://xlfr4n.github.io/assets/projects/xlfr4n-entorno-hero.jpeg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Un escritorio Linux que acompaña el trabajo","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/xlfr4n-entorno/"}</script>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261218-entorno-artwork-01"><link rel="stylesheet" href="../../assets/css/home-cinema.css?v=20261218-entorno-artwork-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261216-identity-3d2"><link rel="stylesheet" href="../../assets/css/xlfr4n-identity.css?v=3d4">
+<link rel="stylesheet" href="../../assets/css/alfred-energy-orb.css?v=20261218-orb-01"><link rel="stylesheet" href="./entorno-note.css?v=20261218-note-01">
+<title>xLFr4n-Entorno — Un escritorio Linux que acompaña el trabajo</title>
+<script src="../../assets/3d/xlfr4n-glb.js?v=3d1" defer></script><script src="../../assets/3d/xlfr4n-identity.js?v=intro-03" defer></script><script src="../../assets/js/alfred-energy-orb.js?v=20261218-orb-01" defer></script><script src="./entorno-note.js?v=20261218-note-01" defer></script>
+</head><body class="entorno-page">
+<canvas id="entorno-matrix" aria-hidden="true"></canvas><div class="entorno-ambient" aria-hidden="true"></div><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell"><header class="site-header">
+  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+    <span class="brand-lockup">
+      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+    </span>
+  </a>
+  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+    <span></span><span></span>
+  </button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+    <a href="/">Inicio</a><a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/reto/">Reto</a><a href="/terminal/">Terminal</a><a href="/#contacto">Contacto</a>
+  </nav>
+  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+</header>
+<main id="contenido" class="entorno-main">
+<section class="entorno-hero entorno-wrap">
+<div class="entorno-hero-copy entorno-reveal">
+<div class="entorno-kicker"><span class="entorno-kicker-dot"></span> FIELD NOTE / 002 <span class="entorno-slash">/</span> SYSTEMS</div>
+<div class="entorno-status-row"><span class="entorno-status"><i></i> PROYECTO EN EVOLUCIÓN</span><span class="entorno-index">xLFr4n-ENTORNO · 2026</span></div>
+<h1>Un escritorio que <em>acompaña</em> el trabajo.</h1>
+<p class="entorno-lead">Un entorno Linux personal centrado en BSPWM: ventanas ordenadas, terminal a mano y pequeñas automatizaciones. La meta es que el escritorio deje de pedir atención y permita concentrarse en lo que importa.</p>
+<div class="entorno-tags" aria-label="Tecnologías y áreas"><span>LINUX</span><span>BSPWM</span><span>SHELL</span><span>ARCH · OBJETIVO</span></div>
+<div class="entorno-hero-actions"><a class="entorno-button entorno-button-primary" href="#estructura">Explorar el entorno ↓</a><a class="entorno-text-link" href="/#contacto">Contactar ↗</a></div>
+</div>
+<figure class="entorno-hero-visual entorno-reveal"><div class="entorno-image-frame"><div class="entorno-frame-top"><span>DESKTOP / CONCEPT VIEW</span><span>16:9 · VISUAL</span></div><img src="../../assets/projects/xlfr4n-entorno-hero.jpeg" alt="Representación conceptual de un escritorio de trabajo con tres monitores, terminal Linux, un asistente visual y una escena espacial." width="1344" height="756" fetchpriority="high"><div class="entorno-image-overlay" aria-hidden="true"><span>ENVIRONMENT STUDY</span><span>ARCH / BSPWM / ALFRED</span></div></div><figcaption>Imagen conceptual del proyecto; no es una captura literal ni un inventario del equipo instalado.</figcaption></figure>
+</section>
+<section class="entorno-signal-strip" aria-label="Resumen del proyecto"><div><span>01</span><b>Organización</b><small>Ventanas en mosaico</small></div><div><span>02</span><b>Control</b><small>Terminal y scripts</small></div><div><span>03</span><b>Evolución</b><small>Ruta hacia Arch Linux</small></div><div><span>04</span><b>Asistencia</b><small>ALFRED como siguiente capa</small></div></section>
+<nav class="entorno-quick-nav entorno-wrap entorno-reveal" aria-label="Contenido de la nota"><span>EN ESTA NOTA</span><a href="#filosofia">Filosofía</a><a href="#estructura">Estructura</a><a href="#evolucion">Evolución</a><a href="#alfred">ALFRED</a><a href="#integracion">Integración</a></nav>
+<section id="filosofia" class="entorno-section entorno-wrap">
+<div class="entorno-section-heading entorno-reveal"><div><span class="entorno-eyebrow">01 / INTENCIÓN</span><h2>Menos fricción.<br><em>Más concentración.</em></h2></div><p>Un entorno personal no necesita impresionar en cada pantalla. Tiene que resultar cómodo, predecible y fácil de mantener cuando el trabajo se complica.</p></div>
+<div class="entorno-principles"><article class="entorno-principle entorno-reveal"><span class="entorno-principle-index">A</span><div class="entorno-principle-icon">▦</div><h3>Orden visible</h3><p>Las ventanas se distribuyen en espacios claros. Se reduce el tiempo dedicado a mover y redimensionar paneles a mano.</p></article><article class="entorno-principle entorno-reveal"><span class="entorno-principle-index">B</span><div class="entorno-principle-icon">⌘</div><h3>Acceso directo</h3><p>La terminal y los atajos forman parte del flujo. Las tareas repetitivas son candidatas a pequeños scripts.</p></article><article class="entorno-principle entorno-reveal"><span class="entorno-principle-index">C</span><div class="entorno-principle-icon">↻</div><h3>Fácil de revisar</h3><p>La configuración debe poder entenderse, ajustarse y reconstruirse sin depender de una secuencia de cambios opacos.</p></article></div>
+</section>
+<section id="estructura" class="entorno-structure-band"><div class="entorno-wrap">
+<div class="entorno-section-heading entorno-section-heading-light entorno-reveal"><div><span class="entorno-eyebrow">02 / ORGANIZACIÓN</span><h2>Un escritorio.<br><em>Varias piezas.</em></h2></div><p>BSPWM aporta la organización de las ventanas; Linux y la shell ofrecen la base para abrir herramientas y automatizar partes del trabajo. El esquema siguiente es conceptual, no una captura de configuración real.</p></div>
+<div class="entorno-workspace entorno-reveal" role="img" aria-label="Esquema conceptual de escritorio en mosaico con terminal, editor, documentación y monitor de sistema"><div class="entorno-workspace-top"><span><i></i><i></i><i></i> WORKSPACE / BSPWM</span><span>LAYOUT PREVIEW</span></div><div class="entorno-workspace-grid">
+<div class="entorno-tile entorno-tile-terminal"><span class="entorno-tile-label">01 / TERMINAL</span><pre><b>user@entorno</b>:~$ bspc query -D
+1  2  3  4
+<span class="entorno-prompt">$</span> _</pre></div>
+<div class="entorno-tile entorno-tile-editor"><span class="entorno-tile-label">02 / EDITOR</span><div class="entorno-code-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="entorno-tile entorno-tile-docs"><span class="entorno-tile-label">03 / DOCUMENTACIÓN</span><div class="entorno-doc-lines"><i></i><i></i><i></i><i></i></div></div>
+<div class="entorno-tile entorno-tile-system"><span class="entorno-tile-label">04 / SISTEMA</span><div class="entorno-system-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>ESPACIOS / RECURSOS / SESIÓN</small></div>
+</div></div>
+<div class="entorno-structure-caption entorno-reveal"><span>IDEA CLAVE</span><p>El mosaico es una forma de ordenar el espacio de trabajo; las herramientas concretas pueden cambiar sin cambiar el criterio.</p></div>
+</div></section>
+<section id="evolucion" class="entorno-section entorno-wrap">
+<div class="entorno-section-heading entorno-reveal"><div><span class="entorno-eyebrow">03 / EVOLUCIÓN</span><h2>De Kali hacia <em>Arch Linux.</em></h2></div><p>El nombre anterior describía la base del entorno en Kali. La dirección que se plantea ahora es llevar la configuración a una base Arch Linux, manteniendo el foco en el escritorio y las herramientas, no en una distribución concreta.</p></div>
+<div class="entorno-evolution"><div class="entorno-evolution-step entorno-evolution-current entorno-reveal"><span class="entorno-evolution-label">BASE ANTERIOR</span><strong>Kali Linux</strong><small>Origen de la configuración BSPWM</small></div><div class="entorno-evolution-arrow" aria-hidden="true">→</div><div class="entorno-evolution-step entorno-evolution-next entorno-reveal"><span class="entorno-evolution-label">SIGUIENTE DIRECCIÓN</span><strong>Arch Linux</strong><small>Objetivo de evolución, no migración declarada como terminada</small></div></div>
+<div class="entorno-note-callout entorno-reveal"><span>CRITERIO DE MIGRACIÓN</span><p>Primero conservar lo que funciona y entender cada ajuste; después trasladar la configuración por partes. Cambiar de distribución no debería obligar a rediseñar el flujo completo.</p></div>
+</section>
+<section id="alfred" class="entorno-alfred-band"><div class="entorno-wrap entorno-alfred-layout">
+<div class="entorno-alfred-copy entorno-reveal"><span class="entorno-eyebrow">04 / ALFRED CORE</span><h2>Una presencia.<br><em>Sin invadir el escritorio.</em></h2><p>ALFRED está pensado como una capa de asistencia separada del entorno. Su núcleo visual acompaña la experiencia, pero no sustituye a la persona ni convierte una animación en una señal de que una acción real se está ejecutando.</p>
+<div class="entorno-alfred-facts"><span><i class="fact-blue"></i> Aura azul en reposo</span><span><i class="fact-gold"></i> Núcleo cálido dorado</span><span><i class="fact-red"></i> Respuesta en carmesí</span></div><p class="entorno-orb-disclaimer">Vista de demostración: los estados se cambian manualmente en esta página. No está conectada a una sesión activa de ALFRED.</p></div>
+<div class="entorno-orb-panel entorno-reveal"><div class="entorno-orb-panel-top"><span>ALFRED / ENERGY CORE</span><span class="entorno-orb-live"><i></i> PREVIEW</span></div>
+<div class="presence-home entorno-orb-demo" data-mode="ready"><div class="presence-home-stage"><div class="presence-home-glow" aria-hidden="true"></div><canvas id="alfred-energy-orb-home" class="alfred-energy-orb-home" role="img" aria-label="Núcleo energético de ALFRED en modo reposo"></canvas></div></div>
+<div class="entorno-orb-state" id="orb-state" role="status" aria-live="polite">Estado de muestra: reposo</div>
+<div class="entorno-orb-controls" role="group" aria-label="Cambiar el estado visual de demostración"><button type="button" data-orb-mode="ready" aria-pressed="true">Reposo</button><button type="button" data-orb-mode="listening" aria-pressed="false">Escucha</button><button type="button" data-orb-mode="working" aria-pressed="false">Procesando</button><button type="button" data-orb-mode="speaking" aria-pressed="false">Respondiendo</button></div><div class="entorno-orb-panel-foot">WEBGL · 30 FPS TARGET · REDUCED-MOTION AWARE</div></div>
+</div></section>
+<section id="integracion" class="entorno-section entorno-wrap">
+<div class="entorno-section-heading entorno-reveal"><div><span class="entorno-eyebrow">05 / ASISTENCIA</span><h2>ALFRED y el entorno:<br><em>qué existe y qué falta.</em></h2></div><p>La integración se plantea para ayudar a entender el entorno y preparar tareas con supervisión. Conviene distinguir el prototipo actual de las funciones que todavía están por construir.</p></div>
+<div class="entorno-integration-grid">
+<article class="entorno-integration-card entorno-integration-current entorno-reveal"><div class="entorno-card-eyebrow"><span>AHORA</span><i>IMPLEMENTADO EN EL PROTOTIPO</i></div><h3>Una interfaz de asistencia</h3><p>ALFRED ya cuenta con una interfaz privada, conversación de texto y voz, historial y recuerdos que se pueden guardar y revisar manualmente. La conversación generativa puede usar un proveedor remoto cuando está configurado en el servidor.</p><ul><li>El historial y los recuerdos se guardan en el navegador.</li><li>La conexión conversacional depende de la configuración del servidor.</li><li>Los archivos y recuerdos no se envían automáticamente al modelo.</li></ul></article>
+<article class="entorno-integration-card entorno-integration-limit entorno-reveal"><div class="entorno-card-eyebrow"><span>NO CONECTADO</span><i>LÍMITES ACTUALES</i></div><h3>El escritorio sigue bajo tu control</h3><p>En el estado actual, ALFRED no controla BSPWM, no ejecuta comandos de terminal y no modifica archivos o ajustes del sistema por su cuenta. Tampoco hay un agente operativo que gestione el ordenador.</p><ul><li>El núcleo visual no representa actividad real del sistema.</li><li>Una respuesta del modelo no equivale a una orden ejecutada.</li><li>La integración con el escritorio todavía no está activa.</li></ul></article>
+</div>
+<div class="entorno-future-flow entorno-reveal"><div class="entorno-future-heading"><span>EVOLUCIÓN PROPUESTA</span><p>Una conexión gradual, con límites visibles.</p></div><div class="entorno-future-steps"><div><span>01</span><b>Consultar</b><small>Leer información permitida del entorno.</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Proponer</b><small>Explicar qué cambiaría y por qué.</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Confirmar</b><small>Esperar tu aprobación antes de actuar.</small></div><i aria-hidden="true">→</i><div><span>04</span><b>Registrar</b><small>Dejar constancia del resultado.</small></div></div><p class="entorno-future-note">Este flujo es una dirección de diseño, no una función disponible hoy. Cada acción futura tendría que limitarse, revisarse y poder detenerse.</p></div>
+</section>
+<section class="entorno-closing entorno-wrap entorno-reveal"><span class="entorno-eyebrow">PRINCIPIO DE DISEÑO</span><h2>La automatización debe <em>devolver tiempo</em>, no quitar control.</h2><p>xLFr4n-Entorno busca un espacio claro y mantenible. ALFRED podrá crecer a su lado si la conexión es útil, comprensible y siempre supervisada.</p><div class="entorno-closing-actions"><a class="entorno-button entorno-button-primary" href="/proyectos/">Volver a proyectos ↗</a><a class="entorno-button entorno-button-quiet" href="/#contacto">Contactar ↗</a></div></section>
+</main><footer class="home-footer">
+  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
+    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+  </a>
+  <div class="footer-links">
+    <a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/reto/">Reto</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/terminal/">Terminal</a><a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a><a href="/#inicio" data-replay-intro>Volver al inicio ↗</a>
+  </div>
+  <span class="home-footer-motto">Curiosidad técnica. Trabajo constante. Resultados comprobables.</span>
+  <span>© <span data-year>2026</span> xLFr4n</span>
+</footer></div>
+<dialog class="entorno-private-dialog" id="private-repo-dialog" aria-labelledby="private-repo-title" aria-describedby="private-repo-description">
+<div class="entorno-dialog-mark"><span>PRIVATE / REPOSITORY</span><b>02</b></div><h2 id="private-repo-title">Repositorio privado.</h2>
+<p id="private-repo-description">Esta nota comparte el enfoque general de xLFr4n-Entorno, pero el código y los archivos de configuración permanecen en un repositorio privado. Si necesitas revisar el proyecto con más detalle, contacta conmigo y podemos valorar el acceso.</p>
+<div class="entorno-dialog-actions"><a href="/#contacto" class="entorno-button entorno-button-primary">Solicitar acceso ↗</a><button type="button" class="entorno-button entorno-button-quiet" data-close-private-dialog autofocus>Seguir leyendo</button></div><p class="entorno-dialog-foot">SIN CÓDIGO PRIVADO EXPUESTO · xLFr4n</p></dialog>
+<script src="../../assets/xlfr4n.js" defer></script></body></html>

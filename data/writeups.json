@@ -11,5 +11,19 @@
       "Evidencia"
     ],
     "verified_at": "2026-11-28"
+  },
+  {
+    "slug": "xlfr4n-entorno",
+    "title": "Un escritorio Linux que acompaña el trabajo",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/xlfr4n-entorno/",
+    "tags": [
+      "Linux",
+      "BSPWM",
+      "Arch Linux",
+      "ALFRED"
+    ],
+    "verified_at": "2026-12-18"
   }
 ]

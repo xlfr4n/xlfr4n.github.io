@@ -1,0 +1,224 @@
+/* ALFRED Energy Orb — refined cinematic context
+   Identity: blue idle aura · warm gold core · controlled crimson response */
+
+.presence-home-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  overflow: visible;
+  width: min(76vw, 380px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto 2px;
+  filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.4));
+}
+
+.presence-home-stage::before,
+.presence-home-stage::after {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(198, 158, 78, 0.28);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 70%, #000 71% 72%, transparent 73%);
+  -webkit-mask: radial-gradient(circle, transparent 70%, #000 71% 72%, transparent 73%);
+  animation: alfred-core-orbit 26s linear infinite;
+}
+
+.presence-home-stage::after {
+  inset: -15%;
+  opacity: 0.65;
+  border-color: rgba(180, 140, 60, 0.15);
+  mask: radial-gradient(circle, transparent 79%, #000 79.5% 79.9%, transparent 80.4%);
+  -webkit-mask: radial-gradient(circle, transparent 79%, #000 79.5% 79.9%, transparent 80.4%);
+  animation-duration: 34s;
+  animation-direction: reverse;
+}
+
+.presence-home-glow {
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0.9;
+  filter: blur(36px);
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(25, 131, 255, 0.38),
+    rgba(24, 102, 211, 0.15) 34%,
+    rgba(20, 69, 137, 0.08) 52%,
+    transparent 74%
+  );
+  animation: alfred-core-breath 5.4s ease-in-out infinite;
+}
+
+.presence-home-stage .alfred-energy-orb-home {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform: scale(0.985);
+  will-change: transform, filter;
+  filter: drop-shadow(0 0 24px rgba(39, 183, 247, 0.28));
+  transition: transform 1.0s cubic-bezier(0.2, 0.72, 0.2, 1), filter 1.0s ease;
+}
+
+.presence-home-hit {
+  position: absolute;
+  inset: 12%;
+  z-index: 2;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* State-specific outer ring / glow tuning */
+.presence-home[data-mode="listening"] .presence-home-stage::after {
+  border-color: rgba(79, 218, 255, 0.52);
+  animation-duration: 12s;
+}
+.presence-home[data-mode="working"] .presence-home-stage::before {
+  border-color: rgba(225, 180, 80, 0.78);
+  animation-duration: 7s;
+}
+.presence-home[data-mode="preparing"] .presence-home-stage::before {
+  border-color: rgba(235, 185, 85, 0.82);
+  animation-duration: 5.5s;
+}
+.presence-home[data-mode="speaking"] .presence-home-stage::before {
+  border-color: rgba(210, 90, 55, 0.75);
+  box-shadow: 0 0 38px rgba(180, 70, 40, 0.30), inset 0 0 26px rgba(180, 70, 40, 0.15);
+  animation-duration: 4.8s;
+}
+.presence-home[data-mode="error"] .presence-home-stage::before,
+.presence-home[data-mode="speech-error"] .presence-home-stage::before {
+  border-color: rgba(225, 95, 40, 0.85);
+  box-shadow: 0 0 28px rgba(205, 75, 30, 0.25);
+}
+.presence-home[data-mode="unsupported"] .presence-home-stage::before {
+  border-color: rgba(155, 125, 65, 0.32);
+  animation-duration: 40s;
+}
+
+.presence-home[data-mode="speaking"] .presence-home-glow {
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 24, 51, 0.43),
+    rgba(219, 22, 51, 0.18) 34%,
+    rgba(110, 13, 33, 0.10) 52%,
+    transparent 72%
+  );
+  animation-duration: 1.85s;
+  opacity: 1;
+}
+.presence-home[data-mode="speaking"] .alfred-energy-orb-home {
+  transform: scale(1.012);
+  filter: drop-shadow(0 0 38px rgba(255, 35, 61, 0.44));
+}
+
+.presence-home[data-mode="working"] .presence-home-glow,
+.presence-home[data-mode="preparing"] .presence-home-glow {
+  background: radial-gradient(
+    ellipse,
+    rgba(215, 168, 72, 0.36),
+    rgba(145, 98, 32, 0.13) 42%,
+    transparent 70%
+  );
+  animation-duration: 2.6s;
+}
+
+.presence-home[data-mode="listening"] .presence-home-glow {
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(25, 131, 255, 0.38),
+    rgba(24, 102, 211, 0.15) 34%,
+    rgba(20, 69, 137, 0.08) 50%,
+    transparent 72%
+  );
+  animation-duration: 3.4s;
+}
+
+/* Stage (expanded) presence */
+.voice-stage .alfred-energy-orb {
+  filter: drop-shadow(0 0 32px rgba(39, 183, 247, 0.28));
+}
+.voice-stage[data-mode="listening"] .alfred-energy-orb {
+  filter: drop-shadow(0 0 48px rgba(39, 183, 247, 0.42));
+}
+.voice-stage[data-mode="speaking"] .alfred-energy-orb {
+  filter: drop-shadow(0 0 58px rgba(255, 35, 61, 0.50));
+}
+.voice-stage[data-mode="working"] .alfred-energy-orb,
+.voice-stage[data-mode="preparing"] .alfred-energy-orb {
+  filter: drop-shadow(0 0 54px rgba(215, 168, 72, 0.42));
+}
+.voice-stage[data-mode="error"] .alfred-energy-orb,
+.voice-stage[data-mode="speech-error"] .alfred-energy-orb {
+  filter: drop-shadow(0 0 46px rgba(215, 85, 35, 0.38));
+}
+
+/* CSS fallback — blue idle aura; speaking mode has its own red override. */
+.alfred-energy-orb.orb-css-fallback {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 30%,
+    #d8f1ff 0%,
+    #268ae6 8%,
+    #11395f 28%,
+    #080f18 52%,
+    transparent 70%
+  );
+  box-shadow:
+    inset -16px -20px 40px rgba(6, 3, 0, 0.88),
+    inset 8px 7px 22px rgba(120, 205, 255, 0.24),
+    0 0 68px rgba(39, 145, 235, 0.30);
+  animation: orb-fallback-pulse 5.4s ease-in-out infinite;
+}
+
+@keyframes alfred-core-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes alfred-core-breath {
+  0%, 100% { transform: scale(0.93); opacity: 0.45; }
+  50% { transform: scale(1.07); opacity: 0.96; }
+}
+
+@keyframes alfred-speaking-pulse {
+  0%, 100% { filter: drop-shadow(0 0 24px rgba(255, 35, 61, 0.20)) brightness(1); }
+  50% { filter: drop-shadow(0 0 46px rgba(255, 35, 61, 0.52)) brightness(1.09); }
+}
+
+@keyframes orb-fallback-pulse {
+  0%, 100% { transform: scale(0.968); }
+  50% { transform: scale(1.014); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence-home-stage::before,
+  .presence-home-stage::after,
+  .presence-home-glow {
+    animation: none !important;
+  }
+  .alfred-energy-orb-home {
+    transition: none !important;
+  }
+  .alfred-energy-orb.orb-css-fallback {
+    /* Keep a slow, visible fallback pulse for users requesting reduced motion. */
+    animation: orb-fallback-pulse 14s ease-in-out infinite !important;
+  }
+}
+
+
+/* xLFr4n-Entorno: embedded ALFRED orb with original blue aura and warm centre. */
+.entorno-orb-demo .presence-home-stage{width:min(62vw,286px);max-width:100%;margin:8px auto 10px}
+.entorno-orb-demo .alfred-energy-orb-home{width:100%;height:100%}
+.entorno-orb-demo .alfred-energy-orb-home.orb-css-fallback{border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff2d6 0%,#d99b38 8%,#553c20 27%,#080f18 54%,transparent 71%);box-shadow:inset -16px -20px 40px rgba(6,3,0,.88),inset 8px 7px 22px rgba(255,199,112,.22),0 0 68px rgba(39,145,235,.30)}
+@media(max-width:520px){.entorno-orb-demo .presence-home-stage{width:min(68vw,242px)}}
+@media(prefers-reduced-motion:reduce){.entorno-orb-demo .presence-home-stage::before,.entorno-orb-demo .presence-home-stage::after,.entorno-orb-demo .presence-home-glow,.entorno-orb-demo .alfred-energy-orb-home.orb-css-fallback{animation:none!important}.entorno-orb-demo .alfred-energy-orb-home{transition:none!important}}
