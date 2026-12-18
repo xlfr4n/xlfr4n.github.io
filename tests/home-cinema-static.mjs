@@ -107,7 +107,7 @@ for (const project of projects) {
   const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
   assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
 }
-for (const visual of ['visual-network','visual-terminal','visual-radar','visual-browser','visual-game']) {
+for (const visual of ['visual-network','visual-terminal','visual-radar','visual-browser','visual-game','visual-osint-scan','visual-env-scan']) {
   assert.ok(home.includes(visual), 'project card must have its own visual treatment: ' + visual);
 }
 
@@ -118,7 +118,10 @@ assert.equal(techIcons.length, 40, 'homepage must display exactly 40 technology 
 assert.equal(new Set(iconRefs).size, 40, 'all 40 technology icons must be unique');
 assert.equal(spriteIds.length, 40, 'the local icon sprite must contain exactly 40 symbols');
 assert.ok(iconRefs.every((id) => spriteIds.includes(id)), 'every homepage technology icon must resolve to a local SVG symbol');
-assert.ok(techIcons.every((match) => /aria-label=/.test(match[0])), 'technology icons must remain accessible');
+assert.ok(techIcons.every((match) => /aria-label=/.test(match[0]) && /tabindex="0"/.test(match[0])), 'technology icons must remain accessible and keyboard focusable');
+assert.ok(home.includes('home-project-card--featured') && home.includes('osint-provenance-hero.png') && home.includes('xlfr4n-entorno-hero.jpeg'), 'the two leading projects must use their real local captures');
+assert.ok(refreshCss.includes('@keyframes osint-glass-scan') && refreshCss.includes('@keyframes environment-scan'), 'real project captures must keep their distinct motion treatments');
+assert.ok(refreshCss.includes('grid-template-columns:repeat(14,minmax(0,1fr))'), 'desktop tool grid must remain compact');
 
 const timelineItems = [...home.matchAll(/<li><time datetime="2026-/g)];
 assert.equal(timelineItems.length, 6, 'homepage timeline must combine the recent activity into one chronological list');
