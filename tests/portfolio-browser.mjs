@@ -470,8 +470,28 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
+    const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
+    if (isMobile) await page.locator('#menu').click();
+    await projectsNav.click();
+    await page.waitForFunction(() =>
+      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
+    );
+    if (isMobile) {
+      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'false', 'mobile in-page navigation must close after selection');
+    }
+
     const projectCards = page.locator('#project-grid .home-project-card');
     assert.equal(await projectCards.count(), 5, 'homepage must show the five selected project cards');
+    await page.locator('[data-project-id="xlfr4n-osint"]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-project-id="xlfr4n-osint"] img');
+      return Boolean(image && image.complete && image.naturalWidth > 0);
+    });
+    await page.locator('[data-project-id="xlfr4n-entorno"]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-project-id="xlfr4n-entorno"] img');
+      return Boolean(image && image.complete && image.naturalWidth > 0);
+    });
     const projectLinks = await page.locator('#project-grid .home-project-card a[href]').evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('href')).filter(Boolean)
     );
