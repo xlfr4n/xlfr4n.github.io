@@ -417,7 +417,7 @@
       if (!items.length) return ['Aún no hay proyectos registrados.', open];
       return items.map((item) => {
         const href = projectDestination(item);
-        return href ? { link: href, label: joinFields(item.name, item.status) + ' ↗', external: /^https:\\/\\//i.test(href) } : joinFields(item.name, item.status, 'sin destino público');
+        return href ? { link: href, label: joinFields(item.name, item.status) + ' ↗', external: href.startsWith('https://') } : joinFields(item.name, item.status, 'sin destino público');
       }).concat([open]);
     }),
 
@@ -536,7 +536,7 @@
         if (!items) return readError('data/projects.json', 'No se pudo resolver el destino sin el catálogo.');
         if (!project) return ['destino no reconocido: ' + name.slice(0, 40), 'destinos: ' + destinationNames().join(' · ')];
         const href = projectDestination(project);
-        return href ? [{ link: href, label: 'Abrir ' + (project.name || project.id) + ' ↗', external: /^https:\\/\\//i.test(href) }] : ['El proyecto existe, pero no tiene un destino público configurado.'];
+        return href ? [{ link: href, label: 'Abrir ' + (project.name || project.id) + ' ↗', external: href.startsWith('https://') }] : ['El proyecto existe, pero no tiene un destino público configurado.'];
       });
     },
 
