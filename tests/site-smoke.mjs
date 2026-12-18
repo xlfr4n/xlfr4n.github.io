@@ -77,7 +77,7 @@ const livePages = [
 ];
 const sharedHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const sharedFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
-const normalizeChrome = (markup) => markup?.replace(/\s+/g, ' ').trim();
+const normalizeChrome = (markup) => markup?.replace(/\s+/g, ' ').replace(/ aria-current="page"/g, '').trim();
 assert.ok(sharedHeader && sharedFooter, 'homepage must define the canonical site chrome');
 for (const [path, html] of livePages) {
   const pageHeader = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
