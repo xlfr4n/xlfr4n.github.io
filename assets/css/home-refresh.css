@@ -562,3 +562,6 @@
   .home-refresh .visual-network i,.home-refresh .visual-terminal-cursor,.home-refresh .visual-radar:before,
   .home-refresh .visual-browser-scan,.home-refresh .visual-game i{animation:none!important}
 }
+
+.home-refresh .contact-panel .contact-links{display:grid;gap:7px;justify-items:end}
+.home-refresh .contact-panel .contact-links a{font-size:10px}
