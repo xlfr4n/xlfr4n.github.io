@@ -315,7 +315,7 @@
         'CLASIFICACIÓN: HUMOR TÉCNICO',
         '',
         'NOTA 01: el wordmark puede animarse; la navegación debe seguir siendo clara.',
-        'NOTA 02: el robot es una mascota, no un sustituto de la documentación.',
+        'NOTA 02: la interfaz es una puerta de entrada, no un sustituto de la documentación.',
         'NOTA 03: «me encanta» es una buena señal; «test superado» necesita pruebas.',
         '',
         'CONCLUSIÓN DEL COMITÉ:',
