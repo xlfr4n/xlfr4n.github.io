@@ -1,4 +1,10 @@
 /* Home refresh — concise editorial profile, scoped to the landing page. */
+.home-refresh.home-page:before{
+  background:radial-gradient(ellipse at 70% 8%,rgba(231,184,111,.08),transparent 36%),linear-gradient(180deg,#090a0d 0%,#07090d 58%,#050608 100%);
+}
+.home-refresh .profile-hero .cinema-scene:after{
+  background:radial-gradient(ellipse at 72% 48%,rgba(231,184,111,.08),transparent 37%),linear-gradient(90deg,transparent 0 52%,rgba(231,184,111,.025) 53%,transparent 54%);
+}
 .home-refresh{
   --profile-bg:#07090d;
   --profile-panel:#0d1117;
