@@ -44,3 +44,14 @@
   .xlf3d-canvas{display:none!important}
   .xlf3d-host.xlf3d-on .identity-fallback{opacity:1!important;visibility:visible!important}
 }
+
+
+/* Intro: nunca mostrar el wordmark de respaldo naranja sin el robot 3D. */
+html.cinema-pending #cinematic-intro .intro-brand-lockup .identity-fallback{
+  opacity:0!important;
+  visibility:hidden!important;
+}
+html.cinema-pending[data-identity-intro="off"] #cinematic-intro .intro-brand-lockup .identity-fallback{
+  opacity:1!important;
+  visibility:visible!important;
+}
