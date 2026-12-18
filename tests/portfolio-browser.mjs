@@ -470,20 +470,22 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
-    await page.locator('.home-tech-filters [data-tag="python"]').click();
-    const filteredCount = await page.locator('#project-grid .project-card:not([hidden])').count();
-    assert.equal(filteredCount, 2, 'technology filter must show both Python projects');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('#project-grid [data-tag="evidence"]').click();
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project-level tag controls must filter their cards');
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden]) h3').textContent(), 'xLFr4n-OSINT', 'evidence tag must target the OSINT project');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('[data-filter="engineering"]').click();
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 2, 'development category should still contain both projects');
-    await page.locator('[data-filter="all"]').click();
-    await page.locator('#project-search').fill('MICRODOOM');
-    assert.equal(await page.locator('#project-grid .project-card:not([hidden])').count(), 1, 'project search must still work');
-    await page.locator('#project-search').fill('');
+    const projectCards = page.locator('#project-grid .home-project-card');
+    assert.equal(await projectCards.count(), 5, 'homepage must show the five selected project cards');
+    const projectLinks = await page.locator('#project-grid .home-project-card a[href]').evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('href')).filter(Boolean)
+    );
+    assert.ok(projectLinks.length >= 6, 'every project card must expose a real destination');
+    assert.ok(projectLinks.includes('https://github.com/xlfr4n/xLFr4n-OSINT'), 'OSINT card must open its repository');
+    assert.ok(projectLinks.includes('./play/'), 'MICRODOOM card must open the playable demo');
+
+    assert.equal(await page.locator('.tech-grid .tech-icon').count(), 40, 'the stack must render exactly 40 compact technology icons');
+    assert.equal(await page.locator('.tech-grid use[href^="./assets/stack-icons.svg#"]').count(), 40, 'all technology icons must use the local SVG sprite');
+    assert.equal(await page.locator('#investigacion .home-timeline > li').count(), 6, 'the homepage activity timeline must show six sourced milestones');
+
+    await page.locator('#contacto').scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('[data-copy-email]').isVisible(), true, 'the email copy action must be available');
+
 
     if (isMobile) {
       await page.goto(new URL('/bildu8/', baseUrl).href, { waitUntil: 'domcontentloaded' });
