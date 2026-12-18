@@ -139,7 +139,7 @@
 .nf-card{position:relative;display:block;width:min(100%,980px);max-width:980px;margin:12px 0 16px;padding:13px;overflow:hidden;border:1px solid rgba(115,206,157,.34);border-left:3px solid #65c58e;border-radius:6px;background:linear-gradient(130deg,rgba(8,24,27,.97),rgba(5,15,23,.97) 53%,rgba(7,18,29,.97));box-shadow:0 18px 48px rgba(0,0,0,.36),inset 0 1px 0 rgba(230,255,242,.045);color:#e8f0ed}
 .nf-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 8% 0%,rgba(73,186,128,.15),transparent 42%),linear-gradient(110deg,transparent 24%,rgba(100,195,152,.055) 50%,transparent 76%);background-size:100% 100%,220% 100%;animation:nf-card-glow 14s ease-in-out infinite alternate}
 .nf-head,.nf-facts,.nf-details,.nf-tools,.nf-note{position:relative}
-.nf-head{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);align-items:center;gap:15px;padding:5px 5px 12px}
+.nf-head{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);align-items:center;gap:15px;padding:5px 5px 12px}
 .nf-brand{min-width:0;padding:4px;background:rgba(5,12,18,.74);border:1px solid rgba(158,183,196,.13);border-radius:4px}
 .nf-logo{display:block;width:100%;height:auto;object-fit:contain}
 .nf-heading{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -180,7 +180,7 @@
 @media(max-width:680px){
   .terminal-matrix{opacity:.49}
   .nf-card{padding:8px;margin:8px 0 12px}
-  .nf-head{grid-template-columns:minmax(122px,42%) minmax(0,1fr);gap:9px;padding:3px 3px 9px}
+  .nf-head{grid-template-columns:minmax(160px,52%) minmax(0,1fr);gap:9px;padding:3px 3px 9px}
   .nf-brand{padding:2px}
   .nf-eyebrow{font-size:7px;letter-spacing:.11em}
   .nf-heading strong{font-size:12px}
