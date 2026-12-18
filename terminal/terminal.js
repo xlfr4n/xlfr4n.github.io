@@ -154,7 +154,7 @@
 
   const cache = new Map();
   function normalizeProjectKey(value) {
-    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/^xlfr4n[-_ ]/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^xlfr4n[-_ ]/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
   function projectAliases(project) {
     return [project.id, project.name, project.slug, ...(Array.isArray(project.aliases) ? project.aliases : [])].filter(Boolean).map(normalizeProjectKey);
