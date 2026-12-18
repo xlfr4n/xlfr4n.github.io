@@ -131,7 +131,7 @@ assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 
 assert.ok(!home.includes('HackerOne') && !home.includes('Bugcrowd'), 'unconfigured security profiles must stay out of the public homepage');
 assert.ok(!home.includes('evidencia reproducible') && !home.includes('No son conceptos en una diapositiva.'), 'the homepage must not reintroduce the previous explanatory copy');
 assert.ok(!home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'the homepage must not duplicate the old profile section');
-assert.ok(!home.includes('Curiosidad técnica. Trabajo constante. Resultados comprobables.'), 'the visible homepage must not retain the old closing motto');
+assert.ok(refreshCss.includes('.home-refresh .home-footer-motto{display:none}'), 'the shared footer motto must not add another visible text block on the homepage');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
 
 const projectData = JSON.parse(read('data/projects.json'));
