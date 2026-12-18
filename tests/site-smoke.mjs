@@ -75,14 +75,19 @@ const livePages = [
   ['writeups/osint-provenance/index.html', article], ['writeups/xlfr4n-entorno/index.html', entornoNote], ['writeups/template/index.html', reportTemplate],
   ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage], ['bildu8/index.html', bildu8]
 ];
-const sharedHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+const sharedHeader = projectsPage.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+const homeHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const sharedFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
 const normalizeChrome = (markup) => markup?.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/ aria-current="page"/g, '').trim();
-assert.ok(sharedHeader && sharedFooter, 'homepage must define the canonical site chrome');
+assert.ok(sharedHeader && homeHeader && sharedFooter, 'homepage and inner pages must define their site chrome');
+assert.ok(homeHeader.includes('href="#projects"') && homeHeader.includes('href="#stack"') && homeHeader.includes('href="#investigacion"') && homeHeader.includes('href="#contacto"'), 'homepage must use compact in-page navigation');
+assert.ok(homeHeader.includes('href="https://github.com/xlfr4n"') && !homeHeader.includes('href="/writeups/'), 'homepage header must prioritize GitHub and avoid a long page directory');
 for (const [path, html] of livePages) {
   const pageHeader = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
   const pageFooter = html.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
-  assert.equal(normalizeChrome(pageHeader), normalizeChrome(sharedHeader), 'header identity and navigation must be identical on ' + path);
+  if (path !== 'index.html') {
+    assert.equal(normalizeChrome(pageHeader), normalizeChrome(sharedHeader), 'inner-page header identity and navigation must remain consistent on ' + path);
+  }
   assert.equal(normalizeChrome(pageFooter), normalizeChrome(sharedFooter), 'animated signature footer must be identical on ' + path);
   assert.ok(html.includes('site-chrome.css'), 'shared chrome stylesheet must load on ' + path);
 }
