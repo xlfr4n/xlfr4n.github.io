@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../assets/css/portfolio.css?v=20261218-terminal-01">
   <link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261218-terminal-01">
   <link rel="stylesheet" href="../assets/css/xlfr4n-identity.css?v=3d2">
-  <link rel="stylesheet" href="../assets/css/terminal.css?v=20261218-terminal-01">
+  <link rel="stylesheet" href="../assets/css/terminal.css?v=20261218-terminal-02">
   <script src="../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="../assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
   <title>Terminal interactiva — xLFr4n</title>
@@ -61,57 +61,29 @@
       </section>
 
       <section class="terminal-workbench" data-theme="blue" aria-label="Terminal interactiva de xLFr4n">
-        <aside class="terminal-rail" aria-label="Estado del laboratorio">
-          <div class="rail-topline"><span>XLFR4N</span><span>SYS.01</span></div>
-          <div class="terminal-mascot-wrap">
-            <div class="terminal-mascot" id="terminal-mascot" data-state="idle" role="img" aria-label="Mascota de la terminal en reposo">
-              <span class="mascot-antenna"></span>
-              <span class="mascot-head">
-                <span class="mascot-ear mascot-ear--left"></span>
-                <span class="mascot-ear mascot-ear--right"></span>
-                <span class="mascot-face">
-                  <span class="mascot-eyes"><i></i><i></i></span>
-                  <span class="mascot-mouth"></span>
-                </span>
-              </span>
-              <span class="mascot-neck"></span>
-              <span class="mascot-base"></span>
-            </div>
-          </div>
-          <div class="rail-caption">
-            <span class="rail-caption-label">ASSISTANT NODE</span>
-            <strong>LAB / <span>04</span></strong>
-            <p>Observa. Consulta. Verifica.</p>
-          </div>
-          <div class="rail-readout">
-            <div><span>NETWORK</span><b><i></i> LOCAL ASSETS</b></div>
-            <div><span>EXECUTION</span><b>DISABLED</b></div>
-            <div><span>DATA SOURCE</span><b>PUBLIC JSON</b></div>
-          </div>
-          <div class="rail-bottom"><span class="rail-line"></span><span>THERE IS ALWAYS ANOTHER LAYER.</span></div>
-        </aside>
-
         <div class="terminal-core">
           <header class="termbar">
-            <div class="termbar-title"><span class="term-window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>xLFr<span class="terminal-four">4</span>n@lab</b><em> ~/terminal</em></span></div>
-            <div class="termbar-status"><span class="status-light" aria-hidden="true"></span><span id="state" data-state="idle">LISTO</span></div>
+            <div class="termbar-title">
+              <span class="term-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span><b>xLFr<span class="terminal-four">4</span>n@lab</b><em> ~/terminal</em></span>
+            </div>
+            <div class="termbar-status" aria-live="polite">
+              <span class="status-light" aria-hidden="true"></span>
+              <span id="state" data-state="idle">LISTO</span>
+            </div>
           </header>
-
           <div class="terminal-output-wrap">
             <div class="terminal-output-label"><span>SESSION OUTPUT</span><span>TEXT / SAFE MODE</span></div>
             <div id="out" class="terminal-output notranslate" tabindex="0" aria-label="Salida de la terminal interactiva" role="log" aria-live="polite" aria-relevant="additions text"></div>
           </div>
-
-          <form class="termform" id="termform" autocomplete="off">
-            <label class="term-prompt" for="cmd"><span class="prompt-chevron">›</span><span class="prompt-dollar">$</span></label>
-            <input id="cmd" name="command" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" placeholder="escribe help para comenzar…" aria-label="Escribe un comando">
-            <button type="submit"><span>EJECUTAR</span><span aria-hidden="true">↗</span></button>
+          <form class="termform" id="termform" autocomplete="off" aria-label="Entrada de comandos">
+            <label class="term-prompt" for="cmd">xLFr<span class="terminal-four">4</span>n@lab:<span class="prompt-path">~</span>$</label>
+            <input id="cmd" name="command" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" placeholder=" " aria-label="Escribe un comando">
+            <button type="submit" class="terminal-visually-hidden">Ejecutar comando</button>
           </form>
           <div class="terminal-core-footer"><span>↑ / ↓ <b>HISTORIAL</b></span><span>TAB <b>AUTOCOMPLETAR</b></span><span>CTRL + L <b>LIMPIAR</b></span><span class="terminal-core-footer-note">NO SYSTEM SHELL</span></div>
         </div>
       </section>
-
-      <div class="terminal-tools-row">
         <div class="terminal-shortcuts-label"><span class="shortcut-mark">⌘</span><span>ATAJOS RÁPIDOS</span></div>
         <div class="quick quick--suggest" id="terminal-suggestions" role="group" aria-label="Sugerencias de comandos" hidden></div>
         <nav class="quick quick--actions" aria-label="Comandos rápidos">
@@ -119,7 +91,6 @@
           <button data-cmd="neofetch" type="button">neofetch</button>
           <button data-cmd="projects" type="button">projects</button>
           <button data-cmd="writeups" type="button">writeups</button>
-          <button data-cmd="bildu8 help" type="button">bildu8</button>
           <button data-cmd="clear" type="button">clear</button>
         </nav>
       </div>
@@ -147,6 +118,6 @@
     </footer>
   </div>
   <script src="../assets/xlfr4n.js" defer></script>
-  <script src="./terminal.js?v=20261218-terminal-01" defer></script>
+  <script src="./terminal.js?v=20261218-terminal-02" defer></script>
 </body>
 </html>

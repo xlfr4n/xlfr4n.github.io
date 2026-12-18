@@ -5,7 +5,6 @@
   const input = document.querySelector('#cmd');
   const form = document.querySelector('#termform');
   const state = document.querySelector('#state');
-  const mascot = document.querySelector('#terminal-mascot');
   const workbench = document.querySelector('.terminal-workbench');
   if (!out || !input || !form || !state || !workbench) return;
 
@@ -47,7 +46,7 @@
     limpiar: 'clear'
   });
 
-  const HIDDEN = new Set(['sudo', 'rm']);
+  const HIDDEN = new Set(['sudo', 'rm', 'secret', 'x', 'bildu8']);
   const TAKES_ARGS = new Set(['open', 'echo', 'bildu8', 'theme']);
   const BILDU8_ARGS = ['help', 'auditoria', 'roast', 'protocolo', 'expediente'];
 
@@ -98,14 +97,10 @@
   function setState(text, resetAfterMs) {
     window.clearTimeout(stateTimer);
     state.textContent = text;
-    const mood = /EJECUTANDO|QA/.test(text) ? 'scan' : /ERROR|DESCONOCIDO/.test(text) ? 'curious' : /ESPERA/.test(text) ? 'sleep' : /CAPA|ABRIENDO|COMPLETADO/.test(text) ? 'success' : 'idle';
+    const mood = /EJECUTANDO|QA/.test(text) ? 'busy' : /ERROR|DESCONOCIDO/.test(text) ? 'error' : /CAPA|ABRIENDO|COMPLETADO/.test(text) ? 'success' : 'idle';
     state.dataset.state = mood;
     const statusWrap = state.closest('.termbar-status');
     if (statusWrap) statusWrap.dataset.mood = mood;
-    if (mascot) {
-      mascot.dataset.state = mood;
-      mascot.setAttribute('aria-label', ({ idle: 'Mascota de la terminal en reposo', scan: 'Mascota de la terminal analizando', curious: 'Mascota de la terminal detectó un error', sleep: 'Mascota de la terminal en reposo prolongado', success: 'Mascota de la terminal: operación completada' })[mood]);
-    }
     window.clearTimeout(idleTimer);
     idleTimer = window.setTimeout(() => { if (state.textContent !== 'EJECUTANDO…') setState('EN ESPERA'); }, 60000);
     if (resetAfterMs) stateTimer = window.setTimeout(() => { setState('LISTO'); }, resetAfterMs);
@@ -374,9 +369,7 @@
       '  history     comandos anteriores',
       '  theme       alternar acento visual',
       '  clear       limpiar terminal',
-      '  secret      desbloquear una capa oculta',
-      '  x           continuar la ruta oculta',
-      '  bildu8 help abrir el manual del comité QA'
+      '  --          no todos los comandos aparecen en este índice'
     ],
 
     about: () => [
