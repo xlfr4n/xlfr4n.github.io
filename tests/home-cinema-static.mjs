@@ -123,7 +123,7 @@ assert.ok(techIcons.every((match) => /aria-label=/.test(match[0])), 'technology 
 const timelineItems = [...home.matchAll(/<li><time datetime="2026-/g)];
 assert.equal(timelineItems.length, 6, 'homepage timeline must combine the recent activity into one chronological list');
 assert.ok(home.includes('Fuentes y actividad') && home.includes('Ver fuente'), 'activity timeline must expose its source links');
-assert.ok(home.includes('https://github.com/xlfr4n/xlfr4n.github.io/commits/main'), 'latest portfolio activity must link to its public commit history');
+assert.ok(home.includes('https://github.com/xlfr4n/xlfr4n.github.io/commit/3dc691ec9ac6ad06428d761809e459fed4fb60fc'), 'latest portfolio activity must link to the homepage refactor commit');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
