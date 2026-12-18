@@ -101,9 +101,9 @@
     <span></span><span></span>
   </button>
   <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
-    <a href="/">Inicio</a><a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/reto/">Reto</a><a href="/terminal/">Terminal</a><a href="/#contacto">Contacto</a>
+    <a href="/">Inicio</a><a href="#projects">Proyectos</a><a href="#stack">Stack</a><a href="#investigacion">Actividad</a><a href="#contacto">Contacto</a>
   </nav>
-  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+  <a class="header-cta" href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </header>
 
     <main id="contenido" tabindex="-1">
@@ -137,8 +137,10 @@
           <div><div class="section-kicker">TRABAJO</div><h2 id="projects-title">Proyectos</h2></div>
         </div>
         <div class="home-project-grid" id="project-grid">
-          <article class="project-card home-project-card" data-project-id="xlfr4n-osint" data-category="security" data-status="public" data-tags="python osint reconnaissance evidence">
-            <div class="home-project-visual" aria-hidden="true">
+          <article class="project-card home-project-card home-project-card--featured" data-project-id="xlfr4n-osint" data-category="security" data-status="public" data-tags="python osint reconnaissance evidence">
+            <div class="home-project-visual home-project-visual--image home-project-visual--osint" aria-hidden="true">
+              <img src="./assets/projects/osint-provenance-hero.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
+              <span class="visual-osint-scan"></span>
               <div class="visual-network"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
             <div class="home-project-content">
@@ -149,13 +151,14 @@
             </div>
           </article>
 
-          <article class="project-card home-project-card" data-project-id="xlfr4n-entorno" data-category="systems" data-status="private" data-tags="linux bspwm shell desktop">
-            <div class="home-project-visual" aria-hidden="true">
-              <div class="visual-terminal">
+          <article class="project-card home-project-card home-project-card--secondary" data-project-id="xlfr4n-entorno" data-category="systems" data-status="private" data-tags="linux bspwm shell desktop">
+            <div class="home-project-visual home-project-visual--image home-project-visual--entorno" aria-hidden="true">
+              <img src="./assets/projects/xlfr4n-entorno-hero.jpeg" alt="" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="visual-env-scan"></span>
+              <div class="visual-terminal visual-terminal--overlay">
                 <div class="visual-terminal-head"><i></i><i></i><i></i></div>
-                <span class="visual-terminal-line">linux / bspwm</span>
-                <span class="visual-terminal-line">personal workspace</span>
-                <span class="visual-terminal-line">scripts &amp; automation<span class="visual-terminal-cursor"></span></span>
+                <span class="visual-terminal-line">~/xlfr4n</span>
+                <span class="visual-terminal-line">bspwm · linux<span class="visual-terminal-cursor"></span></span>
               </div>
             </div>
             <div class="home-project-content">
@@ -214,46 +217,46 @@
           <div><div class="section-kicker">HERRAMIENTAS</div><h2 id="stack-title">Stack y laboratorio</h2></div>
         </div>
         <div class="tech-grid" aria-label="Tecnologías y herramientas">
-          <span class="tech-icon" role="img" aria-label="HTML5" title="HTML5"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#html5"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="CSS3" title="CSS3"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#css"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="JavaScript" title="JavaScript"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#javascript"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Python" title="Python"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#python"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Node.js" title="Node.js"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#nodedotjs"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Bash" title="Bash"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#gnubash"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Linux" title="Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#linux"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Arch Linux" title="Arch Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#archlinux"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Kali Linux" title="Kali Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#kalilinux"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="BSPWM" title="BSPWM"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#bspwm"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Git" title="Git"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#git"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#github"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="GitHub Actions" title="GitHub Actions"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#githubactions"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="GitHub Pages" title="GitHub Pages"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#githubpages"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Vercel" title="Vercel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#vercel"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Cloudflare Workers" title="Cloudflare Workers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#cloudflare"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Groq" title="Groq"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#groq"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Tailscale" title="Tailscale"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#tailscale"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Burp Suite" title="Burp Suite"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#burpsuite"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Nmap" title="Nmap"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#nmap"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Wireshark" title="Wireshark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#wireshark"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Hack The Box" title="Hack The Box"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#hackthebox"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="OWASP" title="OWASP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#owasp"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Visual Studio Code" title="Visual Studio Code"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#vscode"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Playwright" title="Playwright"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#playwright"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="pytest" title="pytest"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#pytest"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#npm"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Three.js" title="Three.js"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#threedotjs"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="SQLite" title="SQLite"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#sqlite"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="iOS" title="iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#apple"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Scriptable" title="Scriptable"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#scriptable"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="OpenSSL" title="OpenSSL"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#openssl"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="SVG" title="SVG"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#svg"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="WebGL" title="WebGL"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#webgl"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Markdown" title="Markdown"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#markdown"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="JSON" title="JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#json"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="YAML" title="YAML"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#yaml"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="OpenPGP" title="OpenPGP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#openpgp"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="AGE" title="AGE"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#age"/></svg></span>
-          <span class="tech-icon" role="img" aria-label="Canvas API" title="Canvas API"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#canvas"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="HTML5" title="HTML5"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#html5"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="CSS3" title="CSS3"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#css"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="JavaScript" title="JavaScript"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#javascript"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Python" title="Python"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#python"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Node.js" title="Node.js"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#nodedotjs"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Bash" title="Bash"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#gnubash"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Linux" title="Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#linux"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Arch Linux" title="Arch Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#archlinux"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Kali Linux" title="Kali Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#kalilinux"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="BSPWM" title="BSPWM"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#bspwm"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Git" title="Git"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#git"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#github"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="GitHub Actions" title="GitHub Actions"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#githubactions"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="GitHub Pages" title="GitHub Pages"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#githubpages"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Vercel" title="Vercel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#vercel"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Cloudflare Workers" title="Cloudflare Workers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#cloudflare"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Groq" title="Groq"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#groq"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Tailscale" title="Tailscale"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#tailscale"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Burp Suite" title="Burp Suite"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#burpsuite"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Nmap" title="Nmap"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#nmap"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Wireshark" title="Wireshark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#wireshark"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Hack The Box" title="Hack The Box"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#hackthebox"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="OWASP" title="OWASP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#owasp"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Visual Studio Code" title="Visual Studio Code"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#vscode"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Playwright" title="Playwright"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#playwright"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="pytest" title="pytest"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#pytest"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#npm"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Three.js" title="Three.js"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#threedotjs"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="SQLite" title="SQLite"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#sqlite"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="iOS" title="iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#apple"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Scriptable" title="Scriptable"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#scriptable"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="OpenSSL" title="OpenSSL"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#openssl"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="SVG" title="SVG"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#svg"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="WebGL" title="WebGL"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#webgl"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Markdown" title="Markdown"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#markdown"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="JSON" title="JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#json"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="YAML" title="YAML"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#yaml"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="OpenPGP" title="OpenPGP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#openpgp"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="AGE" title="AGE"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#age"/></svg></span>
+          <span class="tech-icon" tabindex="0" role="img" aria-label="Canvas API" title="Canvas API"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/stack-icons.svg#canvas"/></svg></span>
         </div>
       </section>
 
