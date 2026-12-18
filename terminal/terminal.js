@@ -145,11 +145,14 @@
 
   function parseBrowser(ua, uaData, hints) {
     const brands = (hints && hints.fullVersionList) || (uaData && uaData.brands) || [];
-    const brand = brands.find((entry) => entry && !/not.?a.?brand/i.test(entry.brand || ''));
+    const brand = brands.find((entry) => entry && /Microsoft Edge|Opera|Google Chrome/i.test(entry.brand || '')) ||
+      brands.find((entry) => entry && !/not.?a.?brand|chromium/i.test(entry.brand || '')) ||
+      brands.find((entry) => entry && !/not.?a.?brand/i.test(entry.brand || ''));
     if (brand && brand.brand) {
       const name = /Microsoft Edge/i.test(brand.brand) ? 'Microsoft Edge' :
-        /Google Chrome|Chromium/i.test(brand.brand) ? 'Chrome' :
-        /Opera/i.test(brand.brand) ? 'Opera' : brand.brand;
+        /Opera/i.test(brand.brand) ? 'Opera' :
+        /Google Chrome/i.test(brand.brand) ? 'Chrome' :
+        /Chromium/i.test(brand.brand) ? 'Chromium' : brand.brand;
       const version = (hints && hints.uaFullVersion) || brand.version || unavailable;
       return { name, version };
     }
@@ -373,7 +376,7 @@
         ['DEVICE MODEL', device, 'Client Hints / UA'],
         ['BROWSER', browser.name, 'User-Agent'],
         ['BROWSER VERSION', browser.version, 'User-Agent / Client Hints'],
-        ['RENDER ENGINE', /AppleWebKit/i.test(ua) ? 'WebKit' : /Gecko\//i.test(ua) ? 'Gecko' : /Chrome|Chromium|Edg\//i.test(ua) ? 'Blink' : unavailable, 'User-Agent']
+        ['RENDER ENGINE', /(?:CriOS|FxiOS|EdgiOS|OPiOS)\//i.test(ua) ? 'WebKit (iOS browser)' : /(?:Chrome|Chromium|Edg|OPR)\//i.test(ua) ? 'Blink' : /AppleWebKit/i.test(ua) ? 'WebKit' : /Gecko\//i.test(ua) ? 'Gecko' : unavailable, 'User-Agent']
       ]},
       { title: 'HARDWARE', rows: [
         ['CPU THREADS', cpu, 'navigator.hardwareConcurrency'],
@@ -882,7 +885,7 @@
       'comandos disponibles:',
       '  about       identidad y objetivo',
       '  whoami      quién es xLFr4n',
-      '  neofetch    resumen del laboratorio',
+      '  neofetch    informe de sistema (--full / --compact)',
       '  labs        mapa de laboratorios',
       '  projects    lista de repositorios',
       '  stack       tecnologías exploradas',
