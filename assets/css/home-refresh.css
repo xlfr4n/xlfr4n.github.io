@@ -48,10 +48,7 @@
 }
 .home-refresh .profile-hero .cinema-hero-inner{
   width:min(1220px,calc(100% - 64px));
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(180px,.44fr);
-  align-items:center;
-  gap:44px;
+  display:block;
 }
 .home-refresh .profile-hero .cinema-copy{max-width:760px}
 .home-refresh .profile-eyebrow{
