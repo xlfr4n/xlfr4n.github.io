@@ -28,6 +28,7 @@ const challengeJs = read('reto/challenge.js');
 const registrationJs = read('reto/registration.js');
 const terminal = read('terminal/index.html');
 const terminalJs = read('terminal/terminal.js');
+const terminalCss = read('assets/css/terminal.css');
 const bildu8 = read('bildu8/index.html');
 const bildu8Js = read('bildu8/portal.js');
 const bildu8Css = read('bildu8/portal.css');
@@ -140,9 +141,11 @@ assert.ok(challenge.includes('data-stat-in-progress') && challenge.includes('dat
 assert.ok(!challengeJs.includes('CHALLENGE_SIGNING_KEY') && !challengeJs.includes('RATE_LIMIT_SECRET'), 'private Worker secrets must never appear in the client');
 assert.ok(read('docs/CRYPTO-CHALLENGE.md').includes('La validación de respuestas se realiza en servidor'), 'challenge security plan must define server-side validation');
 
-assert.ok(terminalJs.includes("loadJson('../data/projects.json')") && terminalJs.includes("loadJson('../data/evidence.json')") && terminalJs.includes("loadJson('../data/timeline.json')"), 'terminal must consume shared data');
-assert.ok(terminalJs.includes('const commands = {') && terminalJs.includes('function runBildu8') && terminalJs.includes('inventoryPromise') && terminalJs.includes('bildu8State.secondReview') && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must retain fixed commands and a bounded Bildu8 easter egg without arbitrary code execution');
-assert.ok(terminalJs.includes("portalLink.href = '../bildu8/'") && terminalJs.includes('line-bildu8-link'), 'second Bildu8 review must open the hidden archive');
+assert.ok(terminalJs.includes("getJson('../data/projects.json')") && terminalJs.includes("getJson('../data/evidence.json')") && terminalJs.includes("getJson('../data/timeline.json')") && terminalJs.includes("getJson('../data/writeups.json')"), 'terminal must consume the shared public JSON catalogues');
+assert.ok(terminalJs.includes('Object.create(null)') && terminalJs.includes('function bildu8') && terminalJs.includes('bildu8State.secondReview') && terminalJs.includes('line-bildu8-link') && terminal.includes('id="cmd"') && terminal.includes('id="termform"') && terminal.includes('<noscript>') && !terminalJs.includes('eval(') && !terminalJs.includes('new Function('), 'terminal must use a bounded command registry, preserve Bildu8 and provide a no-script fallback');
+assert.ok(terminalJs.includes('destinationNames()') && terminalJs.includes('findProject(name)') && terminalJs.includes('terminalTheme') && terminalJs.includes('window.localStorage') && terminalJs.includes('terminal-keyboard-open'), 'terminal must derive project destinations from shared data and support persistent history, themes and mobile viewport handling');
+assert.ok(!terminalJs.includes('xLFr4n-Kali-BSPWM') && terminal.includes('href="#cmd"') && terminal.includes('terminal.js?v=20261218-terminal-01') && terminal.includes('property="og:image"'), 'terminal must use current project names, direct input skip link, cache-busted script and social image');
+assert.ok(terminalCss.includes('.terminal-workbench') && terminalCss.includes('min-height:44px') && terminalCss.includes('font:16px/1.4') && terminalCss.includes('prefers-reduced-motion') && terminalCss.includes('.line-error'), 'terminal CSS must provide responsive input sizing, touch targets, state styles and reduced-motion support');
 assert.ok(sharedJs.includes("const bildu8Sequence = 'bildu8'") && sharedJs.includes("link.href = '/bildu8/'"), 'typing Bildu8 outside form fields must reveal a discreet portal entry');
 assert.ok(bildu8.includes('noindex, nofollow') && bildu8.includes('ARCHIVO FUERA DE CATÁLOGO'), 'Bildu8 archive must remain unindexed and hidden from navigation');
 for (const reference of ['TEMPLEOS', 'WINDOWS XP', 'GRAND THEFT AUTO', 'GOD OF WAR', 'MR. ROBOT', 'WALL‑E']) {

@@ -1,38 +1,152 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta name="theme-color" content="#080a0f"><meta name="description" content="Terminal interactiva de xLFr4n. Explora proyectos, metodología y pequeñas capas ocultas del laboratorio."><link rel="canonical" href="https://xlfr4n.github.io/terminal/"><meta property="og:type" content="website"><meta property="og:title" content="Terminal interactiva — xLFr4n"><meta property="og:description" content="Terminal de demostración para explorar el laboratorio xLFr4n."><meta property="og:url" content="https://xlfr4n.github.io/terminal/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261216-identity-3d2"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261216-identity-3d2"><title>Terminal interactiva — xLFr4n</title>
-<!-- xlfr4n-identity-3d -->
-  <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d2">
-  <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
-  <script src="/assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b11">
+  <meta name="description" content="Terminal interactiva de xLFr4n. Explora proyectos, notas técnicas, evidencias y metodología del laboratorio.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://xlfr4n.github.io/terminal/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terminal interactiva — xLFr4n">
+  <meta property="og:description" content="Una interfaz para recorrer el laboratorio: proyectos, evidencias y notas técnicas.">
+  <meta property="og:url" content="https://xlfr4n.github.io/terminal/">
+  <meta property="og:image" content="https://xlfr4n.github.io/assets/brand/xlfr4n-identity-social.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Identidad visual xLFr4n en plata y ámbar">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <script src="../assets/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/portfolio.css?v=20261218-terminal-01">
+  <link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261218-terminal-01">
+  <link rel="stylesheet" href="../assets/css/xlfr4n-identity.css?v=3d2">
+  <link rel="stylesheet" href="../assets/css/terminal.css?v=20261218-terminal-01">
+  <script src="../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
+  <script src="../assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
+  <title>Terminal interactiva — xLFr4n</title>
 </head>
-<body><a class="skip-link" href="#out">Saltar a la terminal</a><div class="shell"><header class="site-header">
-  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
-    <span class="brand-lockup">
-      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
-      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
-    </span>
-  </a>
-  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
-    <span></span><span></span>
-  </button>
-  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
-    <a href="/">Inicio</a><a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/reto/">Reto</a><a href="/terminal/">Terminal</a><a href="/#contacto">Contacto</a>
-  </nav>
-  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
-</header>
-<main><section class="terminal-wrap"><div class="termbar"><span><b>xLFr4n@lab</b>:~$ terminal interactiva</span><span id="state">LISTO</span></div><div id="out" class="notranslate" role="log" aria-live="polite" aria-relevant="additions"></div><form class="termform" id="termform" autocomplete="off"><span aria-hidden="true">$</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="escribe help para ver los comandos..." aria-label="Comando de terminal"><button type="submit">EJECUTAR</button></form></section>
-<div class="quick" aria-label="Comandos rápidos"><button data-cmd="help" type="button">help</button><button data-cmd="neofetch" type="button">neofetch</button><button data-cmd="labs" type="button">labs</button><button data-cmd="writeups" type="button">writeups</button><button data-cmd="bildu8" type="button">bildu8</button><button data-cmd="clear" type="button">clear</button></div><p class="prose"><strong>Atajos:</strong> ↑/↓ recupera el historial; TAB completa comandos. Prueba <strong>open osint</strong> o explora el comité QA con <strong>bildu8 help</strong>.</p></main>
-<footer class="home-footer">
-  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
-    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
-  </a>
-  <div class="footer-links">
-    <a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/reto/">Reto</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/terminal/">Terminal</a><a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a><a href="/#inicio" data-replay-intro>Volver al inicio ↗</a>
+<body class="terminal-page">
+  <a class="skip-link" href="#cmd">Saltar a la entrada de la terminal</a>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+        <span class="brand-lockup">
+          <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+          <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+        </span>
+      </a>
+      <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a><a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/reto/">Reto</a><a href="/terminal/" aria-current="page">Terminal</a><a href="/#contacto">Contacto</a>
+      </nav>
+      <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+    </header>
+
+    <main class="terminal-main">
+      <section class="terminal-intro" aria-labelledby="terminal-title">
+        <div>
+          <p class="terminal-eyebrow"><span class="eyebrow-dot"></span> LABORATORIO PERSONAL <span class="eyebrow-divider">/</span> INTERFAZ 01</p>
+          <h1 id="terminal-title">Una puerta al <span>laboratorio.</span></h1>
+          <p class="terminal-lead">Explora proyectos, notas y evidencias con comandos sencillos. Es una terminal de navegación: no ejecuta órdenes en el servidor ni en tu dispositivo.</p>
+        </div>
+        <div class="terminal-intro-meta" aria-label="Información de la interfaz">
+          <span><b>MODE</b> READ-ONLY</span>
+          <span><b>ACCESS</b> PUBLIC INDEX</span>
+          <span><b>BUILD</b> WEB / 01</span>
+        </div>
+      </section>
+
+      <section class="terminal-workbench" data-theme="blue" aria-label="Terminal interactiva de xLFr4n">
+        <aside class="terminal-rail" aria-label="Estado del laboratorio">
+          <div class="rail-topline"><span>XLFR4N</span><span>SYS.01</span></div>
+          <div class="terminal-mascot-wrap">
+            <div class="terminal-mascot" id="terminal-mascot" data-state="idle" role="img" aria-label="Mascota de la terminal en reposo">
+              <span class="mascot-antenna"></span>
+              <span class="mascot-head">
+                <span class="mascot-ear mascot-ear--left"></span>
+                <span class="mascot-ear mascot-ear--right"></span>
+                <span class="mascot-face">
+                  <span class="mascot-eyes"><i></i><i></i></span>
+                  <span class="mascot-mouth"></span>
+                </span>
+              </span>
+              <span class="mascot-neck"></span>
+              <span class="mascot-base"></span>
+            </div>
+          </div>
+          <div class="rail-caption">
+            <span class="rail-caption-label">ASSISTANT NODE</span>
+            <strong>LAB / <span>04</span></strong>
+            <p>Observa. Consulta. Verifica.</p>
+          </div>
+          <div class="rail-readout">
+            <div><span>NETWORK</span><b><i></i> LOCAL ASSETS</b></div>
+            <div><span>EXECUTION</span><b>DISABLED</b></div>
+            <div><span>DATA SOURCE</span><b>PUBLIC JSON</b></div>
+          </div>
+          <div class="rail-bottom"><span class="rail-line"></span><span>THERE IS ALWAYS ANOTHER LAYER.</span></div>
+        </aside>
+
+        <div class="terminal-core">
+          <header class="termbar">
+            <div class="termbar-title"><span class="term-window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>xLFr<span class="terminal-four">4</span>n@lab</b><em> ~/terminal</em></span></div>
+            <div class="termbar-status"><span class="status-light" aria-hidden="true"></span><span id="state" data-state="idle">LISTO</span></div>
+          </header>
+
+          <div class="terminal-output-wrap">
+            <div class="terminal-output-label"><span>SESSION OUTPUT</span><span>TEXT / SAFE MODE</span></div>
+            <div id="out" class="terminal-output notranslate" tabindex="0" aria-label="Salida de la terminal interactiva" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          </div>
+
+          <form class="termform" id="termform" autocomplete="off">
+            <label class="term-prompt" for="cmd"><span class="prompt-chevron">›</span><span class="prompt-dollar">$</span></label>
+            <input id="cmd" name="command" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" placeholder="escribe help para comenzar…" aria-label="Escribe un comando">
+            <button type="submit"><span>EJECUTAR</span><span aria-hidden="true">↗</span></button>
+          </form>
+          <div class="terminal-core-footer"><span>↑ / ↓ <b>HISTORIAL</b></span><span>TAB <b>AUTOCOMPLETAR</b></span><span>CTRL + L <b>LIMPIAR</b></span><span class="terminal-core-footer-note">NO SYSTEM SHELL</span></div>
+        </div>
+      </section>
+
+      <div class="terminal-tools-row">
+        <div class="terminal-shortcuts-label"><span class="shortcut-mark">⌘</span><span>ATAJOS RÁPIDOS</span></div>
+        <div class="quick quick--suggest" id="terminal-suggestions" role="group" aria-label="Sugerencias de comandos" hidden></div>
+        <nav class="quick quick--actions" aria-label="Comandos rápidos">
+          <button data-cmd="help" type="button">help</button>
+          <button data-cmd="neofetch" type="button">neofetch</button>
+          <button data-cmd="projects" type="button">projects</button>
+          <button data-cmd="writeups" type="button">writeups</button>
+          <button data-cmd="bildu8 help" type="button">bildu8</button>
+          <button data-cmd="clear" type="button">clear</button>
+        </nav>
+      </div>
+
+      <noscript>
+        <section class="terminal-noscript" aria-labelledby="noscript-title">
+          <p class="terminal-eyebrow">ALTERNATIVE ACCESS</p>
+          <h2 id="noscript-title">La terminal necesita JavaScript.</h2>
+          <p>La navegación principal sigue disponible. Puedes explorar el laboratorio directamente desde estos enlaces:</p>
+          <div><a href="/proyectos/">Proyectos</a><a href="/writeups/">Notas técnicas</a><a href="/evidencia/">Evidencias</a><a href="/timeline/">Cronología</a><a href="/#contacto">Contacto</a></div>
+          <p>Comandos de la interfaz: help, about, whoami, neofetch, labs, projects, open, writeups, evidence, timeline, platforms, htb, contact, stack, play, github, date, history, theme y clear.</p>
+        </section>
+      </noscript>
+
+      <footer class="terminal-page-footer"><span>DESIGNED TO EXPLORE / BUILT TO BE CHECKED</span><span>© <span data-year>2026</span> xLFr4n</span></footer>
+    </main>
+
+    <footer class="home-footer">
+      <a class="footer-brand" href="/" aria-label="Volver a xLFr4n"><span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span></a>
+      <div class="footer-links">
+        <a href="/proyectos/">Proyectos</a><a href="/writeups/">Writeups</a><a href="/reto/">Reto</a><a href="/evidencia/">Evidencia</a><a href="/timeline/">Timeline</a><a href="/terminal/">Terminal</a><a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a><a href="/#inicio" data-replay-intro>Volver al inicio ↗</a>
+      </div>
+      <span class="home-footer-motto">Curiosidad técnica. Trabajo constante. Resultados comprobables.</span>
+      <span>© <span data-year>2026</span> xLFr4n</span>
+    </footer>
   </div>
-  <span class="home-footer-motto">Curiosidad técnica. Trabajo constante. Resultados comprobables.</span>
-  <span>© <span data-year>2026</span> xLFr4n</span>
-</footer></div>
-<script src="../assets/xlfr4n.js" defer></script>
-<script src="./terminal.js" defer></script></body></html>
+  <script src="../assets/xlfr4n.js" defer></script>
+  <script src="./terminal.js?v=20261218-terminal-01" defer></script>
+</body>
+</html>

@@ -1,164 +1,245 @@
 (() => {
+  'use strict';
+
   const out = document.querySelector('#out');
   const input = document.querySelector('#cmd');
   const form = document.querySelector('#termform');
   const state = document.querySelector('#state');
-  if (!out || !input || !form || !state) return;
+  const mascot = document.querySelector('#terminal-mascot');
+  const workbench = document.querySelector('.terminal-workbench');
+  if (!out || !input || !form || !state || !workbench) return;
 
-  const commands = {
-    help: [
-      'comandos disponibles:',
-      '  about       identidad y objetivo',
-      '  whoami      quién es xLFr4n',
-      '  neofetch    resumen del laboratorio',
-      '  labs        mapa de laboratorios',
-      '  projects    lista de repositorios',
-      '  stack       tecnologías exploradas',
-      '  status      abrir el registro de proyectos',
-      '  writeups    abrir las notas técnicas',
-      '  evidence    listar fuentes verificables',
-      '  timeline    abrir cronología de proyectos',
-      '  platforms   estado de HackerOne y Bugcrowd',
-      '  htb         abrir perfil HTB',
-      '  contact     mostrar canales públicos',
-      '  play        abrir MICRODOOM',
-      '  github      abrir perfil de GitHub',
-      '  open NAME   abrir un repositorio conocido',
-      '  pwd / ls    ruta y contenido virtual',
-      '  date        fecha del navegador',
-      '  clear       limpiar terminal',
-      '  secret      desbloquear una capa oculta',
-      '  x           continuar la ruta oculta',
-      '  bildu8 help abrir el manual del comité QA'
-    ],
-    about: [
-      'xLFr4n // personal technical laboratory',
-      '',
-      'Entender → Construir → Comprobar → Automatizar → Documentar.',
-      'Pruebas antes que suposiciones. Reproducibilidad antes que magia.'
-    ],
-    whoami: ['xLFr4n', 'software · Linux · seguridad · análisis técnico · automatización'],
-    neofetch: [
-      '       ⚡ xLFr4n',
-      '       --------------------------------',
-      '       SISTEMA   GitHub Pages',
-      '       TERMINAL  xLFr4n-web',
-      '       MÉTODO    CONSTRUIR / COMPROBAR',
-      '       ENFOQUE   sistemas · análisis · desarrollo web',
-      '                 OSINT · automatización · experimentos'
-    ],
-    labs: [
-      'SISTEMAS       xLFr4n-Kali-BSPWM',
-      'OSINT          xLFr4n-OSINT',
-      'DATOS          xLFr4n-Habbo-Furni-Radar',
-      'PRODUCTO       FMCP Labs',
-      'EXPERIMENTO    MICRODOOM',
-      'QA NO OFICIAL  Bildu8'
-    ],
-    projects: ['Cargando proyectos públicos desde data/projects.json…'],
-    evidence: ['Cargando evidencias públicas desde data/evidence.json…'],
-    htb: ['Perfil público HTB enlazado; nivel y rango pendientes de verificación.'],
-    timeline: ['TIMELINE → ../timeline/'],
-    platforms: ['HackerOne: perfil pendiente de configurar.', 'Bugcrowd: perfil pendiente de configurar.'],
-    contact: ['Canales públicos: GitHub y correo.'],
-    stack: [
-      'Linux · Bash · Python · JavaScript · TypeScript',
-      'HTML · CSS · Git · GitHub · Next.js',
-      'Las tecnologías listadas son herramientas utilizadas o exploradas, no certificaciones.'
-    ],
-    status: ['PROJECT REGISTER → ../proyectos/'],
-    writeups: ['FIELD NOTES → ../writeups/', 'Una nota publicada: procedencia y evidencia en xLFr4n-OSINT.'],
-    play: ['MICRODOOM → ../play/'],
-    pwd: ['/home/xLFr4n/lab'],
-    ls: ['README.md  BRAND.md  index.html', 'proyectos/  evidencia/  writeups/  terminal/  play/  data/'],
-    date: [new Date().toString()],
-    secret: ['[ CAPA OCULTA ]', '', 'El comité de calidad ha sido convocado.', 'Prueba: bildu8'],
-    bildu8: ['BILDU8 // COMITÉ DE CALIDAD NO OFICIAL']
-  };
+  const MAX_LINES = 500;
+  const MAX_INPUT = 200;
+  const MAX_HISTORY = 50;
+  const HISTORY_KEY = 'xlfr4n-terminal-history-v2';
+  const THEME_KEY = 'xlfr4n-terminal-theme';
+  const FETCH_TIMEOUT_MS = 6000;
+  const NAV_DELAY_MS = 900;
+  const startedAt = Date.now();
+  const isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  let terminalTheme = 'blue';
+  let projectsCache = null;
+  let idleTimer = 0;
 
-  const loadJson = (path) => fetch(path)
-    .then((response) => {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.json();
-    })
-    .catch(() => []);
+  // Accesibilidad y teclado móvil: se garantizan aquí aunque el HTML no los tenga.
+  out.tabIndex = 0;
+  out.setAttribute('aria-label', 'Salida de la terminal');
+  state.setAttribute('role', 'status');
+  input.setAttribute('autocorrect', 'off');
+  input.setAttribute('enterkeyhint', 'send');
+  input.setAttribute('maxlength', String(MAX_INPUT));
 
-  const projectsPromise = loadJson('../data/projects.json');
-  const evidencePromise = loadJson('../data/evidence.json');
-  const timelinePromise = loadJson('../data/timeline.json');
-  const writeupsPromise = loadJson('../data/writeups.json');
-
-  projectsPromise.then((items) => {
-    if (items.length) commands.projects = items.map((item) => item.name + ' — ' + item.status);
-  });
-  evidencePromise.then((items) => {
-    if (items.length) commands.evidence = items.map((item) => item.claim + ' — ' + item.url);
-  });
-  loadJson('../data/htb.json').then((item) => {
-    if (item.profile_url) commands.htb = ['Perfil público: ' + item.profile_url, 'Nivel y rango: pendientes de verificación.'];
-  });
-  loadJson('../data/security-platforms.json').then((item) => {
-    commands.platforms = [
-      'HackerOne: ' + (item.hackerone?.profile_url || 'perfil pendiente'),
-      'Bugcrowd: ' + (item.bugcrowd?.profile_url || 'perfil pendiente')
-    ];
-  });
-  timelinePromise.then((items) => {
-    if (items.length) commands.timeline = items.slice(0, 5)
-      .map((item) => item.date + ' — ' + item.label)
-      .concat(['Abrir cronología → ../timeline/']);
-  });
-  loadJson('../data/contact.json').then((item) => {
-    commands.contact = [
-      'Email: ' + (item.email || 'no publicado'),
-      'GitHub: ' + (item.github || 'no publicado'),
-      'HTB: ' + (item.hackthebox || 'no publicado')
-    ];
-  });
-
-  // Bildu8 reads only the public JSON catalogue already used by the site.
-  const inventoryPromise = Promise.all([
-    projectsPromise, evidencePromise, timelinePromise, writeupsPromise
-  ]).then(([projects, evidence, timeline, writeups]) => ({
-    projects: Array.isArray(projects) ? projects : [],
-    evidence: Array.isArray(evidence) ? evidence : [],
-    timeline: Array.isArray(timeline) ? timeline : [],
-    writeups: Array.isArray(writeups) ? writeups : []
-  }));
-
-  const links = {
-    evidence: '../evidencia/',
-    timeline: '../timeline/',
-    projects: '../proyectos/',
+  // Objetos sin prototipo: "constructor", "__proto__" o "toString" ya no
+  // resuelven a funciones internas de JavaScript.
+  const links = Object.assign(Object.create(null), {
+    evidence: '../evidencia/', timeline: '../timeline/', projects: '../proyectos/',
+    writeups: '../writeups/', microdoom: '../play/',
     htb: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44',
-    osint: 'https://github.com/xlfr4n/xLFr4n-OSINT',
-    kali: 'https://github.com/xlfr4n/xLFr4n-Kali-BSPWM',
-    radar: 'https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar'
-  };
+    github: 'https://github.com/xlfr4n', contact: '/#contacto'
+  });
 
-  const history = [];
-  let historyIndex = 0;
+  const ALIASES = Object.assign(Object.create(null), {
+    ayuda: 'help',
+    proyectos: 'projects',
+    contacto: 'contact',
+    evidencia: 'evidence',
+    limpiar: 'clear'
+  });
+
+  const HIDDEN = new Set(['sudo', 'rm']);
+  const TAKES_ARGS = new Set(['open', 'echo', 'bildu8', 'theme']);
+  const BILDU8_ARGS = ['help', 'auditoria', 'roast', 'protocolo', 'expediente'];
+
   const bildu8State = { secretUnlocked: false, secondReview: false };
 
-  function print(value, kind = 'line-out') {
-    const line = document.createElement('div');
-    line.className = kind;
-    line.textContent = value;
-    out.appendChild(line);
+  // ---------------------------------------------------------------- salida
+
+  function appendNode(node) {
+    out.appendChild(node);
+    while (out.childElementCount > MAX_LINES) out.firstElementChild.remove();
     out.scrollTop = out.scrollHeight;
   }
 
-  function printBildu(lines, kind = 'line-bildu8') {
-    lines.forEach((line) => print(line, kind));
-    print('', 'line-muted');
+  function print(value = '', kind = 'line-out') {
+    const line = document.createElement('div');
+    line.className = kind;
+    // Una línea vacía colapsa a 0 px; el espacio duro conserva la separación.
+    line.textContent = value === '' ? '\u00a0' : value;
+    appendNode(line);
+    return line;
   }
 
-  function runBildu8(subcommand = '') {
-    const action = subcommand.trim().toLowerCase();
-    state.textContent = 'BILDU8 / QA';
+  function safeHref(url) {
+    return /^(https:\/\/|\.{1,2}\/|\/(?!\/))/i.test(String(url)) ? String(url) : null;
+  }
+
+  function printLink(label, href, external, cls) {
+    const safe = safeHref(href);
+    if (!safe) {
+      print(label);
+      return;
+    }
+    const row = document.createElement('div');
+    row.className = 'line-out';
+    const anchor = document.createElement('a');
+    anchor.href = safe;
+    anchor.textContent = label;
+    anchor.className = cls || 'line-link';
+    if (external) {
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    }
+    row.appendChild(anchor);
+    appendNode(row);
+  }
+
+  let stateTimer = 0;
+  function setState(text, resetAfterMs) {
+    window.clearTimeout(stateTimer);
+    state.textContent = text;
+    const mood = /EJECUTANDO|QA/.test(text) ? 'scan' : /ERROR|DESCONOCIDO/.test(text) ? 'curious' : /ESPERA/.test(text) ? 'sleep' : /CAPA|ABRIENDO|COMPLETADO/.test(text) ? 'success' : 'idle';
+    state.dataset.state = mood;
+    const statusWrap = state.closest('.termbar-status');
+    if (statusWrap) statusWrap.dataset.mood = mood;
+    if (mascot) {
+      mascot.dataset.state = mood;
+      mascot.setAttribute('aria-label', ({ idle: 'Mascota de la terminal en reposo', scan: 'Mascota de la terminal analizando', curious: 'Mascota de la terminal detectó un error', sleep: 'Mascota de la terminal en reposo prolongado', success: 'Mascota de la terminal: operación completada' })[mood]);
+    }
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => { if (state.textContent !== 'EJECUTANDO…') setState('EN ESPERA'); }, 60000);
+    if (resetAfterMs) stateTimer = window.setTimeout(() => { setState('LISTO'); }, resetAfterMs);
+  }
+
+  const L = (lines, kind) => lines.map((text) => ({ text, kind }));
+
+  // Un manejador devuelve texto, objetos o promesas con esta forma:
+  //   'texto'                         línea normal
+  //   { text, kind }                  línea con clase CSS
+  //   { link, label, external, cls }  enlace pulsable
+  //   { navigate, label }             enlace y cambio de página tras una pausa
+  //   { clear: true }                 limpia la terminal
+  //   { status }                      estado transitorio en la barra
+  //   { state, flash }                estado final de la barra
+  async function emit(items, ctx) {
+    const resolved = await items;
+    if (resolved === undefined || resolved === null) return;
+    const list = Array.isArray(resolved) ? resolved : [resolved];
+    for (const item of list) {
+      if (typeof item === 'string') {
+        print(item);
+      } else if (Array.isArray(item) || (item && typeof item.then === 'function')) {
+        await emit(item, ctx);
+      } else if (item && item.clear) {
+        out.replaceChildren();
+        ctx.clear = true;
+      } else if (item && item.status) {
+        setState(item.status);
+      } else if (item && item.state) {
+        ctx.state = item.state;
+        ctx.flash = !!item.flash;
+      } else if (item && item.navigate) {
+        printLink((item.label || 'Abrir') + ' → ' + item.navigate, item.navigate, false);
+        ctx.state = 'ABRIENDO…';
+        window.setTimeout(() => { window.location.href = item.navigate; }, NAV_DELAY_MS);
+      } else if (item && item.link) {
+        printLink(item.label || item.link, item.link, !!item.external, item.cls);
+      } else if (item && typeof item.text === 'string') {
+        print(item.text, item.kind);
+      }
+    }
+  }
+
+  // ----------------------------------------------------------------- datos
+
+  const cache = new Map();
+  function normalizeProjectKey(value) {
+    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/^xlfr4n[-_ ]/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function projectAliases(project) {
+    return [project.id, project.name, project.slug, ...(Array.isArray(project.aliases) ? project.aliases : [])].filter(Boolean).map(normalizeProjectKey);
+  }
+  function projectDestination(project) {
+    if (!project || typeof project.url !== 'string') return null;
+    return project.url.startsWith('./') ? '/' + project.url.slice(2) : project.url;
+  }
+  function findProject(key) {
+    const wanted = normalizeProjectKey(key);
+    return Array.isArray(projectsCache) ? projectsCache.find((item) => projectAliases(item).includes(wanted)) || null : null;
+  }
+  function destinationNames() {
+    const names = Object.keys(links);
+    if (Array.isArray(projectsCache)) projectsCache.forEach((item) => names.push(...projectAliases(item)));
+    return Array.from(new Set(names.filter(Boolean))).sort();
+  }
+  function getJson(path) {
+    if (!cache.has(path)) {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : 0;
+      const request = fetch(path, controller ? { signal: controller.signal } : undefined)
+        .then((response) => {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then((data) => {
+          if (path === '../data/projects.json' && Array.isArray(data)) {
+            projectsCache = data;
+            refreshSuggestions();
+          }
+          return { ok: true, data };
+        }, () => ({ ok: false, data: null }))
+        .then((result) => {
+          window.clearTimeout(timer);
+          if (!result.ok) cache.delete(path); // un fallo no queda en caché: se reintenta
+          return result;
+        });
+      cache.set(path, request);
+    }
+    return cache.get(path);
+  }
+
+  const asList = (result) => (result.ok && Array.isArray(result.data) ? result.data : null);
+  const joinFields = (...parts) => parts.filter(Boolean).join(' — ');
+  const readError = (file, openLink) => [
+    { text: 'No se pudo leer ' + file + '. Vuelve a ejecutar el comando.', kind: 'line-error' },
+    openLink,
+    { state: 'ERROR', flash: true }
+  ];
+
+  function inventory() {
+    const names = ['projects', 'evidence', 'timeline', 'writeups'];
+    return Promise.all(names.map((name) => getJson('../data/' + name + '.json')))
+      .then((results) => {
+        const inv = {};
+        names.forEach((name, index) => { inv[name] = asList(results[index]); });
+        return inv;
+      });
+  }
+
+  // ------------------------------------------------------------- historial
+
+  let history = [];
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+    if (Array.isArray(saved)) history = saved.filter((s) => typeof s === 'string').slice(-MAX_HISTORY);
+  } catch (error) { /* sin almacenamiento: el historial vive solo en memoria */ }
+  let historyIndex = history.length;
+  let draft = '';
+
+  function remember(value) {
+    if (history[history.length - 1] !== value) history.push(value);
+    history = history.slice(-MAX_HISTORY);
+    historyIndex = history.length;
+    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (error) { /* noop */ }
+  }
+
+  // -------------------------------------------------------------- Bildu8
+
+  function bildu8(rest) {
+    const action = rest.trim().toLowerCase();
 
     if (!action || action === 'help' || action === 'ayuda') {
-      printBildu([
+      return L([
         '╔══ BILDU8 // COMITÉ DE CALIDAD NO OFICIAL ══╗',
         'UNIDAD: QA · HUMOR · CONTROL DE HUMO',
         'ESTADO: EN OBSERVACIÓN',
@@ -174,31 +255,35 @@
         '',
         'PISTA: secret → x → bildu8 expediente'
       ], 'line-bildu8-title');
-      state.textContent = 'LISTO';
-      return;
     }
 
     if (action === 'auditoria' || action === 'audit') {
-      print('BILDU8 // LECTURA DEL INVENTARIO LOCAL', 'line-bildu8-title');
-      print('Consultando los catálogos JSON públicos…', 'line-bildu8-muted');
-      inventoryPromise.then((inventory) => {
-        print('PROYECTOS REGISTRADOS: ' + inventory.projects.length, 'line-bildu8');
-        print('EVIDENCIAS INDEXADAS: ' + inventory.evidence.length, 'line-bildu8');
-        print('HITOS EN TIMELINE: ' + inventory.timeline.length, 'line-bildu8');
-        print('WRITEUPS PUBLICADOS: ' + inventory.writeups.length, 'line-bildu8');
-        print('DICTAMEN: inventario leído; no se ha ejecutado un test de seguridad.', 'line-bildu8-verdict');
-        print('Una cifra en un catálogo no demuestra por sí sola la calidad del contenido.', 'line-bildu8-muted');
-        print('', 'line-muted');
-        state.textContent = 'LISTO';
-      }).catch(() => {
-        print('No ha sido posible leer uno o varios catálogos.', 'line-bildu8-verdict');
-        state.textContent = 'LISTO';
-      });
-      return;
+      return [
+        { text: 'BILDU8 // LECTURA DEL INVENTARIO LOCAL', kind: 'line-bildu8-title' },
+        { text: 'Consultando los catálogos JSON públicos…', kind: 'line-bildu8-muted' },
+        { status: 'BILDU8 / QA' },
+        inventory().then((inv) => {
+          const count = (list) => (list ? String(list.length) : 'no disponible');
+          const failed = Object.keys(inv).some((key) => !inv[key]);
+          return [
+            { text: 'PROYECTOS REGISTRADOS: ' + count(inv.projects), kind: 'line-bildu8' },
+            { text: 'EVIDENCIAS INDEXADAS: ' + count(inv.evidence), kind: 'line-bildu8' },
+            { text: 'HITOS EN TIMELINE: ' + count(inv.timeline), kind: 'line-bildu8' },
+            { text: 'WRITEUPS PUBLICADOS: ' + count(inv.writeups), kind: 'line-bildu8' },
+            {
+              text: failed
+                ? 'No ha sido posible leer uno o varios catálogos.'
+                : 'DICTAMEN: inventario leído; no se ha ejecutado un test de seguridad.',
+              kind: 'line-bildu8-verdict'
+            },
+            { text: 'Una cifra en un catálogo no demuestra por sí sola la calidad del contenido.', kind: 'line-bildu8-muted' }
+          ];
+        })
+      ];
     }
 
     if (action === 'roast' || action === 'dictamen') {
-      printBildu([
+      return L([
         'BILDU8 // DICTAMEN SIN FILTROS',
         '1. «Ya casi está» no es un criterio de aceptación.',
         '2. Un gradiente bonito no reemplaza una prueba.',
@@ -208,12 +293,10 @@
         'VEREDICTO: aprobado para seguir trabajando.',
         'NO APROBADO para declarar la misión terminada.'
       ], 'line-bildu8-verdict');
-      state.textContent = 'LISTO';
-      return;
     }
 
     if (action === 'protocolo' || action === 'protocol') {
-      printBildu([
+      return L([
         'BILDU8 // PROTOCOLO DE CALIDAD',
         '01 / ALCANCE: saber qué se está comprobando.',
         '02 / EVIDENCIA: conservar una prueba reproducible.',
@@ -223,167 +306,533 @@
         '',
         'REGLA DE ORO: la aprobación del comité nunca sustituye a los tests.'
       ], 'line-bildu8');
-      state.textContent = 'LISTO';
-      return;
     }
 
     if (action === 'expediente' || action === 'dossier') {
       if (!bildu8State.secretUnlocked) {
-        printBildu(['EXPEDIENTE CERRADO.', 'El comité requiere una autorización previa.', 'Pista: prueba secret.'], 'line-bildu8-verdict');
-      } else if (!bildu8State.secondReview) {
-        printBildu(['PRIMERA CAPA AUTORIZADA.', 'Falta la segunda revisión.', 'Pista: ejecuta x y vuelve con bildu8 expediente.'], 'line-bildu8');
-      } else {
-        printBildu([
-          '╔══ EXPEDIENTE INTERNO / B8-02 ══╗',
-          'CLASIFICACIÓN: HUMOR TÉCNICO',
-          '',
-          'NOTA 01: el wordmark puede animarse; la navegación debe seguir siendo clara.',
-          'NOTA 02: el robot es una mascota, no un sustituto de la documentación.',
-          'NOTA 03: «me encanta» es una buena señal; «test superado» necesita pruebas.',
-          '',
-          'CONCLUSIÓN DEL COMITÉ:',
-          'La misión no termina cuando impresiona.',
-          'Termina cuando funciona, se puede comprobar y se puede explicar.',
-          '',
-          'FIRMA: BILDU8 · QA NO OFICIAL',
-          'SELLO: APROBADO CON HUMOR / PENDIENTE DE TESTS REALES'
-        ], 'line-bildu8-title');
-        const portalLink = document.createElement('a');
-        portalLink.href = '../bildu8/';
-        portalLink.className = 'line-bildu8-link';
-        portalLink.textContent = 'ABRIR ARCHIVO FUERA DE CATÁLOGO →';
-        out.append(portalLink);
-        print('');
+        return L(['EXPEDIENTE CERRADO.', 'El comité requiere una autorización previa.', 'Pista: prueba secret.'], 'line-bildu8-verdict');
       }
-      state.textContent = 'LISTO';
-      return;
+      if (!bildu8State.secondReview) {
+        return L(['PRIMERA CAPA AUTORIZADA.', 'Falta la segunda revisión.', 'Pista: ejecuta x y vuelve con bildu8 expediente.'], 'line-bildu8');
+      }
+      return L([
+        '╔══ EXPEDIENTE INTERNO / B8-02 ══╗',
+        'CLASIFICACIÓN: HUMOR TÉCNICO',
+        '',
+        'NOTA 01: el wordmark puede animarse; la navegación debe seguir siendo clara.',
+        'NOTA 02: el robot es una mascota, no un sustituto de la documentación.',
+        'NOTA 03: «me encanta» es una buena señal; «test superado» necesita pruebas.',
+        '',
+        'CONCLUSIÓN DEL COMITÉ:',
+        'La misión no termina cuando impresiona.',
+        'Termina cuando funciona, se puede comprobar y se puede explicar.',
+        '',
+        'FIRMA: BILDU8 · QA NO OFICIAL',
+        'SELLO: APROBADO CON HUMOR / PENDIENTE DE TESTS REALES'
+      ], 'line-bildu8-title').concat([
+        { link: '../bildu8/', label: 'ABRIR ARCHIVO FUERA DE CATÁLOGO →', cls: 'line-bildu8-link' }
+      ]);
     }
 
-    printBildu([
-      'ORDEN NO RECONOCIDA: ' + action,
+    return L([
+      'ORDEN NO RECONOCIDA: ' + action.slice(0, 40),
       'Escribe bildu8 help para consultar las órdenes válidas.'
     ], 'line-bildu8-verdict');
-    state.textContent = 'LISTO';
   }
 
-  function run(raw) {
-    const value = raw.trim();
-    if (!value) return;
-    print('$ ' + value, 'line-cmd');
-    history.push(value);
-    historyIndex = history.length;
-    const command = value.toLowerCase();
+  // ------------------------------------------------------------- comandos
 
-    if (command === 'clear') {
-      out.replaceChildren();
-      state.textContent = 'LISTO';
-      return;
-    }
+  // Abre una pestaña de forma síncrona (dentro del gesto del usuario, que es
+  // lo que exige Safari) y devuelve además un enlace pulsable de respaldo.
+  function openTarget(url) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return { link: url, label: 'abriendo → ' + url, external: /^https?:/i.test(url) };
+  }
 
-    if (command === 'secret') {
+  const commands = Object.assign(Object.create(null), {
+    help: () => [
+      'comandos disponibles:',
+      '  about       identidad y objetivo',
+      '  whoami      quién es xLFr4n',
+      '  neofetch    resumen del laboratorio',
+      '  labs        mapa de laboratorios',
+      '  projects    lista de repositorios',
+      '  stack       tecnologías exploradas',
+      '  status      abrir el registro de proyectos',
+      '  writeups    abrir las notas técnicas',
+      '  evidence    listar fuentes verificables',
+      '  timeline    últimos hitos y cronología',
+      '  platforms   estado de HackerOne y Bugcrowd',
+      '  htb         abrir perfil HTB',
+      '  contact     mostrar canales públicos',
+      '  play        abrir MICRODOOM',
+      '  github      abrir perfil de GitHub',
+      '  open NAME   abrir un destino (sin nombre: lista)',
+      '  echo TEXTO  repetir un texto',
+      '  pwd / ls    ruta y contenido virtual',
+      '  date        fecha y hora actuales',
+      '  history     comandos anteriores',
+      '  theme       alternar acento visual',
+      '  clear       limpiar terminal',
+      '  secret      desbloquear una capa oculta',
+      '  x           continuar la ruta oculta',
+      '  bildu8 help abrir el manual del comité QA'
+    ],
+
+    about: () => [
+      'xLFr4n // personal technical laboratory',
+      '',
+      'Entender → Construir → Comprobar → Automatizar → Documentar.',
+      'Pruebas antes que suposiciones. Reproducibilidad antes que magia.'
+    ],
+
+    whoami: () => ['xLFr4n', 'software · Linux · seguridad · análisis técnico · automatización'],
+
+    neofetch: () => {
+      const minutes = Math.floor((Date.now() - startedAt) / 60000);
+      return [
+        '       ⚡ xLFr4n',
+        '       --------------------------------',
+        '       SISTEMA   GitHub Pages',
+        '       TERMINAL  xLFr4n-web',
+        '       MÉTODO    CONSTRUIR / COMPROBAR',
+        '       ENFOQUE   sistemas · análisis · desarrollo web',
+        '                 OSINT · automatización · experimentos',
+        '       PANTALLA  ' + window.innerWidth + '×' + window.innerHeight,
+        '       IDIOMA    ' + ((window.navigator && window.navigator.language) || 'n/d'),
+        '       SESIÓN    ' + (minutes < 1 ? 'menos de 1 min' : minutes + ' min')
+      ];
+    },
+
+    labs: () => getJson('../data/projects.json').then((result) => {
+      const items = asList(result);
+      if (!items) return readError('data/projects.json', { link: '../proyectos/', label: 'Abrir registro de proyectos' });
+      return items.map((item) => joinFields(String(item.category || 'LAB').toUpperCase(), item.name, item.status)).concat(['EXPERIMENTO  MICRODOOM', 'QA NO OFICIAL  Bildu8']);
+    }),
+
+    projects: () => getJson('../data/projects.json').then((result) => {
+      const items = asList(result);
+      const open = { link: '../proyectos/', label: 'Abrir registro → ../proyectos/' };
+      if (!items) return readError('data/projects.json', open);
+      if (!items.length) return ['Aún no hay proyectos registrados.', open];
+      return items.map((item) => {
+        const href = projectDestination(item);
+        return href ? { link: href, label: joinFields(item.name, item.status) + ' ↗', external: /^https:\\/\\//i.test(href) } : joinFields(item.name, item.status, 'sin destino público');
+      }).concat([open]);
+    }),
+
+    evidence: () => getJson('../data/evidence.json').then((result) => {
+      const items = asList(result);
+      const open = { link: '../evidencia/', label: 'Abrir evidencias → ../evidencia/' };
+      if (!items) return readError('data/evidence.json', open);
+      if (!items.length) return ['Aún no hay evidencias públicas registradas.', open];
+      return items
+        .map((item) => (item.url
+          ? { link: item.url, label: joinFields(item.claim, item.url), external: /^https?:/i.test(item.url) }
+          : String(item.claim || '')))
+        .concat([open]);
+    }),
+
+    timeline: () => getJson('../data/timeline.json').then((result) => {
+      const items = asList(result);
+      const open = { link: '../timeline/', label: 'Abrir cronología → ../timeline/' };
+      if (!items) return readError('data/timeline.json', open);
+      if (!items.length) return ['Aún no hay hitos en la cronología.', open];
+      return items.slice(0, 5).map((item) => joinFields(item.date, item.label)).concat([open]);
+    }),
+
+    htb: () => {
+      const profile = openTarget(links.htb);
+      return [
+        profile,
+        getJson('../data/htb.json').then((result) => {
+          const data = result.ok && result.data && !Array.isArray(result.data) ? result.data : {};
+          if (data.level && data.rank) {
+            return ['Nivel ' + data.level + ' · ' + data.rank + (data.checked_at ? ' (verificado ' + data.checked_at + ')' : '')];
+          }
+          return ['Nivel y rango: pendientes de verificación.'];
+        })
+      ];
+    },
+
+    platforms: () => getJson('../data/security-platforms.json').then((result) => {
+      if (!result.ok || !result.data || Array.isArray(result.data)) {
+        return ['No se pudo leer data/security-platforms.json. Vuelve a ejecutar el comando.'];
+      }
+      const data = result.data;
+      return [
+        'HackerOne: ' + ((data.hackerone && data.hackerone.profile_url) || 'perfil pendiente de configurar.'),
+        'Bugcrowd: ' + ((data.bugcrowd && data.bugcrowd.profile_url) || 'perfil pendiente de configurar.')
+      ];
+    }),
+
+    contact: () => getJson('../data/contact.json').then((result) => {
+      if (!result.ok || !result.data || Array.isArray(result.data)) {
+        return ['No se pudo leer data/contact.json.', 'Canales públicos: GitHub y correo.', { link: links.github, label: 'GitHub → ' + links.github, external: true }];
+      }
+      const data = result.data;
+      return [
+        'Email: ' + (data.email || 'no publicado'),
+        'GitHub: ' + (data.github || 'no publicado'),
+        'HTB: ' + (data.hackthebox || 'no publicado')
+      ];
+    }),
+
+    stack: () => [
+      'Linux · Bash · Python · JavaScript · TypeScript',
+      'HTML · CSS · Git · GitHub · Next.js',
+      'Las tecnologías listadas son herramientas utilizadas o exploradas, no certificaciones.'
+    ],
+
+    status: () => ['PROJECT REGISTER → ../proyectos/', { navigate: '../proyectos/', label: 'Abrir registro de proyectos' }],
+    writeups: () => getJson('../data/writeups.json').then((result) => {
+      const items = asList(result);
+      const published = items ? items.filter((item) => item && (!item.status || item.status === 'published')) : null;
+      if (!published) return readError('data/writeups.json', { link: '../writeups/', label: 'Abrir notas técnicas' });
+      if (!published.length) return ['No hay notas publicadas en el catálogo.', { link: '../writeups/', label: 'Abrir notas técnicas' }];
+      return published.map((item) => ({ link: item.url || ('../writeups/' + item.slug + '/'), label: joinFields(item.title || item.slug, item.category || 'nota') + ' ↗' })).concat([{ link: '../writeups/', label: 'Abrir todas las notas ↗' }]);
+    }),
+    play: () => ['MICRODOOM → ../play/', { navigate: '../play/', label: 'Abrir MICRODOOM' }],
+    github: () => [openTarget(links.github)],
+
+    pwd: () => ['/home/xLFr4n/lab'],
+    ls: () => [
+      'README.md  BRAND.md  index.html',
+      'proyectos/  evidencia/  writeups/  terminal/  play/  data/'
+    ],
+
+    date: () => {
+      const now = new Date();
+      try {
+        return [now.toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' })];
+      } catch (error) {
+        return [now.toString()];
+      }
+    },
+
+    history: () => (history.length
+      ? history.map((entry, index) => String(index + 1).padStart(3, ' ') + '  ' + entry)
+      : ['historial vacío']),
+
+    theme: (rest) => {
+      const requested = rest.trim().toLowerCase();
+      terminalTheme = requested === 'blue' || requested === 'azul' ? 'blue' : requested === 'amber' || requested === 'ambar' ? 'amber' : (terminalTheme === 'blue' ? 'amber' : 'blue');
+      workbench.dataset.theme = terminalTheme;
+      try { window.localStorage.setItem(THEME_KEY, terminalTheme); } catch (error) { /* noop */ }
+      return ['Tema de terminal: ' + (terminalTheme === 'blue' ? 'azul' : 'ámbar'), 'Usa theme blue o theme amber para elegir.'];
+    },
+
+    clear: () => [{ clear: true }],
+
+    echo: (rest) => [rest],
+
+    open: (rest) => {
+      const name = normalizeProjectKey(rest.trim());
+      if (!name) return ['uso: open NOMBRE', 'destinos: ' + destinationNames().join(' · ')];
+      if (Object.prototype.hasOwnProperty.call(links, name)) return [openTarget(links[name])];
+      return getJson('../data/projects.json').then((result) => {
+        const items = asList(result);
+        const project = findProject(name);
+        if (!items) return readError('data/projects.json', 'No se pudo resolver el destino sin el catálogo.');
+        if (!project) return ['destino no reconocido: ' + name.slice(0, 40), 'destinos: ' + destinationNames().join(' · ')];
+        const href = projectDestination(project);
+        return href ? [{ link: href, label: 'Abrir ' + (project.name || project.id) + ' ↗', external: /^https:\\/\\//i.test(href) }] : ['El proyecto existe, pero no tiene un destino público configurado.'];
+      });
+    },
+
+    secret: () => {
       bildu8State.secretUnlocked = true;
-      commands.secret = [
+      return [
         '[ CAPA OCULTA ]',
         '',
         'El comité de calidad ha sido convocado.',
         'Canal interno autorizado para una segunda revisión.',
-        'Prueba: bildu8 → x → bildu8 expediente'
+        'Prueba: bildu8 → x → bildu8 expediente',
+        { state: 'CAPA 1 / ABIERTA' }
       ];
-      commands.secret.forEach((line) => print(line));
-      print('');
-      state.textContent = 'CAPA 1 / ABIERTA';
-      return;
-    }
+    },
 
-    if (command === 'x') {
+    x: () => {
       if (bildu8State.secretUnlocked) {
         bildu8State.secondReview = true;
-        print('⚡ XLFR4N // THERE IS ALWAYS ANOTHER LAYER.');
-        print('Bildu8 ha autorizado la segunda revisión.');
-        print('Expediente disponible: bildu8 expediente');
-      } else {
-        print('⚡ XLFR4N // THERE IS ALWAYS ANOTHER LAYER.');
-        print('Bildu8 ha solicitado una segunda revisión.');
+        return [
+          '⚡ XLFR4N // THERE IS ALWAYS ANOTHER LAYER.',
+          'Bildu8 ha autorizado la segunda revisión.',
+          'Expediente disponible: bildu8 expediente',
+          { state: 'CAPA 2 / ABIERTA' }
+        ];
       }
-      print('');
-      return;
-    }
+      return [
+        '⚡ XLFR4N // THERE IS ALWAYS ANOTHER LAYER.',
+        'Bildu8 ha solicitado una segunda revisión.'
+      ];
+    },
 
-    if (command === 'bildu8' || command.startsWith('bildu8 ')) {
-      runBildu8(value.slice('bildu8'.length));
-      return;
-    }
+    bildu8: (rest) => bildu8(rest),
 
-    if (command.startsWith('echo ')) {
-      print(value.slice(5));
-      print('');
-      return;
-    }
+    // Ocultos: no aparecen en help ni en el autocompletado.
+    sudo: () => ['xLFr4n no figura en el archivo sudoers.', 'Este incidente se ha comunicado al comité Bildu8.'],
+    rm: () => ['rm: operación denegada. Aquí se construye, no se borra.']
+  });
 
-    if (command.startsWith('open ')) {
-      const name = command.slice(5).trim();
-      const url = links[name];
-      if (url) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-        print('abriendo → ' + url);
-      } else {
-        print('repositorio no reconocido — prueba: projects');
+  const visibleNames = Object.keys(commands).filter((name) => !HIDDEN.has(name)).sort();
+
+  // ------------------------------------------------- sugerencias y TAB
+
+  function distance(a, b) {
+    let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= a.length; i += 1) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j += 1) {
+        row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       }
-      print('');
-      return;
+      previous = row;
     }
-
-    if (commands[command]) {
-      commands[command].forEach((line) => print(line));
-      if (command === 'status') window.location.href = '../proyectos/';
-      if (command === 'timeline') window.location.href = '../timeline/';
-      if (command === 'evidence') window.location.href = '../evidencia/';
-      if (command === 'htb') window.open(links.htb, '_blank', 'noopener,noreferrer');
-      if (command === 'writeups') window.location.href = '../writeups/';
-      if (command === 'play') window.location.href = '../play/';
-      if (command === 'github') window.open('https://github.com/xlfr4n', '_blank', 'noopener,noreferrer');
-      print('');
-      state.textContent = 'LISTO';
-      return;
-    }
-
-    print('comando no encontrado — escribe help');
-    print('');
-    state.textContent = 'DESCONOCIDO';
-    window.setTimeout(() => { state.textContent = 'LISTO'; }, 800);
+    return previous[b.length];
   }
+
+  function closest(word) {
+    const limit = word.length <= 3 ? 1 : 2;
+    let best = null;
+    let bestScore = limit + 1;
+    visibleNames.forEach((name) => {
+      const score = distance(word, name);
+      if (score < bestScore) {
+        best = name;
+        bestScore = score;
+      }
+    });
+    return best;
+  }
+
+  function unknown(word) {
+    const shown = word.slice(0, 40);
+    const guess = closest(word.toLowerCase());
+    return [
+      'comando no encontrado: ' + shown + ' — escribe help',
+      guess ? '¿quisiste decir ' + guess + '?' : '',
+      { state: 'DESCONOCIDO', flash: true }
+    ].filter((item) => item !== '');
+  }
+
+  function candidates(value) {
+    const text = value.replace(/^\s+/, '');
+    const withArg = text.match(/^(\S+)\s+(\S*)$/);
+    if (withArg) {
+      const head = withArg[1].toLowerCase();
+      const pool = head === 'open' ? destinationNames() : head === 'bildu8' ? BILDU8_ARGS : head === 'theme' ? ['blue', 'amber'] : null;
+      if (!pool) return { head: '', token: '', list: [] };
+      const token = withArg[2].toLowerCase();
+      return { head: withArg[1] + ' ', token, list: pool.filter((name) => name.startsWith(token) && name !== token) };
+    }
+    if (!text || /\s/.test(text)) return { head: '', token: '', list: [] };
+    const token = text.toLowerCase();
+    return { head: '', token, list: visibleNames.filter((name) => name.startsWith(token) && name !== token) };
+  }
+
+  const completion = (head, name) => head + name + (!head && TAKES_ARGS.has(name) ? ' ' : '');
+
+  const suggestBar = document.querySelector('#terminal-suggestions') || document.createElement('div');
+  suggestBar.className = 'quick quick--suggest';
+  suggestBar.setAttribute('role', 'group');
+  suggestBar.setAttribute('aria-label', 'Sugerencias de comandos');
+  suggestBar.hidden = true;
+  const quickBar = document.querySelector('.quick--actions');
+  if (!suggestBar.parentNode && quickBar && quickBar.parentNode) quickBar.parentNode.insertBefore(suggestBar, quickBar);
+  else if (!suggestBar.parentNode && form.parentNode) form.parentNode.appendChild(suggestBar);
+
+  function refreshSuggestions() {
+    const { head, list } = candidates(input.value);
+    suggestBar.replaceChildren();
+    list.slice(0, 8).forEach((name) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      // Evita que el botón le quite el foco al campo (y cierre el teclado en iOS).
+      button.addEventListener('pointerdown', (event) => event.preventDefault());
+      button.addEventListener('click', () => {
+        input.value = completion(head, name);
+        input.focus();
+        refreshSuggestions();
+      });
+      suggestBar.appendChild(button);
+    });
+    suggestBar.hidden = list.length === 0;
+  }
+
+  let tabCycle = null;
+
+  // ------------------------------------------------------------ ejecución
+
+  let tail = Promise.resolve();
+  let pending = 0;
+  let lastState = { state: 'LISTO', flash: false };
+
+  function run(raw) {
+    const value = String(raw).trim().slice(0, MAX_INPUT);
+    if (!value) return;
+    remember(value);
+
+    const first = value.split(/\s+/)[0];
+    const rest = value.slice(first.length).trim();
+    const lowered = first.toLowerCase();
+    const name = ALIASES[lowered] || lowered;
+    const handler = commands[name];
+
+    // La parte síncrona del manejador (window.open) se ejecuta aquí, dentro
+    // del gesto del usuario; la salida se imprime después, siempre en orden.
+    let result;
+    try {
+      result = handler ? handler(rest) : unknown(first);
+    } catch (error) {
+      result = L(['error interno: ' + String((error && error.message) || error).slice(0, 80)], 'line-muted');
+    }
+
+    const ctx = { state: 'LISTO', flash: false, clear: false };
+    pending += 1;
+    setState('EJECUTANDO…');
+    tail = tail
+      .then(() => {
+        const echo = print('$ ' + value, 'line-cmd');
+        echo.dataset.cmd = value;
+        echo.title = 'Tocar para reutilizar este comando';
+        return emit(result, ctx);
+      })
+      .catch((error) => {
+        print('error interno: ' + String((error && error.message) || error).slice(0, 80), 'line-muted');
+      })
+      .then(() => {
+        if (!ctx.clear) print('', 'line-muted');
+        lastState = { state: ctx.state, flash: ctx.flash };
+        pending -= 1;
+        if (pending === 0) setState(lastState.state, lastState.flash ? 800 : 0);
+      });
+  }
+
+  // --------------------------------------------------------------- eventos
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    run(input.value);
+    const value = input.value;
     input.value = '';
+    tabCycle = null;
+    run(value);
+    refreshSuggestions();
+  });
+
+  input.addEventListener('input', () => {
+    tabCycle = null;
+    refreshSuggestions();
   });
 
   document.querySelectorAll('[data-cmd]').forEach((button) => {
     button.addEventListener('click', () => {
-      input.value = button.dataset.cmd;
-      input.focus();
-      form.requestSubmit();
+      run(button.dataset.cmd);
+      // En móvil no se enfoca el campo: abriría el teclado y taparía la salida.
+      if (!isTouch) input.focus();
     });
   });
 
+  out.addEventListener('click', (event) => {
+    const target = event.target && event.target.closest ? event.target.closest('.line-cmd') : null;
+    if (!target || !target.dataset.cmd) return;
+    input.value = target.dataset.cmd;
+    refreshSuggestions();
+    if (!isTouch) input.focus();
+  });
+
+  function putCursorAtEnd() {
+    const end = input.value.length;
+    if (input.setSelectionRange) input.setSelectionRange(end, end);
+  }
+
   input.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      out.replaceChildren();
+      setState('LISTO');
+      return;
+    }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
+      if (historyIndex === history.length) draft = input.value;
       historyIndex = Math.max(0, historyIndex - 1);
       input.value = history[historyIndex] || '';
-    }
-    if (event.key === 'ArrowDown') {
+      putCursorAtEnd();
+      refreshSuggestions();
+    } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       historyIndex = Math.min(history.length, historyIndex + 1);
-      input.value = history[historyIndex] || '';
-    }
-    if (event.key === 'Tab') {
+      input.value = historyIndex === history.length ? draft : history[historyIndex] || '';
+      putCursorAtEnd();
+      refreshSuggestions();
+    } else if (event.key === 'Escape') {
+      input.value = '';
+      tabCycle = null;
+      refreshSuggestions();
+    } else if (event.key === 'Tab' && !event.shiftKey) {
+      if (tabCycle) {
+        event.preventDefault();
+        print('OPCIONES: ' + tabCycle.list.join(' · '), 'line-muted');
+        tabCycle.index = (tabCycle.index + 1) % tabCycle.list.length;
+        input.value = completion(tabCycle.head, tabCycle.list[tabCycle.index]);
+        putCursorAtEnd();
+        return;
+      }
+      const { head, token, list } = candidates(input.value);
+      // Sin coincidencias, TAB conserva su función normal (mover el foco).
+      if (!list.length) return;
       event.preventDefault();
-      const names = Object.keys(commands).concat(['clear', 'echo', 'open', 'bildu8']);
-      const match = names.find((name) => name.startsWith(input.value.toLowerCase()) && name !== input.value.toLowerCase());
-      if (match) input.value = match;
+      if (list.length === 1) {
+        input.value = completion(head, list[0]);
+      } else {
+        let prefix = list[0];
+        list.forEach((name) => {
+          while (!name.startsWith(prefix)) prefix = prefix.slice(0, -1);
+        });
+        if (prefix.length > token.length) {
+          input.value = head + prefix;
+        } else {
+          tabCycle = { head, list, index: 0 };
+          input.value = completion(head, list[0]);
+        }
+      }
+      putCursorAtEnd();
+      refreshSuggestions();
     }
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) setState('LISTO');
+  });
+
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'blue' || savedTheme === 'amber') terminalTheme = savedTheme;
+  } catch (error) { /* noop */ }
+  workbench.dataset.theme = terminalTheme;
+
+  function syncVisualViewport() {
+    if (!window.visualViewport) return;
+    const height = Math.round(window.visualViewport.height);
+    document.documentElement.style.setProperty('--terminal-visual-height', height + 'px');
+    document.documentElement.classList.toggle('terminal-keyboard-open', height < window.innerHeight - 120);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
+    window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
+    syncVisualViewport();
+  }
+
+  let deepCommand = '';
+  try { deepCommand = decodeURIComponent(window.location.hash.slice(1)).trim(); } catch (error) { deepCommand = ''; }
+  if (deepCommand && /^[a-z][a-z0-9_-]{0,30}$/i.test(deepCommand)) {
+    window.setTimeout(() => { if (commands[deepCommand.toLowerCase()]) run(deepCommand); }, 100);
+  }
+
+  const whenIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn) : window.setTimeout(fn, 1200));
+  whenIdle(() => {
+    ['projects', 'evidence', 'timeline', 'writeups'].forEach((name) => getJson('../data/' + name + '.json'));
   });
 
   print('xLFr4n terminal del laboratorio personal');
