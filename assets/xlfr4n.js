@@ -14,11 +14,34 @@
   doc.querySelectorAll('.navlinks a, .primary-nav a').forEach((link) => {
     try {
       const target = new URL(link.href, window.location.href);
-      if (target.origin === window.location.origin && target.pathname.replace(/\/+$/, '/') === currentPath) {
+      if (!target.hash && target.origin === window.location.origin && target.pathname.replace(/\/+$/, '/') === currentPath) {
         link.setAttribute('aria-current', 'page');
       }
     } catch { /* Ignore malformed or non-navigation links. */ }
   });
+
+  // Homepage section navigation follows the section currently in view.
+  const sectionLinks = [...doc.querySelectorAll('.site-header .primary-nav a[href^="#"]')];
+  const sectionTargets = sectionLinks
+    .map((link) => doc.getElementById(link.hash.slice(1)))
+    .filter(Boolean);
+  if (sectionTargets.length && 'IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      const current = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (!current) return;
+      sectionLinks.forEach((link) => {
+        if (link.hash === '#' + current.target.id) {
+          link.setAttribute('aria-current', 'location');
+        } else if (link.getAttribute('aria-current') === 'location') {
+          link.removeAttribute('aria-current');
+        }
+      });
+      doc.querySelector('.site-header .primary-nav a[href="/"]')?.removeAttribute('aria-current');
+    }, { rootMargin: '-34% 0px -56% 0px', threshold: 0 });
+    sectionTargets.forEach((section) => sectionObserver.observe(section));
+  }
 
   // Compact local clock replaces the former theme switch and mobile menu control.
   const header = doc.querySelector('.site-header, .nav');
