@@ -47,8 +47,9 @@
   });
 
   const HIDDEN = new Set(['sudo', 'rm', 'secret', 'x', 'bildu8']);
-  const TAKES_ARGS = new Set(['open', 'echo', 'bildu8', 'theme']);
+  const TAKES_ARGS = new Set(['open', 'echo', 'bildu8', 'theme', 'neofetch']);
   const BILDU8_ARGS = ['help', 'auditoria', 'roast', 'protocolo', 'expediente'];
+  const NEOFETCH_ARGS = ['--full', '--compact', '--refresh', '--help'];
 
   const bildu8State = { secretUnlocked: false, secondReview: false };
 
@@ -116,102 +117,533 @@
   //   { clear: true }                 limpia la terminal
   //   { status }                      estado transitorio en la barra
   //   { state, flash }                estado final de la barra
-  function detectEnvironment() {
-    const nav = window.navigator || {};
-    const ua = String(nav.userAgent || '');
-    const touchMac = /Macintosh/i.test(ua) && Number(nav.maxTouchPoints || 0) > 1;
-    const device = /iPhone/i.test(ua) ? 'iPhone' : (/iPad/i.test(ua) || touchMac) ? 'iPad' : /Android/i.test(ua) ? 'Android device' : /Windows/i.test(ua) ? 'PC' : /Macintosh|Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux device' : 'Browser device';
-    const platform = /iPhone|iPad|iPod/i.test(ua) || touchMac ? 'iOS / iPadOS' :
-      /Android/i.test(ua) ? 'Android' :
-      /Windows NT/i.test(ua) ? 'Windows' :
-      /Mac OS X/i.test(ua) ? 'macOS' :
-      /Linux/i.test(ua) ? 'Linux' : (nav.platform || 'No identificado');
-    const browser = /EdgiOS|Edg\//i.test(ua) ? 'Microsoft Edge' :
-      /CriOS/i.test(ua) ? 'Chrome' :
-      /FxiOS|Firefox/i.test(ua) ? 'Firefox' :
-      /OPiOS|OPR\//i.test(ua) ? 'Opera' :
-      /SamsungBrowser/i.test(ua) ? 'Samsung Internet' :
-      /Chrome\//i.test(ua) ? 'Chrome / Chromium' :
-      /Safari\//i.test(ua) ? 'Safari / WebKit' : 'Navegador no identificado';
-    const viewport = Math.round(document.documentElement.clientWidth) + ' × ' + Math.round(window.innerHeight) + ' px';
-    const dpr = Number(window.devicePixelRatio || 1).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-    let timezone = 'No disponible';
-    try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || timezone; } catch (error) { /* API opcional */ }
-    const duration = Math.max(0, Date.now() - startedAt);
-    const totalSeconds = Math.floor(duration / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const session = hours ? hours + 'h ' + minutes + 'm' : minutes ? minutes + 'm ' + seconds + 's' : seconds + 's';
-    return [
-      ['HOST', window.location.host || 'local'],
-      ['PLATFORM', platform + ' · ' + device],
-      ['BROWSER', browser],
-      ['VIEWPORT', viewport],
-      ['PIXEL RATIO', dpr + '×'],
-      ['LANGUAGE', nav.language || 'No disponible'],
-      ['TIME ZONE', timezone],
-      ['NETWORK HINT', nav.onLine === false ? 'OFFLINE' : 'ONLINE'],
-      ['CPU THREADS', Number.isFinite(nav.hardwareConcurrency) ? String(nav.hardwareConcurrency) : 'No expuesto'],
-      ['SESSION UPTIME', session]
-    ];
+  const unavailable = 'No expuesto por el navegador';
+
+  function matchMediaValue(query) {
+    try { return !!(window.matchMedia && window.matchMedia(query).matches); } catch (error) { return false; }
   }
 
-  function buildNeofetchCard() {
-    const card = document.createElement('section');
-    card.className = 'neofetch-card';
-    card.setAttribute('aria-label', 'Resumen visual del entorno de ejecución');
-    const header = document.createElement('div');
-    header.className = 'neofetch-header';
-    const identity = document.createElement('div');
-    identity.className = 'neofetch-identity';
-    const mark = document.createElement('pre');
-    mark.className = 'neofetch-mark';
-    mark.textContent = ['       ▲', '      ╱ ╲', '     ╱ ⚡ ╲', '    ╱_____╲'].join('\n');
-    const wordmark = document.createElement('strong');
-    wordmark.className = 'neofetch-wordmark';
-    wordmark.textContent = 'xLFr4n';
-    const subtitle = document.createElement('span');
-    subtitle.className = 'neofetch-subtitle';
-    subtitle.textContent = 'PERSONAL LAB / WEB RUNTIME';
-    identity.append(mark, wordmark, subtitle);
-    const heading = document.createElement('div');
-    heading.className = 'neofetch-heading';
-    const eyebrow = document.createElement('span');
-    eyebrow.className = 'neofetch-eyebrow';
-    eyebrow.textContent = 'SYSTEM SNAPSHOT';
-    const title = document.createElement('strong');
-    title.textContent = 'Entorno de ejecución';
-    const timestamp = document.createElement('span');
-    timestamp.className = 'neofetch-timestamp';
-    timestamp.textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    heading.append(eyebrow, title, timestamp);
-    header.append(identity, heading);
-    const divider = document.createElement('div');
-    divider.className = 'neofetch-divider';
-    const grid = document.createElement('div');
-    grid.className = 'neofetch-grid';
-    detectEnvironment().forEach(([label, value], index) => {
-      const item = document.createElement('div');
-      item.className = 'neofetch-item';
-      const key = document.createElement('span');
-      key.className = 'neofetch-key';
-      key.textContent = label;
-      const val = document.createElement('strong');
-      val.className = 'neofetch-value';
-      val.textContent = value;
-      item.append(key, val);
-      if (index < 2) item.classList.add('neofetch-item--wide');
-      grid.appendChild(item);
+  function formatBytes(value) {
+    if (!Number.isFinite(value) || value < 0) return unavailable;
+    if (value < 1024) return value + ' B';
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let amount = value / 1024;
+    let unit = 0;
+    while (amount >= 1024 && unit < units.length - 1) { amount /= 1024; unit += 1; }
+    return amount.toFixed(amount >= 100 ? 0 : 1) + ' ' + units[unit];
+  }
+
+  function formatDuration(milliseconds) {
+    const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = seconds % 60;
+    if (hours) return hours + ' h ' + minutes + ' min';
+    if (minutes) return minutes + ' min ' + rest + ' s';
+    return rest + ' s';
+  }
+
+  function parseBrowser(ua, uaData, hints) {
+    const brands = (hints && hints.fullVersionList) || (uaData && uaData.brands) || [];
+    const brand = brands.find((entry) => entry && !/not.?a.?brand/i.test(entry.brand || ''));
+    if (brand && brand.brand) {
+      const name = /Microsoft Edge/i.test(brand.brand) ? 'Microsoft Edge' :
+        /Google Chrome|Chromium/i.test(brand.brand) ? 'Chrome' :
+        /Opera/i.test(brand.brand) ? 'Opera' : brand.brand;
+      const version = (hints && hints.uaFullVersion) || brand.version || unavailable;
+      return { name, version };
+    }
+    const patterns = [
+      ['Microsoft Edge', /Edg(?:e|A|iOS)?\/([\d.]+)/i],
+      ['Opera', /(?:OPR|OPiOS)\/([\d.]+)/i],
+      ['Samsung Internet', /SamsungBrowser\/([\d.]+)/i],
+      ['Chrome', /(?:CriOS|Chrome)\/([\d.]+)/i],
+      ['Firefox', /(?:FxiOS|Firefox)\/([\d.]+)/i],
+      ['Safari', /Version\/([\d.]+).*Safari/i],
+      ['Safari / WebKit', /AppleWebKit\/([\d.]+)/i]
+    ];
+    for (const [name, pattern] of patterns) {
+      const match = ua.match(pattern);
+      if (match) return { name, version: match[1] + (name === 'Safari / WebKit' ? ' (WebKit)' : '') };
+    }
+    return { name: 'Navegador no identificado', version: unavailable };
+  }
+
+  function parsePlatform(ua, uaData, hints) {
+    const hinted = (hints && hints.platform) || (uaData && uaData.platform);
+    let name = hinted || 'No identificado';
+    let version = (hints && hints.platformVersion) || '';
+    if (!hinted) {
+      if (/iPhone|iPad|iPod/i.test(ua)) name = 'iOS / iPadOS';
+      else if (/Android/i.test(ua)) name = 'Android';
+      else if (/Windows NT/i.test(ua)) name = 'Windows';
+      else if (/Mac OS X/i.test(ua)) name = 'macOS';
+      else if (/Linux/i.test(ua)) name = 'Linux';
+    }
+    const patterns = [
+      [/iPhone OS ([\d_]+)/i, 'iOS / iPadOS'],
+      [/CPU OS ([\d_]+)/i, 'iOS / iPadOS'],
+      [/Android ([\d.]+)/i, 'Android'],
+      [/Windows NT ([\d.]+)/i, 'Windows'],
+      [/Mac OS X ([\d_]+)/i, 'macOS']
+    ];
+    if (!version) {
+      const found = patterns.find(([pattern, label]) => label === name && pattern.test(ua));
+      if (found) {
+        const match = ua.match(found[0]);
+        if (match) version = match[1].replace(/_/g, '.');
+      }
+    }
+    if (name === 'Windows' && version) {
+      const map = { '10.0': '10 / 11 (NT 10.0)' };
+      version = map[version] || version;
+    }
+    return { name, version: version || unavailable };
+  }
+
+  function readGraphics() {
+    const canvas = document.createElement('canvas');
+    let gl = null;
+    let version = 'No disponible';
+    try {
+      gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: false });
+      if (gl) version = 'WebGL 2';
+      else {
+        gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+          canvas.getContext('experimental-webgl');
+        if (gl) version = 'WebGL 1';
+      }
+      if (!gl) return { version, vendor: unavailable, renderer: unavailable, debug: false };
+      let vendor = '';
+      let renderer = '';
+      let debug = false;
+      try {
+        const extension = gl.getExtension('WEBGL_debug_renderer_info');
+        if (extension) {
+          vendor = String(gl.getParameter(extension.UNMASKED_VENDOR_WEBGL) || '');
+          renderer = String(gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) || '');
+          debug = true;
+        }
+      } catch (error) { /* El navegador puede ocultar datos de GPU. */ }
+      if (!vendor) {
+        try { vendor = String(gl.getParameter(gl.VENDOR) || ''); } catch (error) { /* noop */ }
+      }
+      if (!renderer) {
+        try { renderer = String(gl.getParameter(gl.RENDERER) || ''); } catch (error) { /* noop */ }
+      }
+      const result = {
+        version,
+        vendor: vendor || 'Enmascarado / no expuesto',
+        renderer: renderer || 'Enmascarado / no expuesto',
+        debug
+      };
+      try {
+        const lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      } catch (error) { /* Contexto temporal. */ }
+      return result;
+    } catch (error) {
+      return { version: 'Bloqueado por el navegador', vendor: unavailable, renderer: unavailable, debug: false };
+    }
+  }
+
+  async function readStorage() {
+    const nav = window.navigator || {};
+    const info = {
+      usage: unavailable,
+      quota: unavailable,
+      persisted: unavailable,
+      localStorage: 'No disponible',
+      indexedDB: !!window.indexedDB,
+      cookies: nav.cookieEnabled === true ? 'Habilitadas' : nav.cookieEnabled === false ? 'Deshabilitadas' : unavailable,
+      cache: !!window.caches,
+      serviceWorker: !!(nav.serviceWorker),
+      serviceWorkerControl: nav.serviceWorker && nav.serviceWorker.controller ? 'Controlado por SW' : (nav.serviceWorker ? 'API disponible · sin controlador' : unavailable)
+    };
+    try {
+      const storage = window.localStorage;
+      const key = '__xlf_neofetch_probe__';
+      storage.setItem(key, '1');
+      storage.removeItem(key);
+      info.localStorage = 'Disponible';
+    } catch (error) {
+      info.localStorage = 'Bloqueado / no disponible';
+    }
+    if (nav.storage) {
+      try {
+        const estimate = typeof nav.storage.estimate === 'function' ? await nav.storage.estimate() : null;
+        if (estimate) {
+          info.usage = Number.isFinite(estimate.usage) ? formatBytes(estimate.usage) : unavailable;
+          info.quota = Number.isFinite(estimate.quota) ? formatBytes(estimate.quota) : unavailable;
+        }
+      } catch (error) { info.usage = 'Consulta bloqueada'; }
+      try {
+        if (typeof nav.storage.persisted === 'function') {
+          info.persisted = (await nav.storage.persisted()) ? 'Persistente' : 'No persistente';
+        }
+      } catch (error) { info.persisted = unavailable; }
+    }
+    return info;
+  }
+
+  async function readBattery() {
+    const nav = window.navigator || {};
+    if (typeof nav.getBattery !== 'function') return unavailable;
+    try {
+      const battery = await nav.getBattery();
+      const level = Math.round(Number(battery.level) * 100);
+      return (Number.isFinite(level) ? level + '%' : unavailable) +
+        (battery.charging === true ? ' · cargando' : battery.charging === false ? ' · batería' : '');
+    } catch (error) {
+      return 'API disponible · acceso bloqueado';
+    }
+  }
+
+  async function collectNeofetch() {
+    const nav = window.navigator || {};
+    const ua = String(nav.userAgent || unavailable);
+    const uaData = nav.userAgentData || null;
+    let hints = {};
+    if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+      try {
+        hints = await uaData.getHighEntropyValues([
+          'architecture', 'bitness', 'model', 'platformVersion',
+          'uaFullVersion', 'fullVersionList', 'wow64'
+        ]);
+      } catch (error) { hints = {}; }
+    }
+
+    const browser = parseBrowser(ua, uaData, hints);
+    const platform = parsePlatform(ua, uaData, hints);
+    const graphics = readGraphics();
+    const [storage, battery] = await Promise.all([readStorage(), readBattery()]);
+    const screenInfo = window.screen || {};
+    const visual = window.visualViewport || null;
+    const dpr = Number(window.devicePixelRatio || 1);
+    const screenWidth = Number(screenInfo.width || 0);
+    const screenHeight = Number(screenInfo.height || 0);
+    const layoutWidth = Math.round(document.documentElement.clientWidth || window.innerWidth || 0);
+    const layoutHeight = Math.round(window.innerHeight || 0);
+    const visualWidth = visual ? Math.round(visual.width) : layoutWidth;
+    const visualHeight = visual ? Math.round(visual.height) : layoutHeight;
+    const connection = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+    const jsMemory = window.performance && window.performance.memory ? window.performance.memory : null;
+    const navigation = window.performance && typeof window.performance.getEntriesByType === 'function'
+      ? window.performance.getEntriesByType('navigation')[0] : null;
+    const orientation = screenInfo.orientation && screenInfo.orientation.type
+      ? screenInfo.orientation.type
+      : (matchMediaValue('(orientation: portrait)') ? 'portrait' : 'landscape');
+    let timezone = unavailable;
+    try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || timezone; } catch (error) { /* Intl opcional. */ }
+    const languages = Array.isArray(nav.languages) && nav.languages.length
+      ? nav.languages.slice(0, 5).join(', ') : (nav.language || unavailable);
+    const device = hints.model || (/iPhone/i.test(ua) ? 'Modelo no expuesto por Safari' :
+      /iPad/i.test(ua) ? 'iPad · modelo no expuesto' :
+      /Android/i.test(ua) ? 'Android · modelo no expuesto' :
+      /Windows|Mac OS|Linux/i.test(ua) ? 'Equipo de escritorio · modelo no expuesto' : unavailable);
+    const architecture = hints.architecture
+      ? hints.architecture + (hints.bitness ? ' · ' + hints.bitness + '-bit' : '')
+      : unavailable;
+    const memory = Number.isFinite(nav.deviceMemory)
+      ? '≈ ' + nav.deviceMemory + ' GB (estimación del navegador)' : unavailable;
+    const cpu = Number.isFinite(nav.hardwareConcurrency)
+      ? String(nav.hardwareConcurrency) + ' hilos lógicos (valor reportado)' : unavailable;
+    const estimatedPixels = screenWidth && screenHeight && dpr
+      ? Math.round(screenWidth * dpr) + ' × ' + Math.round(screenHeight * dpr) + ' px aprox.' : unavailable;
+    const localNow = new Date();
+    const sessionUptime = formatDuration(Date.now() - startedAt);
+    const loadTime = navigation && Number.isFinite(navigation.loadEventEnd) && navigation.loadEventEnd > 0
+      ? Math.round(navigation.loadEventEnd - navigation.startTime) + ' ms' : unavailable;
+    const effectiveType = connection && connection.effectiveType ? connection.effectiveType.toUpperCase() : unavailable;
+    const downlink = connection && Number.isFinite(connection.downlink) ? connection.downlink + ' Mbps (estimado)' : unavailable;
+    const rtt = connection && Number.isFinite(connection.rtt) ? connection.rtt + ' ms (estimado)' : unavailable;
+    const saveData = connection && typeof connection.saveData === 'boolean'
+      ? (connection.saveData ? 'Activado' : 'Desactivado') : unavailable;
+    const memoryUsed = jsMemory && Number.isFinite(jsMemory.usedJSHeapSize)
+      ? formatBytes(jsMemory.usedJSHeapSize) : unavailable;
+    const memoryLimit = jsMemory && Number.isFinite(jsMemory.jsHeapSizeLimit)
+      ? formatBytes(jsMemory.jsHeapSizeLimit) : unavailable;
+    const uaBrands = (hints.fullVersionList || (uaData && uaData.brands) || [])
+      .map((item) => item.brand + ' ' + item.version).join(' · ') || unavailable;
+    const platformName = platform.name;
+    const rows = [
+      { title: 'SYSTEM', rows: [
+        ['OS / PLATFORM', platformName, 'UA / Client Hints'],
+        ['OS VERSION', platform.version, 'UA / Client Hints'],
+        ['DEVICE MODEL', device, 'Client Hints / UA'],
+        ['BROWSER', browser.name, 'User-Agent'],
+        ['BROWSER VERSION', browser.version, 'User-Agent / Client Hints'],
+        ['RENDER ENGINE', /AppleWebKit/i.test(ua) ? 'WebKit' : /Gecko\//i.test(ua) ? 'Gecko' : /Chrome|Chromium|Edg\//i.test(ua) ? 'Blink' : unavailable, 'User-Agent']
+      ]},
+      { title: 'HARDWARE', rows: [
+        ['CPU THREADS', cpu, 'navigator.hardwareConcurrency'],
+        ['DEVICE MEMORY', memory, 'navigator.deviceMemory'],
+        ['ARCHITECTURE', architecture, 'User-Agent Client Hints'],
+        ['TOUCH POINTS', Number.isFinite(nav.maxTouchPoints) ? String(nav.maxTouchPoints) : unavailable, 'navigator.maxTouchPoints'],
+        ['BATTERY', battery, 'Battery Status API'],
+        ['JS HEAP USED', memoryUsed, 'performance.memory'],
+        ['JS HEAP LIMIT', memoryLimit, 'performance.memory']
+      ]},
+      { title: 'DISPLAY', rows: [
+        ['SCREEN', screenWidth && screenHeight ? screenWidth + ' × ' + screenHeight + ' CSS px' : unavailable, 'screen.width / height'],
+        ['EST. PIXELS', estimatedPixels, 'screen × devicePixelRatio'],
+        ['VIEWPORT', layoutWidth + ' × ' + layoutHeight + ' CSS px', 'document / window'],
+        ['VISUAL VIEWPORT', visualWidth + ' × ' + visualHeight + ' px' + (visual ? ' · escala ' + Number(visual.scale || 1).toFixed(2) : ''), 'visualViewport'],
+        ['PIXEL RATIO', dpr + '×', 'window.devicePixelRatio'],
+        ['COLOR DEPTH', Number.isFinite(screenInfo.colorDepth) ? screenInfo.colorDepth + '-bit' : unavailable, 'screen.colorDepth'],
+        ['ORIENTATION', orientation, 'screen.orientation / media query'],
+        ['COLOR SCHEME', matchMediaValue('(prefers-color-scheme: dark)') ? 'Dark' : 'Light', 'prefers-color-scheme']
+      ]},
+      { title: 'GRAPHICS', rows: [
+        ['WEBGL', graphics.version, 'Canvas API'],
+        ['GPU VENDOR', graphics.vendor, graphics.debug ? 'WEBGL_debug_renderer_info' : 'WebGL masked info'],
+        ['GPU RENDERER', graphics.renderer, graphics.debug ? 'WEBGL_debug_renderer_info' : 'WebGL masked info'],
+        ['WEBGPU', nav.gpu ? 'API disponible · adaptador no consultado' : unavailable, 'navigator.gpu']
+      ]},
+      { title: 'NETWORK', rows: [
+        ['CONNECTIVITY', nav.onLine === false ? 'OFFLINE (browser hint)' : 'ONLINE (browser hint)', 'navigator.onLine'],
+        ['EFFECTIVE TYPE', effectiveType, 'Network Information API'],
+        ['DOWNLINK', downlink, 'Network Information API'],
+        ['ROUND TRIP', rtt, 'Network Information API'],
+        ['DATA SAVER', saveData, 'Network Information API']
+      ]},
+      { title: 'STORAGE', rows: [
+        ['ORIGIN USAGE', storage.usage, 'Storage Estimate API'],
+        ['ORIGIN QUOTA', storage.quota, 'Storage Estimate API'],
+        ['PERSISTENCE', storage.persisted, 'StorageManager.persisted'],
+        ['LOCAL STORAGE', storage.localStorage, 'Web Storage API'],
+        ['INDEXED DB', storage.indexedDB ? 'Disponible' : 'No disponible', 'IndexedDB'],
+        ['SERVICE WORKER', storage.serviceWorker ? 'API disponible' : unavailable, 'Service Worker API'],
+        ['SW CONTROL', storage.serviceWorkerControl, 'navigator.serviceWorker.controller'],
+        ['COOKIES', storage.cookies, 'navigator.cookieEnabled'],
+        ['CACHE API', storage.cache ? 'Disponible' : unavailable, 'Cache API']
+      ]},
+      { title: 'RUNTIME & LOCALE', rows: [
+        ['LANGUAGE', nav.language || unavailable, 'navigator.language'],
+        ['LANGUAGES', languages, 'navigator.languages'],
+        ['TIME ZONE', timezone, 'Intl.DateTimeFormat'],
+        ['LOCAL TIME', localNow.toLocaleString(), 'Date / Intl'],
+        ['SESSION UPTIME', sessionUptime, 'performance.now / Date.now'],
+        ['PAGE LOAD', loadTime, 'Performance Navigation Timing'],
+        ['NETWORK MODE', connection && connection.type ? connection.type : unavailable, 'Network Information API'],
+        ['PWA MODE', (nav.standalone || matchMediaValue('(display-mode: standalone)')) ? 'Standalone' : 'Browser tab', 'display-mode / navigator.standalone']
+      ]}
+    ];
+
+    const capabilities = [
+      ['WebAssembly', typeof WebAssembly !== 'undefined'],
+      ['Web Workers', typeof window.Worker === 'function'],
+      ['Service Worker', !!nav.serviceWorker],
+      ['WebSocket', typeof window.WebSocket === 'function'],
+      ['WebRTC', !!(window.RTCPeerConnection || window.webkitRTCPeerConnection)],
+      ['Clipboard', !!(nav.clipboard && nav.clipboard.writeText)],
+      ['Geolocation API', !!nav.geolocation],
+      ['WebGL 2', graphics.version === 'WebGL 2'],
+      ['WebGPU API', !!nav.gpu],
+      ['User-Agent Client Hints', !!uaData],
+      ['Battery Status API', typeof nav.getBattery === 'function'],
+      ['Storage Estimate API', !!(nav.storage && nav.storage.estimate)],
+      ['Vibration API', typeof nav.vibrate === 'function'],
+      ['Media Devices', !!(nav.mediaDevices && nav.mediaDevices.enumerateDevices)],
+      ['Touch Input', Number(nav.maxTouchPoints || 0) > 0]
+    ];
+    const raw = {
+      userAgent: ua,
+      platform: nav.platform || unavailable,
+      vendor: nav.vendor || unavailable,
+      product: nav.product || unavailable,
+      productSub: nav.productSub || unavailable,
+      userAgentBrands: uaBrands,
+      architecture,
+      platformVersion: (hints && hints.platformVersion) || unavailable,
+      modelHint: (hints && hints.model) || unavailable,
+      maxTouchPoints: Number.isFinite(nav.maxTouchPoints) ? nav.maxTouchPoints : unavailable,
+      hardwareConcurrency: Number.isFinite(nav.hardwareConcurrency) ? nav.hardwareConcurrency : unavailable,
+      deviceMemoryGiB: Number.isFinite(nav.deviceMemory) ? nav.deviceMemory : unavailable,
+      webglDebugRendererInfo: graphics.debug ? 'exposed' : 'masked / blocked',
+      screenAvailable: screenInfo.availWidth && screenInfo.availHeight ? screenInfo.availWidth + ' × ' + screenInfo.availHeight : unavailable,
+      orientationAngle: screenInfo.orientation && Number.isFinite(screenInfo.orientation.angle) ? screenInfo.orientation.angle + '°' : unavailable,
+      connection: connection ? JSON.stringify({
+        type: connection.type || null,
+        effectiveType: connection.effectiveType || null,
+        downlink: Number.isFinite(connection.downlink) ? connection.downlink : null,
+        rtt: Number.isFinite(connection.rtt) ? connection.rtt : null,
+        saveData: typeof connection.saveData === 'boolean' ? connection.saveData : null
+      }) : unavailable,
+      jsHeap: jsMemory ? JSON.stringify({
+        used: formatBytes(jsMemory.usedJSHeapSize),
+        total: formatBytes(jsMemory.totalJSHeapSize),
+        limit: formatBytes(jsMemory.jsHeapSizeLimit)
+      }) : unavailable,
+      capabilities: capabilities.map(([name, available]) => name + ': ' + (available ? 'available' : 'not exposed')).join('\n')
+    };
+    return { rows, capabilities, raw, compact: [
+      rows[0], rows[1], rows[2], rows[3]
+    ] };
+  }
+
+  function buildReportText(snapshot) {
+    const lines = ['xLFr4n // WEB SYSTEM REPORT', ''];
+    snapshot.rows.forEach((group) => {
+      lines.push('[' + group.title + ']');
+      group.rows.forEach(([key, value, source]) => lines.push(key + ': ' + value + ' [' + source + ']'));
+      lines.push('');
     });
-    const footer = document.createElement('div');
-    footer.className = 'neofetch-footer';
-    const signature = document.createElement('span');
-    signature.textContent = 'READ ONLY · NO SYSTEM SHELL';
-    const live = document.createElement('span');
-    live.textContent = 'LIVE DATA / ' + new Date().toISOString().slice(0, 10);
-    footer.append(signature, live);
-    card.append(header, divider, grid, footer);
+    lines.push('[CAPABILITIES]', snapshot.capabilities.map(([name, available]) => name + ': ' + (available ? 'available' : 'not exposed')).join(' · '));
+    lines.push('', '[RAW USER AGENT]', snapshot.raw.userAgent);
+    return lines.join('\n');
+  }
+
+  function buildNeofetchSection(group) {
+    const section = document.createElement('section');
+    section.className = 'nf-section';
+    const title = document.createElement('h4');
+    title.className = 'nf-section-title';
+    title.textContent = group.title;
+    const list = document.createElement('dl');
+    list.className = 'nf-rows';
+    group.rows.forEach(([key, value, source]) => {
+      const row = document.createElement('div');
+      row.className = 'nf-row';
+      const dt = document.createElement('dt');
+      dt.textContent = key;
+      dt.title = source;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      dd.title = source + ': ' + value;
+      row.append(dt, dd);
+      list.appendChild(row);
+    });
+    section.append(title, list);
+    return section;
+  }
+
+  async function buildNeofetchCard(options = {}) {
+    const snapshot = await collectNeofetch();
+    const full = !!options.full;
+    const compact = !!options.compact;
+    const card = document.createElement('section');
+    card.className = 'neofetch-card nf-card';
+    card.setAttribute('aria-label', 'Informe real de capacidades y entorno del navegador');
+
+    const head = document.createElement('div');
+    head.className = 'nf-head';
+    const brand = document.createElement('div');
+    brand.className = 'nf-brand';
+    const logo = document.createElement('img');
+    logo.className = 'nf-logo';
+    logo.src = '../assets/logo.svg';
+    logo.alt = 'Robot oficial y wordmark xLFr4n';
+    logo.width = 640;
+    logo.height = 180;
+    logo.decoding = 'async';
+    brand.appendChild(logo);
+    const heading = document.createElement('div');
+    heading.className = 'nf-heading';
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'nf-eyebrow';
+    eyebrow.textContent = 'NEOFETCH / BROWSER-REPORTED';
+    const title = document.createElement('strong');
+    title.textContent = 'SYSTEM INFORMATION';
+    const stamp = document.createElement('span');
+    stamp.className = 'nf-stamp';
+    stamp.textContent = new Date().toLocaleString();
+    heading.append(eyebrow, title, stamp);
+    head.append(brand, heading);
+
+    const facts = document.createElement('div');
+    facts.className = 'nf-facts';
+    const groups = compact ? snapshot.compact : snapshot.rows;
+    groups.forEach((group) => facts.appendChild(buildNeofetchSection(group)));
+
+    const capabilities = document.createElement('details');
+    capabilities.className = 'nf-details';
+    capabilities.open = full;
+    const capabilitySummary = document.createElement('summary');
+    capabilitySummary.textContent = 'CAPACIDADES Y APIs DEL NAVEGADOR';
+    const capabilityGrid = document.createElement('div');
+    capabilityGrid.className = 'nf-capabilities';
+    snapshot.capabilities.forEach(([name, available]) => {
+      const item = document.createElement('span');
+      item.className = 'nf-capability ' + (available ? 'is-available' : 'is-hidden');
+      const marker = document.createElement('i');
+      marker.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('b');
+      label.textContent = name;
+      const value = document.createElement('small');
+      value.textContent = available ? 'AVAILABLE' : 'NOT EXPOSED';
+      item.append(marker, label, value);
+      capabilityGrid.appendChild(item);
+    });
+    capabilities.append(capabilitySummary, capabilityGrid);
+
+    const raw = document.createElement('details');
+    raw.className = 'nf-details nf-raw';
+    raw.open = full;
+    const rawSummary = document.createElement('summary');
+    rawSummary.textContent = 'DATOS BRUTOS / USER AGENT / CLIENT HINTS';
+    const rawList = document.createElement('dl');
+    rawList.className = 'nf-raw-list';
+    Object.entries(snapshot.raw).forEach(([key, value]) => {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = key.replace(/([A-Z])/g, ' $1').toUpperCase();
+      const dd = document.createElement('dd');
+      dd.textContent = String(value);
+      row.append(dt, dd);
+      rawList.appendChild(row);
+    });
+    raw.append(rawSummary, rawList);
+
+    const tools = document.createElement('div');
+    tools.className = 'nf-tools';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'nf-tool';
+    copy.textContent = 'COPIAR INFORME';
+    const refresh = document.createElement('button');
+    refresh.type = 'button';
+    refresh.className = 'nf-tool nf-tool--primary';
+    refresh.textContent = 'REESCANEAR';
+    const status = document.createElement('span');
+    status.className = 'nf-tool-status';
+    status.setAttribute('role', 'status');
+    tools.append(copy, refresh, status);
+
+    const note = document.createElement('p');
+    note.className = 'nf-note';
+    note.textContent = 'Los valores proceden de APIs del navegador y pueden estar limitados por iOS, privacidad o permisos. “No expuesto” significa que el navegador no entrega ese dato; no se sustituye por una suposición.';
+    card.append(head, facts, capabilities, raw, tools, note);
+
+    copy.addEventListener('click', () => {
+      const text = buildReportText(snapshot);
+      if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') {
+        status.textContent = 'PORTAPAPELES NO EXPUESTO';
+        return;
+      }
+      let pendingCopy;
+      try { pendingCopy = window.navigator.clipboard.writeText(text); }
+      catch (error) { status.textContent = 'NO SE PUDO COPIAR'; return; }
+      Promise.resolve(pendingCopy).then(() => {
+        status.textContent = 'INFORME COPIADO';
+        copy.textContent = 'COPIADO ✓';
+      }).catch(() => { status.textContent = 'PERMISO DE COPIA BLOQUEADO'; });
+    });
+
+    refresh.addEventListener('click', async () => {
+      refresh.disabled = true;
+      refresh.textContent = 'LEYENDO…';
+      try {
+        const replacement = await buildNeofetchCard(options);
+        if (card.parentNode) card.replaceWith(replacement);
+        else appendNode(replacement);
+      } catch (error) {
+        refresh.disabled = false;
+        refresh.textContent = 'REINTENTAR';
+        status.textContent = 'FALLO AL CONSULTAR EL ENTORNO';
+      }
+    });
+
     return card;
   }
 
@@ -225,7 +657,7 @@
       } else if (Array.isArray(item) || (item && typeof item.then === 'function')) {
         await emit(item, ctx);
       } else if (item && item.widget === 'neofetch') {
-        appendNode(buildNeofetchCard());
+        appendNode(await buildNeofetchCard(item));
       } else if (item && item.clear) {
         out.replaceChildren();
         ctx.clear = true;
@@ -482,7 +914,21 @@
 
     whoami: () => ['xLFr4n', 'software · Linux · seguridad · análisis técnico · automatización'],
 
-    neofetch: () => ({ widget: 'neofetch' }),
+    neofetch: (rest) => {
+      const args = rest.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (args.includes('--help') || args.includes('-h')) return [
+        'neofetch · informe de hardware y capacidades expuestas por el navegador',
+        '  neofetch             informe completo',
+        '  neofetch --full      abre capacidades y datos brutos',
+        '  neofetch --compact   resumen de sistema, hardware y pantalla',
+        '  neofetch --refresh   vuelve a consultar las APIs',
+        '  COPIAR INFORME      copia el snapshot desde la tarjeta'
+      ];
+      const allowed = new Set(['--full', '-a', '--compact', '--refresh']);
+      const invalid = args.find((arg) => !allowed.has(arg));
+      if (invalid) return ['opción no reconocida: ' + invalid, 'usa neofetch --help'];
+      return { widget: 'neofetch', full: args.includes('--full') || args.includes('-a'), compact: args.includes('--compact'), refresh: args.includes('--refresh') };
+    },
 
     labs: () => getJson('../data/projects.json').then((result) => {
       const items = asList(result);
@@ -700,7 +1146,7 @@
     const withArg = text.match(/^(\S+)\s+(\S*)$/);
     if (withArg) {
       const head = withArg[1].toLowerCase();
-      const pool = head === 'open' ? destinationNames() : head === 'bildu8' ? BILDU8_ARGS : head === 'theme' ? ['blue', 'amber'] : null;
+      const pool = head === 'open' ? destinationNames() : head === 'bildu8' ? BILDU8_ARGS : head === 'theme' ? ['blue', 'amber'] : head === 'neofetch' ? NEOFETCH_ARGS : null;
       if (!pool) return { head: '', token: '', list: [] };
       const token = withArg[2].toLowerCase();
       return { head: withArg[1] + ' ', token, list: pool.filter((name) => name.startsWith(token) && name !== token) };
@@ -899,7 +1345,8 @@
     if (!context) { canvas.hidden = true; return; }
     const motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const glyphs = '01アカサタナハマヤラワ<>/{}[];$#';
-    const fontSize = 13;
+    const fontSize = 14;
+    const columnGap = 19;
     let width = 0;
     let height = 0;
     let density = 1;
@@ -911,43 +1358,51 @@
     function resize() {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
-      density = Math.min(1.25, Math.max(1, Number(window.devicePixelRatio || 1)));
+      density = Math.min(1.35, Math.max(1, Number(window.devicePixelRatio || 1)));
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
       context.setTransform(density, 0, 0, density, 0, 0);
-      columns = Array.from({ length: Math.ceil(width / 27) }, () => ({
-        y: Math.random() * height * -1,
-        speed: 0.35 + Math.random() * 0.9,
-        opacity: 0.09 + Math.random() * 0.12
+      columns = Array.from({ length: Math.ceil(width / columnGap) }, () => ({
+        y: Math.random() * height,
+        speed: 0.55 + Math.random() * 1.05,
+        opacity: 0.24 + Math.random() * 0.24,
+        seed: Math.random()
       }));
       context.clearRect(0, 0, width, height);
     }
 
     function draw(now) {
       if (!running || document.hidden) { running = false; frameId = 0; return; }
-      if (now - lastFrame < 48) { frameId = window.requestAnimationFrame(draw); return; }
+      if (now - lastFrame < 52) { frameId = window.requestAnimationFrame(draw); return; }
       lastFrame = now;
-      context.clearRect(0, 0, width, height);
+      context.fillStyle = 'rgba(4, 9, 15, 0.17)';
+      context.fillRect(0, 0, width, height);
       context.font = fontSize + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
       context.textAlign = 'center';
       columns.forEach((column, index) => {
-        const x = index * 27 + 12;
-        for (let trail = 0; trail < 4; trail += 1) {
-          if (Math.random() > 0.72) continue;
+        const x = index * columnGap + columnGap / 2;
+        const head = glyphs[Math.floor((column.seed + now * 0.0007) * glyphs.length) % glyphs.length];
+        context.fillStyle = 'rgba(164, 255, 196, ' + Math.min(0.82, column.opacity + 0.28) + ')';
+        context.fillText(head, x, column.y);
+        for (let trail = 1; trail <= 7; trail += 1) {
+          if (Math.random() > 0.88) continue;
           const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
-          const alpha = column.opacity * (1 - trail * 0.19);
-          context.fillStyle = Math.random() > 0.992 && trail === 0
-            ? 'rgba(125, 190, 255, 0.32)'
-            : 'rgba(91, 190, 139, ' + alpha + ')';
-          context.fillText(glyph, x, column.y - trail * 15);
+          const alpha = Math.max(0.045, column.opacity * (1 - trail * 0.105));
+          context.fillStyle = 'rgba(70, 207, 142, ' + alpha + ')';
+          context.fillText(glyph, x, column.y - trail * 16);
+        }
+        if (index % 7 === 0) {
+          context.fillStyle = 'rgba(97, 171, 235, 0.23)';
+          context.fillRect(x - 1, column.y + 4, 2, 9);
         }
         column.y += column.speed * 1.7;
-        if (column.y > height + 80) {
-          column.y = -Math.random() * height * 0.25;
-          column.speed = 0.35 + Math.random() * 0.9;
-          column.opacity = 0.09 + Math.random() * 0.12;
+        if (column.y > height + 135) {
+          column.y = -Math.random() * 240;
+          column.speed = 0.55 + Math.random() * 1.05;
+          column.opacity = 0.24 + Math.random() * 0.24;
+          column.seed = Math.random();
         }
       });
       frameId = window.requestAnimationFrame(draw);
