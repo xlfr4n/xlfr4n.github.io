@@ -44,20 +44,20 @@ const htb = readJson('data/htb.json');
 const platforms = readJson('data/security-platforms.json');
 const contact = readJson('data/contact.json');
 
-assert.ok(home.includes('<title>Portfolio xLFr4n'), 'home title must use the simple portfolio name');
+assert.ok(home.includes('<title>Francisco | xLFr4n'), 'home title must lead with the personal name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
 assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="projects"') && home.includes('id="investigacion"') && home.includes('id="reto"') && home.includes('id="contacto"'), 'home must expose key sections');
-assert.ok(home.includes('id="project-grid"') && home.includes('id="project-search"'), 'project list must remain searchable and filterable');
+assert.ok(home.includes('id="project-grid"') && (home.match(/data-project-id=/g) || []).length === 5, 'home must show five compact selected project cards');
 assert.ok(home.includes('href="./reto/"'), 'home must link the crypto challenge');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
 assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261218-entorno-artwork-01"') && home.includes('src="./assets/xlfr4n.js"'), 'home must use the cache-busted shared stylesheet and existing site script');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
-assert.ok(home.includes('data-tag="python"') && sharedJs.includes("mode === 'tag'"), 'homepage technology filters must be wired to the shared filter logic');
+assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 40, 'homepage must show its 40-icon compact technology grid');
 
 for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.home-project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
   assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
