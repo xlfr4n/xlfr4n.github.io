@@ -95,7 +95,7 @@ assert.ok(home.includes('data-filter="security"') && home.includes('data-filter=
 assert.ok(home.includes('data-tag="python"') && home.includes('data-tag="osint"') && home.includes('data-tag="javascript"'), 'technology filters must be restored');
 assert.ok(home.includes('id="writeups"') && home.includes('id="stack"') && home.includes('id="investigacion"'), 'writeups, stack and research entry points must be present');
 assert.ok(home.includes('class="home-profile-panel"') && home.includes('programas autorizados') && home.includes('divulgación responsable'), 'personal research profile and responsible-work context must remain on the homepage');
-for (const projectId of ['xlfr4n-osint','kali-bspwm','habbo-furni-radar','fmcp-labs','microdoom']) {
+for (const projectId of ['xlfr4n-osint','xlfr4n-entorno','habbo-furni-radar','fmcp-labs','microdoom']) {
   assert.ok(home.includes('data-project-id="' + projectId + '"'), 'homepage project missing stable data identity: ' + projectId);
 }
 for (const anchor of ['stack-burp','stack-nmap','stack-wireshark','stack-python']) {

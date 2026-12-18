@@ -168,7 +168,7 @@ assert.ok(!read('assets/archive/identity-past/xlfr4n-wordmark-animated.svg').inc
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
 
 assert.ok(Array.isArray(projects) && projects.some((item) => item.name === 'xLFr4n-OSINT'), 'project data must contain xLFr4n-OSINT');
-assert.ok(projects.some((item) => item.name === 'xLFr4n-Entorno' && item.status === 'private' && !item.url), 'private Kali repository must remain marked private');
+assert.ok(projects.some((item) => item.name === 'xLFr4n-Entorno' && item.status === 'private' && item.url === './writeups/xlfr4n-entorno/'), 'private Kali repository must remain marked private');
 assert.ok(Array.isArray(evidence) && evidence.length > 0, 'evidence data must remain');
 assert.ok(Object.hasOwn(platforms, 'hackerone') && Object.hasOwn(platforms, 'bugcrowd'), 'security profiles must remain represented');
 assert.ok(htb.profile_url.includes('profile.hackthebox.com') && htb.level === null && htb.rank === null && htb.verified_at === null, 'HTB level and rank must stay unverified');
