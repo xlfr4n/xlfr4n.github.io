@@ -72,7 +72,8 @@
   }
 
  
-  // Shared accessible mobile navigation for every site section.
+  // The hamburger drawer hosts the full site directory.
+  let navDirectoryInput = null;
   const menuToggle = header?.querySelector('.menu-toggle');
   const primaryNav = header?.querySelector('.primary-nav');
   if (menuToggle && primaryNav) {
@@ -92,7 +93,9 @@
     };
 
     menuToggle.addEventListener('click', () => {
-      setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
+      const opening = menuToggle.getAttribute('aria-expanded') !== 'true';
+      setMenuOpen(opening);
+      if (opening) requestAnimationFrame(() => navDirectoryInput?.focus({ preventScroll: true }));
     });
     primaryNav.addEventListener('click', (event) => {
       if (event.target.closest('a[href]')) setMenuOpen(false);
@@ -257,53 +260,48 @@
   }
 
 
-  // Global module directory: fixed routes + live project/note cards + the complete tool stack.
+  // Complete site directory, rendered inside the existing hamburger drawer.
   const siteHeader = doc.querySelector('.site-header');
-  if (siteHeader) {
-    const openPaletteButton = doc.createElement('button');
-    openPaletteButton.type = 'button';
-    openPaletteButton.className = 'command-open';
-    openPaletteButton.setAttribute('aria-label', 'Abrir módulos y búsqueda global');
-    const buttonLabel = doc.createElement('span');
-    buttonLabel.textContent = 'Módulos';
-    const buttonShortcut = doc.createElement('kbd');
-    buttonShortcut.textContent = '⌘K';
-    openPaletteButton.append(buttonLabel, buttonShortcut);
-    siteHeader.insertBefore(openPaletteButton, siteHeader.querySelector('.header-cta'));
+  const primaryNav = siteHeader?.querySelector('.primary-nav');
+  if (siteHeader && primaryNav) {
+    const quickLinks = [...primaryNav.querySelectorAll(':scope > a[href]')];
+    const shortcuts = doc.createElement('div');
+    shortcuts.className = 'primary-nav-shortcuts';
+    shortcuts.setAttribute('aria-label', 'Accesos rápidos');
+    quickLinks.forEach((link) => shortcuts.append(link));
+    primaryNav.append(shortcuts);
 
-    const dialog = doc.createElement('dialog');
-    dialog.className = 'command-dialog';
-    dialog.setAttribute('aria-labelledby', 'command-title');
-    dialog.setAttribute('aria-describedby', 'command-description');
-    const panel = doc.createElement('div');
-    panel.className = 'command-panel';
+    const directory = doc.createElement('section');
+    directory.className = 'nav-directory';
+    directory.setAttribute('aria-label', 'Directorio completo del sitio');
+
+    const heading = doc.createElement('div');
+    heading.className = 'nav-directory-heading';
     const kicker = doc.createElement('p');
-    kicker.className = 'command-kicker';
+    kicker.className = 'nav-directory-kicker';
     kicker.textContent = 'DIRECTORIO / XLFR4N';
     const title = doc.createElement('h2');
-    title.id = 'command-title';
-    title.textContent = 'Módulos';
+    title.className = 'nav-directory-title';
+    title.textContent = 'Todo el sitio';
     const description = doc.createElement('p');
-    description.id = 'command-description';
-    description.className = 'command-description';
-    description.textContent = 'Busca páginas, proyectos, notas, herramientas y recursos del laboratorio.';
+    description.className = 'nav-directory-description';
+    description.textContent = 'Páginas, proyectos, notas, laboratorio, perfiles y herramientas.';
+    heading.append(kicker, title, description);
+
     const input = doc.createElement('input');
     input.type = 'search';
-    input.className = 'command-input';
-    input.placeholder = 'Buscar un módulo, proyecto o herramienta…';
-    input.setAttribute('aria-label', 'Buscar módulos, proyectos y herramientas');
+    input.className = 'nav-directory-input';
+    input.placeholder = 'Buscar cualquier sección o herramienta…';
+    input.setAttribute('aria-label', 'Buscar en todo el sitio');
     input.setAttribute('autocomplete', 'off');
+    navDirectoryInput = input;
+
     const results = doc.createElement('div');
-    results.className = 'command-results';
+    results.className = 'nav-directory-results';
     results.setAttribute('role', 'region');
-    results.setAttribute('aria-label', 'Resultados del directorio');
-    const close = doc.createElement('button');
-    close.type = 'button';
-    close.className = 'command-close';
-    close.textContent = 'Cerrar · Esc';
-    panel.append(kicker, title, description, input, results, close);
-    dialog.append(panel);
-    doc.body.append(dialog);
+    results.setAttribute('aria-label', 'Secciones y recursos');
+    directory.append(heading, input, results);
+    primaryNav.append(directory);
 
     const entries = [];
     const knownEntries = new Set();
@@ -314,19 +312,10 @@
       const key = entry.group === 'TECNOLOGÍAS' ? href + '|' + entry.label.toLowerCase() : href;
       if (knownEntries.has(key)) return;
       knownEntries.add(key);
-      entries.push({
-        label: entry.label, href, group: entry.group || 'OTROS',
-        keywords: entry.keywords || '', searchOnly: Boolean(entry.searchOnly)
-      });
+      entries.push({ label: entry.label, href, group: entry.group || 'OTROS', keywords: entry.keywords || '' });
     };
 
     const modules = [
-      { label: 'Inicio', href: '/#inicio', group: 'PORTADA', keywords: 'home portada identidad xLFr4n principal' },
-      { label: 'Biografía', href: '/#biografia', group: 'PORTADA', keywords: 'francisco calderon perfil edad presentación sobre mi' },
-      { label: 'Proyectos', href: '/proyectos/', group: 'PORTADA', keywords: 'catálogo proyectos trabajos repositorios portfolio' },
-      { label: 'Stack y laboratorio', href: '/#stack', group: 'PORTADA', keywords: 'tecnologías herramientas lenguajes laboratorio stack' },
-      { label: 'Contacto', href: '/#contacto', group: 'PORTADA', keywords: 'correo email proton perfiles github' },
-
       { label: 'Cronología', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Notas técnicas', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
       { label: 'Evidencias', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
@@ -359,11 +348,9 @@
     ];
     stackTools.forEach((name) => addEntry({
       label: name, href: '/#stack', group: 'TECNOLOGÍAS',
-      keywords: 'stack herramienta tecnología laboratorio desarrollo seguridad',
-      searchOnly: true
+      keywords: 'stack herramienta tecnología laboratorio desarrollo seguridad'
     }));
 
-    // Add page-specific cards without replacing the complete site-wide directory.
     doc.querySelectorAll('.project-card, .research-card').forEach((node) => {
       const link = node.querySelector('a[href]');
       const label = (node.querySelector('h3')?.textContent || node.querySelector('h2')?.textContent || '').trim();
@@ -372,86 +359,47 @@
         keywords: node.textContent.toLowerCase()
       });
     });
-    doc.querySelectorAll('.primary-nav a[href], .footer-module-nav a[href]').forEach((link) => {
-      const label = link.textContent.trim();
-      if (label) addEntry({ label, href: link.href, group: 'NAVEGACIÓN', keywords: label.toLowerCase() });
-    });
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const renderResults = () => {
+      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+    const renderDirectory = () => {
       const query = normalizeSearch(input.value.trim());
       const matches = entries.filter((entry) => {
-        if (!query && entry.searchOnly) return false;
         const haystack = normalizeSearch(entry.label + ' ' + entry.group + ' ' + entry.keywords);
         return !query || haystack.includes(query);
-      }).slice(0, 36);
+      });
       results.replaceChildren();
-      let activeGroup = '';
-      let groupNode = null;
+      const groups = new Map();
       matches.forEach((entry) => {
-        if (entry.group !== activeGroup) {
-          activeGroup = entry.group;
-          groupNode = doc.createElement('section');
-          groupNode.className = 'command-group';
-          const heading = doc.createElement('h3');
-          heading.className = 'command-group-label';
-          heading.textContent = activeGroup;
-          groupNode.append(heading);
-          results.append(groupNode);
+        if (!groups.has(entry.group)) {
+          const group = doc.createElement('section');
+          group.className = 'nav-directory-group';
+          group.dataset.group = entry.group;
+          const label = doc.createElement('h3');
+          label.className = 'nav-directory-group-label';
+          label.textContent = entry.group;
+          const links = doc.createElement('div');
+          links.className = 'nav-directory-group-links';
+          group.append(label, links);
+          groups.set(entry.group, links);
+          results.append(group);
         }
         const link = doc.createElement('a');
-        link.className = 'command-result';
+        link.className = 'nav-directory-link';
         link.href = entry.href;
-        const label = doc.createElement('span');
-        label.className = 'command-result-label';
-        label.textContent = entry.label;
-        const arrow = doc.createElement('span');
-        arrow.className = 'command-result-arrow';
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.textContent = '↗';
-        link.append(label, arrow);
-        groupNode.append(link);
+        link.textContent = entry.label;
+        groups.get(entry.group).append(link);
       });
       if (!matches.length) {
         const empty = doc.createElement('p');
-        empty.className = 'command-empty';
-        empty.textContent = 'No se encontraron módulos. Prueba con otro término.';
+        empty.className = 'nav-directory-empty';
+        empty.textContent = 'No se encontró ninguna sección. Prueba con otro término.';
         results.append(empty);
       }
     };
-    const openPalette = () => {
-      if (!dialog.open) dialog.showModal();
-      input.value = '';
-      renderResults();
-      input.focus();
-    };
-    openPaletteButton.addEventListener('click', openPalette);
-    close.addEventListener('click', () => dialog.close());
-    input.addEventListener('input', renderResults);
-    results.addEventListener('click', (event) => {
-      if (event.target.closest('a')) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      if (doc.contains(openPaletteButton)) openPaletteButton.focus();
-    });
-    doc.addEventListener('keydown', (event) => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '');
-      if ((event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing)) {
-        event.preventDefault();
-        openPalette();
-      }
-      if (event.key === 'Tab' && dialog.open) {
-        const focusable = [...dialog.querySelectorAll('input,button,a[href]')].filter((el) => !el.disabled);
-        if (!focusable.length) return;
-        const first = focusable[0], last = focusable[focusable.length - 1];
-        if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    input.addEventListener('input', renderDirectory);
+    renderDirectory();
   }
-
   // Hidden Bildu8 portal: typing the committee name on a page (outside inputs) reveals a discreet entry.
   const bildu8Sequence = 'bildu8';
   let bildu8Typed = '';

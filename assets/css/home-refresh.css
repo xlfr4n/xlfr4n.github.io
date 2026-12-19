@@ -966,15 +966,13 @@
   .home-refresh .profile-hero--identity .cinema-scene img{animation:none!important;transform:none!important}
 }
 
-/* Corrección de portada: mantener el buscador único de la cabecera. */
-.home-refresh .site-header .command-open{display:inline-flex!important}
-
-/* La identidad principal vuelve a utilizar el modelo completo: robot + wordmark. */
-.home-refresh .profile-hero--identity .profile-brand{width:min(660px,86vw);aspect-ratio:3.3}
-.home-refresh .profile-hero--identity .profile-brand .identity-anchor--full{width:100%;height:100%;aspect-ratio:3.3}
-.home-refresh .profile-hero--identity .profile-brand .identity-fallback{font-size:clamp(40px,7vw,72px)}
+/* El centro de la portada es solo el wordmark animado; el robot permanece arriba. */
+.home-refresh .profile-hero--identity .profile-brand{width:min(660px,86vw);aspect-ratio:3.13}
+.home-refresh .profile-hero--identity .profile-brand .identity-anchor--letters{
+  display:block;width:100%;height:100%;aspect-ratio:3.13;margin:0 auto
+}
 @media(max-width:720px){
-  .home-refresh .profile-hero--identity .profile-brand{width:min(520px,calc(100vw - 38px));aspect-ratio:3.3}
+  .home-refresh .profile-hero--identity .profile-brand{width:min(520px,calc(100vw - 38px));aspect-ratio:3.13}
   .home-refresh .profile-hero--identity .profile-identity-only{min-height:160px}
 }
 

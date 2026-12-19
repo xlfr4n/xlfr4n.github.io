@@ -519,19 +519,19 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#investigacion, .home-timeline').count(), 0, 'the homepage must not repeat the dedicated timeline');
     assert.equal(await page.locator('.home-footer .footer-links a[href="/timeline/"]').count(), 1, 'the simple footer must provide one direct chronology shortcut');
 
-    const moduleSearch = page.locator('.site-header .command-open');
-    assert.equal(await moduleSearch.isVisible(), true, 'global module search must be visible in the header');
-    assert.equal((await moduleSearch.textContent())?.includes('Módulos'), true, 'the existing header search control must be labelled Módulos');
-    assert.equal(await page.locator('.home-footer--modules, .footer-module-nav').count(), 0, 'a second grouped module area must not be added to the footer');
-    await moduleSearch.click();
-    assert.equal(await page.locator('.command-dialog').isVisible(), true, 'module directory must open as a dialog');
-    const moduleInput = page.locator('.command-input');
+    const hamburger = page.locator('.site-header .menu-toggle');
+    assert.equal(await hamburger.isVisible(), true, 'the existing three-line menu must remain visible');
+    await hamburger.click();
+    assert.equal(await hamburger.getAttribute('aria-expanded'), 'true', 'the hamburger must open the site directory drawer');
+    assert.equal(await page.locator('.nav-directory').isVisible(), true, 'the complete directory must live inside the hamburger drawer');
+    assert.equal(await page.locator('.home-footer--modules, .footer-module-nav, .command-open, .command-dialog').count(), 0, 'no separate Módulos button, footer directory or detached dialog may exist');
+    const moduleInput = page.locator('.nav-directory-input');
     await moduleInput.fill('cronologia');
-    assert.equal(await page.locator('.command-result').filter({ hasText: 'Cronología' }).count(), 1, 'search must find the dedicated chronology module');
+    assert.equal(await page.locator('.nav-directory-link').filter({ hasText: 'Cronología' }).count(), 1, 'the hamburger directory must find the dedicated chronology module');
     await moduleInput.fill('nmap');
-    assert.equal(await page.locator('.command-result').filter({ hasText: 'Nmap' }).count(), 1, 'search must index individual stack tools');
-    await page.locator('.command-close').click();
-    assert.equal(await page.locator('.command-dialog').isVisible(), false, 'module directory must close with its close control');
+    assert.equal(await page.locator('.nav-directory-link').filter({ hasText: 'Nmap' }).count(), 1, 'the hamburger directory must index individual stack tools');
+    await hamburger.click();
+    assert.equal(await hamburger.getAttribute('aria-expanded'), 'false', 'the hamburger must close the directory drawer');
 
     await page.locator('#contacto').scrollIntoViewIfNeeded();
     assert.equal(await page.locator('[data-copy-email]').isVisible(), true, 'the email copy action must be available');
