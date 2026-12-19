@@ -198,10 +198,16 @@ assert.ok(controller.includes("let introFinished = !root.classList.contains('cin
 assert.ok(css.includes('.hero-atmosphere{display:none!important}') && css.includes('xlf-mobile-wordmark') && css.includes('xlf-mobile-glow') && home.includes('class="brand-lockup"') && home.includes('identity-anchor--full') && identityCss.includes('@media(max-width:760px)') && home.includes('/assets/3d/xlfr4n-identity.js'), 'mobile must keep the measured 3D lockup, its responsive sizing and lightweight hero behavior');
 assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img') && css.includes('will-change:auto!important'), 'mobile must pause hidden hero layers and release unnecessary compositing hints');
 
-const heroStartIndex = home.indexOf('<section class="cinema-hero profile-hero"');
+const heroStartIndex = home.indexOf('<section class="cinema-hero profile-hero profile-hero--identity"');
 const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
 const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
-assert.ok(heroMarkup.includes('Francisco') && heroMarkup.includes('24 años') && heroMarkup.includes('ciberseguridad') && heroMarkup.includes('contacto'), 'homepage hero must serve as the personal biography and point directly to work/contact');
-assert.ok(heroMarkup.includes('cinema-title--wordmark') && heroMarkup.includes('identity-anchor--letters'), 'hero must retain the animated xLFr4n 3D wordmark anchor');
-assert.ok(refreshCss.includes('.home-refresh .profile-name') && refreshCss.includes('.home-refresh .profile-brand'), 'the new personal hero styling must load independently from the other site pages');
+assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('cinema-title--wordmark') && heroMarkup.includes('identity-anchor--letters'), 'hero must retain only the animated xLFr4n 3D identity as its heading');
+assert.ok(!/Francisco|24 años|ciberseguridad|contacto/.test(heroMarkup), 'hero must not contain biography copy or calls to action');
+const bioStartIndex = home.indexOf('<section class="home-section bio-section"');
+const projectsStartIndex = home.indexOf('<section class="home-section" id="projects"');
+const bioEndIndex = home.indexOf('</section>', bioStartIndex) + 10;
+const bioMarkup = home.slice(bioStartIndex, bioEndIndex);
+assert.ok(bioStartIndex > heroStartIndex && bioStartIndex < projectsStartIndex, 'a dedicated biography section must sit directly between the identity hero and projects');
+assert.ok(bioMarkup.includes('Francisco Calderón') && bioMarkup.includes('24 años') && bioMarkup.includes('xLFr4n') && bioMarkup.includes('En formación en ciberseguridad y desarrollo.'), 'biography must identify the owner and professional direction');
+assert.ok(refreshCss.includes('.home-refresh .profile-hero--identity') && refreshCss.includes('.home-refresh .bio-section') && refreshCss.includes('.home-refresh .bio-name'), 'identity hero and biography must have dedicated homepage styling');
 assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large duplicate mascot presentation must remain removed from homepage styles');
