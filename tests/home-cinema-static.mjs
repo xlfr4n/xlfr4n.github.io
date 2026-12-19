@@ -45,7 +45,7 @@ assert.ok(
   'homepage must use the shared 3D identity in intro, header and footer without loading the archived mascot SVG'
 );
 assert.ok(
-  home.includes('identity-anchor--letters') &&
+  !home.includes('identity-anchor--letters') &&
   home.includes('xlfr4n-identity-social.svg') &&
   read('assets/brand/xlfr4n-identity-social.svg').includes('viewBox="0 0 1200 630"') &&
   read('assets/logo.svg').includes('xLFr4n'),

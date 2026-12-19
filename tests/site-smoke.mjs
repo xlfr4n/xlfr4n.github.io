@@ -177,7 +177,7 @@ assert.ok(errorPage.includes('class="error-identity"') && errorPage.includes('id
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg','assets/archive/identity-past/README.md']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }
-assert.ok(home.includes('identity-anchor--full') && home.includes('identity-anchor--letters') && home.includes('assets/brand/xlfr4n-identity-social.svg') && read('assets/logo.svg').includes('xLFr4n'), 'cinematic intro and social preview must use the current 3D xLFr4n identity');
+assert.ok(home.includes('identity-anchor--full') && !home.includes('identity-anchor--letters') && home.includes('assets/brand/xlfr4n-identity-social.svg') && read('assets/logo.svg').includes('xLFr4n'), 'cinematic intro and social preview must use the current full 3D xLFr4n identity');
 assert.ok(!read('assets/archive/identity-past/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
 const robotMotion = read('assets/archive/identity-past/xlfr4n-mascot-animated.svg');
 assert.ok(robotMotion.includes('viewBox="-100 -112 200 216"') && robotMotion.includes('@keyframes fl') && robotMotion.includes('.fl{animation:fl 3.5s ease-in-out infinite}') && robotMotion.includes('.aR{animation:c3 14s ease-in-out infinite}') && robotMotion.includes('@media (prefers-reduced-motion:no-preference)'), 'robot SVG must include the new floating idle motion, articulated arm cycle and reduced-motion handling');
