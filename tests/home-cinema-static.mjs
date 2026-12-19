@@ -125,6 +125,7 @@ assert.ok(refreshCss.includes('grid-template-columns:repeat(14,minmax(0,1fr))'),
 
 assert.ok(!home.includes('id="investigacion"') && !home.includes('home-timeline') && !home.includes('Fuentes y actividad'), 'homepage must not duplicate the dedicated timeline page');
 assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'homepage footer must provide a direct route to the dedicated timeline');
+assert.ok(home.includes('data-replay-intro') && home.includes('Reproducir intro'), 'homepage footer must preserve the cinematic intro replay action');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
