@@ -966,11 +966,47 @@
   .home-refresh .profile-hero--identity .cinema-scene img{animation:none!important;transform:none!important}
 }
 
-
-/* Phase 4 — keep the new module menu and global search visible on the homepage. */
+/* Corrección de portada: mantener el buscador único de la cabecera. */
 .home-refresh .site-header .command-open{display:inline-flex!important}
-.home-refresh .home-footer--modules{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr) minmax(130px,180px);align-items:start;gap:18px}
-.home-refresh .home-footer--modules .footer-module-nav,.home-refresh .home-footer--modules .footer-signoff{min-width:0}
-@media(max-width:980px){
-  .home-refresh .home-footer--modules{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;flex-direction:initial}
+
+/* La identidad principal vuelve a utilizar el modelo completo: robot + wordmark. */
+.home-refresh .profile-hero--identity .profile-brand{width:min(660px,86vw);aspect-ratio:3.3}
+.home-refresh .profile-hero--identity .profile-brand .identity-anchor--full{width:100%;height:100%;aspect-ratio:3.3}
+.home-refresh .profile-hero--identity .profile-brand .identity-fallback{font-size:clamp(40px,7vw,72px)}
+@media(max-width:720px){
+  .home-refresh .profile-hero--identity .profile-brand{width:min(520px,calc(100vw - 38px));aspect-ratio:3.3}
+  .home-refresh .profile-hero--identity .profile-identity-only{min-height:160px}
+}
+
+/* Las dos capturas reales vuelven a tener presencia y contraste. */
+.home-refresh .home-project-visual--image img{opacity:.96;filter:saturate(.88) contrast(1.05) brightness(.96)}
+.home-refresh .home-project-visual--image:after{
+  background:linear-gradient(90deg,rgba(5,7,10,.015),rgba(5,7,10,.08) 48%,rgba(5,7,10,.22)),
+             linear-gradient(0deg,rgba(5,7,10,.16),transparent 55%);
+}
+@media(max-width:720px){
+  .home-refresh .home-project-card--featured .home-project-visual,
+  .home-refresh .home-project-card--secondary .home-project-visual{
+    height:210px!important;min-height:210px!important;border-right:0!important;
+    border-bottom:1px solid rgba(231,190,126,.13)!important;
+  }
+}
+
+/* Pie sencillo de enlaces: no duplica el directorio que ya vive en «Módulos». */
+.home-refresh .home-footer{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:18px 22px;width:min(1220px,calc(100% - 64px));padding:20px 0 28px;
+}
+.home-refresh .home-footer .footer-links{
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px 15px;
+}
+.home-refresh .home-footer .footer-links a{font-size:10px}
+.home-refresh .home-footer .home-footer-motto{display:block!important}
+@media(max-width:720px){
+  .home-refresh .home-footer{
+    display:flex;width:calc(100% - 38px);align-items:flex-start;flex-direction:column;
+    gap:13px;padding:19px 0 26px;
+  }
+  .home-refresh .home-footer .footer-links{justify-content:flex-start;gap:9px 13px}
+  .home-refresh .home-footer .home-footer-motto{text-align:left}
 }

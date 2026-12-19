@@ -503,6 +503,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const image = document.querySelector('[data-project-id="xlfr4n-entorno"] img');
       return Boolean(image && image.complete && image.naturalWidth > 0);
     });
+    if (isMobile) {
+      const visibleImagePanels = await page.locator('[data-project-id="xlfr4n-osint"] .home-project-visual, [data-project-id="xlfr4n-entorno"] .home-project-visual').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+      assert.ok(visibleImagePanels.length === 2 && visibleImagePanels.every((height) => height >= 200), 'both real project captures must have large mobile image panels');
+    }
     const projectLinks = await page.locator('#project-grid .home-project-card a[href]').evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('href')).filter(Boolean)
     );
@@ -513,10 +517,12 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('.tech-grid .tech-icon').count(), 40, 'the stack must render exactly 40 compact technology icons');
     assert.equal(await page.locator('.tech-grid use[href^="./assets/stack-icons.svg#"]').count(), 40, 'all technology icons must use the local SVG sprite');
     assert.equal(await page.locator('#investigacion, .home-timeline').count(), 0, 'the homepage must not repeat the dedicated timeline');
-    assert.equal(await page.locator('.footer-module-nav a[href="/timeline/"]').count(), 1, 'the footer must provide one direct timeline shortcut');
+    assert.equal(await page.locator('.home-footer .footer-links a[href="/timeline/"]').count(), 1, 'the simple footer must provide one direct chronology shortcut');
 
     const moduleSearch = page.locator('.site-header .command-open');
     assert.equal(await moduleSearch.isVisible(), true, 'global module search must be visible in the header');
+    assert.equal((await moduleSearch.textContent())?.includes('Módulos'), true, 'the existing header search control must be labelled Módulos');
+    assert.equal(await page.locator('.home-footer--modules, .footer-module-nav').count(), 0, 'a second grouped module area must not be added to the footer');
     await moduleSearch.click();
     assert.equal(await page.locator('.command-dialog').isVisible(), true, 'module directory must open as a dialog');
     const moduleInput = page.locator('.command-input');

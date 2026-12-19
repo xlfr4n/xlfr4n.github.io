@@ -47,7 +47,7 @@ const contact = readJson('data/contact.json');
 
 assert.ok(home.includes('<title>Francisco Calderón | xLFr4n'), 'home title must lead with the personal name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
-assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
+assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes("mode: 'hero'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="biografia"') && home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'home must expose core sections without duplicating the dedicated timeline');
@@ -56,7 +56,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-site-modules-01"'), 'home must use the current cache-busted shared site script');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-site-modules-01"') && home.includes('xlfr4n-identity.js?v=hero-full-01'), 'home must use current cache-busted shared assets and full hero identity');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 40, 'homepage must show its 40-icon compact technology grid');
 
@@ -79,12 +79,13 @@ const livePages = [
 const sharedHeader = projectsPage.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const homeHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const sharedFooter = projectsPage.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
-const homeFooter = home.match(/<footer class="home-footer home-footer--modules">[\s\S]*?<\/footer>/)?.[0];
+const homeFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
 const normalizeChrome = (markup) => markup?.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/ aria-current="page"/g, '').trim();
 assert.ok(sharedHeader && homeHeader && sharedFooter && homeFooter, 'homepage and inner pages must define their site chrome');
-assert.ok(homeFooter.includes('class="footer-module-nav"') && homeFooter.includes('href="/timeline/"') && homeFooter.includes('href="/writeups/template/"'), 'homepage footer must expose the grouped site module directory');
+assert.ok(homeFooter.includes('class="footer-links"') && homeFooter.includes('href="/timeline/"') && homeFooter.includes('Cronología') && homeFooter.includes('href="/writeups/template/"') && !homeFooter.includes('footer-module-nav'), 'homepage footer must provide a simple link row and direct chronology shortcut');
 assert.ok(homeHeader.includes('href="#biografia"') && homeHeader.includes('href="#projects"') && homeHeader.includes('href="#stack"') && homeHeader.includes('href="#contacto"') && !homeHeader.includes('href="#investigacion"'), 'homepage header must link core sections without a duplicate timeline entry');
 assert.ok(homeHeader.includes('href="https://github.com/xlfr4n"') && !homeHeader.includes('href="/writeups/'), 'homepage header must prioritize GitHub and avoid a long page directory');
+assert.ok(sharedJs.includes("buttonLabel.textContent = 'Módulos'") && sharedJs.includes("openPaletteButton.className = 'command-open'") && !home.includes('footer-module-nav'), 'the existing Módulos header control must remain the single entry point for the complete directory');
 for (const [path, html] of livePages) {
   const pageHeader = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
   const pageFooter = html.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
@@ -216,6 +217,6 @@ assert.ok(mascotVariants.every((svg) => !svg.includes('#4da3ff') && !svg.include
 assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'legacy identity SVGs must not restore the retired chest mark');
 
 assert.ok(sharedJs.includes('Global module directory') && sharedJs.includes("buttonLabel.textContent = 'Módulos'") && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS'), 'global search must include a searchable directory of pages, projects and technology tools');
-assert.ok(chromeCss.includes('.footer-module-nav') && chromeCss.includes('.footer-module-group') && chromeCss.includes('.site-header .command-open'), 'shared chrome must style grouped footer modules and visible global-search access');
+assert.ok(chromeCss.includes('.site-header .command-open') && !chromeCss.includes('.footer-module-nav') && homeFooter.includes('class="footer-links"'), 'shared chrome must retain the single Módulos header control without adding a grouped footer');
 assert.ok(refreshCss.includes('.home-refresh .site-header .command-open{display:inline-flex!important}'), 'homepage must not hide the global module search');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');

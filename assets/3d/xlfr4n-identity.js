@@ -13,6 +13,7 @@
   const DEFS = [
     { mode: 'intro', host: '.intro-brand-lockup', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'header', host: '.site-header .brand', imgs: '.identity-anchor--full', aspect: 3.3 },
+    { mode: 'hero', host: '.profile-hero .profile-brand', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'footer', host: '.home-footer .footer-brand', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'error', host: '.error-identity', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'wordmark', host: '.cinema-title--wordmark', imgs: '.identity-anchor--letters', aspect: 0 }
@@ -53,7 +54,7 @@
     if (!reduced) {
       const el = (now - i.t0) / 1000;
       if (i.mode === 'intro') { clip = C.intro; t = el; if (el >= clip.duration) { t = clip.duration; if (!i.done) { i.done = true; root.dataset.identityIntro = 'done'; window.dispatchEvent(new CustomEvent('xlfr4n:intro-complete')); } } }
-      else if (i.mode === 'header' || i.mode === 'footer' || i.mode === 'error') { clip = C.cycle; t = el % clip.duration; }
+      else if (i.mode === 'hero' || i.mode === 'header' || i.mode === 'footer' || i.mode === 'error') { clip = C.cycle; t = el % clip.duration; }
       else if (el < C.letters_in.duration) { clip = C.letters_in; t = el; } else { clip = C.letters; t = (el - C.letters_in.duration) % clip.duration; }
     }
     model.pose(clip, t);

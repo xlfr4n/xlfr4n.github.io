@@ -133,7 +133,7 @@ assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 
 assert.ok(!home.includes('HackerOne') && !home.includes('Bugcrowd'), 'unconfigured security profiles must stay out of the public homepage');
 assert.ok(!home.includes('evidencia reproducible') && !home.includes('No son conceptos en una diapositiva.'), 'the homepage must not reintroduce the previous explanatory copy');
 assert.ok(!home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'the homepage must not duplicate the old profile section');
-assert.ok(refreshCss.includes('.home-refresh .home-footer-motto{display:none}'), 'the shared footer motto must not add another visible text block on the homepage');
+assert.ok(home.includes('class="home-footer-motto"') && !home.includes('footer-module-nav'), 'homepage must keep the simple footer and avoid a second grouped module directory');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
 
 const projectData = JSON.parse(read('data/projects.json'));
@@ -141,7 +141,7 @@ assert.equal(projectData.length, 5, 'project data should retain all five publish
 for (const item of projectData) {
   assert.ok(item.description && item.description.length > 70, 'the full project catalog remains substantive outside the compact homepage: ' + item.id);
 }
-for (const token of ['.profile-hero', '.profile-name', '.home-project-card', '.visual-network', '.visual-terminal', '.visual-radar', '.visual-browser', '.visual-game', '.tech-grid', '.contact-panel', '.footer-module-nav', '@media(max-width:720px)', 'prefers-reduced-motion']) {
+for (const token of ['.profile-hero', '.profile-name', '.home-project-card', '.visual-network', '.visual-terminal', '.visual-radar', '.visual-browser', '.visual-game', '.tech-grid', '.contact-panel', '.footer-links', '@media(max-width:720px)', 'prefers-reduced-motion']) {
   assert.ok(refreshCss.includes(token), 'new homepage stylesheet missing ' + token);
 }
 for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyframes radar-turn','@keyframes browser-scan','@keyframes game-float']) {
@@ -200,7 +200,8 @@ assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img
 const heroStartIndex = home.indexOf('<section class="cinema-hero profile-hero profile-hero--identity"');
 const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
 const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
-assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('cinema-title--wordmark') && heroMarkup.includes('identity-anchor--letters'), 'hero must retain only the animated xLFr4n 3D identity as its heading');
+assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('class="profile-brand"') && heroMarkup.includes('identity-anchor--full') && !heroMarkup.includes('identity-anchor--letters'), 'hero must show the complete robot-plus-wordmark identity');
+assert.ok(identity3d.includes("mode: 'hero'") && identity3d.includes("i.mode === 'hero' || i.mode === 'header'"), 'the homepage identity must use the active full 3D cycle rather than the letters-only crop');
 assert.ok(!/Francisco|24 años|ciberseguridad|contacto/.test(heroMarkup), 'hero must not contain biography copy or calls to action');
 const bioStartIndex = home.indexOf('<section class="home-section bio-section"');
 const projectsStartIndex = home.indexOf('<section class="home-section" id="projects"');
@@ -208,9 +209,10 @@ const bioEndIndex = home.indexOf('</section>', bioStartIndex) + 10;
 const bioMarkup = home.slice(bioStartIndex, bioEndIndex);
 assert.ok(bioStartIndex > heroStartIndex && bioStartIndex < projectsStartIndex, 'a dedicated biography section must sit directly between the identity hero and projects');
 assert.ok(bioMarkup.includes('Francisco Calderón') && bioMarkup.includes('24 años') && bioMarkup.includes('xLFr4n') && bioMarkup.includes('En formación en ciberseguridad y desarrollo.'), 'biography must identify the owner and professional direction');
-assert.ok(refreshCss.includes('.home-refresh .profile-hero--identity') && refreshCss.includes('.home-refresh .bio-section') && refreshCss.includes('.home-refresh .bio-name'), 'identity hero and biography must have dedicated homepage styling');
+assert.ok(refreshCss.includes('.home-refresh .profile-hero--identity') && refreshCss.includes('.home-refresh .bio-section') && refreshCss.includes('.home-refresh .bio-name') && refreshCss.includes('aspect-ratio:3.3') && refreshCss.includes('identity-anchor--full'), 'full identity hero and biography must have dedicated homepage styling');
 assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large duplicate mascot presentation must remain removed from homepage styles');
+assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includes('brightness(.96)'), 'real project captures must remain prominent and legible on mobile');
 
-assert.ok(home.includes('class="footer-module-nav"') && home.includes('href="/timeline/"') && home.includes('href="/writeups/"') && home.includes('href="/terminal/"'), 'homepage footer must expose core site modules in grouped navigation');
+assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('DIRECTORIO / XLFR4N') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe'), 'global command palette must index modules, resources and all stack tools');
-assert.ok(home.includes('home-refresh.css?v=20261219-site-modules-01') && home.includes('xlfr4n.js?v=20261219-site-modules-01'), 'homepage must load the current module directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261219-home-correction-01') && home.includes('xlfr4n.js?v=20261219-site-modules-01') && home.includes('xlfr4n-identity.js?v=hero-full-01'), 'homepage must load the corrected hero and existing module directory assets');
