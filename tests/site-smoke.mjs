@@ -49,7 +49,7 @@ assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro
 assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
-assert.ok(home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="investigacion"') && home.includes('id="contacto"'), 'home must expose key sections');
+assert.ok(home.includes('id="biografia"') && home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="investigacion"') && home.includes('id="contacto"'), 'home must expose biography and all key sections');
 assert.ok(home.includes('id="project-grid"') && (home.match(/data-project-id=/g) || []).length === 5, 'home must show five compact selected project cards');
 assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
@@ -80,7 +80,7 @@ const homeHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?
 const sharedFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
 const normalizeChrome = (markup) => markup?.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/ aria-current="page"/g, '').trim();
 assert.ok(sharedHeader && homeHeader && sharedFooter, 'homepage and inner pages must define their site chrome');
-assert.ok(homeHeader.includes('href="#projects"') && homeHeader.includes('href="#stack"') && homeHeader.includes('href="#investigacion"') && homeHeader.includes('href="#contacto"'), 'homepage must use compact in-page navigation');
+assert.ok(homeHeader.includes('href="#biografia"') && homeHeader.includes('href="#projects"') && homeHeader.includes('href="#stack"') && homeHeader.includes('href="#investigacion"') && homeHeader.includes('href="#contacto"'), 'homepage must use compact in-page navigation with a biography entry');
 assert.ok(homeHeader.includes('href="https://github.com/xlfr4n"') && !homeHeader.includes('href="/writeups/'), 'homepage header must prioritize GitHub and avoid a long page directory');
 for (const [path, html] of livePages) {
   const pageHeader = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
