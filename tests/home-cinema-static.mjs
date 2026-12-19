@@ -123,10 +123,8 @@ assert.ok(home.includes('home-project-card--featured') && home.includes('osint-p
 assert.ok(refreshCss.includes('@keyframes osint-glass-scan') && refreshCss.includes('@keyframes environment-scan'), 'real project captures must keep their distinct motion treatments');
 assert.ok(refreshCss.includes('grid-template-columns:repeat(14,minmax(0,1fr))'), 'desktop tool grid must remain compact');
 
-const timelineItems = [...home.matchAll(/<li><time datetime="2026-/g)];
-assert.equal(timelineItems.length, 6, 'homepage timeline must combine the recent activity into one chronological list');
-assert.ok(home.includes('Fuentes y actividad') && home.includes('Ver fuente'), 'activity timeline must expose its source links');
-assert.ok(home.includes('https://github.com/xlfr4n/xlfr4n.github.io/commit/3dc691ec9ac6ad06428d761809e459fed4fb60fc'), 'latest portfolio activity must link to the homepage refactor commit');
+assert.ok(!home.includes('id="investigacion"') && !home.includes('home-timeline') && !home.includes('Fuentes y actividad'), 'homepage must not duplicate the dedicated timeline page');
+assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'homepage footer must provide a direct route to the dedicated timeline');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
@@ -142,7 +140,7 @@ assert.equal(projectData.length, 5, 'project data should retain all five publish
 for (const item of projectData) {
   assert.ok(item.description && item.description.length > 70, 'the full project catalog remains substantive outside the compact homepage: ' + item.id);
 }
-for (const token of ['.profile-hero', '.profile-name', '.home-project-card', '.visual-network', '.visual-terminal', '.visual-radar', '.visual-browser', '.visual-game', '.tech-grid', '.home-timeline', '.contact-panel', '@media(max-width:720px)', 'prefers-reduced-motion']) {
+for (const token of ['.profile-hero', '.profile-name', '.home-project-card', '.visual-network', '.visual-terminal', '.visual-radar', '.visual-browser', '.visual-game', '.tech-grid', '.contact-panel', '.footer-module-nav', '@media(max-width:720px)', 'prefers-reduced-motion']) {
   assert.ok(refreshCss.includes(token), 'new homepage stylesheet missing ' + token);
 }
 for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyframes radar-turn','@keyframes browser-scan','@keyframes game-float']) {
@@ -211,3 +209,7 @@ assert.ok(bioStartIndex > heroStartIndex && bioStartIndex < projectsStartIndex, 
 assert.ok(bioMarkup.includes('Francisco Calderón') && bioMarkup.includes('24 años') && bioMarkup.includes('xLFr4n') && bioMarkup.includes('En formación en ciberseguridad y desarrollo.'), 'biography must identify the owner and professional direction');
 assert.ok(refreshCss.includes('.home-refresh .profile-hero--identity') && refreshCss.includes('.home-refresh .bio-section') && refreshCss.includes('.home-refresh .bio-name'), 'identity hero and biography must have dedicated homepage styling');
 assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), 'large duplicate mascot presentation must remain removed from homepage styles');
+
+assert.ok(home.includes('class="footer-module-nav"') && home.includes('href="/timeline/"') && home.includes('href="/writeups/"') && home.includes('href="/terminal/"'), 'homepage footer must expose core site modules in grouped navigation');
+assert.ok(shared.includes('DIRECTORIO / XLFR4N') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe'), 'global command palette must index modules, resources and all stack tools');
+assert.ok(home.includes('home-refresh.css?v=20261219-site-modules-01') && home.includes('xlfr4n.js?v=20261219-site-modules-01'), 'homepage must load the current module directory assets');
