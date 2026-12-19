@@ -56,7 +56,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-01"') && home.includes('xlfr4n-identity.js?v=wordmark-hero-01'), 'home must use current cache-busted shared assets and full hero identity');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-01"') && home.includes('xlfr4n-identity.js?v=wordmark-hero-01'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 40, 'homepage must show its 40-icon compact technology grid');
 
@@ -216,7 +216,7 @@ const mascotVariants = [
 assert.ok(mascotVariants.every((svg) => !svg.includes('#4da3ff') && !svg.includes('class="scan"') && !svg.includes('scan-sweep')), 'all robot identity SVGs must be free of the blue vertical visor scanner');
 assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'legacy identity SVGs must not restore the retired chest mark');
 
-assert.ok(sharedJs.includes('Global module directory') && sharedJs.includes("buttonLabel.textContent = 'Módulos'") && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS'), 'global search must include a searchable directory of pages, projects and technology tools');
+assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project and technology directory entries');
 assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style the hamburger directory without a separate Módulos button');
 assert.ok(refreshCss.includes('identity-anchor--letters') && !refreshCss.includes('.home-refresh .site-header .command-open'), 'homepage must retain the letters-only centre and no extra header control');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');
