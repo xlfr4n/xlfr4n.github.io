@@ -7,6 +7,7 @@ const readJson = (path) => JSON.parse(read(path));
 const home = read('index.html');
 const css = read('assets/css/portfolio.css');
 const homeCss = read('assets/css/home-cinema.css');
+const refreshCss = read('assets/css/home-refresh.css');
 const sharedJs = read('assets/xlfr4n.js');
 const chromeCss = read('assets/css/site-chrome.css');
 const identityCss = read('assets/css/xlfr4n-identity.css');
@@ -216,5 +217,5 @@ assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'leg
 
 assert.ok(sharedJs.includes('Global module directory') && sharedJs.includes("buttonLabel.textContent = 'Módulos'") && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS'), 'global search must include a searchable directory of pages, projects and technology tools');
 assert.ok(chromeCss.includes('.footer-module-nav') && chromeCss.includes('.footer-module-group') && chromeCss.includes('.site-header .command-open'), 'shared chrome must style grouped footer modules and visible global-search access');
-assert.ok(homeCss.includes('.home-refresh .site-header .command-open{display:inline-flex!important}'), 'homepage must not hide the global module search');
+assert.ok(refreshCss.includes('.home-refresh .site-header .command-open{display:inline-flex!important}'), 'homepage must not hide the global module search');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');
