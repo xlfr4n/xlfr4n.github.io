@@ -91,7 +91,7 @@ assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-
 assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
 assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'the selected projects grid must remain connected to shared behavior');
 assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
-assert.ok(home.includes('id="stack"') && home.includes('id="investigacion"') && home.includes('id="contacto"'), 'the compact homepage sections must remain available');
+assert.ok(home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'the compact homepage sections must exclude a duplicate timeline');
 assert.ok(home.includes('Francisco') && home.includes('24 años') && home.includes('xLFr4n'), 'homepage must identify the owner and age clearly');
 assert.ok(home.includes('En formación en ciberseguridad y desarrollo.'), 'homepage must describe the professional direction without overstating experience');
 
