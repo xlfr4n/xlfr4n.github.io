@@ -512,7 +512,20 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     assert.equal(await page.locator('.tech-grid .tech-icon').count(), 40, 'the stack must render exactly 40 compact technology icons');
     assert.equal(await page.locator('.tech-grid use[href^="./assets/stack-icons.svg#"]').count(), 40, 'all technology icons must use the local SVG sprite');
-    assert.equal(await page.locator('#investigacion .home-timeline > li').count(), 6, 'the homepage activity timeline must show six sourced milestones');
+    assert.equal(await page.locator('#investigacion, .home-timeline').count(), 0, 'the homepage must not repeat the dedicated timeline');
+    assert.equal(await page.locator('.footer-module-nav a[href="/timeline/"]').count(), 1, 'the footer must provide one direct timeline shortcut');
+
+    const moduleSearch = page.locator('.site-header .command-open');
+    assert.equal(await moduleSearch.isVisible(), true, 'global module search must be visible in the header');
+    await moduleSearch.click();
+    assert.equal(await page.locator('.command-dialog').isVisible(), true, 'module directory must open as a dialog');
+    const moduleInput = page.locator('.command-input');
+    await moduleInput.fill('cronologia');
+    assert.equal(await page.locator('.command-result').filter({ hasText: 'Cronología' }).count(), 1, 'search must find the dedicated chronology module');
+    await moduleInput.fill('nmap');
+    assert.equal(await page.locator('.command-result').filter({ hasText: 'Nmap' }).count(), 1, 'search must index individual stack tools');
+    await page.locator('.command-close').click();
+    assert.equal(await page.locator('.command-dialog').isVisible(), false, 'module directory must close with its close control');
 
     await page.locator('#contacto').scrollIntoViewIfNeeded();
     assert.equal(await page.locator('[data-copy-email]').isVisible(), true, 'the email copy action must be available');
