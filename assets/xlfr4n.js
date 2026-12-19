@@ -295,7 +295,8 @@
     input.setAttribute('autocomplete', 'off');
     const results = doc.createElement('div');
     results.className = 'command-results';
-    results.setAttribute('role', 'list');
+    results.setAttribute('role', 'region');
+    results.setAttribute('aria-label', 'Resultados del directorio');
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'command-close';
@@ -305,13 +306,14 @@
     doc.body.append(dialog);
 
     const entries = [];
-    const knownHrefs = new Set();
+    const knownEntries = new Set();
     const addEntry = (entry) => {
       if (!entry || !entry.label || !entry.href) return;
       let href;
       try { href = new URL(entry.href, location.origin).href; } catch { return; }
-      if (knownHrefs.has(href)) return;
-      knownHrefs.add(href);
+      const key = entry.group === 'TECNOLOGÍAS' ? href + '|' + entry.label.toLowerCase() : href;
+      if (knownEntries.has(key)) return;
+      knownEntries.add(key);
       entries.push({
         label: entry.label, href, group: entry.group || 'OTROS',
         keywords: entry.keywords || '', searchOnly: Boolean(entry.searchOnly)
@@ -401,7 +403,6 @@
         const link = doc.createElement('a');
         link.className = 'command-result';
         link.href = entry.href;
-        link.setAttribute('role', 'listitem');
         const label = doc.createElement('span');
         label.className = 'command-result-label';
         label.textContent = entry.label;
