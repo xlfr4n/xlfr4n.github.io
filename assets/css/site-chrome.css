@@ -855,7 +855,7 @@ html.cinema-running .site-header .footer-mascot-wrap{
   transition:color .18s ease,transform .18s ease;
 }
 .home-footer--modules .footer-module-group a:hover,.home-page .home-footer--modules .footer-module-group a:hover{color:var(--text);transform:translateX(2px)}
-.home-footer .footer-signoff,.home-page .footer-signoff{
+.home-footer--modules .footer-signoff,.home-page .home-footer--modules .footer-signoff{
   grid-column:3;grid-row:1;display:grid;justify-items:end;align-content:start;gap:12px;min-width:0;padding-top:5px;
 }
 .home-footer--modules .footer-signoff .home-footer-motto,.home-page .home-footer--modules .footer-signoff .home-footer-motto{
@@ -902,6 +902,6 @@ html.cinema-running .site-header .footer-mascot-wrap{
   .home-footer--modules .footer-module-group a,.home-page .home-footer--modules .footer-module-group a{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){
-  .site-header .command-open,.home-footer .footer-module-group a{transition:none!important}
+  .site-header .command-open,.home-footer--modules .footer-module-group a{transition:none!important}
   .home-footer--modules .footer-module-group a:hover{transform:none}
 }
