@@ -217,6 +217,6 @@ assert.ok(mascotVariants.every((svg) => !svg.includes('#4da3ff') && !svg.include
 assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'legacy identity SVGs must not restore the retired chest mark');
 
 assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project and technology directory entries');
-assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style the hamburger directory without a separate Módulos button');
+assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle::before') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style a three-line hamburger directory without a separate Módulos button');
 assert.ok(refreshCss.includes('identity-anchor--letters') && !refreshCss.includes('command-open'), 'homepage must retain the letters-only centre and contain no Módulos control styles');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');

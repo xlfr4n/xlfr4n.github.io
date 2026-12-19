@@ -78,7 +78,9 @@
   color:#fff2d8;font:11px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.08em;white-space:nowrap
 }
 .site-header .menu-toggle{display:none!important;box-sizing:border-box;border:1px solid rgba(255,181,71,.30);border-radius:9px;background:rgba(8,17,25,.82);color:transparent;font-size:0;cursor:pointer}
+.site-header .menu-toggle::before{content:"";display:block;width:16px;height:1.5px;border-radius:2px;background:#f0c27b;transition:opacity .2s ease}
 .site-header .menu-toggle span{display:block;width:16px;height:1.5px;border-radius:2px;background:#f0c27b;transition:transform .2s ease,opacity .2s ease}
+.site-header .menu-toggle[aria-expanded="true"]::before{opacity:0}
 .site-header .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(3.25px) rotate(45deg)}
 .site-header .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-3.25px) rotate(-45deg)}
 

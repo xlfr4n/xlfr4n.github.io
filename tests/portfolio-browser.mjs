@@ -521,6 +521,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     const hamburger = page.locator('.site-header .menu-toggle');
     assert.equal(await hamburger.isVisible(), true, 'the existing three-line menu must remain visible');
+    const hamburgerGlyph = await hamburger.evaluate((node) => ({ bars: node.querySelectorAll('span').length + Number(getComputedStyle(node, '::before').content !== 'none') }));
+    assert.equal(hamburgerGlyph.bars, 3, 'the hamburger control must display three horizontal bars');
     await hamburger.click();
     assert.equal(await hamburger.getAttribute('aria-expanded'), 'true', 'the hamburger must open the site directory drawer');
     assert.equal(await page.locator('.nav-directory').isVisible(), true, 'the complete directory must live inside the hamburger drawer');
