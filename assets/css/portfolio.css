@@ -405,3 +405,45 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
   object-fit:cover;
   object-position:center;
 }
+
+
+/* Global module search — grouped, compact and keyboard-friendly. */
+.command-dialog{
+  width:min(680px,calc(100% - 28px));max-width:680px;max-height:min(78vh,760px);overflow:hidden;
+  border-color:rgba(231,190,126,.25);border-radius:12px;background:linear-gradient(155deg,#11161d,#080c12);
+}
+.command-panel{padding:clamp(18px,3vw,26px)}
+.command-kicker{margin:0 0 9px;color:#c69b62;font:8px var(--mono);letter-spacing:.2em}
+.command-panel h2{margin:0;color:#f0ece5;font-size:clamp(21px,3vw,26px);font-weight:620;letter-spacing:-.04em}
+.command-description{margin:8px 0 18px;color:#8f9aa8;font-size:11px;line-height:1.65}
+.command-input{
+  min-height:46px;padding:12px 14px;border-color:rgba(231,190,126,.25);border-radius:7px;background:#080d13;
+  color:#f2eee7;font:11px var(--mono);
+}
+.command-input:focus-visible{outline-color:#d6aa70}
+.command-results{
+  display:grid;gap:14px;max-height:min(48vh,440px);margin-top:17px;padding-right:4px;overflow:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(214,170,112,.3) transparent;
+}
+.command-group{display:grid;gap:3px}
+.command-group-label{margin:0 0 4px;padding:0 9px;color:rgba(214,170,112,.68);font:8px var(--mono);letter-spacing:.16em}
+.command-result{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:8px 10px;
+  border:1px solid transparent;border-radius:6px;color:#c7d0db;font:10px/1.45 var(--mono);text-decoration:none;
+}
+.command-result:hover,.command-result:focus-visible{
+  border-color:rgba(214,170,112,.27);background:rgba(214,170,112,.075);color:#ffe1b5;outline:none;
+}
+.command-result-arrow{color:#c69b62;opacity:.72}
+.command-empty{margin:0;padding:18px 10px;color:#9aa5b2;font:10px var(--mono)}
+.command-close{
+  min-height:34px;margin-top:16px;padding:7px 11px;border-color:rgba(231,190,126,.18);border-radius:6px;color:#aab3be;
+}
+.command-close:hover{border-color:rgba(231,190,126,.4);color:#f4d5a4}
+@media(max-width:720px){
+  .command-dialog{width:calc(100% - 18px);max-width:none;max-height:calc(100dvh - 26px);border-radius:11px}
+  .command-panel{padding:17px}
+  .command-results{max-height:calc(100dvh - 250px)}
+  .command-result{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.command-result{transition:none!important}}
