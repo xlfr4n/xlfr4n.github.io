@@ -262,7 +262,6 @@
 
   // Complete site directory, rendered inside the existing hamburger drawer.
   const siteHeader = doc.querySelector('.site-header');
-  const primaryNav = siteHeader?.querySelector('.primary-nav');
   if (siteHeader && primaryNav) {
     const quickLinks = [...primaryNav.querySelectorAll(':scope > a[href]')];
     const shortcuts = doc.createElement('div');
