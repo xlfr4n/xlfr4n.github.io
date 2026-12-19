@@ -79,7 +79,7 @@ const livePages = [
 const sharedHeader = projectsPage.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const homeHeader = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
 const sharedFooter = projectsPage.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
-const homeFooter = home.match(/<footer class="home-footer">[\s\S]*?<\/footer>/)?.[0];
+const homeFooter = home.match(/<footer class="home-footer home-footer--modules">[\s\S]*?<\/footer>/)?.[0];
 const normalizeChrome = (markup) => markup?.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/ aria-current="page"/g, '').trim();
 assert.ok(sharedHeader && homeHeader && sharedFooter && homeFooter, 'homepage and inner pages must define their site chrome');
 assert.ok(homeFooter.includes('class="footer-module-nav"') && homeFooter.includes('href="/timeline/"') && homeFooter.includes('href="/writeups/template/"'), 'homepage footer must expose the grouped site module directory');
