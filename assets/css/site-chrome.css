@@ -166,13 +166,14 @@
   .nav-directory-group{min-width:0}
   .nav-directory-group-label{margin:0 0 7px;color:#d9b477;font:8px var(--mono);letter-spacing:.15em}
   .nav-directory-group-links{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
-  .nav-directory-link{
-    display:flex;align-items:center;min-width:0;min-height:31px;padding:6px 7px;
-    border:1px solid transparent;border-radius:4px;color:rgba(232,232,226,.82);
-    font-size:10px;line-height:1.35;overflow-wrap:anywhere
+  .site-header .primary-nav .nav-directory-link,.home-page .site-header .primary-nav .nav-directory-link{
+    display:flex;align-items:center;min-width:0;min-height:31px;padding:6px 7px!important;
+    border:1px solid transparent!important;border-radius:4px;color:rgba(232,232,226,.82)!important;
+    font-size:10px!important;line-height:1.35;overflow-wrap:anywhere;white-space:normal!important
   }
-  .nav-directory-link:hover,.nav-directory-link:focus-visible{
-    border-color:rgba(231,190,126,.18);background:rgba(231,190,126,.06);color:#ffe0ad
+  .site-header .primary-nav .nav-directory-link:hover,.site-header .primary-nav .nav-directory-link:focus-visible,
+  .home-page .site-header .primary-nav .nav-directory-link:hover,.home-page .site-header .primary-nav .nav-directory-link:focus-visible{
+    border-color:rgba(231,190,126,.18)!important;background:rgba(231,190,126,.06);color:#ffe0ad!important
   }
   .nav-directory-group[data-group="TECNOLOGÍAS"]{grid-column:1/-1}
   .nav-directory-group[data-group="TECNOLOGÍAS"] .nav-directory-group-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}

@@ -360,7 +360,7 @@
     });
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
-      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const renderDirectory = () => {
       const query = normalizeSearch(input.value.trim());
       const matches = entries.filter((entry) => {
