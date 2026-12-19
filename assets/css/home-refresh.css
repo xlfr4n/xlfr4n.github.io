@@ -576,7 +576,6 @@
 /* Phase 2 — hierarchy, authentic project captures and denser tool grid. */
 .home-refresh .site-header .brand-sub{display:none}
 .home-refresh .site-header .primary-nav{gap:clamp(15px,2.1vw,27px)}
-.home-refresh .site-header .command-open{display:none!important}
 
 .home-refresh .home-project-grid{
   grid-template-columns:repeat(12,minmax(0,1fr));
