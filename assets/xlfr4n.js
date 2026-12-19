@@ -257,65 +257,171 @@
   }
 
 
-  // Lightweight global command palette. Content is derived from existing local links.
+  // Global module directory: fixed routes + live project/note cards + the complete tool stack.
   const siteHeader = doc.querySelector('.site-header');
   if (siteHeader) {
     const openPaletteButton = doc.createElement('button');
     openPaletteButton.type = 'button';
     openPaletteButton.className = 'command-open';
-    openPaletteButton.textContent = '⌘K';
-    openPaletteButton.setAttribute('aria-label', 'Abrir búsqueda global');
+    openPaletteButton.setAttribute('aria-label', 'Abrir módulos y búsqueda global');
+    const buttonLabel = doc.createElement('span');
+    buttonLabel.textContent = 'Módulos';
+    const buttonShortcut = doc.createElement('kbd');
+    buttonShortcut.textContent = '⌘K';
+    openPaletteButton.append(buttonLabel, buttonShortcut);
     siteHeader.insertBefore(openPaletteButton, siteHeader.querySelector('.header-cta'));
+
     const dialog = doc.createElement('dialog');
     dialog.className = 'command-dialog';
     dialog.setAttribute('aria-labelledby', 'command-title');
+    dialog.setAttribute('aria-describedby', 'command-description');
     const panel = doc.createElement('div');
     panel.className = 'command-panel';
+    const kicker = doc.createElement('p');
+    kicker.className = 'command-kicker';
+    kicker.textContent = 'DIRECTORIO / XLFR4N';
     const title = doc.createElement('h2');
     title.id = 'command-title';
-    title.textContent = 'Buscar en xLFr4n';
+    title.textContent = 'Módulos';
+    const description = doc.createElement('p');
+    description.id = 'command-description';
+    description.className = 'command-description';
+    description.textContent = 'Busca páginas, proyectos, notas, herramientas y recursos del laboratorio.';
     const input = doc.createElement('input');
     input.type = 'search';
     input.className = 'command-input';
-    input.placeholder = 'Proyectos, writeups o secciones…';
-    input.setAttribute('aria-label', 'Buscar en el sitio');
+    input.placeholder = 'Buscar un módulo, proyecto o herramienta…';
+    input.setAttribute('aria-label', 'Buscar módulos, proyectos y herramientas');
+    input.setAttribute('autocomplete', 'off');
     const results = doc.createElement('div');
     results.className = 'command-results';
-    results.setAttribute('role', 'listbox');
+    results.setAttribute('role', 'list');
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'command-close';
     close.textContent = 'Cerrar · Esc';
-    panel.append(title, input, results, close);
+    panel.append(kicker, title, description, input, results, close);
     dialog.append(panel);
     doc.body.append(dialog);
+
     const entries = [];
-    doc.querySelectorAll('.project-card, .research-card, .primary-nav a, .footer-links a').forEach((node) => {
-      const link = node.matches('a') ? node : node.querySelector('a');
-      const label = node.matches('a') ? node.textContent.trim() : (node.querySelector('h3')?.textContent || node.querySelector('h2')?.textContent || '').trim();
-      if (!link || !label || !link.getAttribute('href')) return;
-      entries.push({ label, href: link.getAttribute('href'), keywords: node.textContent.toLowerCase() });
+    const knownHrefs = new Set();
+    const addEntry = (entry) => {
+      if (!entry || !entry.label || !entry.href) return;
+      let href;
+      try { href = new URL(entry.href, location.origin).href; } catch { return; }
+      if (knownHrefs.has(href)) return;
+      knownHrefs.add(href);
+      entries.push({
+        label: entry.label, href, group: entry.group || 'OTROS',
+        keywords: entry.keywords || '', searchOnly: Boolean(entry.searchOnly)
+      });
+    };
+
+    const modules = [
+      { label: 'Inicio', href: '/#inicio', group: 'PORTADA', keywords: 'home portada identidad xLFr4n principal' },
+      { label: 'Biografía', href: '/#biografia', group: 'PORTADA', keywords: 'francisco calderon perfil edad presentación sobre mi' },
+      { label: 'Proyectos', href: '/proyectos/', group: 'PORTADA', keywords: 'catálogo proyectos trabajos repositorios portfolio' },
+      { label: 'Stack y laboratorio', href: '/#stack', group: 'PORTADA', keywords: 'tecnologías herramientas lenguajes laboratorio stack' },
+      { label: 'Contacto', href: '/#contacto', group: 'PORTADA', keywords: 'correo email proton perfiles github' },
+
+      { label: 'Cronología', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
+      { label: 'Notas técnicas', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
+      { label: 'Evidencias', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
+      { label: 'Feed de notas (Atom)', href: '/feed.xml', group: 'REGISTROS', keywords: 'rss suscripción publicaciones feed atom' },
+
+      { label: 'xLFr4n-OSINT · nota técnica', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia' },
+      { label: 'xLFr4n-Entorno · nota técnica', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch' },
+      { label: 'Plantilla de informe', href: '/writeups/template/', group: 'INFORMES', keywords: 'report plantilla auditoría seguridad documentación' },
+
+      { label: 'Reto criptográfico', href: '/reto/', group: 'LABORATORIO', keywords: 'kyc cifrado criptografía pgp age desafío reto' },
+      { label: 'Terminal', href: '/terminal/', group: 'LABORATORIO', keywords: 'consola comandos shell neofetch hardware' },
+      { label: 'MICRODOOM', href: '/play/', group: 'LABORATORIO', keywords: 'juego demo javascript canvas jugar' },
+
+      { label: 'xLFr4n-OSINT', href: 'https://github.com/xlfr4n/xLFr4n-OSINT', group: 'PROYECTOS', keywords: 'python reconnaissance security bug bounty investigación' },
+      { label: 'xLFr4n-Entorno', href: '/writeups/xlfr4n-entorno/', group: 'PROYECTOS', keywords: 'linux bspwm escritorio privado' },
+      { label: 'Habbo Furni Radar', href: 'https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar', group: 'PROYECTOS', keywords: 'habbo collectibles python data automation' },
+      { label: 'FMCP Labs', href: 'https://www.fmcplabs.com/', group: 'PROYECTOS', keywords: 'web desarrollo productos herramientas' },
+
+      { label: 'GitHub · perfil', href: 'https://github.com/xlfr4n', group: 'PERFILES', keywords: 'repositorios código github' },
+      { label: 'Hack The Box · perfil', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' }
+    ];
+    modules.forEach(addEntry);
+
+    const stackTools = [
+      'HTML5','CSS3','JavaScript','Python','Node.js','Bash','Linux','Arch Linux','Kali Linux','BSPWM',
+      'Git','GitHub','GitHub Actions','GitHub Pages','Vercel','Cloudflare Workers','Groq','Tailscale',
+      'Burp Suite','Nmap','Wireshark','Hack The Box','OWASP','Visual Studio Code','Playwright','pytest',
+      'npm','Three.js','SQLite','iOS','Scriptable','OpenSSL','SVG','WebGL','Markdown','JSON','YAML',
+      'OpenPGP','AGE','Canvas API'
+    ];
+    stackTools.forEach((name) => addEntry({
+      label: name, href: '/#stack', group: 'TECNOLOGÍAS',
+      keywords: 'stack herramienta tecnología laboratorio desarrollo seguridad',
+      searchOnly: true
+    }));
+
+    // Add page-specific cards without replacing the complete site-wide directory.
+    doc.querySelectorAll('.project-card, .research-card').forEach((node) => {
+      const link = node.querySelector('a[href]');
+      const label = (node.querySelector('h3')?.textContent || node.querySelector('h2')?.textContent || '').trim();
+      if (link && label) addEntry({
+        label, href: link.href, group: node.matches('.research-card') ? 'INFORMES' : 'PROYECTOS',
+        keywords: node.textContent.toLowerCase()
+      });
     });
+    doc.querySelectorAll('.primary-nav a[href], .footer-module-nav a[href]').forEach((link) => {
+      const label = link.textContent.trim();
+      if (label) addEntry({ label, href: link.href, group: 'NAVEGACIÓN', keywords: label.toLowerCase() });
+    });
+
+    const normalizeSearch = (value) => String(value || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const renderResults = () => {
-      const query = input.value.trim().toLowerCase();
+      const query = normalizeSearch(input.value.trim());
+      const matches = entries.filter((entry) => {
+        if (!query && entry.searchOnly) return false;
+        const haystack = normalizeSearch(entry.label + ' ' + entry.group + ' ' + entry.keywords);
+        return !query || haystack.includes(query);
+      }).slice(0, 36);
       results.replaceChildren();
-      entries.filter((entry) => !query || (entry.label + ' ' + entry.keywords).toLowerCase().includes(query)).slice(0, 12).forEach((entry) => {
+      let activeGroup = '';
+      let groupNode = null;
+      matches.forEach((entry) => {
+        if (entry.group !== activeGroup) {
+          activeGroup = entry.group;
+          groupNode = doc.createElement('section');
+          groupNode.className = 'command-group';
+          const heading = doc.createElement('h3');
+          heading.className = 'command-group-label';
+          heading.textContent = activeGroup;
+          groupNode.append(heading);
+          results.append(groupNode);
+        }
         const link = doc.createElement('a');
         link.className = 'command-result';
         link.href = entry.href;
-        link.setAttribute('role', 'option');
-        link.textContent = entry.label;
-        results.append(link);
+        link.setAttribute('role', 'listitem');
+        const label = doc.createElement('span');
+        label.className = 'command-result-label';
+        label.textContent = entry.label;
+        const arrow = doc.createElement('span');
+        arrow.className = 'command-result-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        link.append(label, arrow);
+        groupNode.append(link);
       });
-      if (!results.childElementCount) {
+      if (!matches.length) {
         const empty = doc.createElement('p');
         empty.className = 'command-empty';
-        empty.textContent = 'No se encontraron resultados.';
+        empty.textContent = 'No se encontraron módulos. Prueba con otro término.';
         results.append(empty);
       }
     };
     const openPalette = () => {
       if (!dialog.open) dialog.showModal();
+      input.value = '';
       renderResults();
       input.focus();
     };
@@ -324,6 +430,9 @@
     input.addEventListener('input', renderResults);
     results.addEventListener('click', (event) => {
       if (event.target.closest('a')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (doc.contains(openPaletteButton)) openPaletteButton.focus();
     });
     doc.addEventListener('keydown', (event) => {
       const typing = /INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '');
@@ -341,7 +450,6 @@
     });
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   }
-
 
   // Hidden Bildu8 portal: typing the committee name on a page (outside inputs) reveals a discreet entry.
   const bildu8Sequence = 'bildu8';
