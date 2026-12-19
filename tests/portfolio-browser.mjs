@@ -470,6 +470,17 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
+    const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
+    if (isMobile) await page.locator('#menu').click();
+    await bioNav.click();
+    await page.waitForFunction(() =>
+      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
+    );
+    assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
+    if (isMobile) {
+      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'false', 'mobile in-page biography navigation must close after selection');
+    }
+
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
     if (isMobile) await page.locator('#menu').click();
     await projectsNav.click();
