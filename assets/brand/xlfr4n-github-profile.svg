@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title description">
+<title id="title">xLFr4n — robot y wordmark oficial</title>
+<desc id="description">Robot completo en plata y ámbar sobre el nombre xLFr4n y el descriptor Seguridad y Desarrollo.</desc>
+<defs>
+  <radialGradient id="background"><stop offset="0" stop-color="#172635"/><stop offset="1" stop-color="#060b10"/></radialGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset="1" stop-color="#727e8b"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe5ae"/><stop offset="1" stop-color="#ff9c2e"/></linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft-shadow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+  <style>
+    .robot-motion { transform-box:fill-box; transform-origin:center; }
+    .eye { filter:url(#glow); }
+    @media (prefers-reduced-motion:no-preference) {
+      .robot-motion { animation: hover 5.2s ease-in-out infinite; }
+      .eye { animation: eyePulse 3.8s ease-in-out infinite; }
+      .eye-right { animation-delay: .35s; }
+      .beacon { animation: beaconPulse 2.4s ease-in-out infinite; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .robot-motion,.eye,.beacon { animation:none; }
+    }
+    @keyframes hover { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    @keyframes eyePulse { 0%,100% { opacity:1; } 50% { opacity:.78; } }
+    @keyframes beaconPulse { 0%,100% { opacity:.75; } 50% { opacity:1; } }
+  </style>
+</defs>
+<rect width="1200" height="700" rx="28" fill="url(#background)"/>
+<circle cx="600" cy="248" r="232" fill="none" stroke="#ffb547" stroke-opacity=".09" stroke-width="2"/>
+<circle cx="600" cy="248" r="202" fill="none" stroke="#9eafbf" stroke-opacity=".10" stroke-dasharray="3 13"/>
+<ellipse cx="600" cy="470" rx="175" ry="13" fill="#000" opacity=".28" filter="url(#soft-shadow)"/>
+<g transform="translate(397.5 18) scale(1.35)">
+  <g class="robot-motion">
+    <path d="M150 2v26" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/>
+    <circle class="beacon" cx="150" cy="0" r="7" fill="#ffb547" filter="url(#glow)"/>
+    <g fill="none" stroke="#8d98a5" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M45 134L24 158L30 205"/>
+      <path d="M255 134L276 158L270 205"/>
+    </g>
+    <g fill="#3a404a" stroke="#f4c77c" stroke-width="2">
+      <circle cx="24" cy="158" r="10"/>
+      <circle cx="276" cy="158" r="10"/>
+    </g>
+    <g fill="url(#silver)" stroke="#7b8795" stroke-width="2">
+      <rect x="19" y="201" width="22" height="27" rx="8"/>
+      <rect x="259" y="201" width="22" height="27" rx="8"/>
+    </g>
+    <rect x="40" y="30" width="220" height="250" rx="76" fill="url(#silver)" stroke="#f4c77c" stroke-width="4"/>
+    <path d="M58 67Q58 48 78 48H222Q242 48 242 67V190H58Z" fill="#0c1722" stroke="#718091" stroke-width="5"/>
+    <rect class="eye" x="75" y="88" width="58" height="62" rx="25" fill="url(#amber)"/>
+    <rect class="eye eye-right" x="167" y="88" width="58" height="62" rx="25" fill="url(#amber)"/>
+    <path d="M150 205L129 232H144L137 257L171 220H154Z" fill="url(#amber)" filter="url(#glow)"/>
+    <path d="M100 284l-10 34m120-34 10 34" stroke="#8d98a5" stroke-width="16" stroke-linecap="round"/>
+    <g fill="url(#silver)" stroke="#7b8795" stroke-width="2">
+      <rect x="76" y="311" width="30" height="15" rx="7"/>
+      <rect x="194" y="311" width="30" height="15" rx="7"/>
+    </g>
+  </g>
+</g>
+<g text-anchor="middle">
+  <text x="600" y="565" fill="#edf1f5" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="300" letter-spacing="-4">xLFr<tspan fill="url(#amber)" font-weight="600">4</tspan>n</text>
+  <text x="600" y="615" fill="#a5b2bf" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="600" letter-spacing="7">SEGURIDAD · DESARROLLO</text>
+  <path d="M395 646H805" stroke="#ffb547" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>
