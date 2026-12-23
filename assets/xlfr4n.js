@@ -473,6 +473,7 @@
     };
     typeMotto(doc.querySelector('.home-footer .home-footer-motto'), 'motto-typed');
     typeMotto(doc.querySelector('.hero-wordmark-subtitle'), 'hero-motto-typed');
+    typeMotto(doc.querySelector('.intro-subtitle'), 'motto-typed');
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');

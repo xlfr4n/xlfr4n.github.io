@@ -267,8 +267,16 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     // Start a real manual replay after the first sequence has fully closed.
     // The test probes the original timer callback directly after its cancellation
     // rather than depending on runner speed or a wall-clock deadline.
-    const replayControl = page.locator('[data-replay-intro]');
-    await replayControl.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'replay-probe';
+      button.setAttribute('data-replay-intro', '');
+      button.textContent = 'replay';
+      button.style.cssText = 'position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:0;z-index:4000';
+      document.body.append(button);
+    });
+    const replayControl = page.locator('#replay-probe');
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,

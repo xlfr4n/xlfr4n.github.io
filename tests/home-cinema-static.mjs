@@ -65,7 +65,7 @@ assert.ok(home.includes('id="cinematic-intro"') && home.includes('role="dialog"'
 assert.ok(!/id="cinematic-intro"[^>]*hidden/.test(home), 'intro must be available before first paint');
 assert.ok(home.includes('id="skip-intro"') && home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose a skip control and real sequence stages');
 assert.ok(home.includes('id="intro-progress"') && home.includes('id="intro-value"') && home.includes('role="progressbar"'), 'intro must expose an accessible milestone-based progress bar');
-assert.ok(controller.includes("xlfr4n:identity-ready") && controller.includes("xlfr4n:identity-playing") && controller.includes("MOTOR 3D PREPARADO"), 'intro progress must follow actual identity lifecycle events');
+assert.ok(controller.includes("xlfr4n:identity-ready") && controller.includes("xlfr4n:identity-playing") && controller.includes('Cargando la identidad'), 'intro progress must follow actual identity lifecycle events');
 assert.ok(home.includes('data-intro-log="interface"') && home.includes('data-intro-log="scene"') && home.includes('data-intro-log="identity"') && home.includes('data-intro-log="reveal"'), 'terminal initialization log must expose the four truthful milestones');
 assert.ok(css.includes('.intro-terminal') && css.includes('.intro-code-columns') && css.includes('.intro-progress-track'), 'intro must use the terminal visual system and subtle technical background');
 assert.ok(home.includes('class="intro-code-columns"') && !home.includes('class="intro-grid"') && !home.includes('class="intro-beam"') && !home.includes('class="intro-orbit"'), 'intro background must retain only the Matrix code columns');
@@ -75,7 +75,7 @@ assert.ok(css.includes('[data-state="waiting"]') && css.includes('intro-type-cur
 assert.ok(identity3d.includes('xlfr4n:identity-playing') && identity3d.includes("i.mode === 'intro'"), 'identity reveal milestone must also fire on intro replay');
 assert.ok(identity3d.includes('detail: { duration: model.clips.intro.duration }'), 'GLB intro event must publish the exact clip duration');
 assert.ok(controller.includes('startIdentityProgress(event?.detail?.duration') && controller.includes('event?.detail?.duration') && controller.includes('ratio < 1'), 'loading progress must track the actual GLB clip timeline');
-assert.ok(controller.includes('ESPERANDO FIN DE ANIMACIÓN') && controller.includes('identityProgressActive'), 'progress must remain below 100 and the reveal log active until the GLB completion event');
+assert.ok(controller.includes('identityProgressActive') && controller.includes('Math.min(99') && controller.includes('setIntroProgressImmediate(100'), 'progress must stay under 100 until the GLB completion event');
 assert.ok(controller.includes("if (!identityProgressActive) setIntroProgress(34") && controller.includes("if (!identityProgressActive) setIntroProgress(58"), 'late resource events must not override the active GLB progress timeline');
 assert.ok(!controller.includes('}, 20500));'), 'a fixed global timeout must not cut off a longer GLB intro animation');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
@@ -136,7 +136,7 @@ assert.ok(refreshCss.includes('grid-template-columns:repeat(14,minmax(0,1fr))'),
 
 assert.ok(!home.includes('id="investigacion"') && !home.includes('home-timeline') && !home.includes('Fuentes y actividad'), 'homepage must not duplicate the dedicated timeline page');
 assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'homepage footer must provide a direct route to the dedicated timeline');
-assert.ok(home.includes('data-replay-intro') && home.includes('Reproducir intro'), 'homepage footer must preserve the cinematic intro replay action');
+assert.ok(!home.includes('Reproducir intro') && !home.includes('footer-replay'), 'the cinematic replay control must not remain in the footer');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
 assert.ok(home.includes('id="directorio"') && home.includes('id="directory-title"'), 'homepage must include its standalone directory section');
 for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/writeups/osint-provenance/','/writeups/xlfr4n-entorno/','/writeups/template/','/feed/']) {
@@ -165,7 +165,7 @@ for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyf
 assert.ok(refreshCss.includes('@media(prefers-reduced-motion:reduce)'), 'homepage animations must respect reduced-motion preferences');
 assert.ok(refreshCss.includes('repeat(12,minmax(0,1fr))') && refreshCss.includes('repeat(9,minmax(0,1fr))') && refreshCss.includes('repeat(6,minmax(0,1fr))'), '36 stack icons must align exactly at desktop, tablet and mobile breakpoints');
 assert.ok(refreshCss.includes('.site-directory-grid') && refreshCss.includes('.site-directory-group'), 'directory section must have responsive grouped navigation styling');
-assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
+assert.ok(!home.includes('data-replay-intro') && !home.includes('Reproducir intro'), 'the visitor-facing intro replay link must stay out of the page');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
   assert.ok(css.includes(token), 'home stylesheet missing ' + token);
@@ -240,7 +240,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261223-pgp-01') && home.includes('cinema.js?v=20261223-identity-atmosphere-01') && home.includes('xlfr4n.js?v=20261223-pgp-01') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261223-pgp-01') && home.includes('cinema.js?v=20261223-intro-02') && home.includes('xlfr4n.js?v=20261223-intro-02') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — Quiet authority'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');

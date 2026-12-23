@@ -150,10 +150,15 @@
     let lastPhase = '';
 
     const phases = [
-      { at: 0, label: 'REVELANDO IDENTIDAD 3D', status: 'REVELANDO XLFR4N' },
-      { at: 0.28, label: 'SINCRONIZANDO MOVIMIENTOS', status: 'SINCRONIZANDO MOVIMIENTOS' },
-      { at: 0.58, label: 'AJUSTANDO EXPRESIONES', status: 'AJUSTANDO EXPRESIONES' },
-      { at: 0.84, label: 'FINALIZANDO IDENTIDAD', status: 'FINALIZANDO IDENTIDAD' }
+      { at: 0, label: 'Revelando la firma' },
+      { at: 0.12, label: 'Ajustando la luz' },
+      { at: 0.24, label: 'Componiendo el encuadre' },
+      { at: 0.36, label: 'Sincronizando el movimiento' },
+      { at: 0.48, label: 'Perfilando el contorno' },
+      { at: 0.60, label: 'Estabilizando la pose' },
+      { at: 0.72, label: 'Afinando la expresión' },
+      { at: 0.84, label: 'Cerrando la secuencia' },
+      { at: 0.93, label: 'Último fotograma' }
     ];
 
     const tick = (now) => {
@@ -180,7 +185,11 @@
       if (phase.label !== lastPhase) {
         lastPhase = phase.label;
         if (progressLabel) progressLabel.textContent = phase.label;
-        announceIntroMilestone(4, phase.status);
+        announceIntroMilestone(4, phase.label);
+        setIntroLog('interface', 'done');
+        setIntroLog('scene', 'done');
+        setIntroLog('identity', 'done');
+        setIntroLog('reveal', 'active', phase.label);
       }
 
       if (ratio < 1) {
@@ -194,7 +203,24 @@
       progressNow = 97;
       progressTarget = 97;
       renderIntroProgress(97);
-      if (progressLabel) progressLabel.textContent = 'ESPERANDO FIN DE ANIMACIÓN';
+      const holdLines = ['Cerrando la secuencia', 'Último fotograma', 'Preparando la entrada'];
+      let hold = 0;
+      const holdTick = () => {
+        if (runId !== progressRunId || token !== runToken || !root.classList.contains('cinema-running')) return;
+        const line = holdLines[hold % holdLines.length];
+        hold += 1;
+        if (progressLabel) progressLabel.textContent = line;
+        announceIntroMilestone(4, line);
+        setIntroLog('interface', 'done');
+        setIntroLog('scene', 'done');
+        setIntroLog('identity', 'done');
+        setIntroLog('reveal', 'active', line);
+        const next = Math.min(99, progressNow + 0.4);
+        renderIntroProgress(next);
+        progressTarget = Math.max(progressTarget, next);
+        scheduleSequence(holdTick, 680);
+      };
+      holdTick();
     };
 
     progressFrame = window.requestAnimationFrame(tick);
@@ -236,10 +262,15 @@
     logTyping = true;
     setIntroLog(name, 'active');
     copy.textContent = '';
-    const message = introLogMessages.get(name) || '';
     let character = 0;
+    let typedMessage = '';
     const typeNextCharacter = () => {
       if (token !== runToken || !root.classList.contains('cinema-running')) return;
+      const message = introLogMessages.get(name) || '';
+      if (message !== typedMessage) {
+        typedMessage = message;
+        character = 0;
+      }
       character += 1;
       copy.textContent = message.slice(0, character);
       if (character < message.length) {
@@ -273,25 +304,25 @@
       setIntroLog(name, 'waiting');
     });
     renderIntroProgress(0);
-    if (progressLabel) progressLabel.textContent = 'INICIALIZANDO INTERFAZ';
-    setIntroProgress(8, 'INICIALIZANDO INTERFAZ', 520);
-    announceIntroMilestone(1, 'PREPARANDO INTERFAZ');
+    if (progressLabel) progressLabel.textContent = 'Preparando la interfaz';
+    setIntroProgress(8, 'Preparando la interfaz', 520);
+    announceIntroMilestone(1, 'Preparando la interfaz');
     processIntroLogs(runToken);
   };
 
   const markSceneReady = () => {
     if (!intro || !root.classList.contains('cinema-running') || logMilestones.scene) return;
     logMilestones.scene = true;
-    if (!identityProgressActive) setIntroProgress(34, 'PREPARANDO ESCENA', 780);
-    announceIntroMilestone(2, 'PREPARANDO ESCENA');
+    if (!identityProgressActive) setIntroProgress(34, 'Componiendo la escena', 780);
+    announceIntroMilestone(2, 'Componiendo la escena');
     processIntroLogs();
   };
 
   const markIdentityReady = () => {
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.identity) return;
     logMilestones.identity = true;
-    if (!identityProgressActive) setIntroProgress(58, 'MOTOR 3D PREPARADO', 820);
-    announceIntroMilestone(3, 'PREPARANDO IDENTIDAD');
+    if (!identityProgressActive) setIntroProgress(58, 'Cargando la identidad', 820);
+    announceIntroMilestone(3, 'Cargando la identidad');
     processIntroLogs();
   };
 
@@ -299,7 +330,7 @@
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
     logMilestones.reveal = true;
     startIdentityProgress(event?.detail?.duration, runToken);
-    announceIntroMilestone(4, 'REVELANDO XLFR4N');
+    announceIntroMilestone(4, 'Revelando la firma');
     processIntroLogs();
   };
 
@@ -307,15 +338,15 @@
     if (reducedMotion || !intro || !root.classList.contains('cinema-running')) return;
     if (!logMilestones.identity) {
       logMilestones.identity = true;
-      setIntroLog('identity', 'waiting', 'MODO COMPATIBLE ACTIVADO');
-      setIntroProgress(58, 'MODO COMPATIBLE', 760);
-      announceIntroMilestone(3, 'PREPARANDO IDENTIDAD');
+      setIntroLog('identity', 'waiting', 'Modo compatible activado');
+      setIntroProgress(58, 'Modo compatible', 760);
+      announceIntroMilestone(3, 'Cargando la identidad');
     }
     if (!logMilestones.reveal) {
       logMilestones.reveal = true;
-      setIntroLog('reveal', 'waiting', 'ENTRADA PREPARADA');
-      setIntroProgress(84, 'MODO COMPATIBLE ACTIVADO', 860);
-      announceIntroMilestone(4, 'ENTRADA PREPARADA');
+      setIntroLog('reveal', 'waiting', 'Entrada preparada');
+      setIntroProgress(84, 'Modo compatible activado', 860);
+      announceIntroMilestone(4, 'Entrada preparada');
     }
     processIntroLogs();
   };
@@ -324,19 +355,101 @@
     if (skipped) {
       setIntroLog('interface', 'done', introLogDefaults.get('interface'))
       ;['scene', 'identity', 'reveal'].forEach((name) => setIntroLog(name, 'skipped', 'NO EJECUTADO'));
-      if (stage) stage.textContent = 'ENTRADA OMITIDA';
-      if (progressLabel) progressLabel.textContent = 'ENTRADA OMITIDA';
+      if (stage) stage.textContent = 'Entrada omitida';
+      if (progressLabel) progressLabel.textContent = 'Entrada omitida';
       return;
     }
     const fallback = window.XLFR4N_IDENTITY?.state === 'off';
     introLogOrder.forEach((name) => {
-      const message = fallback && name === 'identity' ? 'MODO COMPATIBLE ACTIVADO'
-        : fallback && name === 'reveal' ? 'ENTRADA PREPARADA' : introLogDefaults.get(name);
+      const message = fallback && name === 'identity' ? 'Modo compatible activado'
+        : fallback && name === 'reveal' ? 'Entrada preparada' : introLogDefaults.get(name);
       setIntroLog(name, 'done', message);
     });
-    setIntroProgressImmediate(100, 'INICIALIZACIÓN COMPLETADA');
-    announceStage('ENTRADA LISTA', reducedMotion ? '01 / 01' : '04 / 04');
+    setIntroProgressImmediate(100, 'Listo');
+    announceStage('Entrada lista', reducedMotion ? '01 / 01' : '04 / 04');
   };
+  const introBinary = intro?.querySelector('#intro-binary');
+  let binaryFrame = 0;
+  let binaryRunning = false;
+  let binaryWidth = 0;
+  let binaryHeight = 0;
+  let binaryColumns = [];
+
+  const resizeIntroBinary = () => {
+    if (!introBinary) return;
+    const context = introBinary.getContext('2d', { alpha: false });
+    if (!context) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    binaryWidth = window.innerWidth;
+    binaryHeight = window.innerHeight;
+    introBinary.width = Math.max(1, Math.floor(binaryWidth * dpr));
+    introBinary.height = Math.max(1, Math.floor(binaryHeight * dpr));
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gap = binaryWidth < 700 ? 16 : 20;
+    const count = Math.max(12, Math.ceil(binaryWidth / gap));
+    binaryColumns = Array.from({ length: count }, (_, index) => ({
+      x: index * gap,
+      speed: 24 + (index % 6) * 9,
+      shift: index % 2
+    }));
+  };
+
+  const paintIntroBinary = (now) => {
+    if (!introBinary) return;
+    const context = introBinary.getContext('2d', { alpha: false });
+    if (!context || !binaryWidth) return;
+    const step = 18;
+    context.fillStyle = '#02110c';
+    context.fillRect(0, 0, binaryWidth, binaryHeight);
+    context.font = '600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    context.textBaseline = 'top';
+    const rows = Math.ceil(binaryHeight / step) + 2;
+    for (const column of binaryColumns) {
+      const travel = ((now / 1000) * column.speed) % step;
+      const turned = Math.floor((now / 1000) * column.speed / step);
+      const edge = Math.abs((column.x / Math.max(1, binaryWidth)) - 0.5) * 2;
+      for (let row = 0; row < rows; row += 1) {
+        const y = row * step - travel;
+        const index = turned + row + column.shift;
+        const bright = index % 11 === 0;
+        const alpha = (bright ? 0.72 : 0.2) * (0.28 + edge * 0.72);
+        context.fillStyle = bright
+          ? 'rgba(214,255,170,' + alpha.toFixed(3) + ')'
+          : 'rgba(86,190,96,' + alpha.toFixed(3) + ')';
+        context.fillText(index % 2 === 0 ? '0' : '1', column.x, y);
+      }
+    }
+  };
+
+  const stopIntroBinary = () => {
+    binaryRunning = false;
+    if (binaryFrame) window.cancelAnimationFrame(binaryFrame);
+    binaryFrame = 0;
+  };
+
+  const startIntroBinary = () => {
+    if (!introBinary) return;
+    stopIntroBinary();
+    resizeIntroBinary();
+    if (reducedMotion) {
+      paintIntroBinary(0);
+      return;
+    }
+    binaryRunning = true;
+    const frame = (now) => {
+      if (!binaryRunning) return;
+      paintIntroBinary(now);
+      binaryFrame = window.requestAnimationFrame(frame);
+    };
+    binaryFrame = window.requestAnimationFrame(frame);
+  };
+
+  window.addEventListener('resize', () => {
+    if (!binaryRunning && !reducedMotion) return;
+    resizeIntroBinary();
+    if (!binaryRunning) paintIntroBinary(0);
+  }, { passive: true });
+
   const finishIntro = (focusMain = true, skipped = false) => {
     if (!intro || finishing) return;
     finishing = true;
@@ -364,6 +477,7 @@
       finishing = false;
       window.dispatchEvent(new Event('cinema:intro-finished'));
       if (focusMain) main?.focus({ preventScroll: true });
+      stopIntroBinary();
     }, reducedMotion ? 40 : 850));
   };
 
@@ -399,6 +513,7 @@
     void intro.offsetWidth;
     intro.classList.add('is-running');
     resetIntroFeedback();
+    startIntroBinary();
     if (document.readyState === 'complete') markSceneReady();
     const identityApi = window.XLFR4N_IDENTITY;
     if (identityApi?.state === 'ready') markIdentityReady();
@@ -409,11 +524,11 @@
     if (reducedMotion) {
       clearSequenceTimers();
       setIntroLog('interface', 'done', introLogDefaults.get('interface'));
-      setIntroLog('scene', 'done', 'ESCENA ESTÁTICA PREPARADA');
-      setIntroLog('identity', 'done', 'MODO ESTÁTICO ACTIVADO');
-      setIntroLog('reveal', 'done', 'ENTRADA PREPARADA');
-      setIntroProgressImmediate(100, 'ENTORNO PREPARADO');
-      announceStage('ENTRADA LISTA', '01 / 01');
+      setIntroLog('scene', 'done', 'Escena estática preparada');
+      setIntroLog('identity', 'done', 'Modo estático activado');
+      setIntroLog('reveal', 'done', 'Entrada preparada');
+      setIntroProgressImmediate(100, 'Entorno preparado');
+      announceStage('Entrada lista', '01 / 01');
       timers.push(window.setTimeout(() => {
         if (token === runToken) finishIntro(true);
       }, 1200));
@@ -474,10 +589,17 @@
   });
 
   document.querySelectorAll('[data-replay-intro]').forEach((control) => {
+    control.dataset.replayBound = '1';
     control.addEventListener('click', (event) => {
       event.preventDefault();
       playIntro();
     });
+  });
+  document.addEventListener('click', (event) => {
+    const control = event.target instanceof Element ? event.target.closest('[data-replay-intro]') : null;
+    if (!control || control.dataset.replayBound === '1') return;
+    event.preventDefault();
+    playIntro();
   });
 
   // The controller now owns the initial sequence and every later replay.

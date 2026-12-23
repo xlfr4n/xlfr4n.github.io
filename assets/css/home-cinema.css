@@ -941,3 +941,35 @@
     aspect-ratio:16 / 9;
   }
 }
+
+/* Intro field: falling binary behind the lockup. The logo markup is unchanged. */
+.cinematic-intro{background:#02110c}
+#intro-binary{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.cinematic-intro-backdrop img{opacity:.07!important;filter:grayscale(.55) brightness(.28) saturate(.4)!important}
+.cinematic-intro:before{background:linear-gradient(180deg,rgba(2,12,8,.55),rgba(2,12,8,.28) 46%,rgba(2,12,8,.72))}
+.cinematic-intro:after{background:radial-gradient(ellipse at 50% 38%,rgba(2,14,8,.2),transparent 46%)}
+.intro-code-columns{opacity:0!important}
+.intro-content-inner{position:relative}
+.intro-content-inner:before{
+  content:"";position:absolute;z-index:-1;inset:-34px -22px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,rgba(2,12,8,.84),rgba(2,12,8,.46) 62%,transparent 78%);
+}
+.cinematic-intro .intro-subtitle{
+  width:100%;min-height:1.5em;margin:10px 0 0;overflow:hidden;
+  color:#e4c17a;font:500 min(15px,calc((100vw - 76px) / 38))/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.01em;text-align:center;white-space:nowrap;
+}
+.cinematic-intro .intro-subtitle .motto-typed{color:#e4c17a!important}
+.intro-eyebrow{color:#b7e7a4}
+.intro-terminal-indicator{background:#9fef78;box-shadow:0 0 12px rgba(159,239,120,.55)}
+.intro-log-prefix{color:#b6e38a}
+.intro-progress-track{background:rgba(150,190,130,.16)!important}
+.intro-progress-fill{
+  background:linear-gradient(90deg,#2f8f45,#d7ff9a)!important;
+  box-shadow:0 0 14px rgba(150,220,90,.28)!important;
+}
+.intro-progress-head output{color:#e7ffc8}
+.intro-sequence span:last-child{color:#c6f0a4}
+.intro-skip{border-color:rgba(150,210,120,.4);color:rgba(226,240,214,.82)}
+.intro-skip svg{stroke:rgba(186,230,140,.9)}
+
