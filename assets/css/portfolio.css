@@ -461,3 +461,86 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
   object-position:center;
   background:#080c11;
 }
+
+/* Biografía completa: lectura larga, mismo tono que el resumen de portada. */
+body.bio-page{background:#080a0f}
+body.bio-page:before{
+  background:
+    radial-gradient(ellipse 55% 24% at 18% 0%,rgba(201,160,96,.08),transparent 70%),
+    linear-gradient(180deg,#100e0c 0%,#090a0e 40%,#080a0f 100%);
+}
+.bio-document{
+  width:min(760px,calc(100% - 64px));
+  margin-inline:auto;
+  padding:118px 0 96px;
+}
+.bio-document-kicker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  color:#e2b56a;
+  font:10px/1 var(--mono);
+  letter-spacing:.26em;
+  text-transform:uppercase;
+}
+.bio-document-kicker:before{
+  content:"";
+  width:2px;
+  height:13px;
+  background:#e2b56a;
+}
+.bio-document h1{
+  margin:14px 0 0;
+  color:#f4efe6;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif;
+  font-size:clamp(40px,5vw,56px);
+  font-weight:520;
+  letter-spacing:-.03em;
+  line-height:1.02;
+}
+.bio-document-person{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:8px 14px;
+  margin:22px 0 0;
+  color:#f7f4ee;
+  font-size:clamp(18px,2vw,22px);
+  font-weight:650;
+  letter-spacing:-.02em;
+}
+.bio-document-person span{
+  color:rgba(206,198,186,.72);
+  font-size:13px;
+  font-weight:450;
+  letter-spacing:0;
+}
+.bio-document-copy{max-width:68ch;margin-top:26px}
+.bio-document-copy p{
+  margin:0;
+  color:#d4cfc6;
+  font-size:clamp(16px,1.15vw,17.5px);
+  line-height:1.75;
+  letter-spacing:-.006em;
+}
+.bio-document-copy p+p{margin-top:16px}
+.bio-document-back{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:36px;
+  color:#e4c17a;
+  font:11px/1 var(--mono);
+  font-weight:600;
+  letter-spacing:.16em;
+  text-decoration:none;
+  text-transform:uppercase;
+}
+.bio-document-back:hover{color:#f3d7a4}
+@media(max-width:720px){
+  .bio-document{width:calc(100% - 36px);padding:100px 0 72px}
+  .bio-document h1{font-size:clamp(34px,9vw,42px)}
+  .bio-document-person{font-size:18px}
+  .bio-document-copy p{font-size:15.5px;line-height:1.72}
+}

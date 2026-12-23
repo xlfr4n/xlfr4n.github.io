@@ -308,6 +308,7 @@
     };
 
     const modules = [
+      { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Notas técnicas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },

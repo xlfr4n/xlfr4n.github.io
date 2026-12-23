@@ -401,6 +401,21 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   font-size:clamp(15px,1.12vw,16.5px);
   line-height:1.75;
 }
+.home-refresh .bio-more{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:18px 0 4px;
+  color:#e4c17a;
+  font:11px/1 var(--mono);
+  font-weight:600;
+  letter-spacing:.16em;
+  text-decoration:none;
+  text-transform:uppercase;
+}
+.home-refresh .bio-more:after{content:"→";letter-spacing:0}
+.home-refresh .bio-more:hover{color:#f3d7a4}
 
 .home-refresh .bio-pillars{
   display:grid;
