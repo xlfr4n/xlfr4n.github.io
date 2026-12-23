@@ -58,7 +58,7 @@ assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
 assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-02"') && home.includes('xlfr4n-identity.js?v=wordmark-hero-01'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
-assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 40, 'homepage must show its 40-icon compact technology grid');
+assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 
 for (const token of ['.cinema-hero', '.cinematic-intro', '.intro-sequence', '.hero-atmosphere', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.focus-grid', '.home-project-grid', '.challenge-preview', 'prefers-reduced-motion']) {
   assert.ok(homeCss.includes(token), 'home stylesheet missing ' + token);
