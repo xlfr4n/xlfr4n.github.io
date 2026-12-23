@@ -447,3 +447,17 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
   .command-result{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.command-result{transition:none!important}}
+
+
+/* Tres obras de proyecto: mostrar el arte completo, sin recortes. */
+.project-card--complete-artwork .project-visual--image{
+  aspect-ratio:16 / 9;
+  min-height:0;
+  height:auto;
+  background:#080c11;
+}
+.project-card--complete-artwork .project-visual--image img{
+  object-fit:contain;
+  object-position:center;
+  background:#080c11;
+}
