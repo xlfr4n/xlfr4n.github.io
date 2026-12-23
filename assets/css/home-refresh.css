@@ -1422,59 +1422,65 @@
   transform-origin:50% 75%;
 }
 .home-refresh .profile-hero--identity .hero-wordmark-silver{
-  background-image:linear-gradient(180deg,#fbfaf6 0%,#cbd0d5 32%,#7f8994 51%,#e9edf0 68%,#9da5ae 100%);
+  background-image:
+    linear-gradient(180deg,#fbfaf6 0%,#cbd0d5 32%,#7f8994 51%,#e9edf0 68%,#9da5ae 100%),
+    linear-gradient(108deg,transparent 37%,rgba(255,255,255,.08) 43%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.08) 57%,transparent 64%);
+  background-size:100% 100%,240% 100%;
+  background-position:0 0,-160% 0;
+  background-repeat:no-repeat;
   filter:drop-shadow(0 3px 1px rgba(255,255,255,.07));
 }
 .home-refresh .profile-hero--identity .hero-wordmark-four{
   margin-inline:.012em .025em;
-  background-image:linear-gradient(180deg,#fff1ce 0%,#e9bc70 27%,#9d692b 52%,#f2d39b 70%,#bd883d 100%);
+  background-image:
+    linear-gradient(180deg,#fff1ce 0%,#e9bc70 27%,#9d692b 52%,#f2d39b 70%,#bd883d 100%),
+    linear-gradient(108deg,transparent 37%,rgba(255,241,211,.1) 43%,rgba(255,246,225,.94) 50%,rgba(255,241,211,.1) 57%,transparent 64%);
+  background-size:100% 100%,240% 100%;
+  background-position:0 0,-160% 0;
+  background-repeat:no-repeat;
   filter:drop-shadow(0 0 13px rgba(231,184,111,.22));
   font-weight:430;
 }
-.home-refresh .profile-hero--identity .hero-wordmark:after{
-  content:"xLFr4n";
-  position:absolute;
-  inset:0;
-  display:block;
-  overflow:hidden;
-  color:transparent;
-  -webkit-text-fill-color:transparent;
-  background:linear-gradient(108deg,transparent 37%,rgba(255,255,255,.82) 48%,rgba(255,237,204,.9) 50%,transparent 61%);
-  background-size:100% 100%;
-  background-clip:text;
-  -webkit-background-clip:text;
-  transform:translateX(-112%);
-  pointer-events:none;
-}
+
 .home-refresh .profile-hero--identity .hero-wordmark-subtitle{
-  margin:clamp(22px,3.2vw,34px) 0 0;
-  color:rgba(232,224,210,.78);
-  font:clamp(8px,.78vw,10px)/1.6 var(--mono);
-  letter-spacing:.25em;
-  text-transform:uppercase;
+  display:block;
+  width:100%;
+  max-width:760px;
+  min-height:1.6em;
+  margin:clamp(22px,3.2vw,34px) auto 0;
+  color:var(--profile-gold-soft);
+  font:clamp(9px,.82vw,11px)/1.8 var(--mono);
+  letter-spacing:.045em;
+  text-align:center;
+  text-transform:none;
+  text-wrap:balance;
 }
-.home-refresh .profile-hero--identity .hero-wordmark-subtitle span{
-  padding-inline:.65em;
-  color:#d5a967;
+.home-refresh .profile-hero--identity .hero-motto-typed{
+  color:var(--profile-gold-soft);
 }
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(1){--hero-reveal-delay:.06s}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(2){--hero-reveal-delay:.13s}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(3){--hero-reveal-delay:.20s}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(4){--hero-reveal-delay:.27s}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(5){--hero-reveal-delay:.34s}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(6){--hero-reveal-delay:.41s}
 .cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph{
-  animation:hero-glyph-reveal .95s cubic-bezier(.2,.82,.22,1) both;
-}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(1){animation-delay:.06s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(2){animation-delay:.13s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(3){animation-delay:.20s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(4){animation-delay:.27s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(5){animation-delay:.34s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(6){animation-delay:.41s}
-.cinema-entered .home-refresh .profile-hero--identity .hero-wordmark:after{
-  animation:hero-wordmark-sheen 1.65s cubic-bezier(.18,.72,.24,1) 1.12s both;
+  animation-name:hero-glyph-reveal,hero-glyph-shimmer;
+  animation-duration:.95s,8s;
+  animation-timing-function:cubic-bezier(.2,.82,.22,1),ease-in-out;
+  animation-delay:var(--hero-reveal-delay,0s),calc(var(--hero-reveal-delay,0s) - 6s);
+  animation-iteration-count:1,infinite;
+  animation-fill-mode:both,none;
 }
 @keyframes hero-glyph-reveal{
-  0%{opacity:0;transform:translate3d(0,24px,0) rotateX(-24deg);filter:blur(7px)}
-  68%{opacity:1;transform:translate3d(0,-3px,0) rotateX(3deg);filter:blur(0)}
-  100%{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}
+  0%{opacity:0;transform:translate3d(0,24px,0) rotateX(-24deg)}
+  68%{opacity:1;transform:translate3d(0,-3px,0) rotateX(3deg)}
+  100%{opacity:1;transform:translate3d(0,0,0) rotateX(0)}
 }
-@keyframes hero-wordmark-sheen{0%{transform:translateX(-112%);opacity:0}12%{opacity:1}78%{opacity:.9}100%{transform:translateX(112%);opacity:0}}
+@keyframes hero-glyph-shimmer{
+  0%,68%,100%{background-position:0 0,-160% 0}
+  86%{background-position:0 0,160% 0}
+}
 @keyframes hero-grid-drift{to{background-position:88px 88px}}
 @keyframes hero-glow-breathe{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:.92;transform:translate(-50%,-50%) scale(1.055)}}
 @keyframes hero-ribbon-drift{0%{margin-left:-1.2%;opacity:.18}100%{margin-left:1.2%;opacity:.62}}
@@ -1518,21 +1524,12 @@
   .home-refresh .profile-hero--identity .hero-scene-ribbon,
   .home-refresh .profile-hero--identity .hero-scene-light-sweep,
   .home-refresh .profile-hero--identity .hero-scene-spark,
-  .home-refresh .profile-hero--identity .hero-wordmark-dot{
+  .home-refresh .profile-hero--identity .hero-wordmark-dot,
+  .home-refresh .profile-hero--identity .hero-wordmark{
     animation:none!important;
   }
   .home-refresh .profile-hero--identity .hero-wordmark-glyph{
     opacity:1!important;transform:none!important;filter:none!important;animation:none!important;
   }
-  .home-refresh .profile-hero--identity .hero-wordmark:after{display:none!important}
 }
 
-/* Keep the one-pass metallic highlight aligned to the real, centered glyph run. */
-.home-refresh .profile-hero--identity .hero-wordmark:after{
-  text-align:center;
-  font-family:inherit;
-  font-size:inherit;
-  font-weight:inherit;
-  line-height:inherit;
-  letter-spacing:inherit;
-}
