@@ -514,8 +514,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(projectLinks.includes('https://github.com/xlfr4n/xLFr4n-OSINT'), 'OSINT card must open its repository');
     assert.ok(projectLinks.includes('./play/'), 'MICRODOOM card must open the playable demo');
 
-    assert.equal(await page.locator('.tech-grid .tech-icon').count(), 40, 'the stack must render exactly 40 compact technology icons');
-    assert.equal(await page.locator('.tech-grid use[href^="./assets/stack-icons.svg#"]').count(), 40, 'all technology icons must use the local SVG sprite');
+    assert.equal(await page.locator('.tech-grid .tech-icon').count(), 36, 'the stack must render exactly 36 aligned technology icons');
+    assert.equal(await page.locator('.tech-grid use[href^="./assets/stack-icons.svg#"]').count(), 36, 'all visible technology icons must use the local SVG sprite');
     assert.equal(await page.locator('#investigacion, .home-timeline').count(), 0, 'the homepage must not repeat the dedicated timeline');
     assert.equal(await page.locator('.home-footer .footer-links a[href="/timeline/"]').count(), 1, 'the simple footer must provide one direct chronology shortcut');
 
