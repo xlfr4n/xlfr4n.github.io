@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070B10">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Plantilla reutilizable para informes técnicos de xLFr4n: alcance, metodología, evidencia saneada, impacto, limitaciones y mitigación.">
+  <meta name="description" content="El molde de las notas públicas: ficha, alcance, cómo se hizo, qué se vio, evidencia saneada, límites y mitigación.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <link rel="canonical" href="https://xlfr4n.github.io/writeups/template/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Plantilla de informe técnico — xLFr4n">
-  <meta property="og:description" content="Estructura de publicación responsable y basada en evidencia.">
+  <meta property="og:title" content="Plantilla de informe — xLFr4n">
+  <meta property="og:description" content="La misma estructura para todas las notas. El humor cabe. Inventar un hallazgo, no.">
   <meta property="og:url" content="https://xlfr4n.github.io/writeups/template/">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
   <script src="../../assets/theme-init.js"></script>
-  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261219-site-modules-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-review-01">
+  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261219-site-modules-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-notes-01">
   
-  <title>Plantilla de informe técnico — xLFr4n</title>
+  <title>Plantilla de informe — xLFr4n</title>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d5">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
@@ -45,37 +45,38 @@
 </header>
 <main id="contenido" class="section-wrap">
   <header class="article-head">
-    <div class="article-kicker">PLANTILLA <span>/</span> INFORME TÉCNICO</div>
-    <h1>Plantilla de <span class="text-gradient">informe técnico.</span></h1>
-    <p class="article-deck">Estructura reutilizable para documentar investigación, prácticas de laboratorio o vulnerabilidades divulgables. Sustituye cada campo entre corchetes y elimina las secciones que no procedan; no publiques hipótesis como hechos.</p>
-    <div class="article-meta"><span>NOTAS DE INGENIERÍA</span><span>INFORMES DE LABORATORIO</span><span>INVESTIGACIÓN DE VULNERABILIDADES</span></div>
+    <div class="article-kicker">PLANTILLA <span>/</span> LA MISMA PARA TODAS</div>
+    <h1>Plantilla de <span class="text-gradient">informe.</span></h1>
+    <p class="article-deck">Este es el molde de las notas públicas. Cuenta qué se miró, qué apareció y qué no se puede afirmar. Si una frase suena más lista que la prueba, sobra. El humor cabe. Inventar un hallazgo, no.</p>
+    <div class="article-meta"><span>NOTAS</span><span>LABORATORIO</span><span>INVESTIGACIÓN</span></div>
   </header>
   <div class="article-layout">
-    <aside class="article-toc" aria-label="Índice del informe"><strong>SECCIONES</strong><a href="#metadata">Metadatos</a><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Metodología</a><a href="#findings">Hallazgos</a><a href="#evidence">Evidencia</a><a href="#impact">Impacto</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></aside>
+    <aside class="article-toc" aria-label="Índice del informe"><strong>SECCIONES</strong><a href="#metadata">Ficha</a><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></aside>
     <article class="article-body">
-      <div class="article-callout">Regla editorial: publica solo objetivos autorizados, evidencia saneada y conclusiones reproducibles. Respeta las condiciones de disclosure del programa. No incluyas credenciales, tokens, datos personales ni información de terceros.</div>
-      <h2 id="metadata">01 / Metadatos</h2>
-      <ul><li><strong>Título:</strong> [Nombre preciso del informe]</li><li><strong>Categoría:</strong> [Notas de ingeniería | Informes de laboratorio | Investigación de vulnerabilidades]</li><li><strong>Estado:</strong> [Laboratorio | Divulgado | Retirado]</li><li><strong>Fecha:</strong> [AAAA-MM-DD]</li><li><strong>Versión:</strong> [v1.0]</li><li><strong>Autor:</strong> [Autor / alias]</li><li><strong>Referencia:</strong> [ID de informe o enlace permitido]</li></ul>
-      <h2 id="summary">02 / Resumen ejecutivo</h2>
-      <p>[Describe el objetivo, qué se investigó, el resultado demostrado y su relevancia en 3–5 frases. Si no se confirmó una vulnerabilidad, dilo explícitamente.]</p>
-      <h2 id="scope">03 / Alcance y autorización</h2>
-      <ul><li><strong>Entorno:</strong> [Laboratorio propio / programa autorizado]</li><li><strong>Objetivos incluidos:</strong> [Dominios, máquinas o componentes permitidos]</li><li><strong>Fuera de alcance:</strong> [Límites relevantes]</li><li><strong>Reglas aplicables:</strong> [Scope, rate limits, disclosure y restricciones]</li></ul>
-      <h2 id="method">04 / Metodología</h2>
-      <ol><li>[Preparación y contexto]</li><li>[Técnica o procedimiento utilizado]</li><li>[Pasos mínimos para reproducir en un entorno autorizado]</li><li>[Validación independiente y controles realizados]</li></ol>
-      <h2 id="findings">05 / Hallazgos</h2>
-      <p>[Describe observaciones sin elevarlas automáticamente a vulnerabilidades. Si corresponde, indica identificador, severidad justificada, componente afectado y estado de validación.]</p>
-      <h2 id="evidence">06 / Evidencia saneada y procedencia</h2>
-      <ul><li><strong>Artefacto:</strong> [Nombre o identificador]</li><li><strong>Origen:</strong> [Fuente autorizada]</li><li><strong>Fecha/hora:</strong> [Timestamp con zona horaria]</li><li><strong>Integridad:</strong> [Hash SHA-256 cuando proceda]</li><li><strong>Redacción:</strong> [Datos sensibles eliminados y motivo]</li></ul>
-      <h2 id="impact">07 / Impacto demostrado</h2>
-      <p>[Explica únicamente el impacto que hayas reproducido. Separa el impacto observado del impacto potencial y evita extrapolaciones.]</p>
-      <h2 id="limits">08 / Limitaciones y supuestos</h2>
-      <p>[Indica qué no se probó, qué depende del entorno, falsos positivos posibles, incertidumbres y restricciones del análisis.]</p>
-      <h2 id="remediation">09 / Mitigación y seguimiento</h2>
-      <p>[Recomendaciones proporcionadas, controles compensatorios, estado de corrección y pasos de retest si se dispone de autorización.]</p>
+      <div class="article-callout">Regla de la casa: se publica solo lo que se puede enseñar. Sin contraseñas, sin datos de otras personas y sin convertir una sospecha en un descubrimiento. Si falta una prueba, se dice que falta. Las notas de esta web siguen estas mismas secciones.</div>
+      <h2 id="metadata">01 / Ficha</h2>
+      <ul><li><strong>Título:</strong> [Un nombre que se entienda sin diccionario]</li><li><strong>Tipo:</strong> [Nota | Laboratorio | Investigación]</li><li><strong>Estado:</strong> [En curso | Publicado | Retirado]</li><li><strong>Fecha:</strong> [AAAA-MM-DD]</li><li><strong>Quién lo escribe:</strong> [Nombre o alias]</li><li><strong>Dónde seguirlo:</strong> [Enlace público, si existe]</li></ul>
+      <h2 id="summary">02 / Resumen</h2>
+      <p>[En pocas frases: qué se quería saber, qué se hizo y qué quedó demostrado. Si no se confirmó nada, se dice aquí, no en la letra pequeña.]</p>
+      <h2 id="scope">03 / Alcance</h2>
+      <p>El Scope es la valla del trabajo: lo que se podía mirar y lo que quedaba fuera. Saltársela no hace el informe más interesante. Lo hace inutilizable.</p>
+      <ul><li><strong>Dónde:</strong> [Un ordenador propio, un programa autorizado, un repositorio público]</li><li><strong>Dentro:</strong> [Qué se incluyó]</li><li><strong>Fuera:</strong> [Qué no se tocó]</li><li><strong>Reglas:</strong> [Límites de uso, ritmo y qué se puede contar después]</li></ul>
+      <h2 id="method">04 / Cómo se hizo</h2>
+      <ol><li>[Qué se preparó]</li><li>[Qué se consultó o se construyó]</li><li>[Los pasos mínimos para repetirlo, si se puede]</li><li>[Cómo se comprobó que el resultado no era un espejismo]</li></ol>
+      <h2 id="findings">05 / Qué se vio</h2>
+      <p>[Observaciones, no trofeos. Una pista no es una vulnerabilidad. Si hace falta un nombre, una gravedad o un componente, se justifican con lo que se reprodujo.]</p>
+      <h2 id="evidence">06 / Evidencia saneada</h2>
+      <ul><li><strong>Qué es:</strong> [Archivo, captura o nota]</li><li><strong>De dónde sale:</strong> [Fuente permitida]</li><li><strong>Cuándo:</strong> [Fecha y zona horaria]</li><li><strong>Integridad:</strong> [Huella, cuando aporte algo]</li><li><strong>Qué se quitó:</strong> [Datos sensibles y por qué]</li></ul>
+      <h2 id="impact">07 / Qué importa</h2>
+      <p>[Solo el efecto que se llegó a ver. Lo que podría pasar se separa de lo que pasó. El condicional es honesto; el dramatismo, no.]</p>
+      <h2 id="limits">08 / Limitaciones</h2>
+      <p>[Qué no se probó, qué depende del sitio, qué podría ser un falso positivo y dónde se acaba la certeza. Un informe sin límites es un folleto.]</p>
+      <h2 id="remediation">09 / Mitigación</h2>
+      <p>[Qué se recomendó, qué se cambió y si se pudo volver a comprobar. Si todavía no hay arreglo, también se dice.]</p>
       <h2 id="references">10 / Referencias</h2>
-      <ul><li>[Documentación oficial / estándar / advisory]</li><li>[Commit, versión o fuente pública]</li><li>[Disclosure permitido o referencia pública, si existe]</li></ul>
-      <div class="article-callout">Antes de publicar: verifica enlaces y fechas, elimina datos sensibles, comprueba los permisos de divulgación y revisa que cada afirmación esté respaldada por evidencia.</div>
-      <div class="article-footer"><a href="../">← Volver a notas técnicas</a><a href="https://github.com/xlfr4n/xlfr4n.github.io" target="_blank" rel="noopener noreferrer">Repositorio del portfolio ↗</a></div>
+      <ul><li>[Documentación o aviso público]</li><li>[Commit, versión o fuente]</li><li>[Nota relacionada de esta web, si existe]</li></ul>
+      <div class="article-callout">Antes de publicar: fechas ciertas, enlaces vivos, datos ajenos fuera y cada frase apoyada en algo que se pueda revisar. Luego se puede sonreír. Antes, no.</div>
+      <div class="article-footer"><a href="../">← Volver a las notas</a><a href="https://github.com/xlfr4n/xlfr4n.github.io" target="_blank" rel="noopener noreferrer">Repositorio del sitio ↗</a></div>
     </article>
   </div>
 </main>
@@ -84,16 +85,19 @@
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
   </a>
   <div class="footer-links">
+    <a href="/">Inicio</a>
+    <a href="/biografia/">Biografía</a>
     <a href="/proyectos/">Proyectos</a>
     <a href="/timeline/">Cronología</a>
-    <a href="/writeups/">Notas técnicas</a>
-    <a href="/writeups/template/">Plantilla de informe</a>
-    <a href="/reto/">Reto</a>
+    <a href="/writeups/">Notas</a>
+    <a href="/writeups/template/">Plantilla</a>
     <a href="/evidencia/">Evidencias</a>
+    <a href="/pgp/">PGP</a>
+    <a href="/feed/">Publicaciones</a>
+    <a href="/reto/">Reto</a>
     <a href="/terminal/">Terminal</a>
     <a href="/play/">MICRODOOM</a>
     <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
-    <a href="/">Inicio</a>
   </div>
   <span class="home-footer-motto">Investigar → Construir → Comprobar → Documentar</span>
   <p class="footer-legal">
@@ -102,6 +106,6 @@
   </p>
 </footer>
 </div>
-<script src="../../assets/xlfr4n.js?v=20261224-review-01" defer></script>
+<script src="../../assets/xlfr4n.js?v=20261224-notes-01" defer></script>
 </body>
 </html>

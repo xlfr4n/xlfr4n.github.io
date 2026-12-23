@@ -310,12 +310,12 @@
     const modules = [
       { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
-      { label: 'Notas técnicas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
+      { label: 'Notas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom notas plantilla' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
       { label: 'Publicaciones · RSS/Atom', short: 'Publicaciones', icon: 'rss', href: '/feed/', group: 'REGISTROS', keywords: 'rss atom suscripción publicaciones feed notas lector reader' },
 
-      { label: 'xLFr4n-OSINT · nota técnica', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia' },
-      { label: 'xLFr4n-Entorno · nota técnica', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch' },
+      { label: 'De dónde sale cada dato', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia note_001' },
+      { label: 'Un escritorio que no pide atención', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch note_002' },
       { label: 'Plantilla de informe', short: 'Plantilla', icon: 'template', href: '/writeups/template/', group: 'INFORMES', keywords: 'report plantilla auditoría seguridad documentación' },
 
       { label: 'Reto criptográfico', short: 'Reto', icon: 'lock', href: '/reto/', group: 'LABORATORIO', keywords: 'kyc cifrado criptografía pgp age desafío reto' },
@@ -380,7 +380,8 @@
       key: 'M15 8a4 4 0 1 0-3.46 3.96L8 15.5 6.5 14 5 15.5 6.5 17 5 18.5h3.2l3.3-3.3A4 4 0 0 0 15 8z',
       link: 'M7 17L17 7M9 7h8v8',
       play: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM10 8l6 4l-6 4z',
-      home: 'M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6'
+      home: 'M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6',
+      user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0'
     };
     const createIcon = (name) => {
       const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -398,11 +399,19 @@
     if (footerLinks) {
       const onHome = location.pathname === '/' || location.pathname === '/index.html';
       const tiles = [
-        ['/proyectos/', 'Proyectos', 'grid'], ['/timeline/', 'Cronología', 'clock'], ['/writeups/', 'Notas', 'note'],
-        ['/writeups/template/', 'Plantilla', 'template'], ['/reto/', 'Reto', 'lock'], ['/evidencia/', 'Evidencias', 'shield'],
-        ['/terminal/', 'Terminal', 'terminal'], ['/play/', 'MICRODOOM', 'game'],
-        ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code'],
-        ['/', 'Inicio', 'home']
+        ['/', 'Inicio', 'home'],
+        ['/biografia/', 'Biografía', 'user'],
+        ['/proyectos/', 'Proyectos', 'grid'],
+        ['/timeline/', 'Cronología', 'clock'],
+        ['/writeups/', 'Notas', 'note'],
+        ['/writeups/template/', 'Plantilla', 'template'],
+        ['/evidencia/', 'Evidencias', 'shield'],
+        ['/pgp/', 'PGP', 'key'],
+        ['/feed/', 'Publicaciones', 'rss'],
+        ['/reto/', 'Reto', 'lock'],
+        ['/terminal/', 'Terminal', 'terminal'],
+        ['/play/', 'MICRODOOM', 'game'],
+        ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code']
       ];
       const known = new Set(tiles.map((tile) => tile[0]));
       [...footerLinks.querySelectorAll('a')].forEach((link) => {

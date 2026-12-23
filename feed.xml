@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>xLFr4n — Publicaciones</title>
-  <subtitle>Notas técnicas, investigación y desarrollo.</subtitle>
+  <subtitle>Notas públicas, con la misma plantilla y sin hallazgos de adorno.</subtitle>
   <id>https://xlfr4n.github.io/writeups/</id>
   <updated>2026-12-18T00:00:00Z</updated>
   <author>
@@ -11,21 +11,21 @@
   <link href="https://xlfr4n.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://xlfr4n.github.io/feed/" rel="alternate" type="text/html"/>
   <entry>
-    <title>Un escritorio Linux que acompaña el trabajo</title>
+    <title>Un escritorio que no pide atención</title>
     <id>https://xlfr4n.github.io/writeups/xlfr4n-entorno/</id>
     <link href="https://xlfr4n.github.io/writeups/xlfr4n-entorno/" rel="alternate" type="text/html"/>
     <updated>2026-12-18T00:00:00Z</updated>
-    <summary type="text">Nota sobre BSPWM, la evolución prevista hacia Arch Linux y el papel futuro de ALFRED en el entorno de trabajo.</summary>
+    <summary type="text">Ventanas en orden y un asistente que, de momento, mira pero no toca.</summary>
     <category term="Linux"/>
     <category term="BSPWM"/>
     <category term="ALFRED"/>
   </entry>
   <entry>
-    <title>De una consulta a una evidencia que se puede revisar</title>
+    <title>De dónde sale cada dato</title>
     <id>https://xlfr4n.github.io/writeups/osint-provenance/</id>
     <link href="https://xlfr4n.github.io/writeups/osint-provenance/" rel="alternate" type="text/html"/>
     <updated>2026-11-28T00:00:00Z</updated>
-    <summary type="text">Nota técnica sobre procedencia y evidencia OSINT.</summary>
+    <summary type="text">Cómo no perder el origen de un dato. Sin convertir una pista en una certeza.</summary>
     <category term="OSINT"/>
     <category term="Arquitectura"/>
     <category term="Evidencia"/>

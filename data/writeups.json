@@ -1,7 +1,7 @@
 [
   {
     "slug": "osint-provenance",
-    "title": "De una consulta a una evidencia que se puede revisar",
+    "title": "De dónde sale cada dato",
     "category": "engineering-notes",
     "status": "published",
     "url": "/writeups/osint-provenance/",
@@ -14,7 +14,7 @@
   },
   {
     "slug": "xlfr4n-entorno",
-    "title": "Un escritorio Linux que acompaña el trabajo",
+    "title": "Un escritorio que no pide atención",
     "category": "engineering-notes",
     "status": "published",
     "url": "/writeups/xlfr4n-entorno/",
