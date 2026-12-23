@@ -972,3 +972,13 @@ html.cinema-running .site-header .footer-mascot-wrap{
 @media(min-width:981px){
   .home-refresh .home-footer .home-footer-motto{justify-self:start;text-align:left}
 }
+
+/* Lema animado del pie. */
+.home-footer .home-footer-motto.is-typing,.home-refresh .home-footer .home-footer-motto.is-typing{
+  display:block!important;grid-column:1/-1;grid-row:3;justify-self:center;width:100%;max-width:none;min-height:20px;margin:4px 0 0;
+  color:#ffc400;font:500 clamp(9.5px,2.9vw,14px)/20px var(--mono);letter-spacing:0;text-align:center;white-space:nowrap
+}
+.motto-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.motto-typed::after{content:"";display:inline-block;width:1px;height:1.1em;margin-left:3px;vertical-align:-.18em;background:currentColor;animation:xlf-caret 1s steps(1) infinite}
+@keyframes xlf-caret{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.motto-typed::after{display:none}}
