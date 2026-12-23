@@ -1088,5 +1088,98 @@ main.section-wrap .error-identity{width:100%;max-width:min(320px,100%)}
 .home-refresh .home-footer .footer-links.footer-tiles{
   display:grid!important;
 }
+/* Pie compacto: el texto manda y el icono va al lado. El mosaico de baldosas no. */
+.home-footer .footer-links.footer-tiles,
+.home-page .home-footer .footer-links.footer-tiles,
+.home-refresh .home-footer .footer-links.footer-tiles{
+  display:flex!important;
+  flex-flow:row wrap;
+  align-items:center;
+  justify-content:center;
+  gap:1px 2px;
+  width:100%;
+  grid-column:1/-1;
+  grid-row:2;
+}
+.home-footer .footer-links.footer-tiles a,
+.home-page .home-footer .footer-links.footer-tiles a,
+.home-refresh .home-footer .footer-links.footer-tiles a{
+  display:inline-flex!important;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:5px;
+  min-width:0;
+  min-height:28px;
+  padding:3px 7px;
+  border:0!important;
+  border-radius:999px;
+  background:transparent!important;
+  color:#c9d4da;
+  font-size:11px;
+  line-height:1.15;
+  letter-spacing:0;
+  text-align:left;
+  white-space:nowrap;
+  transform:none!important;
+}
+.home-footer .footer-links.footer-tiles a span{white-space:nowrap}
+.footer-tiles svg{
+  width:13px;height:13px;flex:0 0 13px;
+  stroke:#e5b66e;
+}
+.home-footer .footer-links.footer-tiles a:hover,
+.home-footer .footer-links.footer-tiles a:focus-visible{
+  background:rgba(228,193,122,.08)!important;
+  color:#ffe7c2;
+  transform:none!important;
+}
+.footer-tiles a:hover svg,.footer-tiles a:focus-visible svg{transform:none;filter:none}
+.home-footer .footer-links.footer-tiles a[aria-current="page"]{
+  border:0;
+  background:rgba(228,193,122,.1)!important;
+  color:#ffe7c2;
+}
+.footer-tiles.will-reveal:not(.is-in) a{opacity:1}
+.home-footer,
+.home-page .home-footer,
+.home-refresh .home-footer{
+  gap:10px 16px;
+  padding-top:18px;
+  padding-bottom:22px;
+}
+.home-footer .home-footer-motto.is-typing,
+.home-refresh .home-footer .home-footer-motto.is-typing{
+  font-size:clamp(8px,2.15vw,12px);
+  letter-spacing:.01em;
+  white-space:nowrap;
+  text-align:center;
+}
+.motto-typed::after{
+  content:"";
+  display:inline-block;
+  width:1px;
+  height:.95em;
+  margin-left:2px;
+  vertical-align:-.12em;
+  background:currentColor;
+  animation:xlf-caret 1s steps(1) infinite;
+}
+@media(max-width:980px){
+  .home-footer .footer-links.footer-tiles,
+  .home-page .home-footer .footer-links.footer-tiles{
+    justify-content:flex-start;
+    gap:0;
+  }
+  .home-footer .footer-links.footer-tiles a,
+  .home-page .home-footer .footer-links.footer-tiles a{
+    font-size:10.5px;
+    padding:4px 6px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .motto-typed::after{display:none}
+}
+
 /* La cabecera fija no debe sumar la barra y abrir un scroll horizontal. */
 html{overflow-x:clip}

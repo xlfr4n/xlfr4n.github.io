@@ -513,9 +513,16 @@
     resetIntroFeedback();
     startIntroBinary();
     if (document.readyState === 'complete') markSceneReady();
-    const identityApi = window.XLFR4N_IDENTITY;
-    if (identityApi?.state === 'ready') markIdentityReady();
-    else if (identityApi?.state === 'off' && !reducedMotion) markIdentityFallback();
+    // Si la identidad ya está lista, se espera un instante para que la etapa 02
+    // llegue a pintarse. Si no, el salto 01 → 03 ocurre en el mismo turno.
+    const releaseReadyIdentity = () => {
+      const identityApi = window.XLFR4N_IDENTITY;
+      if (identityApi?.state === 'ready') markIdentityReady();
+      else if (identityApi?.state === 'off' && !reducedMotion) markIdentityFallback();
+    };
+    timers.push(window.setTimeout(() => {
+      if (token === runToken) releaseReadyIdentity();
+    }, 180));
 
     if (focus) skip?.focus({ preventScroll: true });
 
@@ -535,7 +542,7 @@
 
     introStartedAt = performance.now();
 
-    // Progress is tied to actual document, scene and 3D identity milestones.
+    // El avance lo marcan el documento, la escena y la identidad 3D.
     if (document.readyState === 'complete') markSceneReady();
     // If WebGL never starts, release the fallback intro. Once the GLB clip starts,
     // its own duration + completion event controls both progress and the hand-off.

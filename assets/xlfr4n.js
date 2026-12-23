@@ -452,33 +452,46 @@
       }
     }
 
-    // Un único motor de escritura para el lema del pie y la identidad principal.
+    // typeMotto: el mismo lema, en el mismo compás. Se escribe, espera y se borra.
     const phrase = 'Investigar → Construir → Comprobar → Documentar';
-    const typeMotto = (node, className) => {
-      if (!node) return;
+    const mottoNodes = [...doc.querySelectorAll('.home-footer .home-footer-motto, .hero-wordmark-subtitle, .intro-subtitle')];
+    const typedNodes = mottoNodes.map((node) => {
       const typed = doc.createElement('span');
-      typed.className = className;
+      typed.className = node.classList.contains('hero-wordmark-subtitle') ? 'hero-motto-typed' : 'motto-typed';
       typed.setAttribute('aria-hidden', 'true');
-      // Una sola copia visible; lectores de pantalla reciben la frase completa.
       node.setAttribute('role', 'img');
       node.setAttribute('aria-label', phrase);
       node.replaceChildren(typed);
       node.classList.add('is-typing');
-      if (reducedMotion) {
-        typed.textContent = phrase;
-        return;
-      }
-      let length = 0;
-      const type = () => {
-        length += 1;
-        typed.textContent = phrase.slice(0, length);
-        if (length < phrase.length) window.setTimeout(type, 3200 / phrase.length);
+      return typed;
+    });
+    if (typedNodes.length) {
+      const paint = (count) => {
+        const text = phrase.slice(0, count);
+        typedNodes.forEach((typed) => { typed.textContent = text; });
       };
-      type();
-    };
-    typeMotto(doc.querySelector('.home-footer .home-footer-motto'), 'motto-typed');
-    typeMotto(doc.querySelector('.hero-wordmark-subtitle'), 'hero-motto-typed');
-    typeMotto(doc.querySelector('.intro-subtitle'), 'motto-typed');
+      if (reducedMotion) {
+        paint(phrase.length);
+      } else {
+        let index = 0;
+        let deleting = false;
+        const step = () => {
+          paint(index);
+          let delay = deleting ? 34 : 68;
+          if (!deleting && index >= phrase.length) {
+            deleting = true;
+            delay = 1500;
+          } else if (deleting && index <= 0) {
+            deleting = false;
+            delay = 480;
+          } else {
+            index += deleting ? -1 : 1;
+          }
+          window.setTimeout(step, delay);
+        };
+        step();
+      }
+    }
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
