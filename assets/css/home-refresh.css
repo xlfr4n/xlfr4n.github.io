@@ -1526,3 +1526,13 @@
   }
   .home-refresh .profile-hero--identity .hero-wordmark:after{display:none!important}
 }
+
+/* Keep the one-pass metallic highlight aligned to the real, centered glyph run. */
+.home-refresh .profile-hero--identity .hero-wordmark:after{
+  text-align:center;
+  font-family:inherit;
+  font-size:inherit;
+  font-weight:inherit;
+  line-height:inherit;
+  letter-spacing:inherit;
+}
