@@ -396,7 +396,6 @@
   z-index:2;transform:translateY(-3px) scale(1.07);
   border-color:rgba(231,190,126,.52);
   background:rgba(52,39,23,.72);
-  color:#ffe0ad;
   outline:none;
   box-shadow:0 8px 22px rgba(0,0,0,.25),0 0 18px rgba(231,184,111,.08);
 }
@@ -1125,15 +1124,46 @@
 }
 
 
-/* Stack: 36 iconos en filas exactas y monocromo ámbar en todos los navegadores. */
+/* El cuadrado sigue igual. El glifo usa el color de cada marca. */
 .home-refresh .tech-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
-.home-refresh .tech-icon,
-.home-refresh .tech-icon:hover,
-.home-refresh .tech-icon:focus-visible{
-  color:#d5bd98!important;
-  -webkit-tap-highlight-color:transparent;
-}
-.home-refresh .tech-icon svg use{fill:currentColor!important}
+.home-refresh .tech-icon{-webkit-tap-highlight-color:transparent}
+.home-refresh .tech-icon svg use{fill:currentColor}
+.home-refresh .tech-icon[aria-label="HTML5"]{color:#E34F26}
+.home-refresh .tech-icon[aria-label="CSS3"]{color:#1572B6}
+.home-refresh .tech-icon[aria-label="JavaScript"]{color:#F7DF1E}
+.home-refresh .tech-icon[aria-label="Python"]{color:#3776AB}
+.home-refresh .tech-icon[aria-label="Node.js"]{color:#5FA04E}
+.home-refresh .tech-icon[aria-label="Bash"]{color:#4EAA25}
+.home-refresh .tech-icon[aria-label="Linux"]{color:#FCC624}
+.home-refresh .tech-icon[aria-label="Arch Linux"]{color:#1793D1}
+.home-refresh .tech-icon[aria-label="Kali Linux"]{color:#557C94}
+.home-refresh .tech-icon[aria-label="BSPWM"]{color:#7EB8C9}
+.home-refresh .tech-icon[aria-label="Git"]{color:#F05032}
+.home-refresh .tech-icon[aria-label="GitHub"]{color:#F0F6FC}
+.home-refresh .tech-icon[aria-label="GitHub Actions"]{color:#2088FF}
+.home-refresh .tech-icon[aria-label="GitHub Pages"]{color:#F0F6FC}
+.home-refresh .tech-icon[aria-label="Vercel"]{color:#F5F5F5}
+.home-refresh .tech-icon[aria-label="Cloudflare Workers"]{color:#F38020}
+.home-refresh .tech-icon[aria-label="Groq"]{color:#F55036}
+.home-refresh .tech-icon[aria-label="Tailscale"]{color:#E8E8E8}
+.home-refresh .tech-icon[aria-label="Burp Suite"]{color:#FF6633}
+.home-refresh .tech-icon[aria-label="Nmap"]{color:#5BA85A}
+.home-refresh .tech-icon[aria-label="Wireshark"]{color:#1679A7}
+.home-refresh .tech-icon[aria-label="Hack The Box"]{color:#9FEF00}
+.home-refresh .tech-icon[aria-label="OWASP"]{color:#F2F2F2}
+.home-refresh .tech-icon[aria-label="Visual Studio Code"]{color:#007ACC}
+.home-refresh .tech-icon[aria-label="pytest"]{color:#0A9EDC}
+.home-refresh .tech-icon[aria-label="npm"]{color:#CB3837}
+.home-refresh .tech-icon[aria-label="Three.js"]{color:#F0F0F0}
+.home-refresh .tech-icon[aria-label="SQLite"]{color:#4C9ED9}
+.home-refresh .tech-icon[aria-label="iOS"]{color:#F5F5F7}
+.home-refresh .tech-icon[aria-label="Scriptable"]{color:#4A90D9}
+.home-refresh .tech-icon[aria-label="OpenSSL"]{color:#C45C4A}
+.home-refresh .tech-icon[aria-label="WebGL"]{color:#990000}
+.home-refresh .tech-icon[aria-label="Markdown"]{color:#E8E8E8}
+.home-refresh .tech-icon[aria-label="OpenPGP"]{color:#C9A227}
+.home-refresh .tech-icon[aria-label="AGE"]{color:#E8E8E8}
+.home-refresh .tech-icon[aria-label="Canvas API"]{color:#F16529}
 @media(max-width:980px){
   .home-refresh .tech-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
 }
