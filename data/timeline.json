@@ -138,5 +138,12 @@
     "type": "Perfil",
     "url": "https://github.com/xlfr4n",
     "source": "Fecha pública de alta de la cuenta"
+  },
+  {
+    "date": "2024-01-12",
+    "label": "Se abre la cuenta de Hack The Box",
+    "type": "Perfil",
+    "url": "https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44",
+    "source": "Correo de bienvenida de Hack The Box, 12 ene 2024"
   }
 ]

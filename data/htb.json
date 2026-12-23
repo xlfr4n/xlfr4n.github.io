@@ -3,6 +3,7 @@
   "rank": null,
   "level": null,
   "verified_at": null,
-  "source": "manual",
-  "verification_note": "Perfil público enlazado; nivel y rango ocultos hasta verificación."
+  "registered_at": "2024-01-12",
+  "source": "correo de bienvenida",
+  "verification_note": "Alta el 12/01/2024 según el correo de bienvenida. Nivel y rango siguen sin publicarse."
 }
