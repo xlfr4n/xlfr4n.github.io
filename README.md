@@ -9,6 +9,7 @@ Portfolio personal de proyectos de seguridad, desarrollo e investigación técni
 | / | Inicio, áreas de trabajo y proyectos seleccionados. |
 | /proyectos/ | Registro de proyectos y enlaces. |
 | /writeups/ | Notas técnicas y documentación. |
+| /feed/ | Publicaciones y guía de suscripción RSS / Atom. |
 | /evidencia/ | Fuentes y trazabilidad. |
 | /timeline/ | Actividad pública con fechas verificables. |
 | /reto/ | Espacio para el reto criptográfico. |
