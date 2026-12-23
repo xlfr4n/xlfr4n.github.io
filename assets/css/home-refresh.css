@@ -1007,3 +1007,64 @@
   .home-refresh .home-footer .footer-links{justify-content:flex-start;gap:9px 13px}
   .home-refresh .home-footer .home-footer-motto{text-align:left}
 }
+
+
+/* Artwork ampliado para Habbo, FMCP Labs y MICRODOOM: imagen completa y sin zoom. */
+.home-refresh .home-project-card[data-project-id="habbo-furni-radar"],
+.home-refresh .home-project-card[data-project-id="fmcp-labs"]{
+  grid-column:span 3;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.home-refresh .home-project-card[data-project-id="microdoom"]{
+  grid-column:2 / span 4;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.home-refresh .home-project-card[data-project-id="habbo-furni-radar"] .home-project-visual--image,
+.home-refresh .home-project-card[data-project-id="fmcp-labs"] .home-project-visual--image,
+.home-refresh .home-project-card[data-project-id="microdoom"] .home-project-visual--image{
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  border:0!important;
+  border-bottom:1px solid rgba(231,190,126,.13)!important;
+  background:#080c11;
+}
+.home-refresh .home-project-card[data-project-id="habbo-furni-radar"] .home-project-visual--image img,
+.home-refresh .home-project-card[data-project-id="fmcp-labs"] .home-project-visual--image img,
+.home-refresh .home-project-card[data-project-id="microdoom"] .home-project-visual--image img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain!important;
+  object-position:center;
+  opacity:1!important;
+  filter:none!important;
+  transform:none!important;
+}
+.home-refresh .home-project-card[data-project-id="habbo-furni-radar"] .home-project-visual--image:after,
+.home-refresh .home-project-card[data-project-id="fmcp-labs"] .home-project-visual--image:after,
+.home-refresh .home-project-card[data-project-id="microdoom"] .home-project-visual--image:after{
+  content:none!important;
+}
+@media(max-width:980px){
+  .home-refresh .home-project-card[data-project-id="habbo-furni-radar"],
+  .home-refresh .home-project-card[data-project-id="fmcp-labs"],
+  .home-refresh .home-project-card[data-project-id="microdoom"]{
+    grid-column:span 2;
+  }
+}
+@media(max-width:720px){
+  .home-refresh .home-project-card[data-project-id="habbo-furni-radar"],
+  .home-refresh .home-project-card[data-project-id="fmcp-labs"],
+  .home-refresh .home-project-card[data-project-id="microdoom"]{
+    grid-column:auto;
+  }
+}
