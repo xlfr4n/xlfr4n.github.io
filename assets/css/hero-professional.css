@@ -378,7 +378,7 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 .home-refresh .bio-copy{
   min-width:0;
   max-width:68ch;
-  margin-top:16px;
+  margin-top:18px;
   padding:0;
   border:0;
 }
@@ -387,16 +387,19 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   margin:0;
   color:#d4cfc6;
   font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;
-  font-size:clamp(15px,1.15vw,16.5px);
+  font-size:clamp(15px,1.12vw,16.5px);
   font-weight:430;
-  line-height:1.7;
+  line-height:1.75;
   letter-spacing:-.006em;
 }
+.home-refresh .bio-copy p:first-child{
+  color:#e7e2d8;
+}
 .home-refresh .bio-copy p+p{
-  margin-top:10px;
-  color:#a8a29a;
-  font-size:clamp(14.5px,1.05vw,15.5px);
-  line-height:1.7;
+  margin-top:14px;
+  color:#d4cfc6;
+  font-size:clamp(15px,1.12vw,16.5px);
+  line-height:1.75;
 }
 
 .home-refresh .bio-pillars{
@@ -474,7 +477,9 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   .home-refresh .bio-name{font-size:18px}
   .home-refresh .bio-role{margin-top:10px;font-size:15.5px}
   .home-refresh .bio-copy{margin-top:14px}
-  .home-refresh .bio-copy p,.home-refresh .bio-copy p+p{font-size:15px;line-height:1.65}
+  .home-refresh .bio-copy p,
+  .home-refresh .bio-copy p+p{font-size:15px;line-height:1.72}
+  .home-refresh .bio-copy p+p{margin-top:13px}
   .home-refresh .bio-pillars{gap:8px;margin-top:22px}
   .home-refresh .bio-pillars li{padding:12px 8px 11px;border-radius:14px;gap:7px}
   .home-refresh .bio-pillars svg{width:20px;height:20px}

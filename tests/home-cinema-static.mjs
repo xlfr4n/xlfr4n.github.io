@@ -94,7 +94,7 @@ assert.ok(home.includes('id="project-grid"') && home.includes('class="project-ca
 assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
 assert.ok(home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'the compact homepage sections must exclude a duplicate timeline');
 assert.ok(home.includes('Francisco') && home.includes('24 años') && home.includes('xLFr4n'), 'homepage must identify the owner and age clearly');
-assert.ok(home.includes('En formación en ciberseguridad y desarrollo.'), 'homepage must describe the professional direction without overstating experience');
+assert.ok(home.includes('entornos autorizados') && home.includes('ciberseguridad') && !home.includes('Me gusta entender cómo funcionan las aplicaciones') && !home.includes('En formación en ciberseguridad y desarrollo.'), 'homepage biography must use the owner’s wording and must not keep the old short profile');
 
 const projectCards = [...home.matchAll(/<article\b[^>]*data-project-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
 assert.equal(projectCards.length, projects.length, 'homepage must retain every selected project');
@@ -227,7 +227,7 @@ const projectsStartIndex = home.indexOf('<section class="home-section" id="proje
 const bioEndIndex = home.indexOf('</section>', bioStartIndex) + 10;
 const bioMarkup = home.slice(bioStartIndex, bioEndIndex);
 assert.ok(bioStartIndex > heroStartIndex && bioStartIndex < projectsStartIndex, 'a dedicated biography section must sit directly between the identity hero and projects');
-assert.ok(bioMarkup.includes('Francisco Calderón') && bioMarkup.includes('24 años') && bioMarkup.includes('xLFr4n') && bioMarkup.includes('En formación en ciberseguridad y desarrollo.'), 'biography must identify the owner and professional direction');
+assert.ok(bioMarkup.includes('Francisco Calderón') && bioMarkup.includes('24 años') && bioMarkup.includes('xLFr4n') && bioMarkup.includes('entornos autorizados') && bioMarkup.includes('ciberseguridad') && !bioMarkup.includes('Me gusta entender cómo funcionan las aplicaciones'), 'biography must use the owner’s own profile and keep the responsible scope');
 assert.ok(refreshCss.includes('.home-refresh .profile-hero--identity') && refreshCss.includes('.home-refresh .bio-section') && refreshCss.includes('.home-refresh .bio-name') && refreshCss.includes('.hero-wordmark') && refreshCss.includes('@keyframes hero-glyph-reveal') && refreshCss.includes('@keyframes hero-glyph-shimmer') && !refreshCss.includes('.hero-wordmark:after') && refreshCss.includes('Quiet authority: restrained hero and editorial biography') && refreshCss.includes('hero-scene-grid'), 'letter-by-letter wordmark must shimmer per real glyph without a duplicated text overlay');
 const finalHeroFix = refreshCss.slice(refreshCss.indexOf('/* Alineación final del hero y biografía abierta'));
 assert.ok(finalHeroFix.includes('justify-content:center') && finalHeroFix.includes('width:100%') && finalHeroFix.includes('white-space:nowrap') && finalHeroFix.includes('hero-glyph-reveal,hero-glyph-shimmer'), 'hero wordmark and motto must share a true centered, single-line responsive axis and retain per-letter animation');
