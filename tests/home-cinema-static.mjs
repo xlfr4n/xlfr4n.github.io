@@ -123,10 +123,11 @@ for (const image of [
 const techIcons = [...home.matchAll(/<span class="tech-icon"[^>]*>/g)];
 const iconRefs = [...home.matchAll(/stack-icons\.svg#([a-z0-9]+)/g)].map((match) => match[1]);
 const spriteIds = [...iconSprite.matchAll(/<symbol id="([a-z0-9]+)"/g)].map((match) => match[1]);
-assert.equal(techIcons.length, 40, 'homepage must display exactly 40 technology icons');
-assert.equal(new Set(iconRefs).size, 40, 'all 40 technology icons must be unique');
+assert.equal(techIcons.length, 36, 'homepage must display exactly 36 technology icons in aligned rows');
+assert.equal(new Set(iconRefs).size, 36, 'all 36 visible technology icons must be unique');
 assert.equal(spriteIds.length, 40, 'the local icon sprite must contain exactly 40 symbols');
 assert.ok(iconRefs.every((id) => spriteIds.includes(id)), 'every homepage technology icon must resolve to a local SVG symbol');
+assert.ok(!['playwright','svg','json','yaml'].some((id) => iconRefs.includes(id)), 'removed tool and format icons must stay out of the visible stack');
 assert.ok(techIcons.every((match) => /aria-label=/.test(match[0]) && /tabindex="0"/.test(match[0])), 'technology icons must remain accessible and keyboard focusable');
 assert.ok(home.includes('home-project-card--featured') && home.includes('IMG_2723.jpeg') && home.includes('E4E2DBCF-22B4-4129-B493-827185B43F1E.jpeg'), 'the two leading projects must use their updated local artwork');
 assert.ok(refreshCss.includes('@keyframes osint-glass-scan') && refreshCss.includes('@keyframes environment-scan'), 'real project captures must keep their distinct motion treatments');
@@ -136,6 +137,10 @@ assert.ok(!home.includes('id="investigacion"') && !home.includes('home-timeline'
 assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'homepage footer must provide a direct route to the dedicated timeline');
 assert.ok(home.includes('data-replay-intro') && home.includes('Reproducir intro'), 'homepage footer must preserve the cinematic intro replay action');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
+assert.ok(home.includes('id="directorio"') && home.includes('id="directory-title"'), 'homepage must include its standalone directory section');
+for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/writeups/osint-provenance/','/writeups/xlfr4n-entorno/','/writeups/template/','/feed.xml']) {
+  assert.ok(home.includes('href="' + route + '"'), 'site directory must include ' + route);
+}
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
@@ -157,6 +162,8 @@ for (const token of ['@keyframes network-pulse','@keyframes cursor-blink','@keyf
   assert.ok(refreshCss.includes(token), 'project-specific motion missing ' + token);
 }
 assert.ok(refreshCss.includes('@media(prefers-reduced-motion:reduce)'), 'homepage animations must respect reduced-motion preferences');
+assert.ok(refreshCss.includes('repeat(12,minmax(0,1fr))') && refreshCss.includes('repeat(9,minmax(0,1fr))') && refreshCss.includes('repeat(6,minmax(0,1fr))'), '36 stack icons must align exactly at desktop, tablet and mobile breakpoints');
+assert.ok(refreshCss.includes('.site-directory-grid') && refreshCss.includes('.site-directory-group'), 'directory section must have responsive grouped navigation styling');
 assert.ok(home.includes('data-replay-intro'), 'visitor must be able to replay the cinematic intro');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'unverified HTB level and rank must not be published');
 for (const token of ['.cinema-pending .cinematic-intro', '.cinematic-intro.is-leaving', '.intro-sequence', '.intro-orbit', '.hero-atmosphere', '.cinema-hero', '.home-tech-filters', '.home-writeup-strip', '.home-stack-grid', '.home-methodology', '.home-platform-status', '@media(max-width:760px)', 'prefers-reduced-motion', '@keyframes intro-camera', '@keyframes hero-scene-drift']) {
