@@ -427,13 +427,13 @@
     const motto = doc.querySelector('.home-footer .home-footer-motto');
     if (motto) {
       const phrase = 'Investigar → Construir → Comprobar → Documentar';
-      const label = doc.createElement('span');
-      label.className = 'motto-label';
-      label.textContent = phrase;
       const typed = doc.createElement('span');
       typed.className = 'motto-typed';
       typed.setAttribute('aria-hidden', 'true');
-      motto.replaceChildren(label, typed);
+      // Una sola copia visible; los lectores de pantalla reciben la frase completa.
+      motto.setAttribute('role', 'img');
+      motto.setAttribute('aria-label', phrase);
+      motto.replaceChildren(typed);
       motto.classList.add('is-typing');
       if (reducedMotion) {
         typed.textContent = phrase;
