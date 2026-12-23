@@ -556,7 +556,7 @@
             const distance = Math.hypot(dx, dy);
             if (distance < maxDistance) {
               const alpha = (1 - distance / maxDistance) * 0.18;
-              context.strokeStyle = 'rgba(83, 225, 231, ' + alpha.toFixed(3) + ')';
+              context.strokeStyle = 'rgba(207, 169, 111, ' + alpha.toFixed(3) + ')';
               context.lineWidth = 0.7;
               context.beginPath();
               context.moveTo(a.x, a.y);
@@ -569,7 +569,7 @@
         points.forEach((point) => {
           const pulse = move ? 0.52 + Math.sin(point.phase) * 0.22 : 0.58;
           context.beginPath();
-          context.fillStyle = 'rgba(125, 246, 239, ' + pulse.toFixed(3) + ')';
+          context.fillStyle = 'rgba(235, 207, 163, ' + pulse.toFixed(3) + ')';
           context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
           context.fill();
         });
@@ -577,9 +577,9 @@
         if (move) {
           const sweepX = ((time % 11500) / 11500) * (width + 260) - 130;
           const gradient = context.createLinearGradient(sweepX - 72, 0, sweepX + 72, 0);
-          gradient.addColorStop(0, 'rgba(80, 235, 235, 0)');
-          gradient.addColorStop(0.5, 'rgba(80, 235, 235, 0.055)');
-          gradient.addColorStop(1, 'rgba(80, 235, 235, 0)');
+          gradient.addColorStop(0, 'rgba(223, 182, 119, 0)');
+          gradient.addColorStop(0.5, 'rgba(223, 182, 119, 0.055)');
+          gradient.addColorStop(1, 'rgba(223, 182, 119, 0)');
           context.fillStyle = gradient;
           context.fillRect(sweepX - 72, 0, 144, height);
         }
