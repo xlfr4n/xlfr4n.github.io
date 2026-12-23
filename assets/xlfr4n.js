@@ -97,7 +97,11 @@
       setMenuOpen(opening);
     });
     primaryNav.addEventListener('click', (event) => {
-      if (event.target.closest('a[href]')) setMenuOpen(false);
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      // Un toque no debe dejar el recuadro azul del foco. El teclado sí conserva el anillo.
+      if (event.detail !== 0) link.blur();
+      setMenuOpen(false);
     });
     doc.addEventListener('click', (event) => {
       if (menuToggle.getAttribute('aria-expanded') === 'true' && !header.contains(event.target)) {
@@ -292,7 +296,20 @@
     results.className = 'nav-directory-results';
     results.setAttribute('role', 'region');
     results.setAttribute('aria-label', 'Secciones y recursos');
-    directory.append(input, results);
+    const title = doc.createElement('p');
+    title.className = 'nav-directory-title';
+    title.textContent = 'Directorio';
+    const mark = doc.createElement('p');
+    mark.className = 'nav-directory-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    const markLead = doc.createElement('span');
+    markLead.textContent = 'xLFr';
+    const markFour = doc.createElement('span');
+    markFour.textContent = '4';
+    const markTail = doc.createElement('span');
+    markTail.textContent = 'n';
+    mark.append(markLead, markFour, markTail);
+    directory.append(title, input, results, mark);
     primaryNav.append(directory);
 
     const entries = [];
@@ -335,7 +352,15 @@
       { label: 'Todos los proyectos', short: 'Todos', icon: 'grid', href: '/proyectos/', group: 'PROYECTOS', keywords: 'registro lista repositorios' },
       { label: 'Correo · xlfr4n@proton.me', short: 'Correo', icon: 'mail', href: 'mailto:xlfr4n@proton.me', group: 'PERFILES', keywords: 'contacto email proton' }
     );
-    const groupOrder = ['LABORATORIO', 'PROYECTOS', 'REGISTROS', 'INFORMES', 'PERFILES'];
+    const groupOrder = ['REGISTROS', 'INFORMES', 'LABORATORIO', 'PROYECTOS', 'PERFILES'];
+    const groupNames = {
+      REGISTROS: 'Páginas',
+      INFORMES: 'Notas',
+      LABORATORIO: 'Laboratorio',
+      PROYECTOS: 'Proyectos',
+      PERFILES: 'Contacto',
+      TECNOLOGÍAS: 'Herramientas'
+    };
     modules.forEach(addEntry);
 
     const stackTools = [
@@ -514,7 +539,7 @@
           group.dataset.group = entry.group;
           const label = doc.createElement('h3');
           label.className = 'nav-directory-group-label';
-          label.textContent = entry.group;
+          label.textContent = groupNames[entry.group] || entry.group;
           const links = doc.createElement('div');
           links.className = 'nav-directory-group-links';
           group.append(label, links);
@@ -526,6 +551,14 @@
         link.href = entry.href;
         link.style.setProperty('--i', String(order++));
         link.setAttribute('aria-label', entry.label);
+        try {
+          const target = new URL(entry.href, location.href);
+          const here = location.pathname.replace(/\/+$/, '') || '/';
+          const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+          if (target.origin === location.origin && targetPath === here && !target.hash) {
+            link.setAttribute('aria-current', 'page');
+          }
+        } catch { /* El destino no es de esta web. */ }
         const text = doc.createElement('span');
         text.textContent = entry.short;
         if (entry.group !== 'TECNOLOGÍAS') link.append(createIcon(entry.icon));
