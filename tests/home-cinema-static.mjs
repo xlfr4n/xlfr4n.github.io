@@ -107,8 +107,17 @@ for (const project of projects) {
   const expectedUrl = project.url.startsWith('../') ? project.url.replace(/^\.\.\//, './') : project.url;
   assert.ok(card.includes(expectedUrl), 'project primary link must match catalog for ' + project.id);
 }
-for (const visual of ['visual-network','visual-terminal','visual-radar','visual-browser','visual-game','visual-osint-scan','visual-env-scan']) {
-  assert.ok(home.includes(visual), 'project card must have its own visual treatment: ' + visual);
+for (const visual of ['visual-network','visual-terminal','visual-osint-scan','visual-env-scan']) {
+  assert.ok(home.includes(visual), 'leading project card must retain its visual treatment: ' + visual);
+}
+for (const image of [
+  'IMG_2723.jpeg',
+  'E4E2DBCF-22B4-4129-B493-827185B43F1E.jpeg',
+  'A6B0B4F1-AB86-47F5-AAA2-2F20870E47C6.png',
+  'AE550C3E-617D-46D1-BAA8-BCAE0FB4AD8D.png',
+  '0723A627-DD43-43BA-970A-9E9BB47ADD78.png'
+]) {
+  assert.ok(home.includes(image), 'project artwork must be present on the homepage: ' + image);
 }
 
 const techIcons = [...home.matchAll(/<span class="tech-icon"[^>]*>/g)];
@@ -119,7 +128,7 @@ assert.equal(new Set(iconRefs).size, 40, 'all 40 technology icons must be unique
 assert.equal(spriteIds.length, 40, 'the local icon sprite must contain exactly 40 symbols');
 assert.ok(iconRefs.every((id) => spriteIds.includes(id)), 'every homepage technology icon must resolve to a local SVG symbol');
 assert.ok(techIcons.every((match) => /aria-label=/.test(match[0]) && /tabindex="0"/.test(match[0])), 'technology icons must remain accessible and keyboard focusable');
-assert.ok(home.includes('home-project-card--featured') && home.includes('osint-provenance-hero.png') && home.includes('xlfr4n-entorno-hero.jpeg'), 'the two leading projects must use their real local captures');
+assert.ok(home.includes('home-project-card--featured') && home.includes('IMG_2723.jpeg') && home.includes('E4E2DBCF-22B4-4129-B493-827185B43F1E.jpeg'), 'the two leading projects must use their updated local artwork');
 assert.ok(refreshCss.includes('@keyframes osint-glass-scan') && refreshCss.includes('@keyframes environment-scan'), 'real project captures must keep their distinct motion treatments');
 assert.ok(refreshCss.includes('grid-template-columns:repeat(14,minmax(0,1fr))'), 'desktop tool grid must remain compact');
 
