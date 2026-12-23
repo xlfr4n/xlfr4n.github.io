@@ -423,6 +423,35 @@
       }
     }
 
+    // Lema del pie: se escribe, se detiene y se borra, como en el README del perfil.
+    const motto = doc.querySelector('.home-footer .home-footer-motto');
+    if (motto) {
+      const phrase = 'Investigar → Construir → Comprobar → Documentar';
+      const label = doc.createElement('span');
+      label.className = 'motto-label';
+      label.textContent = phrase;
+      const typed = doc.createElement('span');
+      typed.className = 'motto-typed';
+      typed.setAttribute('aria-hidden', 'true');
+      motto.replaceChildren(label, typed);
+      motto.classList.add('is-typing');
+      if (reducedMotion) {
+        typed.textContent = phrase;
+      } else {
+        let length = 0;
+        let step = 1;
+        const type = () => {
+          length += step;
+          typed.textContent = phrase.slice(0, length);
+          let delay = step > 0 ? 3200 / phrase.length : 14;
+          if (length >= phrase.length) { step = -1; delay = 1400; }
+          else if (length <= 0) { step = 1; delay = 300; }
+          window.setTimeout(type, delay);
+        };
+        type();
+      }
+    }
+
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const renderDirectory = () => {
