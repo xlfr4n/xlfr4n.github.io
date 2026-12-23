@@ -375,7 +375,9 @@
       code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 5l-4 14',
       cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9',
       mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
-      link: 'M7 17L17 7M9 7h8v8'
+      link: 'M7 17L17 7M9 7h8v8',
+      play: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM10 8l6 4l-6 4z',
+      home: 'M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6'
     };
     const createIcon = (name) => {
       const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -387,6 +389,39 @@
       svg.append(path);
       return svg;
     };
+
+    // Pie de página en mosaico. El logotipo (.footer-brand) no se toca.
+    const footerLinks = doc.querySelector('.home-footer .footer-links');
+    if (footerLinks) {
+      const onHome = location.pathname === '/' || location.pathname === '/index.html';
+      const tiles = [
+        ['/proyectos/', 'Proyectos', 'grid'], ['/timeline/', 'Cronología', 'clock'], ['/writeups/', 'Notas', 'note'],
+        ['/writeups/template/', 'Plantilla', 'template'], ['/reto/', 'Reto', 'lock'], ['/evidencia/', 'Evidencias', 'shield'],
+        ['/terminal/', 'Terminal', 'terminal'], ['/play/', 'MICRODOOM', 'game'],
+        ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code'],
+        ['/#inicio', onHome ? 'Intro' : 'Inicio', onHome ? 'play' : 'home']
+      ];
+      tiles.forEach(([href, label, icon], index) => {
+        // Se reutiliza el enlace existente para conservar su comportamiento.
+        let link = footerLinks.querySelector('a[href="' + href + '"]');
+        if (!link) { link = doc.createElement('a'); link.setAttribute('href', href); }
+        const text = doc.createElement('span');
+        text.textContent = label;
+        link.replaceChildren(createIcon(icon), text);
+        link.style.setProperty('--i', String(index));
+        footerLinks.append(link);
+      });
+      footerLinks.classList.add('footer-tiles');
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        footerLinks.classList.add('will-reveal');
+        const footerObserver = new IntersectionObserver((items) => {
+          if (!items.some((item) => item.isIntersecting)) return;
+          footerLinks.classList.add('is-in');
+          footerObserver.disconnect();
+        }, { threshold: 0.15 });
+        footerObserver.observe(footerLinks);
+      }
+    }
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
