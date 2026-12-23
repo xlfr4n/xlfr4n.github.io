@@ -56,7 +56,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-02"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261223-hero-motto-01"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 
@@ -218,5 +218,6 @@ assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'leg
 
 assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project and technology directory entries');
 assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle::before') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style a three-line hamburger directory without a separate Módulos button');
-assert.ok(refreshCss.includes('.hero-wordmark') && refreshCss.includes('@keyframes hero-glyph-reveal') && !refreshCss.includes('command-open'), 'homepage must retain the letters-only centre and contain no Módulos control styles');
+assert.ok(refreshCss.includes('.hero-wordmark') && refreshCss.includes('@keyframes hero-glyph-reveal') && refreshCss.includes('@keyframes hero-glyph-shimmer') && !refreshCss.includes('.hero-wordmark:after') && !refreshCss.includes('command-open'), 'homepage must retain the animated per-letter metallic wordmark without duplicate text layers');
+assert.ok(home.includes('Investigar → Construir → Comprobar → Documentar') && home.includes('hero-motto-typed') && sharedJs.includes('typeMotto'), 'homepage must use the same animated technical motto as the footer');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');
