@@ -89,7 +89,7 @@ assert.ok(scene.includes('transform-origin:1300px 430px'), 'the core orbit must 
 assert.ok(css.includes('width:min(26vw,360px)') && css.includes('width:min(52vw,210px)'), 'the decorative intro ring must remain secondary at desktop and mobile sizes');
 assert.ok(!css.includes('width:min(77vw,1030px)') && !css.includes('width:110vw'), 'the decorative intro ring must not dominate the cinematic scene');
 assert.ok(home.indexOf('assets/cinema-boot.js') < home.indexOf('assets/css/home-cinema.css'), 'boot script must run before styles to avoid an initial content flash');
-assert.ok(home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must include the animated atmosphere and local scene');
+assert.ok(!home.includes('id="hero-atmosphere"') && home.includes('assets/scene/hero-atrium.svg'), 'home must keep the local intro scene while omitting the retired particle canvas');
 assert.ok(home.includes('id="project-grid"') && home.includes('class="project-card home-project-card'), 'the selected projects grid must remain connected to shared behavior');
 assert.ok(home.includes('id="proyectos"'), 'legacy #proyectos anchor must remain available');
 assert.ok(home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'the compact homepage sections must exclude a duplicate timeline');
@@ -219,7 +219,7 @@ const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
 const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
 assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('class="profile-brand hero-wordmark"') && heroMarkup.includes('hero-wordmark-four') && heroMarkup.includes('hero-wordmark-silver') && !heroMarkup.includes('cinema-title--wordmark') && !heroMarkup.includes('identity-anchor--letters'), 'the homepage centre must use the prominent custom xLFr4n wordmark instead of the undersized 3D letters');
 assert.ok(heroMarkup.includes('Investigar → Construir → Comprobar → Documentar') && heroMarkup.includes('hero-motto-typed') && !heroMarkup.includes('SEGURIDAD') && !heroMarkup.includes('DESARROLLO'), 'the hero must display the animated technical motto instead of the old static tagline');
-assert.ok(heroMarkup.includes('hero-identity-scene') && heroMarkup.includes('hero-scene-grid') && !heroMarkup.includes('hero-scene-light-sweep') && !heroMarkup.includes('hero-scene-spark') && !heroMarkup.includes('hero-atmosphere') && !heroMarkup.includes('hero-atrium.svg'), 'the new wordmark hero must use its own animated abstract backdrop, not the energy sphere scene');
+assert.ok(heroMarkup.includes('hero-identity-scene') && heroMarkup.includes('hero-scene-grid') && !heroMarkup.includes('hero-scene-light-sweep') && !heroMarkup.includes('hero-scene-spark') && !heroMarkup.includes('hero-atmosphere') && !heroMarkup.includes('hero-atrium.svg'), 'the new wordmark hero must use its own restrained static backdrop, not a particle or energy sphere scene');
 assert.ok(identity3d.includes("mode: 'header'") && identity3d.includes("mode: 'intro'") && !identity3d.includes("mode: 'wordmark'") && identity3d.includes('FRAME.full'), 'the 3D identity renderer must remain focused on the robot lockups');
 assert.ok(!/Francisco|24 años|ciberseguridad|contacto/.test(heroMarkup), 'hero must not contain biography copy or calls to action');
 const bioStartIndex = home.indexOf('<section class="home-section bio-section"');
