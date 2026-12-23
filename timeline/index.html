@@ -3,7 +3,17 @@
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d5">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
-</head><body><a class="skip-link" href="#contenido">Saltar al contenido</a><div class="site-shell"><header class="site-header">
+<style>
+.timeline-lead{max-width:68ch}
+.timeline-month{margin:34px 0 0}
+.timeline-month h2{margin:0 0 8px;color:#e4c17a;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.timeline-list{margin-top:8px}
+.timeline-item{border-left-color:rgba(228,193,122,.35)}
+.timeline-item:before{background:#e4c17a;box-shadow:0 0 12px rgba(228,193,122,.35)}
+.timeline-item time{color:#e4c17a}
+.timeline-item a{color:#f0d7a4}
+.timeline-note{max-width:68ch;margin:28px 0 0;color:var(--muted);font-size:12px}
+</style></head><body><a class="skip-link" href="#contenido">Saltar al contenido</a><div class="site-shell"><header class="site-header">
   <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
     <span class="brand-lockup">
       <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
@@ -17,13 +27,62 @@
     <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
   </nav>
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
-</header><main id="contenido" class="section-wrap" style="padding-block:28px 88px"><div class="eyebrow">CRONOLOGÍA / LO QUE SE PUEDE SEÑALAR</div><h1>Las cosas, <span class="text-gradient">por orden.</span></h1><p class="section-intro">Solo entra lo que tiene fecha y enlace. Si no se puede comprobar, no está. Las notas usan la <a href="/writeups/template/">misma plantilla</a>; aquí solo se apunta cuándo aparecieron en público.</p><ol class="timeline-list"><li class="timeline-item"><time datetime="2026-12-23">23/12/2026</time><div><span class="project-type">Clave</span><h2>La llave pública ya tiene página</h2><p>Quien quiera escribir un mensaje cerrado, aquí está la copia. No hace falta pegarla en el pie de la portada.</p><a href="/pgp/">Ver la clave ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-12-23">23/12/2026</time><div><span class="project-type">Notas</span><h2>Las dos notas públicas comparten plantilla</h2><p>Una sobre el origen de los datos. Otra sobre el escritorio. Ninguna inventa un hallazgo para parecer ocupada.</p><a href="/writeups/">Leer las notas ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-11-28">28/11/2026</time><div><span class="project-type">Sitio</span><h2>Empieza el rediseño de esta web</h2><p>El commit está ahí. El gusto, se discute aparte.</p><a href="https://github.com/xlfr4n/xLFr4n/commit/5054198e507e317faabec0f0e6b6d90268962752" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-11-25">25/11/2026</time><div><span class="project-type">Proyecto</span><h2>Habbo Furni Radar se actualiza en público</h2><p>Fecha tomada de GitHub, no de la memoria.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar" target="_blank" rel="noopener noreferrer">Ver el repositorio ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-10-22">22/10/2026</time><div><span class="project-type">Proyecto</span><h2>xLFr4n-OSINT recibe otro cambio público</h2><p>La nota explica para qué sirve. El repositorio enseña el cambio.</p><a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Ver el repositorio ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-10-02">02/10/2026</time><div><span class="project-type">Proyecto</span><h2>Nace el repositorio de xLFr4n-OSINT</h2><p>A partir de aquí se puede mirar el origen de los datos, no solo coleccionarlos.</p><a href="/writeups/osint-provenance/">Leer la nota ↗</a></div></li>
-<li class="timeline-item"><time datetime="2026-09-25">25/09/2026</time><div><span class="project-type">Proyecto</span><h2>Nace Habbo Furni Radar</h2><p>Un aviso para coleccionables. Menos glamur que una investigación, y perfectamente válido.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar" target="_blank" rel="noopener noreferrer">Ver el repositorio ↗</a></div></li></ol></main><footer class="home-footer">
+</header><main id="contenido" class="section-wrap" style="padding-block:28px 88px">
+<div class="eyebrow">CRONOLOGÍA / VEINTE FECHAS CON ENLACE</div>
+<h1>Las cosas, <span class="text-gradient">por orden.</span></h1>
+<p class="section-intro timeline-lead">Veinte fechas, de marzo a diciembre. Cada una tiene un enlace. El perfil de Hack The Box está publicado, pero no dice cuándo se abrió ni qué rango tiene: eso no entra. Los repositorios privados tampoco: desde aquí solo se ven los cuatro públicos. Si un día se abren, se apuntan con su fecha, no de memoria.</p>
+
+<section class="timeline-month" aria-labelledby="tl-dic">
+<h2 id="tl-dic">Diciembre 2026</h2>
+<ol class="timeline-list">
+<li class="timeline-item"><time datetime="2026-12-23">23/12/2026</time><div><span class="project-type">Clave</span><h3>La llave pública ya tiene página</h3><p>Quien quiera escribir un mensaje cerrado, aquí está la copia. No hace falta pegarla en el pie de la portada.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/2cd2a88" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-23">23/12/2026</time><div><span class="project-type">Notas</span><h3>Las dos notas quedan en la misma plantilla</h3><p>Una sobre el origen de los datos. Otra sobre el escritorio. Ninguna inventa un hallazgo para parecer ocupada.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/ab78320" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-23">23/12/2026</time><div><span class="project-type">Proyecto</span><h3>El radar de Habbo sigue despierto</h3><p>El aviso automático pasó otra vez. El bot no pide vacaciones. El humano, a veces sí.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/e3386f1c363b9028e30ebbbb10303a04dacc1716" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-18">18/12/2026</time><div><span class="project-type">Notas</span><h3>Se publica la nota del escritorio</h3><p>Ventanas en orden, sin pedir atención. La foto real puede esperar; la fecha, no.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/32c15fa" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-16">16/12/2026</time><div><span class="project-type">Sitio</span><h3>La identidad pasa a ser el modelo 3D</h3><p>El robot deja los dibujos sueltos y se queda en un solo sitio. Los antiguos, al archivo.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/7093d4f" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-10">10/12/2026</time><div><span class="project-type">Reto</span><h3>El reto publica la clave del organizador</h3><p>La pública, claro. La otra se queda donde tiene que quedarse.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/cf0fad1" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-08">08/12/2026</time><div><span class="project-type">Sitio</span><h3>La portada aprende a presentarse</h3><p>La entrada cinematográfica deja de ser un boceto. Sigue siendo una entrada, no una película.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/266b6cd" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-12-08">08/12/2026</time><div><span class="project-type">Reto</span><h3>El reto añade el registro con clave</h3><p>Para apuntarse sin dejar el nombre escrito en la puerta.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/ce70502" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+</ol>
+</section>
+
+<section class="timeline-month" aria-labelledby="tl-nov">
+<h2 id="tl-nov">Noviembre 2026</h2>
+<ol class="timeline-list">
+<li class="timeline-item"><time datetime="2026-11-29">29/11/2026</time><div><span class="project-type">Sitio</span><h3>Entra el rediseño de esta web</h3><p>El día después de mudarse. El gusto, se discute aparte.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/b4438f59d0e52d6182b40b93601eec4b5947e8f1" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-11-28">28/11/2026</time><div><span class="project-type">Sitio</span><h3>El sitio se muda a xlfr4n.github.io</h3><p>Se trae el juego, la plantilla y la nota de OSINT. Cambiar de casa sin las cajas sería raro.</p><a href="https://github.com/xlfr4n/xlfr4n.github.io/commit/76753e87f0f498270637e4c42e98de65df217755" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+</ol>
+</section>
+
+<section class="timeline-month" aria-labelledby="tl-oct">
+<h2 id="tl-oct">Octubre 2026</h2>
+<ol class="timeline-list">
+<li class="timeline-item"><time datetime="2026-10-22">22/10/2026</time><div><span class="project-type">Proyecto</span><h3>OSINT deja por escrito un fallo de red</h3><p>Si la red se cae, el programa lo dice. No finge que el silencio es un resultado.</p><a href="https://github.com/xlfr4n/xLFr4n-OSINT/commit/cf7c38715fdb01fb8765ff815864c90544dd3cb7" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-10-22">22/10/2026</time><div><span class="project-type">Proyecto</span><h3>El radar deja de gastar coleccionables en un ensayo</h3><p>Probar el aviso ya no se come la novedad. Un ensayo es un ensayo.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/d904e0155407aa1c07dcb9e3eb46240673330fb2" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-10-06">06/10/2026</time><div><span class="project-type">Proyecto</span><h3>La documentación pasa a los dos idiomas</h3><p>El mismo proyecto, contado en español y en inglés. Sin cambiarle el nombre por el camino.</p><a href="https://github.com/xlfr4n/xLFr4n-OSINT/commit/7d219c0c4f31de7345ab1202995bec8d0c753caf" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-10-02">02/10/2026</time><div><span class="project-type">Proyecto</span><h3>La interfaz de OSINT deja de esperar sentada</h3><p>Los escaneos pasan a segundo plano. La ventana, por fin, puede hacer otra cosa.</p><a href="https://github.com/xlfr4n/xLFr4n-OSINT/commit/55ee530fe35b613ca46c1238c26eebe2bd673e82" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-10-02">02/10/2026</time><div><span class="project-type">Proyecto</span><h3>Nace el repositorio de xLFr4n-OSINT</h3><p>A partir de aquí se puede mirar el origen de los datos, no solo coleccionarlos.</p><a href="https://github.com/xlfr4n/xLFr4n-OSINT/commit/9ecf3b7dac967ad0940791659f3c44751247d0d8" target="_blank" rel="noopener noreferrer">Ver el primer commit ↗</a></div></li>
+</ol>
+</section>
+
+<section class="timeline-month" aria-labelledby="tl-sep">
+<h2 id="tl-sep">Septiembre 2026</h2>
+<ol class="timeline-list">
+<li class="timeline-item"><time datetime="2026-09-27">27/09/2026</time><div><span class="project-type">Proyecto</span><h3>El radar deja que le actualicen las piezas</h3><p>Dependabot entra a revisar dependencias. Menos heroico que un hallazgo, y bastante más útil un martes.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/1737606eabb777ec3ee873e69315cff19d507510" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-09-26">26/09/2026</time><div><span class="project-type">Laboratorio</span><h3>Aparece MICRODOOM</h3><p>Un disparo en el navegador, metido primero en el perfil. Luego encontró su propia puerta.</p><a href="https://github.com/xlfr4n/xLFr4n/commit/a182c174ada8b0b88a23e0eff7b3e3386e53ffe8" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-09-26">26/09/2026</time><div><span class="project-type">Perfil</span><h3>El perfil de GitHub deja de estar vacío</h3><p>Nombre, firma y un sitio donde colgar lo demás. Antes de eso, la cuenta existía y callaba.</p><a href="https://github.com/xlfr4n/xLFr4n/commit/22c4b958b83264209c9fdef3422ad573cb7277ea" target="_blank" rel="noopener noreferrer">Ver el primer commit ↗</a></div></li>
+<li class="timeline-item"><time datetime="2026-09-25">25/09/2026</time><div><span class="project-type">Proyecto</span><h3>Nace Habbo Furni Radar, con horario</h3><p>El mismo día: el aviso y la tarea que lo despierta sola. Menos glamur que una investigación, y perfectamente válido.</p><a href="https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/0e4943552842f00b60e2df300bb24e185a114bdd" target="_blank" rel="noopener noreferrer">Ver el commit ↗</a></div></li>
+</ol>
+</section>
+
+<section class="timeline-month" aria-labelledby="tl-mar">
+<h2 id="tl-mar">Marzo 2026</h2>
+<ol class="timeline-list">
+<li class="timeline-item"><time datetime="2026-03-12">12/03/2026</time><div><span class="project-type">Perfil</span><h3>Se abre la cuenta de GitHub</h3><p>España, cero repositorios, y varios meses por delante antes del primer código público. La fecha la pone GitHub, no yo.</p><a href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">Ver el perfil ↗</a></div></li>
+</ol>
+</section>
+<p class="timeline-note">Hack The Box queda fuera a propósito: el perfil público no enseña fecha ni rango. Inventarlos quedaría más largo, y peor.</p>
+</main><footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
   </a>

@@ -3,49 +3,140 @@
     "date": "2026-12-23",
     "label": "La clave pública ya tiene página",
     "type": "Clave",
-    "url": "https://xlfr4n.github.io/pgp/",
-    "source": "Página pública de la clave"
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/2cd2a88",
+    "source": "Commit público 2cd2a88"
   },
   {
     "date": "2026-12-23",
-    "label": "Las dos notas públicas comparten plantilla",
+    "label": "Las dos notas quedan en la misma plantilla",
     "type": "Notas",
-    "url": "https://xlfr4n.github.io/writeups/",
-    "source": "Notas públicas del sitio"
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/ab78320",
+    "source": "Commit público ab78320"
+  },
+  {
+    "date": "2026-12-23",
+    "label": "El radar de Habbo sigue despierto",
+    "type": "Proyecto",
+    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/e3386f1c363b9028e30ebbbb10303a04dacc1716",
+    "source": "Commit público del radar"
+  },
+  {
+    "date": "2026-12-18",
+    "label": "Se publica la nota del escritorio",
+    "type": "Notas",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/32c15fa",
+    "source": "Commit público 32c15fa"
+  },
+  {
+    "date": "2026-12-16",
+    "label": "La identidad pasa a ser el modelo 3D",
+    "type": "Sitio",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/7093d4f",
+    "source": "Commit público 7093d4f"
+  },
+  {
+    "date": "2026-12-10",
+    "label": "El reto publica la clave del organizador",
+    "type": "Reto",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/cf0fad1",
+    "source": "Commit público cf0fad1"
+  },
+  {
+    "date": "2026-12-08",
+    "label": "La portada aprende a presentarse",
+    "type": "Sitio",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/266b6cd",
+    "source": "Commit público 266b6cd"
+  },
+  {
+    "date": "2026-12-08",
+    "label": "El reto añade el registro con clave",
+    "type": "Reto",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/ce70502",
+    "source": "Commit público ce70502"
+  },
+  {
+    "date": "2026-11-29",
+    "label": "Entra el rediseño de esta web",
+    "type": "Sitio",
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/b4438f59d0e52d6182b40b93601eec4b5947e8f1",
+    "source": "Commit público b4438f59"
   },
   {
     "date": "2026-11-28",
-    "label": "Empieza el rediseño de esta web",
+    "label": "El sitio se muda a xlfr4n.github.io",
     "type": "Sitio",
-    "url": "https://github.com/xlfr4n/xLFr4n/commit/5054198e507e317faabec0f0e6b6d90268962752",
-    "source": "Commit público de este repositorio"
-  },
-  {
-    "date": "2026-11-25",
-    "label": "Habbo Furni Radar se actualiza en público",
-    "type": "Proyecto",
-    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar",
-    "source": "Metadatos públicos de GitHub"
+    "url": "https://github.com/xlfr4n/xlfr4n.github.io/commit/76753e87f0f498270637e4c42e98de65df217755",
+    "source": "Commit público 76753e87"
   },
   {
     "date": "2026-10-22",
-    "label": "xLFr4n-OSINT recibe otro cambio público",
+    "label": "OSINT deja por escrito un fallo de red",
     "type": "Proyecto",
-    "url": "https://github.com/xlfr4n/xLFr4n-OSINT",
-    "source": "Metadatos públicos de GitHub"
+    "url": "https://github.com/xlfr4n/xLFr4n-OSINT/commit/cf7c38715fdb01fb8765ff815864c90544dd3cb7",
+    "source": "Commit público de xLFr4n-OSINT"
+  },
+  {
+    "date": "2026-10-22",
+    "label": "El radar deja de gastar coleccionables en un ensayo",
+    "type": "Proyecto",
+    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/d904e0155407aa1c07dcb9e3eb46240673330fb2",
+    "source": "Commit público del radar"
+  },
+  {
+    "date": "2026-10-06",
+    "label": "La documentación pasa a los dos idiomas",
+    "type": "Proyecto",
+    "url": "https://github.com/xlfr4n/xLFr4n-OSINT/commit/7d219c0c4f31de7345ab1202995bec8d0c753caf",
+    "source": "Commit público de xLFr4n-OSINT"
+  },
+  {
+    "date": "2026-10-02",
+    "label": "La interfaz de OSINT deja de esperar sentada",
+    "type": "Proyecto",
+    "url": "https://github.com/xlfr4n/xLFr4n-OSINT/commit/55ee530fe35b613ca46c1238c26eebe2bd673e82",
+    "source": "Commit público de xLFr4n-OSINT"
   },
   {
     "date": "2026-10-02",
     "label": "Nace el repositorio de xLFr4n-OSINT",
     "type": "Proyecto",
-    "url": "https://xlfr4n.github.io/writeups/osint-provenance/",
-    "source": "Nota pública y metadatos de GitHub"
+    "url": "https://github.com/xlfr4n/xLFr4n-OSINT/commit/9ecf3b7dac967ad0940791659f3c44751247d0d8",
+    "source": "Primer commit público de xLFr4n-OSINT"
+  },
+  {
+    "date": "2026-09-27",
+    "label": "El radar deja que le actualicen las piezas",
+    "type": "Proyecto",
+    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/1737606eabb777ec3ee873e69315cff19d507510",
+    "source": "Commit público del radar"
+  },
+  {
+    "date": "2026-09-26",
+    "label": "Aparece MICRODOOM",
+    "type": "Laboratorio",
+    "url": "https://github.com/xlfr4n/xLFr4n/commit/a182c174ada8b0b88a23e0eff7b3e3386e53ffe8",
+    "source": "Commit público del perfil"
+  },
+  {
+    "date": "2026-09-26",
+    "label": "El perfil de GitHub deja de estar vacío",
+    "type": "Perfil",
+    "url": "https://github.com/xlfr4n/xLFr4n/commit/22c4b958b83264209c9fdef3422ad573cb7277ea",
+    "source": "Primer commit público del perfil"
   },
   {
     "date": "2026-09-25",
-    "label": "Nace Habbo Furni Radar",
+    "label": "Nace Habbo Furni Radar, con horario",
     "type": "Proyecto",
-    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar",
-    "source": "Metadatos públicos de GitHub"
+    "url": "https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar/commit/0e4943552842f00b60e2df300bb24e185a114bdd",
+    "source": "Commit público del radar"
+  },
+  {
+    "date": "2026-03-12",
+    "label": "Se abre la cuenta de GitHub",
+    "type": "Perfil",
+    "url": "https://github.com/xlfr4n",
+    "source": "Fecha pública de alta de la cuenta"
   }
 ]
