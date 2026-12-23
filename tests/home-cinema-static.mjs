@@ -139,7 +139,7 @@ assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'h
 assert.ok(home.includes('data-replay-intro') && home.includes('Reproducir intro'), 'homepage footer must preserve the cinematic intro replay action');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
 assert.ok(home.includes('id="directorio"') && home.includes('id="directory-title"'), 'homepage must include its standalone directory section');
-for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/writeups/osint-provenance/','/writeups/xlfr4n-entorno/','/writeups/template/','/feed.xml']) {
+for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/writeups/osint-provenance/','/writeups/xlfr4n-entorno/','/writeups/template/','/feed/']) {
   assert.ok(home.includes('href="' + route + '"'), 'site directory must include ' + route);
 }
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
@@ -237,5 +237,5 @@ assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), '
 assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includes('brightness(.96)'), 'real project captures must remain prominent and legible on mobile');
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
-assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261223-identity-hero-05') && home.includes('cinema.js?v=20261223-identity-atmosphere-01') && home.includes('xlfr4n.js?v=20261223-hero-motto-01') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
+assert.ok(home.includes('home-refresh.css?v=20261223-identity-hero-05') && home.includes('cinema.js?v=20261223-identity-atmosphere-01') && home.includes('xlfr4n.js?v=20261223-publications-feed-01') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
