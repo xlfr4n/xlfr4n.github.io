@@ -62,13 +62,14 @@
   if (!canvas) return;
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
-  const glyphs = ['P', 'G', 'P'];
+  const phrase = 'PGP';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fontSize = 16;
+  const step = 22;
   let width = 0;
   let height = 0;
-  let drops = [];
+  let columns = [];
   let running = false;
-  let last = 0;
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -77,58 +78,56 @@
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const gap = width < 700 ? 16 : 18;
-    const count = Math.max(12, Math.ceil(width / gap));
-    drops = Array.from({ length: count }, (_, index) => ({
-      x: index * gap + gap * 0.35,
-      y: Math.random() * height,
-      speed: 22 + Math.random() * 34,
-      step: index % glyphs.length,
-      bright: Math.random() > 0.82
+    const gap = width < 700 ? 18 : 22;
+    const count = Math.max(10, Math.ceil(width / gap));
+    columns = Array.from({ length: count }, (_, index) => ({
+      x: index * gap + 1,
+      speed: 26 + (index % 7) * 8,
+      shift: index % phrase.length
     }));
-    ctx.fillStyle = '#031109';
-    ctx.fillRect(0, 0, width, height);
   };
 
-  const paint = (move) => {
-    ctx.fillStyle = 'rgba(3,17,9,0.12)';
+  const paint = (now) => {
+    ctx.fillStyle = '#031109';
     ctx.fillRect(0, 0, width, height);
-    ctx.font = '600 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textBaseline = 'top';
-    for (const drop of drops) {
-      const letter = glyphs[drop.step % glyphs.length];
-      ctx.fillStyle = drop.bright ? 'rgba(214,255,138,0.9)' : 'rgba(90,176,72,0.42)';
-      ctx.fillText(letter, drop.x, drop.y);
-      if (!move) continue;
-      drop.y += drop.speed * move;
-      drop.step += 1;
-      if (drop.y > height + 8) {
-        drop.y = -18 - Math.random() * 80;
-        drop.bright = Math.random() > 0.82;
+    const rows = Math.ceil(height / step) + 2;
+    for (const column of columns) {
+      const travel = ((now / 1000) * column.speed) % step;
+      const turned = Math.floor((now / 1000) * column.speed / step);
+      for (let row = 0; row < rows; row += 1) {
+        const y = row * step - travel;
+        const index = turned + row + column.shift;
+        const bright = index % 8 === 0;
+        ctx.fillStyle = bright ? 'rgba(214,255,150,0.7)' : 'rgba(92,186,78,0.22)';
+        ctx.fillText(phrase[index % phrase.length], column.x, y);
       }
     }
   };
 
   const frame = (now) => {
     if (!running) return;
-    const delta = Math.min(0.05, (now - last) / 1000 || 0.016);
-    last = now;
-    paint(delta);
+    paint(now);
     window.requestAnimationFrame(frame);
   };
 
   const start = () => {
     if (reduce || running || document.hidden) return;
     running = true;
-    last = performance.now();
     window.requestAnimationFrame(frame);
   };
 
-  const stop = () => { running = false; };
-
   resize();
-  paint(0);
-  if (!reduce) start();
-  window.addEventListener('resize', () => { resize(); paint(0); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+  paint(reduce ? 0 : performance.now());
+  start();
+  window.addEventListener('resize', () => {
+    resize();
+    if (!running) paint(reduce ? 0 : performance.now());
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) running = false;
+    else start();
+  });
 })();
+
