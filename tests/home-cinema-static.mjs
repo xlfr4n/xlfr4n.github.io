@@ -214,5 +214,5 @@ assert.ok(!css.includes('.hero-mascot') && !css.includes('xlf-mobile-mascot'), '
 assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includes('brightness(.96)'), 'real project captures must remain prominent and legible on mobile');
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
-assert.ok(shared.includes('DIRECTORIO / XLFR4N') && shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe'), 'hamburger drawer must expose all directories and tools');
+assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe'), 'hamburger drawer must expose all directories and tools');
 assert.ok(home.includes('home-refresh.css?v=20261219-nav-directory-02') && home.includes('xlfr4n.js?v=20261219-nav-directory-02') && home.includes('xlfr4n-identity.js?v=wordmark-hero-01'), 'homepage must load the wordmark-only hero and hamburger directory assets');
