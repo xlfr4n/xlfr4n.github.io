@@ -584,6 +584,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.locator('#contacto').scrollIntoViewIfNeeded();
     assert.equal(await page.locator('[data-copy-email]').isVisible(), true, 'the email copy action must be available');
 
+    await page.goto(new URL('/feed/', baseUrl).href, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('.feed-entry').count(), 2, 'publications page must show the two Atom entries');
+    assert.equal(await page.locator('#feed-url').textContent(), 'https://xlfr4n.github.io/feed.xml', 'publications page must show the canonical subscription address');
+    const feedPageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(feedPageWidth <= viewport.width + 1, 'publications page must not overflow horizontally');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => { window.__feedClipboardValue = value; } } });
+    });
+    await page.locator('[data-copy-feed]').click();
+    await page.waitForFunction(() => window.__feedClipboardValue === 'https://xlfr4n.github.io/feed.xml');
+    assert.match(await page.locator('#feed-copy-status').textContent(), /Dirección copiada/, 'copy-feed action must confirm the Atom address was copied');
+
 
     if (isMobile) {
       await page.goto(new URL('/bildu8/', baseUrl).href, { waitUntil: 'domcontentloaded' });
