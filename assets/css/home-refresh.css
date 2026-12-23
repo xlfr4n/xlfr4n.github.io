@@ -1068,3 +1068,57 @@
     grid-column:auto;
   }
 }
+
+
+/* OSINT y Entorno: obra completa, mayor presencia y sin capas que tapen la captura. */
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"],
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"]{
+  grid-column:span 3;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"] .home-project-visual--image,
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .home-project-visual--image{
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:16 / 9!important;
+  overflow:hidden;
+  border:0!important;
+  border-bottom:1px solid rgba(231,190,126,.13)!important;
+  background:#080c11;
+}
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"] .home-project-visual--image img,
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .home-project-visual--image img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain!important;
+  object-position:center;
+  opacity:1!important;
+  filter:none!important;
+  transform:none!important;
+}
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"] .home-project-visual--image:after,
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .home-project-visual--image:after,
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"] .visual-osint-scan,
+.home-refresh .home-project-card[data-project-id="xlfr4n-osint"] .visual-network,
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .visual-env-scan,
+.home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .visual-terminal--overlay{
+  display:none!important;
+}
+@media(max-width:980px){
+  .home-refresh .home-project-card[data-project-id="xlfr4n-osint"],
+  .home-refresh .home-project-card[data-project-id="xlfr4n-entorno"]{
+    grid-column:span 2;
+  }
+}
+@media(max-width:720px){
+  .home-refresh .home-project-card[data-project-id="xlfr4n-osint"],
+  .home-refresh .home-project-card[data-project-id="xlfr4n-entorno"]{
+    grid-column:auto;
+  }
+}
