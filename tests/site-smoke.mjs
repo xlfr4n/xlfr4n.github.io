@@ -17,6 +17,9 @@ const projectsPage = read('proyectos/index.html');
 const evidencePage = read('evidencia/index.html');
 const timelinePage = read('timeline/index.html');
 const writeupsPage = read('writeups/index.html');
+const feedPage = read('feed/index.html');
+const feedCss = read('assets/css/feed.css');
+const feedJs = read('assets/js/feed.js');
 const article = read('writeups/osint-provenance/index.html');
 const reportTemplate = read('writeups/template/index.html');
 const entornoNote = read('writeups/xlfr4n-entorno/index.html');
@@ -56,7 +59,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261223-hero-motto-01"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261223-publications-feed-01"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 
@@ -72,7 +75,7 @@ for (const token of ['playIntro', 'skip-intro', 'data-replay-intro', 'ResizeObse
 
 const livePages = [
   ['index.html', home], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
-  ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage],
+  ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage], ['feed/index.html', feedPage],
   ['writeups/osint-provenance/index.html', article], ['writeups/xlfr4n-entorno/index.html', entornoNote], ['writeups/template/index.html', reportTemplate],
   ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage], ['bildu8/index.html', bildu8]
 ];
@@ -124,7 +127,11 @@ assert.ok(projectsPage.includes('xLFr4n-OSINT') && projectsPage.includes('REPO P
 assert.ok(projectsPage.includes('id="github-public-load"') && githubSync.includes('api.github.com/users/xlfr4n/repos'), 'opt-in GitHub public lookup must remain');
 assert.ok(evidencePage.includes('id="stack-burp"') && evidencePage.includes('id="stack-nmap"') && evidencePage.includes('id="stack-wireshark"') && evidencePage.includes('id="stack-python"'), 'evidence register anchors must remain');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'timeline route and data must exist');
-assert.ok(writeupsPage.includes('NOTE_001') && writeupsPage.includes('NOTE_002') && writeupsPage.includes('application/atom+xml') && writeupsPage.includes('../feed.xml') && writeupsPage.includes('./template/'), 'writeups index must expose publication, feed and report template');
+assert.ok(writeupsPage.includes('NOTE_001') && writeupsPage.includes('NOTE_002') && writeupsPage.includes('application/atom+xml') && writeupsPage.includes('../feed.xml') && writeupsPage.includes('../feed/') && writeupsPage.includes('./template/'), 'writeups index must expose publications, the visual subscription guide and the Atom endpoint');
+assert.ok(feedPage.includes('<title>Publicaciones — xLFr4n') && feedPage.includes('application/atom+xml') && feedPage.includes('https://xlfr4n.github.io/feed.xml'), 'visual feed page must advertise the canonical Atom endpoint');
+assert.ok(feedPage.includes('NOTE_001') && feedPage.includes('NOTE_002') && feedPage.includes('data-copy-feed'), 'visual feed page must show the two notes and its copy action');
+assert.ok(feedJs.includes('navigator.clipboard') && feedCss.includes('.feed-copy-button'), 'feed URL copy action must be wired and styled');
+assert.ok(feedPage.includes('RSS / Atom') && feedPage.includes('lector') && feedPage.includes('/feed.xml'), 'feed page must explain reader-based subscription instead of pretending the page subscribes the visitor');
 assert.ok(article.includes('provenance.source_url') && article.includes('observed_at'), 'OSINT note must document provenance');
 assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('private-repo-dialog'), 'Entorno note must have its own identity and private-repository notice');
 assert.ok(entornoNote.includes('id="alfred-energy-orb-home"') && entornoNote.includes('data-orb-mode="working"') && entornoNote.includes('Vista de demostración'), 'Entorno note must embed ALFRED orb and disclose manual preview states');
@@ -195,7 +202,10 @@ assert.ok(Array.isArray(writeups) && writeups.some((item) => item.slug === 'osin
 assert.ok(contact.email && contact.github, 'contact data must remain available');
 assert.ok(read('sitemap.xml').includes('https://xlfr4n.github.io/reto/'), 'sitemap must include challenge route');
 assert.ok(read('README.md').includes('/reto/'), 'README must document challenge route');
-assert.ok(read('feed.xml').includes('https://xlfr4n.github.io/writeups/') && read('feed.xml').includes('https://xlfr4n.github.io/writeups/xlfr4n-entorno/'), 'Atom feed must use root-domain URL');
+const atomFeed = read('feed.xml');
+assert.ok(atomFeed.includes('https://xlfr4n.github.io/writeups/') && atomFeed.includes('https://xlfr4n.github.io/writeups/xlfr4n-entorno/') && atomFeed.includes('<author>'), 'Atom feed must use canonical root URLs and identify its publisher');
+assert.equal((atomFeed.match(/<entry>/g) || []).length, 2, 'Atom feed must contain the same two published notes');
+assert.ok(read('sitemap.xml').includes('https://xlfr4n.github.io/feed/'), 'sitemap must include the visual publications page');
 assert.ok(read('robots.txt').includes('Sitemap: https://xlfr4n.github.io/sitemap.xml'), 'robots must advertise root sitemap');
 assert.ok(read('sitemap.xml').includes('<loc>https://xlfr4n.github.io/</loc>') && read('sitemap.xml').includes('https://xlfr4n.github.io/writeups/xlfr4n-entorno/'), 'sitemap must include the root');
 assert.ok(read('.well-known/security.txt').includes('Canonical: https://xlfr4n.github.io/.well-known/security.txt'), 'security.txt canonical must use the root domain');
@@ -216,7 +226,7 @@ const mascotVariants = [
 assert.ok(mascotVariants.every((svg) => !svg.includes('#4da3ff') && !svg.includes('class="scan"') && !svg.includes('scan-sweep')), 'all robot identity SVGs must be free of the blue vertical visor scanner');
 assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'legacy identity SVGs must not restore the retired chest mark');
 
-assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project and technology directory entries');
+assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && sharedJs.includes('Publicaciones · RSS/Atom') && sharedJs.includes("href: '/feed/'") && !sharedJs.includes('Feed de notas (Atom)') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project, publication and technology directory entries');
 assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle::before') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style a three-line hamburger directory without a separate Módulos button');
 assert.ok(refreshCss.includes('.hero-wordmark') && refreshCss.includes('@keyframes hero-glyph-reveal') && refreshCss.includes('@keyframes hero-glyph-shimmer') && !refreshCss.includes('.hero-wordmark:after') && !refreshCss.includes('command-open'), 'homepage must retain the animated per-letter metallic wordmark without duplicate text layers');
 assert.ok(home.includes('Investigar → Construir → Comprobar → Documentar') && home.includes('hero-motto-typed') && sharedJs.includes('typeMotto'), 'homepage must use the same animated technical motto as the footer');
