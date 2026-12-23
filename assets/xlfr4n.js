@@ -73,17 +73,17 @@
 
  
   // The hamburger drawer hosts the full site directory.
-  let navDirectoryInput = null;
   const menuToggle = header?.querySelector('.menu-toggle');
   const primaryNav = header?.querySelector('.primary-nav');
   if (menuToggle && primaryNav) {
     const mobileNavQuery = window.matchMedia('(max-width: 980px)');
     const setMenuOpen = (open, restoreFocus = false) => {
-      const isOpen = Boolean(open && mobileNavQuery.matches);
+      const isOpen = Boolean(open);
       menuToggle.setAttribute('aria-expanded', String(isOpen));
       menuToggle.setAttribute('aria-label', isOpen ? 'Cerrar navegación' : 'Abrir navegación');
       primaryNav.classList.toggle('is-open', isOpen);
       primaryNav.setAttribute('aria-hidden', String(!isOpen && mobileNavQuery.matches));
+      menuToggle.title = isOpen ? 'Cerrar (Esc)' : 'Directorio (Ctrl/⌘ + K)';
       doc.documentElement.classList.toggle('menu-open', isOpen);
       doc.body?.classList.toggle('menu-open', isOpen);
       if (restoreFocus && !isOpen) {
@@ -95,7 +95,6 @@
     menuToggle.addEventListener('click', () => {
       const opening = menuToggle.getAttribute('aria-expanded') !== 'true';
       setMenuOpen(opening);
-      if (opening) requestAnimationFrame(() => navDirectoryInput?.focus({ preventScroll: true }));
     });
     primaryNav.addEventListener('click', (event) => {
       if (event.target.closest('a[href]')) setMenuOpen(false);
@@ -120,6 +119,14 @@
       mobileNavQuery.addListener(onBreakpointChange);
     }
     window.addEventListener('pageshow', () => setMenuOpen(false));
+    // Ctrl/⌘ + K abre o cierra el directorio desde cualquier página.
+    doc.addEventListener('keydown', (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      const opening = menuToggle.getAttribute('aria-expanded') !== 'true';
+      setMenuOpen(opening, !opening);
+      if (opening) requestAnimationFrame(() => primaryNav.querySelector('.nav-directory-input')?.focus({ preventScroll: true }));
+    });
     setMenuOpen(false);
   }
 
@@ -274,32 +281,18 @@
     directory.className = 'nav-directory';
     directory.setAttribute('aria-label', 'Directorio completo del sitio');
 
-    const heading = doc.createElement('div');
-    heading.className = 'nav-directory-heading';
-    const kicker = doc.createElement('p');
-    kicker.className = 'nav-directory-kicker';
-    kicker.textContent = 'DIRECTORIO / XLFR4N';
-    const title = doc.createElement('h2');
-    title.className = 'nav-directory-title';
-    title.textContent = 'Todo el sitio';
-    const description = doc.createElement('p');
-    description.className = 'nav-directory-description';
-    description.textContent = 'Páginas, proyectos, notas, laboratorio, perfiles y herramientas.';
-    heading.append(kicker, title, description);
-
     const input = doc.createElement('input');
     input.type = 'search';
     input.className = 'nav-directory-input';
-    input.placeholder = 'Buscar cualquier sección o herramienta…';
+    input.placeholder = 'Buscar…';
     input.setAttribute('aria-label', 'Buscar en todo el sitio');
     input.setAttribute('autocomplete', 'off');
-    navDirectoryInput = input;
 
     const results = doc.createElement('div');
     results.className = 'nav-directory-results';
     results.setAttribute('role', 'region');
     results.setAttribute('aria-label', 'Secciones y recursos');
-    directory.append(heading, input, results);
+    directory.append(input, results);
     primaryNav.append(directory);
 
     const entries = [];
@@ -311,31 +304,36 @@
       const key = entry.group === 'TECNOLOGÍAS' ? href + '|' + entry.label.toLowerCase() : href;
       if (knownEntries.has(key)) return;
       knownEntries.add(key);
-      entries.push({ label: entry.label, href, group: entry.group || 'OTROS', keywords: entry.keywords || '' });
+      entries.push({ label: entry.label, short: entry.short || entry.label, icon: entry.icon || 'link', href, group: entry.group || 'OTROS', keywords: entry.keywords || '' });
     };
 
     const modules = [
-      { label: 'Cronología', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
-      { label: 'Notas técnicas', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
-      { label: 'Evidencias', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
-      { label: 'Feed de notas (Atom)', href: '/feed.xml', group: 'REGISTROS', keywords: 'rss suscripción publicaciones feed atom' },
+      { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
+      { label: 'Notas técnicas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
+      { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
+      { label: 'Feed de notas (Atom)', short: 'Feed', icon: 'rss', href: '/feed.xml', group: 'REGISTROS', keywords: 'rss suscripción publicaciones feed atom' },
 
-      { label: 'xLFr4n-OSINT · nota técnica', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia' },
-      { label: 'xLFr4n-Entorno · nota técnica', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch' },
-      { label: 'Plantilla de informe', href: '/writeups/template/', group: 'INFORMES', keywords: 'report plantilla auditoría seguridad documentación' },
+      { label: 'xLFr4n-OSINT · nota técnica', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia' },
+      { label: 'xLFr4n-Entorno · nota técnica', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch' },
+      { label: 'Plantilla de informe', short: 'Plantilla', icon: 'template', href: '/writeups/template/', group: 'INFORMES', keywords: 'report plantilla auditoría seguridad documentación' },
 
-      { label: 'Reto criptográfico', href: '/reto/', group: 'LABORATORIO', keywords: 'kyc cifrado criptografía pgp age desafío reto' },
-      { label: 'Terminal', href: '/terminal/', group: 'LABORATORIO', keywords: 'consola comandos shell neofetch hardware' },
-      { label: 'MICRODOOM', href: '/play/', group: 'LABORATORIO', keywords: 'juego demo javascript canvas jugar' },
+      { label: 'Reto criptográfico', short: 'Reto', icon: 'lock', href: '/reto/', group: 'LABORATORIO', keywords: 'kyc cifrado criptografía pgp age desafío reto' },
+      { label: 'Terminal', short: 'Terminal', icon: 'terminal', href: '/terminal/', group: 'LABORATORIO', keywords: 'consola comandos shell neofetch hardware' },
+      { label: 'MICRODOOM', short: 'MICRODOOM', icon: 'game', href: '/play/', group: 'LABORATORIO', keywords: 'juego demo javascript canvas jugar' },
 
-      { label: 'xLFr4n-OSINT', href: 'https://github.com/xlfr4n/xLFr4n-OSINT', group: 'PROYECTOS', keywords: 'python reconnaissance security bug bounty investigación' },
-      { label: 'xLFr4n-Entorno', href: '/writeups/xlfr4n-entorno/', group: 'PROYECTOS', keywords: 'linux bspwm escritorio privado' },
-      { label: 'Habbo Furni Radar', href: 'https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar', group: 'PROYECTOS', keywords: 'habbo collectibles python data automation' },
-      { label: 'FMCP Labs', href: 'https://www.fmcplabs.com/', group: 'PROYECTOS', keywords: 'web desarrollo productos herramientas' },
+      { label: 'xLFr4n-OSINT', short: 'OSINT', icon: 'search', href: 'https://github.com/xlfr4n/xLFr4n-OSINT', group: 'PROYECTOS', keywords: 'python reconnaissance security bug bounty investigación' },
+      { label: 'xLFr4n-Entorno', short: 'Entorno', icon: 'desktop', href: '/writeups/xlfr4n-entorno/', group: 'PROYECTOS', keywords: 'linux bspwm escritorio privado' },
+      { label: 'Habbo Furni Radar', short: 'Habbo Radar', icon: 'radar', href: 'https://github.com/xlfr4n/xLFr4n-Habbo-Furni-Radar', group: 'PROYECTOS', keywords: 'habbo collectibles python data automation' },
+      { label: 'FMCP Labs', short: 'FMCP Labs', icon: 'globe', href: 'https://www.fmcplabs.com/', group: 'PROYECTOS', keywords: 'web desarrollo productos herramientas' },
 
-      { label: 'GitHub · perfil', href: 'https://github.com/xlfr4n', group: 'PERFILES', keywords: 'repositorios código github' },
-      { label: 'Hack The Box · perfil', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' }
+      { label: 'GitHub · perfil', short: 'GitHub', icon: 'code', href: 'https://github.com/xlfr4n', group: 'PERFILES', keywords: 'repositorios código github' },
+      { label: 'Hack The Box · perfil', short: 'Hack The Box', icon: 'cube', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' }
     ];
+    modules.push(
+      { label: 'Todos los proyectos', short: 'Todos', icon: 'grid', href: '/proyectos/', group: 'PROYECTOS', keywords: 'registro lista repositorios' },
+      { label: 'Correo · xlfr4n@proton.me', short: 'Correo', icon: 'mail', href: 'mailto:xlfr4n@proton.me', group: 'PERFILES', keywords: 'contacto email proton' }
+    );
+    const groupOrder = ['LABORATORIO', 'PROYECTOS', 'REGISTROS', 'INFORMES', 'PERFILES'];
     modules.forEach(addEntry);
 
     const stackTools = [
@@ -353,11 +351,42 @@
     doc.querySelectorAll('.project-card, .research-card').forEach((node) => {
       const link = node.querySelector('a[href]');
       const label = (node.querySelector('h3')?.textContent || node.querySelector('h2')?.textContent || '').trim();
-      if (link && label) addEntry({
+      if (link && label && !entries.some((entry) => entry.label.toLowerCase() === label.toLowerCase())) addEntry({
         label, href: link.href, group: node.matches('.research-card') ? 'INFORMES' : 'PROYECTOS',
         keywords: node.textContent.toLowerCase()
       });
     });
+
+    const iconPaths = {
+      clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',
+      note: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
+      shield: 'M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6zM9 12l2 2l4-4',
+      rss: 'M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M6 18h.01',
+      doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+      template: 'M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z',
+      lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
+      terminal: 'M3 5h18v14H3zM7 9l3 3l-3 3M13 15h4',
+      game: 'M7 8h10a5 5 0 0 1 3 9c-2 1-3-2-4-2H8c-1 0-2 3-4 2a5 5 0 0 1 3-9zM8 10v4M6 12h4M16 12h.01',
+      search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l4 4',
+      desktop: 'M3 4h18v12H3zM9 20h6M12 16v4',
+      radar: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7',
+      globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18c-3-3-3-15 0-18',
+      grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+      code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 5l-4 14',
+      cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9',
+      mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
+      link: 'M7 17L17 7M9 7h8v8'
+    };
+    const createIcon = (name) => {
+      const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', iconPaths[name] || iconPaths.link);
+      svg.append(path);
+      return svg;
+    };
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -365,10 +394,14 @@
       const query = normalizeSearch(input.value.trim());
       const matches = entries.filter((entry) => {
         const haystack = normalizeSearch(entry.label + ' ' + entry.group + ' ' + entry.keywords);
-        return !query || haystack.includes(query);
+        return query ? haystack.includes(query) : entry.group !== 'TECNOLOGÍAS';
       });
       results.replaceChildren();
+      results.classList.toggle('is-filtering', Boolean(query));
+      let order = 0;
       const groups = new Map();
+      const rank = (group) => (groupOrder.indexOf(group) + 1) || groupOrder.length + 1;
+      matches.sort((x, y) => rank(x.group) - rank(y.group));
       matches.forEach((entry) => {
         if (!groups.has(entry.group)) {
           const group = doc.createElement('section');
@@ -386,7 +419,12 @@
         const link = doc.createElement('a');
         link.className = 'nav-directory-link';
         link.href = entry.href;
-        link.textContent = entry.label;
+        link.style.setProperty('--i', String(order++));
+        link.setAttribute('aria-label', entry.label);
+        const text = doc.createElement('span');
+        text.textContent = entry.short;
+        if (entry.group !== 'TECNOLOGÍAS') link.append(createIcon(entry.icon));
+        link.append(text);
         groups.get(entry.group).append(link);
       });
       if (!matches.length) {
@@ -397,6 +435,21 @@
       }
     };
     input.addEventListener('input', renderDirectory);
+    // Teclado: Intro abre el primer resultado; las flechas recorren los mosaicos.
+    directory.addEventListener('keydown', (event) => {
+      const links = [...results.querySelectorAll('.nav-directory-link')];
+      if (!links.length) return;
+      const index = links.indexOf(doc.activeElement);
+      if (event.target === input) {
+        if (event.key === 'Enter' && input.value.trim()) { event.preventDefault(); links[0].click(); }
+        if (event.key === 'ArrowDown') { event.preventDefault(); links[0].focus(); }
+        return;
+      }
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step || index < 0) return;
+      event.preventDefault();
+      (links[index + step] || (step < 0 ? input : links[index])).focus();
+    });
     renderDirectory();
   }
   // Hidden Bildu8 portal: typing the committee name on a page (outside inputs) reveals a discreet entry.
