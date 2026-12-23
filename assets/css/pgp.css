@@ -1,61 +1,114 @@
-.pgp-page{background:#07090c;color:#f3ece1}
+.pgp-page{background:#031109;color:#e7f6ea}
+.pgp-page:before{display:none}
+html[data-theme="light"] body.pgp-page{background:#031109;color:#e7f6ea}
+html[data-theme="light"] body.pgp-page:before{display:none}
+#pgp-rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.pgp-veil{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(3,14,9,.78) 0%,rgba(3,14,9,.28) 18%,rgba(3,14,9,.18) 62%,rgba(3,14,9,.86) 100%),
+    radial-gradient(ellipse at 50% 18%,rgba(3,16,10,.42),transparent 58%);
+}
+.pgp-page .site-shell{position:relative;z-index:1;background:transparent}
+.pgp-page .site-header{
+  background:rgba(3,14,9,.9);
+  border-bottom-color:rgba(159,239,0,.2);
+}
+.pgp-page .home-footer{border-top-color:rgba(159,239,0,.16)}
 .pgp-stage{
-  width:min(560px,calc(100% - 40px));
-  margin:8px auto 88px;
-  padding-top:8px;
+  position:relative;
+  width:min(760px,calc(100% - 40px));
+  margin:18px auto 88px;
+}
+.pgp-stage:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-28px -18px -12px;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 42% 16%,rgba(3,17,9,.82),rgba(3,17,9,.5) 58%,transparent 78%);
 }
 .pgp-kicker{
   margin:0;
-  color:#e4c17a;
-  font:10px/1 var(--mono,ui-monospace,monospace);
-  letter-spacing:.16em;
+  color:#9fef00;
+  font:11px/1 var(--mono,ui-monospace,monospace);
+  letter-spacing:.18em;
   text-transform:uppercase;
 }
 .pgp-stage h1{
-  margin:10px 0 0;
-  color:#f7f1e8;
-  font-size:clamp(40px,6vw,58px);
+  margin:12px 0 0;
+  color:#f4fff6;
+  font-size:clamp(42px,6vw,64px);
   font-weight:560;
-  letter-spacing:-.045em;
-  line-height:.95;
+  letter-spacing:-.048em;
+  line-height:.92;
 }
-.pgp-uid{margin:14px 0 0;color:#f3ece1;font-size:16px}
-.pgp-uid span{color:#a39e96}
-.pgp-meta{margin:6px 0 0;color:#8d887f;font:12px/1.4 var(--mono,ui-monospace,monospace)}
-.pgp-fpr{
+.pgp-head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:18px 32px;
+  align-items:start;
+}
+.pgp-uid{
   display:flex;
   flex-wrap:wrap;
-  gap:8px 10px;
   align-items:baseline;
-  margin:16px 0 18px;
-  color:#d9d3c8;
-  font:12px/1.45 var(--mono,ui-monospace,monospace);
+  gap:8px 10px;
+  margin:16px 0 0;
+  color:#f4fff6;
+  font-size:clamp(16px,2.2vw,18px);
 }
-.pgp-fpr span{color:#e4c17a;letter-spacing:.14em;text-transform:uppercase;font-size:10px}
-.pgp-fpr code{color:#f3ece1;font:inherit;overflow-wrap:anywhere}
-.pgp-square{
-  display:flex;
-  flex-direction:column;
-  width:100%;
-  aspect-ratio:1;
-  margin-inline:auto;
-  padding:18px;
-  border:1px solid rgba(228,193,122,.32);
-  border-radius:28px;
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(228,193,122,.16),transparent 58%),
-    linear-gradient(180deg,rgba(24,22,18,.96),rgba(8,9,11,.98));
-  box-shadow:0 28px 70px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,244,220,.08);
+.pgp-uid a{color:#d7ffe4;text-decoration:none}
+.pgp-uid a:hover{color:#fff}
+.pgp-sep{color:#9fef00;font-weight:500}
+.pgp-meta{
+  margin:8px 0 0;
+  color:#9cb8a4;
+  font:13px/1.45 var(--mono,ui-monospace,monospace);
 }
-.pgp-square h2{
-  margin:0 0 10px;
-  color:#e4c17a;
+.pgp-fpr{margin:0 0 2px;text-align:right}
+.pgp-fpr p{
+  margin:0 0 6px;
+  color:#9fef00;
   font:10px/1 var(--mono,ui-monospace,monospace);
-  font-weight:650;
-  letter-spacing:.16em;
+  letter-spacing:.18em;
   text-transform:uppercase;
 }
-.pgp-field{display:flex;flex:1;min-height:0}
+.pgp-fpr ol{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.pgp-fpr li{
+  color:#e7ffc8;
+  font:12px/1.28 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.16em;
+}
+.pgp-card{
+  display:flex;
+  flex-direction:column;
+  margin-top:28px;
+  padding:16px;
+  border:1px solid rgba(159,239,0,.34);
+  border-radius:22px;
+  background:
+    linear-gradient(180deg,rgba(7,22,13,.94),rgba(3,10,7,.96));
+  box-shadow:0 24px 70px rgba(0,0,0,.4),inset 0 1px 0 rgba(190,255,120,.12);
+}
+.pgp-field{display:block;min-width:0}
 .pgp-field .sr-only{
   position:absolute;
   width:1px;
@@ -68,65 +121,68 @@
   border:0;
 }
 #pgp-armor{
-  flex:1;
+  display:block;
   width:100%;
-  min-height:0;
   margin:0;
-  padding:12px;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:16px;
-  background:rgba(0,0,0,.42);
-  color:#e7e1d6;
-  font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  white-space:pre;
+  padding:16px 14px;
   overflow:auto;
+  border:1px solid rgba(159,239,0,.16);
+  border-radius:14px;
+  background:#020805;
+  color:#e9ffe8;
+  font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-#pgp-armor:focus{outline:2px solid rgba(228,193,122,.7);outline-offset:2px}
+#pgp-armor:focus{outline:2px solid rgba(159,239,0,.75);outline-offset:2px}
 #pgp-copy{
-  flex:0 0 auto;
-  min-height:48px;
-  margin-top:12px;
+  min-height:50px;
+  margin-top:14px;
   border:0;
-  border-radius:16px;
-  background:linear-gradient(180deg,#f3ddb0,#d7a84a);
-  color:#1b140b;
-  font:700 12px/1 var(--sans,system-ui,sans-serif);
-  letter-spacing:.12em;
+  border-radius:14px;
+  background:#9fef00;
+  color:#071307;
+  font:700 13px/1 var(--sans,system-ui,sans-serif);
+  letter-spacing:.14em;
   text-transform:uppercase;
   cursor:pointer;
+  transition:filter .2s ease,transform .2s ease;
 }
-#pgp-copy:hover{filter:brightness(1.05)}
-#pgp-copy:focus-visible{outline:2px solid #fff6e4;outline-offset:3px}
-#pgp-copy.is-done{background:linear-gradient(180deg,#efe7d8,#cfc3ae)}
+#pgp-copy:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#pgp-copy:focus-visible{outline:2px solid #f4fff6;outline-offset:3px}
+#pgp-copy.is-done{background:#d7ffe4}
 #pgp-status{
-  min-height:2.6em;
+  min-height:1.2em;
   margin:10px 0 0;
-  color:#b7b1a6;
-  font-size:12px;
-  line-height:1.35;
+  color:#b7d8bf;
+  font-size:13px;
+  line-height:1.4;
 }
 .pgp-file{
   align-self:center;
-  margin-top:2px;
-  color:#e4c17a;
-  font-size:12px;
-  text-decoration:none;
-}
-.pgp-file:hover{color:#fff0d0}
-.pgp-back{
-  display:inline-block;
-  margin-top:22px;
-  color:#cbb892;
+  margin-top:8px;
+  color:#9fef00;
   font-size:13px;
   text-decoration:none;
 }
-.pgp-back:hover{color:#f3d7a4}
+.pgp-file:hover{color:#f4ffe4}
+.pgp-back{
+  display:inline-block;
+  margin-top:22px;
+  color:#b7d8a4;
+  font-size:14px;
+  text-decoration:none;
+}
+.pgp-back:hover{color:#f4fff6}
 @media(max-width:720px){
-  .pgp-stage{width:calc(100% - 28px);margin-bottom:64px}
-  .pgp-square{padding:12px;border-radius:22px}
-  #pgp-armor{padding:6px 4px;font-size:min(6.7px,1.62vw);line-height:1.35;border-radius:12px}
-  #pgp-copy{min-height:46px;border-radius:14px}
+  .pgp-stage{width:calc(100% - 28px);margin-top:12px;margin-bottom:64px}
+  .pgp-head{grid-template-columns:1fr;gap:16px;align-items:start}
+  .pgp-fpr{text-align:left}
+  .pgp-fpr li{font-size:11px;letter-spacing:.12em}
+  .pgp-card{padding:12px;border-radius:18px}
+  #pgp-armor{padding:12px 10px;font-size:13px;line-height:1.5;border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){
   #pgp-copy{transition:none}
+  #pgp-copy:hover{transform:none}
 }

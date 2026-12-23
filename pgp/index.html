@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070B10">
+  <meta name="theme-color" content="#031109">
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="Clave pública OpenPGP de xLFr4n. Copia el bloque completo o descarga el archivo .asc.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -19,13 +19,15 @@
   <script src="../assets/theme-init.js"></script>
   <link rel="stylesheet" href="../assets/css/portfolio.css?v=20261219-site-modules-01">
   <link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261223-footer-01">
-  <link rel="stylesheet" href="../assets/css/pgp.css?v=20261223-pgp-01">
+  <link rel="stylesheet" href="../assets/css/pgp.css?v=20261223-pgp-02">
   <title>Clave PGP — xLFr4n</title>
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d2">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
 </head>
 <body class="pgp-page">
+  <canvas id="pgp-rain" aria-hidden="true"></canvas>
+  <div class="pgp-veil" aria-hidden="true"></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="site-shell">
 <header class="site-header">
@@ -45,13 +47,30 @@
 </header>
     <main id="contenido">
       <article class="pgp-stage">
-        <p class="pgp-kicker">Contacto · OpenPGP</p>
-        <h1>Clave pública</h1>
-        <p class="pgp-uid">xLFr4n <span>xlfr4n@proton.me</span></p>
-        <p class="pgp-meta">Ed25519 · 23 dic 2026 – 22 dic 2028</p>
-        <p class="pgp-fpr"><span>Huella</span> <code>D36C 6A4F 5D01 14EE 7AFC 4D70 C4A3 6FBB 0F07 FDD4</code></p>
-        <section class="pgp-square" aria-labelledby="pgp-square-title">
-          <h2 id="pgp-square-title">Bloque para copiar</h2>
+        <div class="pgp-head">
+          <div class="pgp-id">
+            <p class="pgp-kicker">Contacto · OpenPGP</p>
+            <h1>Clave pública</h1>
+            <p class="pgp-uid"><span class="pgp-name">xLFr4n</span><span class="pgp-sep" aria-hidden="true">|</span><a href="mailto:xlfr4n@proton.me">xlfr4n@proton.me</a></p>
+            <p class="pgp-meta">Ed25519 · 23 dic 2026 – 22 dic 2028</p>
+          </div>
+          <div class="pgp-fpr">
+            <p>Huella</p>
+            <ol>
+              <li>D36C</li>
+              <li>6A4F</li>
+              <li>5D01</li>
+              <li>14EE</li>
+              <li>7AFC</li>
+              <li>4D70</li>
+              <li>C4A3</li>
+              <li>6FBB</li>
+              <li>0F07</li>
+              <li>FDD4</li>
+            </ol>
+          </div>
+        </div>
+        <section class="pgp-card" aria-label="Clave pública OpenPGP">
           <label class="pgp-field">
             <span class="sr-only">Clave pública OpenPGP</span>
             <pre id="pgp-armor" tabindex="0" aria-describedby="pgp-status">-----BEGIN PGP PUBLIC KEY BLOCK-----
@@ -70,7 +89,7 @@ AQDFiusZ/e1ibyp1QKD0puJ10E/hCVo4t9u7NQ4ZZnsODA==
 </pre>
           </label>
           <button type="button" id="pgp-copy">Copiar clave</button>
-          <p id="pgp-status" role="status" aria-live="polite">El botón copia el bloque completo, con las líneas BEGIN y END.</p>
+          <p id="pgp-status" role="status" aria-live="polite"></p>
           <a class="pgp-file" href="/pgp/xlfr4n.asc" download="xlfr4n.asc">Descargar xlfr4n.asc</a>
         </section>
         <a class="pgp-back" href="/#contacto">← Volver a contacto</a>
@@ -101,6 +120,6 @@ AQDFiusZ/e1ibyp1QKD0puJ10E/hCVo4t9u7NQ4ZZnsODA==
 </footer>
   </div>
   <script src="../assets/xlfr4n.js?v=20261223-pgp-01" defer></script>
-  <script src="../assets/js/pgp-copy.js?v=20261223-pgp-01" defer></script>
+  <script src="../assets/js/pgp-copy.js?v=20261223-pgp-02" defer></script>
 </body>
 </html>
