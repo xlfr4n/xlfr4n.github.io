@@ -400,16 +400,33 @@
         ['/writeups/template/', 'Plantilla', 'template'], ['/reto/', 'Reto', 'lock'], ['/evidencia/', 'Evidencias', 'shield'],
         ['/terminal/', 'Terminal', 'terminal'], ['/play/', 'MICRODOOM', 'game'],
         ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code'],
-        ['/#inicio', onHome ? 'Intro' : 'Inicio', onHome ? 'play' : 'home']
+        ['/', 'Inicio', 'home']
       ];
+      const known = new Set(tiles.map((tile) => tile[0]));
+      [...footerLinks.querySelectorAll('a')].forEach((link) => {
+        if (!known.has(link.getAttribute('href'))) link.remove();
+      });
+      const here = (location.pathname.replace(/\/+$/, '') || '/');
       tiles.forEach(([href, label, icon], index) => {
         // Se reutiliza el enlace existente para conservar su comportamiento.
         let link = footerLinks.querySelector('a[href="' + href + '"]');
         if (!link) { link = doc.createElement('a'); link.setAttribute('href', href); }
+        if (href === '/' && onHome) link.setAttribute('href', '#inicio');
+        if (href.startsWith('http')) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
         const text = doc.createElement('span');
         text.textContent = label;
         link.replaceChildren(createIcon(icon), text);
         link.style.setProperty('--i', String(index));
+        try {
+          const target = new URL(href, location.href);
+          const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+          if (target.origin === location.origin && targetPath === here && !target.hash) {
+            link.setAttribute('aria-current', 'page');
+          }
+        } catch { /* El destino no es una URL de esta web. */ }
         footerLinks.append(link);
       });
       footerLinks.classList.add('footer-tiles');

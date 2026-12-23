@@ -35,7 +35,7 @@ body.feed-page{
   flex:1 0 auto;
   width:min(1160px,calc(100% - 64px));
   margin:0 auto;
-  padding:clamp(112px,14vw,158px) 0 74px;
+  padding:36px 0 74px;
 }
 .feed-hero{
   position:relative;
