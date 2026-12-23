@@ -15,9 +15,8 @@
     { mode: 'header', host: '.site-header .brand', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'footer', host: '.home-footer .footer-brand', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'error', host: '.error-identity', imgs: '.identity-anchor--full', aspect: 3.3 },
-    { mode: 'wordmark', host: '.cinema-title--wordmark', imgs: '.identity-anchor--letters', aspect: 0 }
   ];
-  const FRAME = { full: { cx: 4.6, cy: .15, halfW: 6.7, halfH: 2.05, fov: .38 }, letters: { cx: 6.95, cy: .1, halfW: 4.7, halfH: 1.5, fov: .38 } };
+  const FRAME = { full: { cx: 4.6, cy: .15, halfW: 6.7, halfH: 2.05, fov: .38 } };
   const inst = [], api = window.XLFR4N_IDENTITY = { version: '1.1.0', state: 'loading', frames: 0, error: null, instances: inst };
   const targets = DEFS.map(d => { const host = document.querySelector(d.host); if (!host) return null; const imgs = [...host.querySelectorAll(d.imgs)]; return imgs.length ? Object.assign({ hostEl: host, imgEls: imgs }, d) : null; }).filter(Boolean);
   if (!targets.length) return;
@@ -61,7 +60,6 @@
     // eyes and lights, but remove the small linear bob that made the whole mark
     // feel as if it were jumping between positions in the navigation bar.
     if (i.mode === 'header' || i.mode === 'footer' || i.mode === 'error') model.byName.robot.t[1] = 0;
-    if (i.mode === 'wordmark') model.byName.robot.s = [.001, .001, .001];
   };
   const frame = (now) => {
     raf = requestAnimationFrame(frame); if (document.hidden || rend.lost) return;
@@ -79,7 +77,7 @@
       pose(i, now);
       const s = reduced ? 0 : now / 1000;
       const stableBrand = i.mode === 'header' || i.mode === 'footer' || i.mode === 'error';
-      const cam = Object.assign({ swayX: stableBrand ? 0 : Math.sin(s * .45) * .035, swayY: stableBrand ? 0 : Math.sin(s * .31) * .012 }, i.mode === 'wordmark' ? FRAME.letters : FRAME.full);
+      const cam = Object.assign({ swayX: stableBrand ? 0 : Math.sin(s * .45) * .035, swayY: stableBrand ? 0 : Math.sin(s * .31) * .012 }, FRAME.full);
       const c0 = performance.now(); rend.draw(w, h, cam); const x = i.ctx; x.clearRect(0, 0, w, h); x.drawImage(rend.canvas, 0, rend.canvas.height - h, w, h, 0, 0, w, h);
       if (!FORCE && !reduced) { // guarda de rendimiento: en equipos sin aceleración se reduce la resolución y, si no basta, se vuelve a los SVG
         const d = performance.now() - c0; perf.ema = perf.n ? perf.ema * .85 + d * .15 : d; perf.n++;
