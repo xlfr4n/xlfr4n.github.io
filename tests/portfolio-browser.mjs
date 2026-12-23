@@ -491,12 +491,15 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
 
-    const canvasState = await page.locator('#hero-atmosphere').evaluate((canvas) => ({
-      width: canvas.width,
-      height: canvas.height,
-      context: Boolean(canvas.getContext('2d'))
-    }));
-    assert.ok(canvasState.width > 0 && canvasState.height > 0 && canvasState.context, 'hero atmosphere canvas must be initialised');
+    assert.equal(await page.locator('#hero-atmosphere, #inicio .hero-scene-spark, #inicio .hero-scene-ribbon, #inicio .hero-scene-light-sweep').count(), 0,
+      'quiet hero must not render particles, animated ribbons, light sweeps or a canvas layer');
+    const glyphMotion = await page.locator('#home-title .hero-wordmark-glyph').first().evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { names: style.animationName, iterations: style.animationIterationCount };
+    });
+    assert.ok(glyphMotion.names.includes('hero-glyph-reveal') && glyphMotion.names.includes('hero-glyph-shimmer'),
+      'wordmark must keep a subtle per-letter entrance and metallic highlight');
+    assert.equal(glyphMotion.iterations, '1, 1', 'wordmark animations must play once rather than loop continuously');
     await page.locator('#inicio').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
