@@ -1533,3 +1533,155 @@
   }
 }
 
+
+
+/* Alineación final del hero y biografía abierta: composición estable en móvil y escritorio. */
+.home-refresh .profile-hero--identity .cinema-hero-inner{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:min(1220px,calc(100% - 48px));
+  margin-inline:auto;
+}
+.home-refresh .profile-hero--identity .cinema-copy.profile-identity-only{
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin-inline:auto;
+}
+.home-refresh .profile-hero--identity .hero-wordmark-lockup{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:1080px;
+  min-width:0;
+  margin-inline:auto;
+  overflow:visible;
+}
+.home-refresh .profile-hero--identity .hero-wordmark-kicker{
+  align-self:center;
+  justify-content:center;
+  width:100%;
+  text-align:center;
+}
+.home-refresh .profile-hero--identity .hero-wordmark{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  margin-inline:auto;
+  text-align:center;
+  overflow:visible;
+}
+.home-refresh .profile-hero--identity .hero-wordmark-subtitle{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:1.55em;
+  margin-inline:auto;
+  text-align:center;
+  line-height:1.55;
+  white-space:nowrap;
+  text-wrap:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+  overflow:visible;
+}
+.home-refresh .profile-hero--identity .hero-wordmark-glyph{
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-glyph{
+  animation-name:hero-glyph-reveal,hero-glyph-shimmer;
+  animation-duration:.95s,6.8s;
+  animation-timing-function:cubic-bezier(.2,.82,.22,1),ease-in-out;
+  animation-delay:var(--hero-reveal-delay,0s),calc(var(--hero-reveal-delay,0s) - 5.6s);
+  animation-iteration-count:1,infinite;
+  animation-fill-mode:both,none;
+  will-change:opacity,transform,background-position;
+}
+.home-refresh .bio-section{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+.home-refresh .bio-layout{
+  width:min(1220px,calc(100% - 64px));
+  margin-inline:auto;
+  padding-block:clamp(44px,6vw,70px);
+  border-top:1px solid rgba(231,190,126,.14);
+}
+.home-refresh .bio-content,
+.home-refresh .bio-person,
+.home-refresh .bio-copy{
+  min-width:0;
+}
+.home-refresh .bio-name{
+  max-width:100%;
+  overflow-wrap:normal;
+  text-wrap:balance;
+}
+@media(max-width:720px){
+  .home-refresh .profile-hero--identity .cinema-hero-inner{
+    width:calc(100% - 38px);
+  }
+  .home-refresh .profile-hero--identity .cinema-copy.profile-identity-only{
+    width:100%;
+    max-width:none;
+  }
+  .home-refresh .profile-hero--identity .hero-wordmark-lockup{
+    width:100%;
+  }
+  .home-refresh .profile-hero--identity .hero-wordmark{
+    width:100%;
+    font-size:clamp(78px,19vw,108px);
+    letter-spacing:-.078em;
+  }
+  .home-refresh .profile-hero--identity .hero-wordmark-subtitle{
+    margin-top:22px;
+    font-size:clamp(7px,1.9vw,9.5px);
+    letter-spacing:.035em;
+    line-height:1.55;
+  }
+  .home-refresh .bio-layout{
+    width:calc(100% - 38px);
+    padding-block:42px 48px;
+    border-top-color:rgba(231,190,126,.14);
+  }
+  .home-refresh .bio-section{padding:0}
+  .home-refresh .bio-layout{grid-template-columns:1fr;gap:21px}
+  .home-refresh .bio-content{grid-template-columns:1fr;gap:16px}
+  .home-refresh .bio-name{font-size:clamp(24px,6.8vw,28px);line-height:1.12}
+  .home-refresh .bio-role{font-size:16px;line-height:1.5}
+  .home-refresh .bio-copy{
+    padding:16px 0 0;
+    border:0;
+    border-top:1px solid rgba(231,190,126,.15);
+  }
+}
+@media(max-width:380px){
+  .home-refresh .profile-hero--identity .hero-wordmark{
+    font-size:clamp(72px,20vw,78px);
+    letter-spacing:-.075em;
+  }
+  .home-refresh .profile-hero--identity .hero-wordmark-subtitle{
+    font-size:7px;
+    letter-spacing:.025em;
+  }
+  .home-refresh .bio-layout{width:calc(100% - 32px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-glyph{
+    animation:none!important;
+    will-change:auto;
+  }
+}
