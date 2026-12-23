@@ -503,6 +503,7 @@
   cursor:pointer;
 }
 .home-refresh .contact-copy:hover{border-color:rgba(231,190,126,.5);color:#fff0d6}
+.home-refresh .contact-panel--key{grid-column:1 / -1}
 .home-refresh .home-footer{
   width:min(1220px,calc(100% - 64px));
   gap:15px;

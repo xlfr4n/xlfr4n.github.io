@@ -1002,6 +1002,7 @@
       const data = result.data;
       return [
         'Email: ' + (data.email || 'no publicado'),
+        'PGP: ' + (data.pgp || 'no publicada'),
         'GitHub: ' + (data.github || 'no publicado'),
         'HTB: ' + (data.hackthebox || 'no publicado')
       ];

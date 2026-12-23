@@ -328,7 +328,8 @@
       { label: 'FMCP Labs', short: 'FMCP Labs', icon: 'globe', href: 'https://www.fmcplabs.com/', group: 'PROYECTOS', keywords: 'web desarrollo productos herramientas' },
 
       { label: 'GitHub · perfil', short: 'GitHub', icon: 'code', href: 'https://github.com/xlfr4n', group: 'PERFILES', keywords: 'repositorios código github' },
-      { label: 'Hack The Box · perfil', short: 'Hack The Box', icon: 'cube', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' }
+      { label: 'Hack The Box · perfil', short: 'Hack The Box', icon: 'cube', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' },
+      { label: 'Clave PGP', short: 'PGP', icon: 'key', href: '/pgp/', group: 'PERFILES', keywords: 'pgp openpgp gpg clave pública cifrado fingerprint contacto' }
     ];
     modules.push(
       { label: 'Todos los proyectos', short: 'Todos', icon: 'grid', href: '/proyectos/', group: 'PROYECTOS', keywords: 'registro lista repositorios' },
@@ -376,6 +377,7 @@
       code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 5l-4 14',
       cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9',
       mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
+      key: 'M15 8a4 4 0 1 0-3.46 3.96L8 15.5 6.5 14 5 15.5 6.5 17 5 18.5h3.2l3.3-3.3A4 4 0 0 0 15 8z',
       link: 'M7 17L17 7M9 7h8v8',
       play: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM10 8l6 4l-6 4z',
       home: 'M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6'

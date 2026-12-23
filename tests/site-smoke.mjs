@@ -59,7 +59,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261223-footer-01"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261223-pgp-01"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 
@@ -77,6 +77,7 @@ const livePages = [
   ['index.html', home], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
   ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage], ['feed/index.html', feedPage],
   ['biografia/index.html', read('biografia/index.html')],
+  ['pgp/index.html', read('pgp/index.html')],
   ['writeups/osint-provenance/index.html', article], ['writeups/xlfr4n-entorno/index.html', entornoNote], ['writeups/template/index.html', reportTemplate],
   ['reto/index.html', challenge], ['terminal/index.html', terminal], ['play/index.html', play], ['404.html', errorPage], ['bildu8/index.html', bildu8]
 ];
@@ -200,7 +201,13 @@ assert.ok(Array.isArray(evidence) && evidence.length > 0, 'evidence data must re
 assert.ok(Object.hasOwn(platforms, 'hackerone') && Object.hasOwn(platforms, 'bugcrowd'), 'security profiles must remain represented');
 assert.ok(htb.profile_url.includes('profile.hackthebox.com') && htb.level === null && htb.rank === null && htb.verified_at === null, 'HTB level and rank must stay unverified');
 assert.ok(Array.isArray(writeups) && writeups.some((item) => item.slug === 'osint-provenance' && item.url === '/writeups/osint-provenance/') && writeups.some((item) => item.slug === 'xlfr4n-entorno' && item.url === '/writeups/xlfr4n-entorno/'), 'writeup data must retain root paths');
-assert.ok(contact.email && contact.github, 'contact data must remain available');
+assert.ok(contact.email && contact.github && contact.pgp === 'https://xlfr4n.github.io/pgp/', 'contact data must remain available');
+assert.ok(home.includes('href="/pgp/"') && !home.includes('-----BEGIN PGP PUBLIC KEY BLOCK-----'), 'homepage contact must link the key page without inlining the block');
+const pgpArmor = read('pgp/xlfr4n.asc');
+const pgpPage = read('pgp/index.html');
+assert.ok(pgpArmor.startsWith('-----BEGIN PGP PUBLIC KEY BLOCK-----\n') && pgpArmor.endsWith('-----END PGP PUBLIC KEY BLOCK-----\n'), 'armored public key must be a complete block');
+assert.ok(pgpPage.includes('<pre id="pgp-armor"') && pgpPage.includes('id="pgp-copy"') && pgpPage.includes(pgpArmor) && pgpPage.includes('../assets/js/pgp-copy.js'), 'key page must show the same block and a copy control');
+assert.ok(sharedJs.includes("href: '/pgp/'") && sharedJs.includes("icon: 'key'"), 'directory must include the PGP module');
 assert.ok(read('sitemap.xml').includes('https://xlfr4n.github.io/reto/'), 'sitemap must include challenge route');
 assert.ok(read('README.md').includes('/reto/'), 'README must document challenge route');
 const atomFeed = read('feed.xml');
