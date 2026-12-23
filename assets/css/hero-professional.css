@@ -1,0 +1,96 @@
+/* xLFr4n Professional Hero & Bio Override
+   Focus: unique typography, refined atmosphere, clean transition
+   Does not remove existing features or 3D/identity systems
+*/
+
+.home-refresh .cinema-hero.profile-hero {
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(20, 16, 12, 0.4), #050608 70%);
+  min-height: min(680px, 88svh);
+}
+
+.home-refresh .profile-hero .cinema-scene:before {
+  background:
+    linear-gradient(180deg, rgba(5,6,8,0.92) 0%, rgba(5,6,8,0.55) 50%, rgba(5,6,8,0.92) 100%),
+    radial-gradient(ellipse at 50% 30%, rgba(231,184,111,0.06), transparent 60%);
+}
+
+/* Unique professional wordmark — mixed weight, optical sizing, subtle metal */
+.home-refresh .hero-wordmark {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  filter: drop-shadow(0 2px 12px rgba(0,0,0,0.4));
+}
+
+.home-refresh .hero-wordmark-glyph {
+  display: inline-block;
+  font-variation-settings: "wght" 520, "opsz" 72;
+  transition: transform 0.4s cubic-bezier(0.2,0.7,0.2,1), filter 0.4s;
+}
+
+.home-refresh .hero-wordmark-silver {
+  background: linear-gradient(180deg, #f8f4ee 0%, #d8d0c6 40%, #a89c90 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,0.15));
+}
+
+.home-refresh .hero-wordmark-four {
+  background: linear-gradient(180deg, #f6d9a8 0%, #e9b86f 45%, #c8964a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 620;
+  filter: drop-shadow(0 1px 0 rgba(255,220,160,0.2));
+}
+
+.home-refresh .hero-wordmark:hover .hero-wordmark-glyph {
+  transform: translateY(-2px);
+}
+
+/* Clean professional transition into biography */
+.home-refresh .bio-section {
+  position: relative;
+  padding-top: 80px;
+  border-top: none;
+}
+
+.home-refresh .bio-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(180px, 40%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(233,184,111,0.6), transparent);
+}
+
+.home-refresh .bio-heading h2 {
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+
+.home-refresh .bio-name {
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  background: linear-gradient(90deg, #f4f0e9, #e9d8be);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.home-refresh .bio-role {
+  color: #e9b86f;
+  font-weight: 500;
+}
+
+/* Subtle atmospheric refinement */
+.home-refresh.home-page:before {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(231,184,111,0.05), transparent 50%),
+    linear-gradient(180deg, #07090d 0%, #050608 100%);
+}
