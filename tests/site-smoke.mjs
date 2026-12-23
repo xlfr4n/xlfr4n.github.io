@@ -47,7 +47,7 @@ const contact = readJson('data/contact.json');
 
 assert.ok(home.includes('<title>Francisco Calderón | xLFr4n'), 'home title must lead with the personal name');
 assert.ok(home.includes('id="cinematic-intro"') && home.includes('id="skip-intro"'), 'cinematic intro and skip control must exist');
-assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes("mode: 'wordmark'") && !identityJs.includes("mode: 'hero'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
+assert.ok(identityCss.includes('.identity-anchor--full') && identityCss.includes('.home-footer .footer-brand .identity-anchor--full') && identityJs.includes("mode: 'header'") && identityJs.includes("mode: 'footer'") && identityJs.includes("mode: 'intro'") && !identityJs.includes("mode: 'wordmark'") && !identityJs.includes("mode: 'hero'") && identityJs.includes('stableBrand ? 0') && !chromeCss.includes('xlfr4n-wordmark-animated.svg'), 'shared header and footer must use one stable 3D identity lockup');
 assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets/cinema.js'), 'home must load the local scene and cinematic controller');
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="biografia"') && home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'home must expose core sections without duplicating the dedicated timeline');
@@ -56,7 +56,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-02"') && home.includes('xlfr4n-identity.js?v=wordmark-hero-01'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261219-site-modules-01"') && home.includes('src="./assets/xlfr4n.js?v=20261219-nav-directory-02"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 
@@ -177,11 +177,11 @@ assert.ok(errorPage.includes('class="error-identity"') && errorPage.includes('id
 for (const path of ['assets/logo.svg','assets/favicon.svg','assets/xlfr4n-banner.svg','assets/archive/identity-past/README.md']) {
   assert.ok(fs.existsSync(path), 'legacy brand asset must remain available: ' + path);
 }
-assert.ok(home.includes('identity-anchor--full') && home.includes('identity-anchor--letters') && home.includes('assets/brand/xlfr4n-identity-social.svg') && read('assets/logo.svg').includes('xLFr4n'), 'the upper brand and the animated centre wordmark must use the current 3D xLFr4n identity');
+assert.ok(home.includes('identity-anchor--full') && home.includes('hero-wordmark-four') && home.includes('assets/brand/xlfr4n-identity-social.svg') && read('assets/logo.svg').includes('xLFr4n'), 'the upper brand and the animated centre wordmark must use the current 3D xLFr4n identity');
 assert.ok(!read('assets/archive/identity-past/xlfr4n-mascot.svg').includes('M3-8L-6 4H5M3-8V8'), 'robot chest must not contain the old 4-shaped mark');
 const robotMotion = read('assets/archive/identity-past/xlfr4n-mascot-animated.svg');
 assert.ok(robotMotion.includes('viewBox="-100 -112 200 216"') && robotMotion.includes('@keyframes fl') && robotMotion.includes('.fl{animation:fl 3.5s ease-in-out infinite}') && robotMotion.includes('.aR{animation:c3 14s ease-in-out infinite}') && robotMotion.includes('@media (prefers-reduced-motion:no-preference)'), 'robot SVG must include the new floating idle motion, articulated arm cycle and reduced-motion handling');
-assert.ok(identityJs.includes('model.pose(clip, t)') && identityJs.includes("mode: 'intro'") && identityJs.includes("mode: 'wordmark'") && identityCss.includes('.identity-anchor--full'), 'homepage must animate the shared GLB identity with the 3D controller');
+assert.ok(identityJs.includes('model.pose(clip, t)') && identityJs.includes("mode: 'intro'") && identityJs.includes("mode: 'header'") && !identityJs.includes("mode: 'wordmark'") && identityCss.includes('.identity-anchor--full'), 'homepage must animate the shared GLB identity with the 3D controller');
 assert.ok(!read('assets/archive/identity-past/xlfr4n-wordmark-animated.svg').includes('var(--i)*.12s'), 'animated wordmark must not rely on unsupported CSS multiplication in calc()');
 
 assert.ok(errorPage.includes('<base href="/">'), '404 must resolve assets from the user-site root');
@@ -218,5 +218,5 @@ assert.ok(!mascotVariants.some((svg) => svg.includes('M3-8L-6 4H5M3-8V8')), 'leg
 
 assert.ok(sharedJs.includes('nav-directory') && sharedJs.includes('primary-nav-shortcuts') && sharedJs.includes('stackTools') && sharedJs.includes('TECNOLOGÍAS') && !sharedJs.includes('command-dialog'), 'the hamburger drawer must include all page, project and technology directory entries');
 assert.ok(chromeCss.includes('.nav-directory') && chromeCss.includes('.site-header .menu-toggle::before') && chromeCss.includes('.site-header .menu-toggle') && !chromeCss.includes('.site-header .command-open') && homeFooter.includes('class="footer-links"'), 'shared chrome must style a three-line hamburger directory without a separate Módulos button');
-assert.ok(refreshCss.includes('identity-anchor--letters') && !refreshCss.includes('command-open'), 'homepage must retain the letters-only centre and contain no Módulos control styles');
+assert.ok(refreshCss.includes('.hero-wordmark') && refreshCss.includes('@keyframes hero-glyph-reveal') && !refreshCss.includes('command-open'), 'homepage must retain the letters-only centre and contain no Módulos control styles');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'full chronology must remain on its dedicated route');
