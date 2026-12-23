@@ -311,7 +311,7 @@
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Notas técnicas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
-      { label: 'Feed de notas (Atom)', short: 'Feed', icon: 'rss', href: '/feed.xml', group: 'REGISTROS', keywords: 'rss suscripción publicaciones feed atom' },
+      { label: 'Publicaciones · RSS/Atom', short: 'Publicaciones', icon: 'rss', href: '/feed/', group: 'REGISTROS', keywords: 'rss atom suscripción publicaciones feed notas lector reader' },
 
       { label: 'xLFr4n-OSINT · nota técnica', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia' },
       { label: 'xLFr4n-Entorno · nota técnica', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch' },
