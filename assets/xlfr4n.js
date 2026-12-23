@@ -423,34 +423,36 @@
       }
     }
 
-    // Lema del pie: se escribe, se detiene y se borra, como en el README del perfil.
-    const motto = doc.querySelector('.home-footer .home-footer-motto');
-    if (motto) {
-      const phrase = 'Investigar → Construir → Comprobar → Documentar';
+    // Un único motor de escritura para el lema del pie y la identidad principal.
+    const phrase = 'Investigar → Construir → Comprobar → Documentar';
+    const typeMotto = (node, className) => {
+      if (!node) return;
       const typed = doc.createElement('span');
-      typed.className = 'motto-typed';
+      typed.className = className;
       typed.setAttribute('aria-hidden', 'true');
-      // Una sola copia visible; los lectores de pantalla reciben la frase completa.
-      motto.setAttribute('role', 'img');
-      motto.setAttribute('aria-label', phrase);
-      motto.replaceChildren(typed);
-      motto.classList.add('is-typing');
+      // Una sola copia visible; lectores de pantalla reciben la frase completa.
+      node.setAttribute('role', 'img');
+      node.setAttribute('aria-label', phrase);
+      node.replaceChildren(typed);
+      node.classList.add('is-typing');
       if (reducedMotion) {
         typed.textContent = phrase;
-      } else {
-        let length = 0;
-        let step = 1;
-        const type = () => {
-          length += step;
-          typed.textContent = phrase.slice(0, length);
-          let delay = step > 0 ? 3200 / phrase.length : 14;
-          if (length >= phrase.length) { step = -1; delay = 1400; }
-          else if (length <= 0) { step = 1; delay = 300; }
-          window.setTimeout(type, delay);
-        };
-        type();
+        return;
       }
-    }
+      let length = 0;
+      let step = 1;
+      const type = () => {
+        length += step;
+        typed.textContent = phrase.slice(0, length);
+        let delay = step > 0 ? 3200 / phrase.length : 14;
+        if (length >= phrase.length) { step = -1; delay = 1400; }
+        else if (length <= 0) { step = 1; delay = 300; }
+        window.setTimeout(type, delay);
+      };
+      type();
+    };
+    typeMotto(doc.querySelector('.home-footer .home-footer-motto'), 'motto-typed');
+    typeMotto(doc.querySelector('.hero-wordmark-subtitle'), 'hero-motto-typed');
 
     const normalizeSearch = (value) => String(value || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
