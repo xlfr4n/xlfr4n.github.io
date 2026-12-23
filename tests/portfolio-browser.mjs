@@ -136,7 +136,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       loaded: Boolean(link.sheet),
       rules: link.sheet?.cssRules?.length ?? 0
     })));
-    assert.equal(styles.length, 2, 'both homepage stylesheets must be linked');
+    assert.equal(styles.length, 6, 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
     assert.equal(
@@ -273,7 +273,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       button.id = 'replay-probe';
       button.setAttribute('data-replay-intro', '');
       button.textContent = 'replay';
-      button.style.cssText = 'position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:0;z-index:4000';
+      button.style.cssText = 'position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:0;z-index:10000';
       document.body.append(button);
     });
     const replayControl = page.locator('#replay-probe');
@@ -625,7 +625,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           clock: box('.site-header .header-clock'),
           menu: box('.site-header .menu-toggle'),
           footer: box('.home-footer'),
-          footerLogo: box('.home-footer .footer-brand-logo')
+          footerLogo: box('.home-footer .footer-brand .identity-anchor')
         };
       });
       assert.ok(bilduChrome.header && bilduChrome.footer && bilduChrome.footerLogo,

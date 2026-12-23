@@ -6,13 +6,13 @@
   
   <meta name="description" content="Bitácora técnica de xLFr4n: notas de ingeniería, OSINT, seguridad y metodología de investigación.">
   <link rel="canonical" href="https://xlfr4n.github.io/writeups/">
-  <link rel="alternate" type="application/atom+xml" title="xLFr4n Writeups" href="../feed.xml"><meta property="og:type" content="website"><meta property="og:title" content="Writeups — xLFr4n"><meta property="og:description" content="Notas técnicas, laboratorios y análisis de seguridad."><meta property="og:url" content="https://xlfr4n.github.io/writeups/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
-  <script src="../assets/theme-init.js"></script><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261219-site-modules-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261223-footer-01">
-  <title>Writeups — xLFr4n</title>
+  <link rel="alternate" type="application/atom+xml" title="xLFr4n — Notas técnicas" href="../feed.xml"><meta property="og:type" content="website"><meta property="og:title" content="Notas técnicas — xLFr4n"><meta property="og:description" content="Notas técnicas, laboratorios y análisis de seguridad."><meta property="og:url" content="https://xlfr4n.github.io/writeups/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script src="../assets/theme-init.js"></script><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261219-site-modules-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261224-review-01">
+  <title>Notas técnicas — xLFr4n</title>
 <!-- xlfr4n-identity-3d -->
-  <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d2">
+  <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d5">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
-  <script src="/assets/3d/xlfr4n-identity.js?v=3d2" defer></script>
+  <script src="/assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
 </head>
 <body class="writeups-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -28,14 +28,14 @@
     <span></span><span></span>
   </button>
   <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
-    <a href="/">Inicio</a><a href="/#biografia">Biografía</a><a href="/#projects">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
+    <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
   </nav>
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
 </header>
     <main id="contenido">
       <section class="section-wrap" style="padding-top:32px;padding-bottom:48px">
         <div class="writeups-command"><span>xlfr4n@lab:~$</span> cat ./writeups/README.md <i>public log</i></div><p class="feed-subscribe"><a href="../feed/">Seguir las publicaciones · RSS / Atom ↗</a></p>
-        <div class="eyebrow">FIELD NOTES <span class="eyebrow-sep">/</span> BITÁCORA TÉCNICA</div>
+        <div class="eyebrow">NOTAS <span class="eyebrow-sep">/</span> BITÁCORA TÉCNICA</div>
         <h1 style="max-width:820px;margin:18px 0;font-size:clamp(43px,6vw,72px);line-height:1.04;letter-spacing:-.07em">Notas técnicas</h1>
         <p style="max-width:660px;color:var(--muted);font-size:13px;line-height:1.9">Notas de ingeniería, documentación de laboratorios y análisis técnico.</p>
         <div class="kicker" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><span class="pill"><span class="dot ok"></span> Contenido técnico</span><span class="pill">Sin objetivos privados</span><span class="pill">Sin hallazgos inventados</span></div>
@@ -43,9 +43,9 @@
       <section class="section-wrap" style="padding-bottom:110px" aria-labelledby="notes-title">
         <div class="section-heading"><div><div class="eyebrow">PUBLICACIONES <span class="eyebrow-sep">/</span> 002</div><h2 id="notes-title">Notas y <span class="text-gradient">análisis.</span></h2></div><p>Publicaciones técnicas disponibles.</p></div>
         <p class="template-link"><a href="./template/">Abrir plantilla de informe técnico →</a></p>
-        <div class="writeup-toolbar"><label class="sr-only" for="writeup-search">Buscar writeups</label><input id="writeup-search" class="project-search" type="search" placeholder="Buscar por título o etiqueta…" autocomplete="off"><div class="filter-list" role="group" aria-label="Filtrar writeups"><button class="filter-chip is-active" type="button" data-writeup-filter="all" aria-pressed="true">Todos</button><button class="filter-chip" type="button" data-writeup-filter="engineering-notes" aria-pressed="false">Engineering Notes</button><button class="filter-chip" type="button" data-writeup-filter="lab-reports" aria-pressed="false">Lab Reports</button><button class="filter-chip" type="button" data-writeup-filter="vulnerability-research" aria-pressed="false">Vulnerability Research</button></div></div>
+        <div class="writeup-toolbar"><label class="sr-only" for="writeup-search">Buscar notas</label><input id="writeup-search" class="project-search" type="search" placeholder="Buscar por título o etiqueta…" autocomplete="off"><div class="filter-list" role="group" aria-label="Filtrar notas"><button class="filter-chip is-active" type="button" data-writeup-filter="all" aria-pressed="true">Todos</button><button class="filter-chip" type="button" data-writeup-filter="engineering-notes" aria-pressed="false">Notas de ingeniería</button><button class="filter-chip" type="button" data-writeup-filter="lab-reports" aria-pressed="false">Informes de laboratorio</button><button class="filter-chip" type="button" data-writeup-filter="vulnerability-research" aria-pressed="false">Investigación de vulnerabilidades</button></div></div>
         <a class="research-card" data-writeup data-category="engineering-notes" data-search="osint provenance arquitectura evidencia reconnaissance" href="./osint-provenance/"><div class="research-card-number">NOTE_001</div><div class="research-card-main"><span class="research-category">OSINT / ARQUITECTURA / EVIDENCIA</span><h3>De una consulta a una evidencia que se puede revisar</h3><p>Una mirada a cómo estructurar proveedores, observaciones y procedencia para que los resultados de una investigación con fuentes públicas conserven contexto.</p><div class="research-meta"><span>OSINT / Reconnaissance</span><i></i><span data-reading-time>3 min de lectura</span><i></i><span>Proyecto xLFr4n-OSINT</span></div></div><span class="research-arrow" aria-hidden="true">↗</span></a>
-<a class="research-card entorno-listing-card" data-writeup data-category="engineering-notes" data-search="linux bspwm entorno escritorio shell arch alfred automatizacion" href="./xlfr4n-entorno/"><div class="research-card-number">NOTE_002</div><div class="research-card-main"><span class="research-category">SYSTEMS / LINUX / ALFRED</span><h3>Un escritorio Linux que acompaña el trabajo</h3><p>Una nota sobre organización en mosaico con BSPWM, evolución prevista hacia Arch Linux y el papel que ALFRED podría desempeñar sin quitar el control a la persona.</p><div class="research-meta"><span>Linux / Desktop Environment</span><i></i><span>6 min de lectura</span><i></i><span>Proyecto xLFr4n-Entorno</span><i></i><span>Repositorio privado</span></div></div><span class="research-arrow" aria-hidden="true">↗</span></a>
+<a class="research-card entorno-listing-card" data-writeup data-category="engineering-notes" data-search="linux bspwm entorno escritorio shell arch alfred automatizacion" href="./xlfr4n-entorno/"><div class="research-card-number">NOTE_002</div><div class="research-card-main"><span class="research-category">SISTEMAS / LINUX / ALFRED</span><h3>Un escritorio Linux que acompaña el trabajo</h3><p>Una nota sobre organización en mosaico con BSPWM, evolución prevista hacia Arch Linux y el papel que ALFRED podría desempeñar sin quitar el control a la persona.</p><div class="research-meta"><span>Linux / Escritorio</span><i></i><span>6 min de lectura</span><i></i><span>Proyecto xLFr4n-Entorno</span><i></i><span>Repositorio privado</span></div></div><span class="research-arrow" aria-hidden="true">↗</span></a>
 <p class="empty-state" id="writeup-empty" hidden>No se encontraron publicaciones con este filtro.</p>
         <div class="research-footer"><span>Scope autorizado · Evidencia saneada · Divulgación responsable</span><a href="../">Volver al laboratorio <span>↗</span></a></div>
       </section>
@@ -73,6 +73,6 @@
   </p>
 </footer>
   </div>
-  <script src="../assets/xlfr4n.js?v=20261223-pgp-01" defer></script>
+  <script src="../assets/xlfr4n.js?v=20261224-review-01" defer></script>
 </body>
 </html>

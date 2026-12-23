@@ -89,7 +89,7 @@ html[data-theme="light"] body.pgp-page:before{display:none}
   width:100%;
   color:#e7ffc8;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:min(15px,calc((100vw - 64px) / 33));
+  font-size:min(15px,calc((100cqi - 10px) / 30.2));
   font-weight:500;
   letter-spacing:.02em;
   line-height:1.2;
@@ -123,14 +123,16 @@ html[data-theme="light"] body.pgp-page:before{display:none}
   width:100%;
   margin:0;
   padding:16px 14px;
-  overflow:auto;
+  overflow-x:auto;
+  overflow-y:hidden;
   border:1px solid rgba(159,239,0,.16);
   border-radius:14px;
   background:#020805;
   color:#e9ffe8;
   font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  white-space:pre;
+  overflow-wrap:normal;
+  word-break:normal;
 }
 #pgp-armor:focus{outline:2px solid rgba(159,239,0,.75);outline-offset:2px}
 #pgp-copy{

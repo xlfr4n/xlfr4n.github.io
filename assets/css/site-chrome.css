@@ -1088,3 +1088,5 @@ main.section-wrap .error-identity{width:100%;max-width:min(320px,100%)}
 .home-refresh .home-footer .footer-links.footer-tiles{
   display:grid!important;
 }
+/* La cabecera fija no debe sumar la barra y abrir un scroll horizontal. */
+html{overflow-x:clip}

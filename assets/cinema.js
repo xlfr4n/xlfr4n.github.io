@@ -185,7 +185,6 @@
       if (phase.label !== lastPhase) {
         lastPhase = phase.label;
         if (progressLabel) progressLabel.textContent = phase.label;
-        announceIntroMilestone(4, phase.label);
         setIntroLog('interface', 'done');
         setIntroLog('scene', 'done');
         setIntroLog('identity', 'done');
@@ -210,7 +209,6 @@
         const line = holdLines[hold % holdLines.length];
         hold += 1;
         if (progressLabel) progressLabel.textContent = line;
-        announceIntroMilestone(4, line);
         setIntroLog('interface', 'done');
         setIntroLog('scene', 'done');
         setIntroLog('identity', 'done');
@@ -330,7 +328,7 @@
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
     logMilestones.reveal = true;
     startIdentityProgress(event?.detail?.duration, runToken);
-    announceIntroMilestone(4, 'Revelando la firma');
+    announceIntroMilestone(3, 'Cargando la identidad');
     processIntroLogs();
   };
 

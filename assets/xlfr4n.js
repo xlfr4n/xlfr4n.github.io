@@ -460,14 +460,10 @@
         return;
       }
       let length = 0;
-      let step = 1;
       const type = () => {
-        length += step;
+        length += 1;
         typed.textContent = phrase.slice(0, length);
-        let delay = step > 0 ? 3200 / phrase.length : 14;
-        if (length >= phrase.length) { step = -1; delay = 1400; }
-        else if (length <= 0) { step = 1; delay = 300; }
-        window.setTimeout(type, delay);
+        if (length < phrase.length) window.setTimeout(type, 3200 / phrase.length);
       };
       type();
     };

@@ -1083,7 +1083,7 @@
 .home-refresh .home-project-card[data-project-id="xlfr4n-entorno"] .home-project-visual--image{
   width:100%;
   height:auto!important;
-  min-height:0!important;
+  min-height:210px!important;
   aspect-ratio:16 / 9!important;
   overflow:hidden;
   border:0!important;
