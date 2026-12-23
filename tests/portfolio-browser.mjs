@@ -218,6 +218,52 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(completedStages.includes('04 / 04'), 'sequence must reach the final GLB identity arrival stage');
     assert.equal(await page.locator('html').evaluate((node) => node.classList.contains('cinema-entered')), true, 'main page must be revealed after the sequence');
 
+    const identityLayout = await page.evaluate(() => {
+      const inner = document.querySelector('#inicio .cinema-hero-inner');
+      const wordmark = document.querySelector('#home-title');
+      const motto = document.querySelector('.hero-wordmark-subtitle');
+      const glyph = document.querySelector('#home-title .hero-wordmark-glyph');
+      const bio = document.querySelector('#biografia');
+      const bioLayout = document.querySelector('#biografia .bio-layout');
+      if (!inner || !wordmark || !motto || !glyph || !bio || !bioLayout) return null;
+      const rect = (node) => node.getBoundingClientRect();
+      const innerRect = rect(inner);
+      const wordRect = rect(wordmark);
+      const mottoRect = rect(motto);
+      const bioStyle = getComputedStyle(bio);
+      const glyphStyle = getComputedStyle(glyph);
+      return {
+        wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
+        mottoClientWidth: motto.clientWidth,
+        mottoScrollWidth: motto.scrollWidth,
+        mottoClientHeight: motto.clientHeight,
+        mottoScrollHeight: motto.scrollHeight,
+        glyphAnimation: glyphStyle.animationName,
+        bioWidth: rect(bio).width,
+        viewportWidth: document.documentElement.clientWidth,
+        bioBorderLeft: bioStyle.borderLeftWidth,
+        bioBorderRight: bioStyle.borderRightWidth,
+        bioBackground: bioStyle.backgroundColor,
+        bioOverflow: bioStyle.overflow
+      };
+    });
+    assert.ok(identityLayout, 'hero and biography layout nodes must exist');
+    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
+    assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
+    assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
+      `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
+    assert.ok(identityLayout.mottoScrollHeight <= identityLayout.mottoClientHeight + 1,
+      'motto must not create a second clipped line');
+    assert.ok(identityLayout.glyphAnimation.includes('hero-glyph-reveal') && identityLayout.glyphAnimation.includes('hero-glyph-shimmer'),
+      `per-letter entrance and metallic shimmer must be active (${identityLayout.glyphAnimation})`);
+    assert.equal(identityLayout.bioWidth, identityLayout.viewportWidth, 'biography section must not be constrained into a cropped card');
+    assert.equal(identityLayout.bioBorderLeft, '0px', 'biography must not have a clipped left frame');
+    assert.equal(identityLayout.bioBorderRight, '0px', 'biography must not have a clipped right frame');
+    assert.equal(identityLayout.bioBackground, 'rgba(0, 0, 0, 0)', 'biography must remain an open, transparent section');
+    assert.equal(identityLayout.bioOverflow, 'visible', 'biography content must not be clipped');
+
+
     // Start a real manual replay after the first sequence has fully closed.
     // The test probes the original timer callback directly after its cancellation
     // rather than depending on runner speed or a wall-clock deadline.
