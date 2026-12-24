@@ -1472,12 +1472,12 @@
   }
 
   const bakedSprites = {};
-  function bakeSprite(name, paint) {
+  function bakeSprite(name, paint, bw, bh) {
     const c = document.createElement("canvas");
-    c.width = 96;
-    c.height = 128;
+    c.width = bw || 24;
+    c.height = bh || 36;
     const g = c.getContext("2d");
-    g.imageSmoothingEnabled = true;
+    g.imageSmoothingEnabled = false;
     paint(g, c.width, c.height);
     bakedSprites[name] = c;
   }
@@ -1639,51 +1639,321 @@
       if (o.attack) blob(g, w * .50, h * .70, w * .07, h * .035, "#ffd27a", "#e24a22");
     }
   }
+  const LOOKS = {
+    zombieman: { skin:"#e2b494", skin2:"#a87858", cloth:"#4a6438", cloth2:"#24341c", metal:"#b4bcc0", dark:"#121410", boot:"#1a1612", helm:"#314028", gun:"#2c241c", eye:"#f4f0e4", horn:"" },
+    shotguy: { skin:"#f0c8a4", skin2:"#b88860", cloth:"#6a4c38", cloth2:"#3a281c", metal:"#d2c8b4", dark:"#16100c", boot:"#140e0a", helm:"#4a3c30", gun:"#6a4030", eye:"#f6f1e6", horn:"" },
+    imp: { skin:"#d46840", skin2:"#8a301c", cloth:"#b44a30", cloth2:"#6a2014", metal:"#f0d48a", dark:"#240e0a", boot:"#3a140e", helm:"#c45030", gun:"#f2d078", eye:"#ffe090", horn:"#f3e2a4" },
+    demon: { skin:"#d85848", skin2:"#7a281c", cloth:"#e87868", cloth2:"#8a3428", metal:"#f0d0a0", dark:"#240c0a", boot:"#4a1812", helm:"#a83428", gun:"#1a0a08", eye:"#ffe08a", horn:"#1c0c0a" },
+    baron: { skin:"#3c8a50", skin2:"#1a4a2c", cloth:"#2c6840", cloth2:"#143022", metal:"#f2e4b4", dark:"#0c1a12", boot:"#102016", helm:"#206038", gun:"#f2e4b4", eye:"#dfffc4", horn:"#f4e8b8" },
+    cacodemon: { skin:"#d05848", skin2:"#7a2218", cloth:"#e87860", cloth2:"#5c1c16", metal:"#f6ecd0", dark:"#1a0a08", boot:"#3a1210", helm:"#a83428", gun:"#f0d070", eye:"#f7f3e2", horn:"#4a1612" }
+  };
+  const ACTOR_H = { zombieman: 0.86, shotguy: 0.86, imp: 0.82, demon: 0.98, cacodemon: 0.70, baron: 1.16 };
+  const ACTOR_LIFT = { cacodemon: 0.26 };
+  const FOCAL = (W * 0.5) / Math.tan(FOV * 0.5);
+
+  function pix(g, x, y, w, h, c) {
+    if (!c || w < 1 || h < 1) return;
+    g.fillStyle = c;
+    g.fillRect(x, y, w, h);
+  }
+  function cloth(g, x, y, w, h, a, b) {
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const edge = xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1;
+      pix(g, x + xx, y + yy, 1, 1, edge ? b : (((xx + yy) & 1) ? b : a));
+    }
+  }
+  function stamp(g, art, pal, ox, oy) {
+    const rows = art.split("\n");
+    for (let y = 0; y < rows.length; y++) {
+      const row = rows[y];
+      for (let x = 0; x < row.length; x++) {
+        const c = pal[row[x]];
+        if (!c) continue;
+        g.fillStyle = c;
+        g.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  }
+  const TROOP_A = [
+    "......hhhhhh........",
+    ".....hssssssh.......",
+    ".....hsEkkEsh.......",
+    ".....hssmmssh.......",
+    "......hmmmmh........",
+    "....cccccccccc......",
+    "...cccuuuuuuccrrr...",
+    "...cccuuBBuuccrrR...",
+    "....ccuuuuuucc......",
+    ".....cccccccc.......",
+    ".....cc....cc.......",
+    ".....pp....pp.......",
+    ".....bb....bb.......",
+    ".....kk....kk......."
+  ].join("\n");
+  const TROOP_B = [
+    "......hhhhhh........",
+    ".....hssssssh.......",
+    ".....hsEkkEsh.......",
+    ".....hssmmssh.......",
+    "......hmmmmh........",
+    "....cccccccccc......",
+    "...cccuuuuuuccrrr...",
+    "...cccuuBBuuccrrR...",
+    "....ccuuuuuucc......",
+    ".....cccccccc.......",
+    "....pp......pp......",
+    "....bb......bb......",
+    "....kk......kk......",
+    "...................."
+  ].join("\n");
+  const TROOP_S = [
+    "........hhhhhh......",
+    ".......hsssssh......",
+    ".......hsEksh.......",
+    ".......hssssh.......",
+    "........hmmh........",
+    "......ccccccccrrr...",
+    "......cuuuuucccrR...",
+    "......cccccccc......",
+    "......ccc...........",
+    "......pp............",
+    "......bb............",
+    "......kk............",
+    "....................",
+    "...................."
+  ].join("\n");
+  const TROOP_K = [
+    "......hhhhhh........",
+    ".....hhhhhhhh.......",
+    ".....hhhmmhh........",
+    ".....hhhhhhhh.......",
+    "......hhhhhh........",
+    "....cccccccccc......",
+    "...cccuuuuuuccc.....",
+    "...cccDDDDuuccc.....",
+    "....ccuuuuuucc......",
+    ".....cccccccc.......",
+    ".....cc....cc.......",
+    ".....pp....pp.......",
+    ".....bb....bb.......",
+    ".....kk....kk......."
+  ].join("\n");
+  const BEAST_A = [
+    "..HH........HH......",
+    "...HH.hhhh.HH.......",
+    "....hhssssshh.......",
+    "....hhsEkkEsh.......",
+    "....hhssmmssh.......",
+    ".....hhmmmhh........",
+    "...cccccccccccc.....",
+    "..cccuuuuuuuuccc....",
+    "..cccuuuBBuuuccc....",
+    "...cccccccccccc.....",
+    "....ccc....ccc......",
+    "....bbb....bbb......",
+    "....kkk....kkk......",
+    "...................."
+  ].join("\n");
+  const BEAST_B = [
+    "..HH........HH......",
+    "...HH.hhhh.HH.......",
+    "....hhssssshh.......",
+    "....hhsEkkEsh.......",
+    "....hhssmmssh.......",
+    ".....hhmmmhh........",
+    "...cccccccccccc.....",
+    "..cccuuuuuuuuccc....",
+    "..cccuuuBBuuuccc....",
+    "...cccccccccccc.....",
+    "...ccc......ccc.....",
+    "...bbb......bbb.....",
+    "...kkk......kkk.....",
+    "...................."
+  ].join("\n");
+  const BEAST_S = [
+    "......HH............",
+    ".....HHhhh..........",
+    ".....hssssh.........",
+    ".....hsEkh..........",
+    ".....hssmh..........",
+    "......cccooo........",
+    "....cccccccc........",
+    "...ccuuuuuuc........",
+    "....cccccccc........",
+    "......ccc...........",
+    "......bbb...........",
+    "......kkk...........",
+    "....................",
+    "...................."
+  ].join("\n");
+  const BEAST_K = [
+    "..HH........HH......",
+    "...HHHHHHHHHH.......",
+    "....hhhhhhhhh.......",
+    "....hhhDDDhhh.......",
+    "....hhhhhhhhh.......",
+    ".....hhhhhhh........",
+    "...cccccccccccc.....",
+    "..cccccccccccccc....",
+    "..ccccDDDDcccccc....",
+    "...cccccccccccc.....",
+    "....ccc....ccc......",
+    "....bbb....bbb......",
+    "....kkk....kkk......",
+    "...................."
+  ].join("\n");
+  const CACO_A = [
+    "......HH..HH........",
+    "....hhccccccch......",
+    "..hhcccccccccchh....",
+    ".hhcccMMMMMcccch....",
+    ".hcccMEkkkEMccch....",
+    ".hcccMkkkkkkMccc....",
+    ".hhccMMMMMMMMccc....",
+    "..hhcccccccccch.....",
+    "...hhcccccccch......",
+    ".....hhcccchh.......",
+    "......mmmmmm........",
+    "....................",
+    "....................",
+    "...................."
+  ].join("\n");
+  const DEAD = [
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    ".....hssEsh.........",
+    "...cccccccccccc.....",
+    "..cccuuuuuuuucck....",
+    "...bbb......bbb.....",
+    "....................",
+    "....................",
+    "...................."
+  ].join("\n");
+  function actorPal(type) {
+    const L = LOOKS[type];
+    return {
+      h: L.helm, s: L.skin, E: L.eye, k: "#140e0c", m: L.skin2, c: L.cloth, u: L.cloth,
+      B: L.metal, p: L.cloth2, b: L.cloth2, R: "#f2f2f2", r: L.gun, D: L.dark,
+      H: L.horn || L.helm, o: L.gun, M: L.metal, K: L.boot
+    };
+  }
+  function paintActor(g, o) {
+    const pal = actorPal(o.type);
+    // Dither the cloth so the uniform is not a flat block.
+    pal.u = LOOKS[o.type].cloth2;
+    let art = DEAD;
+    if (!o.dead) {
+      const beast = o.type === "demon" || o.type === "baron";
+      const caco = o.type === "cacodemon";
+      const imp = o.type === "imp";
+      if (caco) art = CACO_A;
+      else if (o.view === "back") art = beast || imp ? BEAST_K : TROOP_K;
+      else if (o.view === "side") art = beast || imp ? BEAST_S : TROOP_S;
+      else if (beast || imp) art = o.frame === "b" ? BEAST_B : BEAST_A;
+      else art = o.frame === "b" ? TROOP_B : TROOP_A;
+    }
+    const rows = art.split("\n");
+    stamp(g, art, pal, 2, Math.max(0, 36 - rows.length - 1));
+    if (o.attack && !o.dead) {
+      g.fillStyle = o.type === "baron" ? "#9dffb0" : "#ffd060";
+      g.fillRect(o.type === "cacodemon" ? 9 : 16, o.type === "cacodemon" ? 14 : 16, 3, 2);
+    }
+  }
+  function paintItemSprite(g, type) {
+    const items = {
+      stim: ["......vvvv......",".....vvvvvv.....",".....vWWvWvv....",".....vvvvvv.....",".....vWWWWv.....",".....vvvvvv.....","......vvvv......"],
+      medkit: ["..MMMMMMMMMMMM..","..MWWWWWWWWWWM..","..MWWWWRRWWWM..","..MWWWWWRWWWWM..","..MWRRRRRRRRWM..","..MWWWWWRWWWWM..","..MWWWWRRWWWM..","..MWWWWWWWWWWM..","..MMMMMMMMMMMM.."],
+      armor: ["....aaaaaaaa....","...aaaaaaaaaa...","...aVVVVVVVVa...","..aaVVVVVVVVaa..","..aVVVaaaaVVVa..","...aVVVVVVVVa...","....aaaaaaaa...."],
+      megaarmor: ["....aaaaaaaa....","...aaaaaaaaaa...","...aBBBBBBBBa...","..aaBBBBBBBBaa..","..aBBBaaaaBBBa..","...aBBBBBBBBa...","....aaaaaaaa...."],
+      keyblue: ["....kkkkkkkk....","...kbbbbbbbbk...","...kbWWWWWWbk...","...kbbbbbbbbk...","...kbWWWWWbbk...","...kbWWWbbbbk...","....kkkkkkkk...."],
+      soulsphere: ["......ssss......","....ssBBBBss....","...sBBkkkkBBs...","...sBkEkkEkBs...","...sBBkkkkBBs...","....ssBBBBss....","......ssss......"],
+      shells: ["....YY..YY......","....YY..YY......","....yy..yy......","....yy..yy......","....yy..yy......","....RR..RR......"],
+      rockets: [".....R....R.....","....RRR..RRR....","....RyR..RyR....","....RRR..RRR....",".....R....R....."],
+      clip: [".....yyyyyy.....",".....yYYYYYy....",".....yYYYYyy....",".....yyyyyy....."],
+      cells: [".....cccccc.....",".....cCCCCc.....",".....cCkkCc.....",".....cCCCCc.....",".....cccccc....."],
+      shotgun: ["..wwwwwwwwwwRR..","...wwwwwwwwRr...","....WWWWWW......",".....wwww......."],
+      chaingun: ["..ggggggggggRR..","..gGGGGGGGGgRr..","...gggggggg.....","....WWWW........"],
+      rocketlauncher: ["....ttttttRRRR..","...ttttttttRr...","....WWWWWW......",".....tttt......."],
+      plasmagun: ["....ppppppCCCC..","...ppppppppCc...","....PPPPPP......",".....pppp......."],
+      bfg: [".....gggggg.....","....gGGGGGGg....","....gGkkkkGg....","....gGGGGGGg....",".....gggggg....."],
+      chainsaw: ["....wwwwwwww....","...wTTTTTTTTw...","..wTTttttttTw...","...wTTTTTTTTw...","....wwwwwwww...."],
+      barrel: ["...bbbbbbbbbb...","...bBBBBBBBBb...","...bbbbbbbbbb...","...bBBBBBBBBb...","...bbbbkkbbbb...","...bBBBBBBBBb...","...bbbbbbbbbb..."],
+      clipbox: ["..CCCCCCCCCCCC..","..CyyyyyyyyyyC..","..CyyMMMMMyyC..","..CyyyyyyyyyyC..","..CCCCCCCCCCCC.."],
+      shellbox: ["..YYYYYYYYYYYY..","..YyyRRRRyyRY..","..YyyyyyyyyyY..","..YyyRRRRyyRY..","..YYYYYYYYYYYY.."],
+      rocketbox: ["..RRRRRRRRRRRR..","..RrrMMMMMrrR..","..RrrrrrrrrrR..","..RRRRRRRRRRRR.."],
+      cellpack: ["..cccccccccccc..","..ccCCCCccccc..","..ccCkkCccccc..","..cccccccccccc.."]
+    };
+    const pal = {
+      v:"#14663a", W:"#f4fff6", M:"#f2f2f2", R:"#d23a3a", r:"#8a241c",
+      a:"#1e6a48", V:"#3dce86", B:"#8ec8ee", b:"#2a62c8", k:"#d6e4ff",
+      s:"#2078b8", E:"#16324a", Y:"#e6c86a", y:"#8a6428",
+      c:"#3aa0d0", C:"#d4f4ff", w:"#6a4630", t:"#5c584e", p:"#2f8f96",
+      P:"#bffff6", g:"#6a9a72", G:"#d8ffe4", T:"#d8d4c8",
+      K:"#14110e"
+    };
+    // Aliases reused above cover the glyphs. Extra explicit:
+    pal.k = type === "keyblue" ? "#9ec0ff" : pal.k;
+    if (type === "soulsphere") pal.k = "#16324a";
+    const rows = items[type] || items.clipbox;
+    stamp(g, rows.join("\n"), pal, 2, Math.max(1, 20 - rows.length - 2));
+  }
   function bakeRoster() {
-    const humans = {
-      zombieman: { cloth:"#3f5336", lite:"#7d9a62", dark:"#24281f", trim:"#8d7a48", skin:"#b98462", skinLite:"#e7c2a2", helm:"#4d5550", boot:"#1c1a18", gun:"rifle" },
-      shotguy: { cloth:"#5a4634", lite:"#a68458", dark:"#2a2118", trim:"#c2a15a", skin:"#c4926e", skinLite:"#f0d0b0", helm:"#3a342c", boot:"#1a1410", gun:"shotgun" },
-      imp: { cloth:"#7a3024", lite:"#d26448", dark:"#3d1610", trim:"#e6c56a", skin:"#c46a48", skinLite:"#f0a080", helm:"#5a2418", boot:"#2a120e", gun:"claws", horns:true, horn:"#e7d7a2" }
-    };
-    const beasts = {
-      demon: { body:"#8d2c24", lite:"#e07464", dark:"#3a100e", horn:"#1a0c0a" },
-      baron: { body:"#2f6a3c", lite:"#8fd0a0", dark:"#163222", horn:"#f0e2b0" }
-    };
-    for (const [type, pal] of Object.entries(humans)) {
-      for (const step of [-5, 5]) {
-        bakeSprite(type + (step < 0 ? "-a" : "-b"), (g, w, h) => paintHuman(g, w, h, { ...pal, step }));
-        bakeSprite(type + "-side-" + (step < 0 ? "a" : "b"), (g, w, h) => paintHuman(g, w, h, { ...pal, step, view:"side" }));
-        bakeSprite(type + "-back-" + (step < 0 ? "a" : "b"), (g, w, h) => paintHuman(g, w, h, { ...pal, step, view:"back" }));
-        bakeSprite(type + (step < 0 ? "-a" : "-b") + "-dead", (g, w, h) => paintHuman(g, w, h, {
-          ...pal, step, dead:true, cloth:"#4a403c", lite:"#6e625c", dark:"#2c2725", skin:"#6a564c", skinLite:"#8a7368", helm:"#3a342f", boot:"#241e1c", horn:"#6a6258", gun:pal.gun
-        }));
+    for (const type of Object.keys(LOOKS)) {
+      for (const frame of ["a", "b"]) {
+        for (const view of ["front", "side", "back"]) {
+          const name = view === "front" ? type + "-" + frame : type + "-" + view + "-" + frame;
+          bakeSprite(name, (g) => paintActor(g, { type, frame, view }), 24, 36);
+        }
+        bakeSprite(type + "-" + frame + "-dead", (g) => paintActor(g, { type, frame, dead: true }), 24, 36);
       }
-      bakeSprite(type + "-atk", (g, w, h) => paintHuman(g, w, h, { ...pal, attack:true }));
+      bakeSprite(type + "-atk", (g) => paintActor(g, { type, frame: "a", view: "front", attack: true }), 24, 36);
     }
-    for (const [type, pal] of Object.entries(beasts)) {
-      for (const step of [-4, 4]) {
-        bakeSprite(type + (step < 0 ? "-a" : "-b"), (g, w, h) => paintBeast(g, w, h, { ...pal, step }));
-        bakeSprite(type + "-side-" + (step < 0 ? "a" : "b"), (g, w, h) => paintBeast(g, w, h, { ...pal, step, view:"side" }));
-        bakeSprite(type + "-back-" + (step < 0 ? "a" : "b"), (g, w, h) => paintBeast(g, w, h, { ...pal, step, view:"back" }));
-        bakeSprite(type + (step < 0 ? "-a" : "-b") + "-dead", (g, w, h) => paintBeast(g, w, h, { body:"#4a403c", lite:"#6e625c", dark:"#2c2725", horn:"#5c564e", step, dead:true }));
-      }
-      bakeSprite(type + "-atk", (g, w, h) => paintBeast(g, w, h, { ...pal, attack:true }));
+    for (const type of ["stim","medkit","armor","megaarmor","keyblue","soulsphere","shells","rockets","clip","cells","clipbox","shellbox","rocketbox","cellpack","shotgun","chaingun","rocketlauncher","plasmagun","bfg","chainsaw","barrel"]) {
+      bakeSprite("item-" + type, (g) => paintItemSprite(g, type), 20, 20);
     }
-    for (const step of [0, 1]) {
-      const name = step ? "cacodemon-b" : "cacodemon-a";
-      bakeSprite(name, (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814" }));
-      bakeSprite("cacodemon-" + (step ? "side-b" : "side-a"), (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814", view:"side" }));
-      bakeSprite("cacodemon-" + (step ? "back-b" : "back-a"), (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814", view:"back" }));
-      bakeSprite(name + "-dead", (g, w, h) => paintCaco(g, w, h, { body:"#4a403c", lite:"#6e625c", dark:"#2c2725", dead:true }));
-    }
-    bakeSprite("cacodemon-atk", (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814", attack:true }));
   }
   try { bakeRoster(); } catch {}
 
+  const spriteScratch = document.createElement("canvas");
+  const spriteG = spriteScratch.getContext("2d");
+  function blitOccluded(img, left, top, dw, dh, dist, flip) {
+    if (!img || dw < 1 || dh < 1) return;
+    if (spriteScratch.width !== dw || spriteScratch.height !== dh) {
+      spriteScratch.width = dw;
+      spriteScratch.height = dh;
+    }
+    spriteG.imageSmoothingEnabled = false;
+    spriteG.clearRect(0, 0, dw, dh);
+    spriteG.save();
+    if (flip) { spriteG.translate(dw, 0); spriteG.scale(-1, 1); }
+    spriteG.drawImage(img, 0, 0, dw, dh);
+    spriteG.restore();
+    const prev = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;
+    for (let x = 0; x < dw; x++) {
+      const screen = left + x;
+      if (screen < 0 || screen >= W) continue;
+      if (zBuffer[screen] < dist) continue;
+      ctx.drawImage(spriteScratch, x, 0, 1, dh, screen, top, 1, dh);
+    }
+    ctx.imageSmoothingEnabled = prev;
+  }
+  function projectSprite(dist, worldH, lift) {
+    const d = Math.max(0.45, dist);
+    const scale = FOCAL / d;
+    const dh = clamp(worldH * scale, 8, 104);
+    const feet = VIEW_H * 0.5 + (0.46 - (lift || 0)) * scale;
+    return { dh: Math.floor(dh), feet };
+  }
   function drawEnemy(e,sx,d){
     const dead=e.dead&&!e.alive;
     const fall=dead?Math.min(1,e.deathTimer):0;
-    const frame=Math.floor(performance.now()/140+e.phase)%2===0?"a":"b";
+    const frame=Math.floor(performance.now()/180+e.phase)%2===0?"a":"b";
     const attacking=!dead&&e.attackFlash>0;
     const toPlayer=Math.atan2(player.y-e.y, player.x-e.x);
     const rel=Math.abs(angleDiff(toPlayer, e.angle||0));
@@ -1691,35 +1961,23 @@
     const flip=view==="side" && angleDiff(toPlayer, e.angle||0) < 0;
     const key=dead ? e.type+"-"+frame+"-dead" : attacking ? e.type+"-atk" : (view==="front" ? e.type+"-"+frame : e.type+"-"+view+"-"+frame);
     const img=bakedSprites[key]||bakedSprites[e.type+"-"+frame]||bakedSprites[e.type+"-a"];
+    const world = (ACTOR_H[e.type] || 0.9) * (dead ? 0.42 : 1);
+    const lift = dead ? 0 : (ACTOR_LIFT[e.type] || 0);
+    const proj = projectSprite(d, world, lift);
+    const dh = Math.max(8, Math.floor(proj.dh * (dead ? 1 : 1)));
+    const dw = Math.max(6, Math.floor(dh * ((img ? img.width : 24) / (img ? img.height : 36))));
+    const bob = dead ? fall * dh * 0.15 : Math.sin(performance.now()/200+e.phase) * Math.min(1.5, dh * 0.04);
+    const left = Math.floor(sx - dw / 2);
+    const top = Math.floor(proj.feet - dh + bob);
     if(!img){
-      const z=clamp(12/Math.max(.3,d),.4,3);
-      const bw=Math.max(8,Math.floor(18*z)), bh=Math.max(10,Math.floor(32*z));
-      spriteRect(sx-bw/2, 80-bh, bw, bh, dead?"#4a403c":"#8d3424", d);
+      spriteRect(left, top, dw, dh, dead?"#4a403c":"#8d3424", d);
       return;
     }
-    const z=clamp(16/Math.max(.34,d),.42,3.3);
-    const wide=e.type==="cacodemon"?1.05:e.type==="baron"?1.12:e.type==="demon"?1.05:.86;
-    const dw=Math.max(12,Math.floor(img.width*z*wide*(dead?1.08:1)));
-    const dh=Math.max(14,Math.floor(img.height*z*(e.type==="cacodemon"?.82:1)*(dead?Math.max(.30,1-fall*.66):1)));
-    const bob=dead?0:Math.sin(performance.now()/170+e.phase)*Math.min(2.2,z);
-    const left=Math.floor(sx-dw/2);
-    const top=Math.floor(84-dh*.72+bob+fall*dh*.28);
-    const prev=ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled=true;
-    const srcW=img.width/dw;
-    for(let x=0;x<dw;x++){
-      const screen=left+x;
-      if(screen<0||screen>=W) continue;
-      if(zBuffer[screen] < d) continue;
-      const sx0=Math.min(img.width-1, (flip ? (dw-1-x) : x)*srcW);
-      const sw=Math.max(.5, Math.min(srcW, img.width-sx0));
-      ctx.drawImage(img, sx0, 0, sw, img.height, screen, top, 1, dh);
-    }
-    ctx.imageSmoothingEnabled=prev;
-    if(!dead&&e.pain>0) spriteRect(left, top, dw, dh, "rgba(255,255,255,.35)", d);
+    blitOccluded(img, left, top, dw, dh, d, flip);
+    if(!dead&&e.pain>0) spriteRect(left, top, dw, dh, "rgba(255,255,255,.28)", d);
     if(!dead&&e.hp<e.maxHp){
-      spriteRect(left, top-4, dw, 2, "#120e0c", d);
-      spriteRect(left, top-4, Math.max(1, dw*clamp(e.hp/e.maxHp,0,1)), 2, "#d13b2c", d);
+      spriteRect(left, top-3, dw, 2, "#120e0c", d);
+      spriteRect(left, top-3, Math.max(1, dw*clamp(e.hp/e.maxHp,0,1)), 2, "#d13b2c", d);
     }
   }
 
@@ -1734,39 +1992,46 @@
     }[t]||"#ddd";
   }
   function drawExit(sx,d){
-    const z=clamp(9/Math.max(.25,d),.25,3);
-    const w=Math.max(8,Math.floor(14*z));
-    const h=Math.max(12,Math.floor(26*z));
-    const y=Math.floor(82-h);
+    const proj = projectSprite(d, 1.15, 0);
+    const h = proj.dh;
+    const w = Math.max(6, Math.floor(h * 0.55));
+    const y = Math.floor(proj.feet - h);
     const ready=hasKeycard()&&state.kills>=state.totalKills;
     spriteRect(sx-w/2,y,w,h,"#0c1014",d);
-    spriteRect(sx-w*.32,y+h*.08,w*.64,h*.84,ready?"#1c6a58":"#1a3344",d);
-    const scan=((performance.now()/140)%h);
-    spriteRect(sx-w*.32,y+ (scan%h)*.7, w*.64, Math.max(1,h*.08), ready?"#d8fff2":"#9fd0ea", d);
-    spriteRect(sx-w*.5,y,2,h,ready?"#7dffe0":"#6aa0b8",d);
-    spriteRect(sx+w*.5-2,y,2,h,ready?"#7dffe0":"#6aa0b8",d);
+    spriteRect(sx-w*.28,y+h*.1,w*.56,h*.8,ready?"#1c6a58":"#1a3344",d);
+    const scan=(performance.now()/140)%Math.max(4,h);
+    spriteRect(sx-w*.28,y+(scan%h)*.65, w*.56, Math.max(1,h*.08), ready?"#d8fff2":"#9fd0ea", d);
+    spriteRect(sx-w*.5,y,Math.max(1,w*.08),h,ready?"#7dffe0":"#6aa0b8",d);
+    spriteRect(sx+w*.42,y,Math.max(1,w*.08),h,ready?"#7dffe0":"#6aa0b8",d);
   }
   function drawBarrel(b,sx,d){
-    const z=clamp(8/Math.max(.28,d),.3,2.8);
-    const w=Math.max(6,Math.floor(10*z));
-    const h=Math.max(8,Math.floor(14*z));
-    const y=Math.floor(84-h);
-    spriteRect(sx-w/2,y,w,h,"#6b3b24",d);
-    spriteRect(sx-w/2,y+h*.18,w,Math.max(1,h*.12),"#d7c39a",d);
-    spriteRect(sx-w/2,y+h*.62,w,Math.max(1,h*.12),"#d7c39a",d);
-    spriteRect(sx-w*.15,y+h*.34,w*.3,h*.16,"#24160f",d);
+    const img = bakedSprites["item-barrel"];
+    const proj = projectSprite(d, 0.46, 0);
+    const dh = proj.dh;
+    const dw = Math.floor(dh);
+    blitOccluded(img, Math.floor(sx-dw/2), Math.floor(proj.feet-dh), dw, dh, d, false);
   }
 
   function drawPickup(p,sx,d){
-    const z=clamp(7/Math.max(.25,d),.25,3),s=Math.max(4,Math.floor(8*z)),y=Math.floor(80-s+Math.sin(performance.now()/260+p.phase)*2*z),left=sx-s/2;
-    spriteRect(left,y,s,s,pickupColor(p.type),d);
-    spriteRect(sx-s*.25,y+s*.25,s*.5,s*.5,"#111",d);
-    if(p.type==="keyblue")spriteRect(sx-s*.1,y+s*.12,s*.2,s*.72,"#69a8ff",d);
+    const img = bakedSprites["item-"+p.type];
+    const tall = p.type==="soulsphere" || p.type==="bfg" || p.type==="megaarmor";
+    const proj = projectSprite(d, tall ? 0.42 : 0.34, 0);
+    const bob = Math.sin(performance.now()/280+p.phase) * Math.min(2, proj.dh * 0.12);
+    const dh = proj.dh;
+    const dw = Math.max(6, Math.floor(dh * (img ? img.width / img.height : 1)));
+    const top = Math.floor(proj.feet - dh + bob);
+    if (!img) {
+      spriteRect(sx-dw/2, top, dw, dh, pickupColor(p.type), d);
+      return;
+    }
+    blitOccluded(img, Math.floor(sx-dw/2), top, dw, dh, d, false);
   }
 
 
   function drawFireball(sx,d,p){
-    const z=clamp(4/Math.max(.25,d),.25,3),r=Math.max(2,Math.floor(4*z)),y=80+Math.sin(performance.now()/80+d)*2;
+    const proj = projectSprite(d, p?.type==="bfg" ? 0.42 : 0.18, 0.22);
+    const r = Math.max(2, Math.floor(proj.dh * 0.5));
+    const y = Math.floor(proj.feet - r);
     const color=p?.type==="baronball"?"#70e98b":p?.type==="plasma"?"#72e8ff":"#e85224";
     const core=p?.type==="baronball"?"#d7ffe0":p?.type==="plasma"?"#d4ffff":"#ffe66a";
     spriteRect(sx-r,y-r,r*2,r*2,color,d);
@@ -1887,26 +2152,38 @@
 
   function drawAutomap(){
     if(!state.automap)return;
-    rect(0,0,W,160,"rgba(0,0,0,.90)");
-    const s=4, ox=4, oy=4;
+    rect(0,0,W,VIEW_H,"rgba(0,0,0,.82)");
+    const s=6;
+    const ox=Math.floor(W/2 - player.x*s);
+    const oy=Math.floor(VIEW_H/2 - player.y*s);
+    const winX=36, winY=18, winW=248, winH=124;
+    rect(winX-3, winY-3, winW+6, winH+6, "#0c1014");
+    rect(winX-2, winY-2, winW+4, winH+4, "#1a1e24");
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(winX, winY, winW, winH);
+    ctx.clip();
     for(let y=0;y<MAP.length;y++)for(let x=0;x<MAP[y].length;x++){
       if(!explored.has(key(x,y)))continue;
       const t=tile(x,y);
-      if(t==="#")rect(ox+x*s,oy+y*s,s,s,"#3a4148");
-      else if(t==="=")rect(ox+x*s,oy+y*s,s,s,"#c6a15a");
-      else if(t==="+"||t==="D"||t==="B")rect(ox+x*s,oy+y*s,s,s,doorOpen(x,y)?"#6f8f78":"#9b5335");
-      else rect(ox+x*s,oy+y*s,s,s,"#171c22");
+      const px=ox+x*s, py=oy+y*s;
+      if(t==="#")rect(px,py,s,s,"#3a4148");
+      else if(t==="=")rect(px,py,s,s,"#c6a15a");
+      else if(t==="+"||t==="D"||t==="B")rect(px,py,s,s,doorOpen(x,y)?"#6f8f78":"#9b5335");
+      else rect(px,py,s,s,"#171c22");
     }
-    rect(ox+player.x*s-2,oy+player.y*s-2,4,4,"#ff3344");
-    rect(ox+player.x*s+Math.cos(player.a)*6,oy+player.y*s+Math.sin(player.a)*6,3,3,"#fff");
+    if(explored.has(key(Math.floor(exit.x),Math.floor(exit.y)))) rect(ox+exit.x*s-2, oy+exit.y*s-2, 5, 5, "#7dffe0");
     for(const e of enemies)if(e.alive&&explored.has(key(Math.floor(e.x),Math.floor(e.y))))rect(ox+e.x*s-1,oy+e.y*s-1,3,3,"#d14433");
-    for(const p of pickups)if(!p.taken&&explored.has(key(Math.floor(p.x),Math.floor(p.y))))rect(ox+p.x*s-1,oy+p.y*s-1,2,2,"#53a79c");
-    label("MAPA",W-6,5,7,"#ddd","right");
-    label("TAB / M",W-6,15,5,"#888","right");
+    for(const p of pickups)if(!p.taken&&explored.has(key(Math.floor(p.x),Math.floor(p.y))))rect(ox+p.x*s-1,oy+p.y*s-1,2,2,"#e6c56a");
+    rect(ox+player.x*s-2,oy+player.y*s-2,5,5,"#ff3344");
+    rect(ox+player.x*s+Math.cos(player.a)*8,oy+player.y*s+Math.sin(player.a)*8,3,3,"#fff");
+    ctx.restore();
+    label("MAPA", W/2, winY-1, 6, "#e6c56a", "center");
   }
 
   function overlays(){
     if(state.mode==="playing"&&!state.paused){
+      if(state.automap) return;
       if(state.messageUntil<=performance.now()) {
         label(objectiveText(),160,20,5,"#9aa1ab","center");
       }
