@@ -1,8 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
-<title id="t">xLFr4n</title><desc id="d">Icono de la identidad robótica xLFr4n</desc>
-<defs><linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e0e5eb"/><stop offset="1" stop-color="#7c8794"/></linearGradient><linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2a5"/><stop offset="1" stop-color="#ff9d32"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="64" height="64" rx="16" fill="#08111a"/><path d="M32 6v5" stroke="#ffb547" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="5" r="2.2" fill="#ffb547" filter="url(#glow)"/>
-<rect x="10" y="13" width="44" height="36" rx="13" fill="url(#shell)" stroke="#f2c77f" stroke-width="1.2"/><rect x="14" y="18" width="36" height="23" rx="8" fill="#111a24" stroke="#657180" stroke-width="1.4"/>
-<path d="M21 29a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0m13 0a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0" fill="url(#amber)" filter="url(#glow)"/>
-<path d="M25 51h14m-11 4h8" stroke="#aab4bf" stroke-width="2" stroke-linecap="round"/><path d="M7 27H4m56 0h-3" stroke="#ffb547" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">xLFr4n</title>
+<desc id="d">Cabeza del robot xLFr4n, plata y oro, para la pestaña y el acceso directo</desc>
+<defs>
+  <radialGradient id="field" cx="50%" cy="38%" r="62%">
+    <stop offset="0" stop-color="#1c160e"/>
+    <stop offset="0.55" stop-color="#0b1016"/>
+    <stop offset="1" stop-color="#070b10"/>
+  </radialGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f7f9fb"/>
+    <stop offset="0.42" stop-color="#c9d2da"/>
+    <stop offset="1" stop-color="#66717c"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1c9"/>
+    <stop offset="0.45" stop-color="#f0cb78"/>
+    <stop offset="1" stop-color="#c8892e"/>
+  </linearGradient>
+  <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1a2430"/>
+    <stop offset="1" stop-color="#070b10"/>
+  </linearGradient>
+</defs>
+<rect width="128" height="128" fill="url(#field)"/>
+<path d="M64 13v11" stroke="#e4c17a" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="64" cy="11.5" r="4.4" fill="url(#gold)"/>
+<rect x="18" y="46" width="8" height="20" rx="3" fill="#8d98a4"/>
+<rect x="102" y="46" width="8" height="20" rx="3" fill="#8d98a4"/>
+<rect x="26" y="30" width="76" height="68" rx="24" fill="url(#metal)"/>
+<path d="M40 34h48" stroke="#ffffff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<rect x="34" y="42" width="60" height="36" rx="15" fill="url(#visor)"/>
+<ellipse cx="50" cy="60" rx="7.2" ry="8.6" fill="url(#gold)"/>
+<ellipse cx="78" cy="60" rx="7.2" ry="8.6" fill="url(#gold)"/>
+<circle cx="47.4" cy="56.6" r="2.1" fill="#fff" fill-opacity=".9"/>
+<circle cx="75.4" cy="56.6" r="2.1" fill="#fff" fill-opacity=".9"/>
+<path d="M66.2 84.2 57.6 96.2h7.1l-2.1 9.2 12.6-15.4h-7.2z" fill="url(#gold)"/>
 </svg>
