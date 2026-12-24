@@ -369,8 +369,6 @@
   const introBinary = intro?.querySelector('#intro-binary');
   let binaryFrame = 0;
   let holeView = null;
-  let planetView = null;
-  let planetToken = 0;
   let binaryRunning = false;
   let binaryWidth = 0;
   let binaryHeight = 0;
@@ -967,7 +965,6 @@
       visit.planetR = radius;
       visit.planetX = x;
       visit.planetY = y;
-      placeEarth();
       return;
     }
     const radius = narrow
@@ -976,7 +973,6 @@
     visit.planetR = radius;
     visit.planetX = binaryWidth * (narrow ? 0.78 : 0.72);
     visit.planetY = binaryHeight * (narrow ? 0.42 : 0.46);
-    placeEarth();
   };
 
   const resizeIntroBinary = () => {
@@ -1133,6 +1129,77 @@
     }
   };
 
+  let spaceTime = 0;
+  let spaceDrag = null;
+  let spaceBound = false;
+
+  const shipAnchor = () => {
+    const host = intro?.getBoundingClientRect();
+    if (!host) return { x: 80, y: 80, s: 72 };
+    const skip = document.getElementById('skip-intro')?.getBoundingClientRect();
+    const engine = document.querySelector('.intro-engine')?.getBoundingClientRect();
+    const top = (skip?.bottom ?? host.top + host.height * 0.7) - host.top + 12;
+    const bottom = (engine?.top ?? host.bottom - 10) - host.top - 8;
+    const band = Math.max(44, bottom - top);
+    const s = Math.max(64, Math.min(band * 0.9, host.width * 0.36, 168));
+    const drift = window.ShipPass?.inspecting ? 0 : Math.sin(spaceTime * 0.17) * Math.min(28, host.width * 0.05);
+    return {
+      x: Math.max(s * 0.55, Math.min(host.width - s * 0.55, host.width * 0.22 + drift)),
+      y: Math.max(top + s * 0.45, Math.min(bottom - s * 0.45, top + band * 0.48)),
+      s
+    };
+  };
+
+  const bindSpaceInput = () => {
+    if (spaceBound || !intro) return;
+    spaceBound = true;
+    intro.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button, a, input, label')) return;
+      if (!holeView) return;
+      spaceDrag = { x: event.clientX, y: event.clientY, moved: false, id: event.pointerId };
+    });
+    intro.addEventListener('pointermove', (event) => {
+      if (!spaceDrag || event.pointerId !== spaceDrag.id || !holeView) return;
+      const dx = event.clientX - spaceDrag.x;
+      const dy = event.clientY - spaceDrag.y;
+      if (Math.hypot(dx, dy) > 3) spaceDrag.moved = true;
+      spaceDrag.x = event.clientX;
+      spaceDrag.y = event.clientY;
+      if (!spaceDrag.moved) return;
+      if (window.ShipPass?.inspecting) window.ShipPass.orbit(dx, dy);
+      else if (window.PlanetPass?.inspecting) window.PlanetPass.orbit(dx);
+      else {
+        holeView.camera.theta += dx * 0.005;
+        holeView.camera.phi = Math.max(-0.85, Math.min(1.15, holeView.camera.phi - dy * 0.004));
+      }
+    });
+    intro.addEventListener('pointerup', (event) => {
+      if (!spaceDrag || event.pointerId !== spaceDrag.id) return;
+      if (!spaceDrag.moved && window.ShipPass && intro) {
+        const host = intro.getBoundingClientRect();
+        const x = event.clientX - host.left;
+        const y = event.clientY - host.top;
+        if (window.ShipPass.pick(x, y)) {
+          window.ShipPass.toggle();
+          window.PlanetPass?.leave();
+        } else if (window.PlanetPass?.pick(x, y)) {
+          window.PlanetPass.toggle();
+          window.ShipPass.leave();
+        } else {
+          window.ShipPass.leave();
+          window.PlanetPass?.leave();
+        }
+      }
+      spaceDrag = null;
+    });
+    intro.addEventListener('wheel', (event) => {
+      if (!holeView) return;
+      event.preventDefault();
+      if (window.ShipPass?.inspecting) window.ShipPass.zoom(event.deltaY);
+      else holeView.camera.dist = Math.max(18, Math.min(86, holeView.camera.dist * (1 + event.deltaY * 0.001)));
+    }, { passive: false });
+  };
+
   const stopIntroBinary = () => {
     binaryRunning = false;
     if (binaryFrame) window.cancelAnimationFrame(binaryFrame);
@@ -1141,31 +1208,9 @@
       holeView.stop();
       holeView = null;
     }
-    planetToken += 1;
-    if (planetView) {
-      planetView.stop();
-      planetView = null;
-    }
+    window.ShipPass?.leave();
+    window.PlanetPass?.leave();
     intro?.classList.remove('has-gargantua');
-  };
-
-  const placeEarth = () => {
-    if (!planetView || !visit) return;
-    planetView.setBox(visit.planetX, visit.planetY, (visit.planetR || 32) * 2);
-  };
-
-  const mountEarth = () => {
-    const canvas = document.getElementById('intro-planet');
-    if (!canvas || !window.PlanetIntro) return;
-    const token = ++planetToken;
-    window.PlanetIntro.start(canvas).then((view) => {
-      if (!view || token !== planetToken) {
-        view?.stop();
-        return;
-      }
-      planetView = view;
-      placeEarth();
-    });
   };
 
   const mountHole = () => {
@@ -1176,9 +1221,23 @@
     holeView = mount.start(canvas, {
       look: mount.look(visit.holeNX, visit.holeNY, binaryWidth, binaryHeight),
       narrow,
-      still: reducedMotion
+      still: reducedMotion,
+      onFrame(gl, dt) {
+        spaceTime += reducedMotion ? 0 : dt;
+        parkPlanet();
+        const globe = (visit.planetR || 28) * 2.2;
+        window.PlanetPass?.draw(gl, visit.planetX - globe / 2, visit.planetY - globe / 2, globe, spaceTime);
+        window.ShipPass?.draw(gl, dt, shipAnchor(), spaceTime, reducedMotion);
+        if (!reducedMotion) paintIntroBinary(performance.now());
+      }
     });
-    if (holeView) intro?.classList.add('has-gargantua');
+    if (!holeView) return;
+    intro?.classList.add('has-gargantua');
+    const gl = canvas.getContext('webgl2');
+    if (gl) {
+      window.PlanetPass?.attach(gl);
+      window.ShipPass?.attach(gl);
+    }
   };
 
   const startIntroBinary = () => {
@@ -1187,13 +1246,14 @@
     rollVisit();
     resizeIntroBinary();
     mountHole();
-    mountEarth();
+    bindSpaceInput();
     if (!holeView) buildFallbackSky();
     if (reducedMotion) {
       paintIntroBinary(0);
       return;
     }
     binaryRunning = true;
+    if (holeView) return;
     const frame = (now) => {
       if (!binaryRunning) return;
       paintIntroBinary(now);

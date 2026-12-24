@@ -1,11 +1,9 @@
-/* Kerr disk and starfield. MIT, adapted from arrase/blackhole. */
 "use strict";
 var GargantuaIntro = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -19,7 +17,6 @@ var GargantuaIntro = (() => {
     return to;
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // src/intro-mount.ts
   var intro_mount_exports = {};
@@ -1070,19 +1067,15 @@ void main(){
 
   // src/render/gl.ts
   function compile(gl, type, src) {
-    var _a;
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error((_a = gl.getShaderInfoLog(s)) != null ? _a : "shader");
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
     return s;
   }
   var Program = class {
     constructor(gl, fragment) {
-      __publicField(this, "gl", gl);
-      __publicField(this, "program");
-      __publicField(this, "locations", /* @__PURE__ */ new Map());
-      var _a;
+      this.gl = gl;
       const vs = compile(gl, gl.VERTEX_SHADER, fullscreenVertex);
       const fs = compile(gl, gl.FRAGMENT_SHADER, fragment);
       this.program = gl.createProgram();
@@ -1092,9 +1085,12 @@ void main(){
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) {
-        throw new Error((_a = gl.getProgramInfoLog(this.program)) != null ? _a : "program");
+        throw new Error(gl.getProgramInfoLog(this.program) ?? "program");
       }
     }
+    gl;
+    program;
+    locations = /* @__PURE__ */ new Map();
     use() {
       this.gl.useProgram(this.program);
       return this;
@@ -1155,13 +1151,14 @@ void main(){
   // src/render/bloom.ts
   var Bloom = class {
     constructor(gl) {
-      __publicField(this, "gl", gl);
-      __publicField(this, "down");
-      __publicField(this, "up");
-      __publicField(this, "levels", []);
+      this.gl = gl;
       this.down = new Program(gl, bloomDownFragment);
       this.up = new Program(gl, bloomUpFragment);
     }
+    gl;
+    down;
+    up;
+    levels = [];
     get output() {
       return this.levels[0];
     }
@@ -1228,11 +1225,13 @@ void main(){
   var MAX_IN_FLIGHT = 4;
   var GpuTimer = class _GpuTimer {
     constructor(gl, ext) {
-      __publicField(this, "gl", gl);
-      __publicField(this, "ext", ext);
-      __publicField(this, "pending", []);
-      __publicField(this, "active", null);
+      this.gl = gl;
+      this.ext = ext;
     }
+    gl;
+    ext;
+    pending = [];
+    active = null;
     static create(gl) {
       const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
       return ext ? new _GpuTimer(gl, ext) : null;
@@ -1448,22 +1447,7 @@ void main(){
   var MIN_HW_WEIGHT = 1 / 64;
   var Renderer = class _Renderer {
     constructor(gl) {
-      __publicField(this, "gl", gl);
-      __publicField(this, "raymarch");
-      __publicField(this, "composite");
-      __publicField(this, "bloom");
-      __publicField(this, "noise");
-      __publicField(this, "skyCube");
-      __publicField(this, "vao");
-      __publicField(this, "timer");
-      __publicField(this, "history", null);
-      __publicField(this, "key", []);
-      __publicField(this, "samples", 0);
-      __publicField(this, "frame", 0);
-      __publicField(this, "flowCycle", 0);
-      // ciclos del mapa de flujo del gas, en [0, EPOCHS)
-      __publicField(this, "theta", Number.NaN);
-      __publicField(this, "disk", null);
+      this.gl = gl;
       this.raymarch = new Program(gl, raymarchFragment);
       this.composite = new Program(gl, compositeFragment);
       this.bloom = new Bloom(gl);
@@ -1473,22 +1457,37 @@ void main(){
       gl.bindVertexArray(this.vao);
       this.skyCube = createSkyCubemap(gl);
     }
+    gl;
+    raymarch;
+    composite;
+    bloom;
+    noise;
+    skyCube;
+    vao;
+    timer;
+    history = null;
+    key = [];
+    samples = 0;
+    frame = 0;
+    flowCycle = 0;
+    // ciclos del mapa de flujo del gas, en [0, EPOCHS)
+    theta = Number.NaN;
+    disk = null;
     // null si no hay WebGL2, no se puede renderizar en coma flotante o los shaders no compilan
     static create(canvas) {
-      var _a;
       const gl = canvas.getContext("webgl2", {
         alpha: false,
         antialias: false,
-        depth: false,
+        depth: true,
         stencil: false,
         powerPreference: "high-performance"
       });
-      if (!(gl == null ? void 0 : gl.getExtension("EXT_color_buffer_float"))) return null;
+      if (!gl?.getExtension("EXT_color_buffer_float")) return null;
       try {
         return new _Renderer(gl);
       } catch (e) {
         console.error(e);
-        (_a = gl.getExtension("WEBGL_lose_context")) == null ? void 0 : _a.loseContext();
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
         return null;
       }
     }
@@ -1497,13 +1496,20 @@ void main(){
     }
     // Tiempo de GPU del ultimo frame medido (ms) o null si no hay medida nueva
     pollGpuMs() {
-      var _a, _b;
-      return (_b = (_a = this.timer) == null ? void 0 : _a.poll()) != null ? _b : null;
+      return this.timer?.poll() ?? null;
+    }
+    get context() {
+      return this.gl;
     }
     render({ camera, settings, dt, scale, look: lookAt }) {
-      var _a, _b, _c, _d, _e;
-      const look2 = lookAt != null ? lookAt : [0, 0];
+      const look2 = lookAt ?? [0, 0];
       const gl = this.gl;
+      gl.bindVertexArray(this.vao);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.colorMask(true, true, true, true);
       const canvas = gl.canvas;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -1514,13 +1520,13 @@ void main(){
       }
       const w = Math.max(1, Math.round(cw * scale));
       const h = Math.max(1, Math.round(ch * scale));
-      if (((_a = this.history) == null ? void 0 : _a.width) !== w || ((_b = this.history) == null ? void 0 : _b.height) !== h) this.resize(w, h);
+      if (this.history?.width !== w || this.history?.height !== h) this.resize(w, h);
       const history = this.history;
       const key = historyKey(camera, settings);
       if (!sameKey(key, this.key)) this.samples = 0;
       this.key = key;
-      (_c = this.timer) == null ? void 0 : _c.begin();
-      if (((_d = this.disk) == null ? void 0 : _d.spin) !== settings.spin || this.disk.temp !== settings.diskTemp) {
+      this.timer?.begin();
+      if (this.disk?.spin !== settings.spin || this.disk.temp !== settings.diskTemp) {
         this.disk = { spin: settings.spin, temp: settings.diskTemp, params: diskParams(settings.spin, settings.diskTemp) };
       }
       const disk2 = this.disk.params;
@@ -1547,7 +1553,7 @@ void main(){
       const bloom = this.bloom.output;
       this.composite.use().tex("uScene", 0, history.texture).tex("uBloom", 1, bloom.texture).tex("uStarLayer", 2, history.layers[1]).f("uBloomTexel", 1 / bloom.width, 1 / bloom.height).f("uStarScale", starScale).f("uScatter", settings.glow * SCATTER_PER_GLOW).f("uExposure", settings.intensity * EXPOSURE_PER_INTENSITY).f("uFov", settings.fov).f("uAspect", cw / ch).f("uFrame", this.frame % 64);
       drawTo(gl, null, cw, ch);
-      (_e = this.timer) == null ? void 0 : _e.end();
+      this.timer?.end();
       this.frame++;
     }
     resize(w, h) {
@@ -1557,13 +1563,12 @@ void main(){
       this.samples = 0;
     }
     dispose() {
-      var _a;
       const gl = this.gl;
       if (this.history) deleteTarget(gl, this.history);
       this.bloom.dispose();
       this.raymarch.dispose();
       this.composite.dispose();
-      (_a = this.timer) == null ? void 0 : _a.dispose();
+      this.timer?.dispose();
       gl.deleteTexture(this.noise);
       gl.deleteTexture(this.skyCube);
       gl.deleteVertexArray(this.vao);
@@ -1581,14 +1586,15 @@ void main(){
   var quantize = (s) => Math.round(s / QUANTUM) * QUANTUM;
   var AdaptiveScaler = class {
     constructor(options) {
-      __publicField(this, "options", options);
-      __publicField(this, "ema", 0);
-      __publicField(this, "sinceChange", 0);
-      __publicField(this, "probeEvery", PROBE);
-      __publicField(this, "probed", false);
-      __publicField(this, "scale");
+      this.options = options;
       this.scale = options.maxScale;
     }
+    options;
+    ema = 0;
+    sinceChange = 0;
+    probeEvery = PROBE;
+    probed = false;
+    scale;
     // Cambia el objetivo o los limites (p. ej. al cambiar la calidad) y vuelve al maximo
     configure(options) {
       this.options = options;
@@ -1661,10 +1667,13 @@ void main(){
       const ms = renderer.hasGpuTimer ? renderer.pollGpuMs() : dt * 1e3;
       if (ms !== null) scaler.update(ms);
       renderer.render({ camera, settings, dt, scale: scaler.scale, look: options.look });
+      options.onFrame?.(renderer.context, dt);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return {
+      camera,
+      settings,
       stop() {
         dead = true;
         cancelAnimationFrame(raf);

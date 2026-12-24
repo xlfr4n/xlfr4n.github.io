@@ -1,4 +1,4 @@
-/* Earth raymarch by Julien Sulpis, textures NASA Visible Earth. Drawn over the Kerr sky. */
+/* Earth raymarch by Julien Sulpis (GPL-3.0). Drawn in the Kerr context, no second canvas. */
 (function () {
   const files = [
     ['uEarthColor', './assets/planet/2k_earth_color.jpeg'],
@@ -25,124 +25,114 @@
     return shader;
   };
 
-  async function start(canvas) {
-    const gl = canvas.getContext('webgl2', {
-      alpha: true,
-      premultipliedAlpha: false,
-      antialias: false,
-      depth: false
-    });
-    if (!gl) return null;
-    const [vertexSource, fragmentSource, images] = await Promise.all([
-      fetch('./assets/planet/earth.vert.glsl').then((response) => response.text()),
-      fetch('./assets/planet/earth.frag.glsl').then((response) => response.text()),
-      Promise.all(files.map((entry) => loadImage(entry[1])))
-    ]);
-    const program = gl.createProgram();
-    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertexSource));
-    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragmentSource));
-    gl.bindAttribLocation(program, 0, 'position');
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program) || 'program');
-    }
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-      0, 0, 0, 1, 0, 0, 0, 1, 0,
-      0, 1, 0, 1, 0, 0, 1, 1, 0
-    ]), gl.STATIC_DRAW);
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  let job = null;
 
-    const textures = images.map((image, index) => {
-      const texture = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + index);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      return texture;
-    });
-
-    const loc = (name) => gl.getUniformLocation(program, name);
-    gl.useProgram(program);
-    files.forEach((entry, index) => gl.uniform1i(loc(entry[0]), index));
-    gl.uniform3f(loc('uPlanetPosition'), 0, 0, -8);
-    gl.uniform1f(loc('uPlanetRadius'), 2.35);
-    gl.uniform1f(loc('uRotationOffset'), 0.6);
-    gl.uniform1f(loc('uBumpStrength'), 0.01);
-    gl.uniform1f(loc('uCloudsDensity'), 0.52);
-    gl.uniform3f(loc('uAtmosphereColor'), 0.05, 0.3, 0.9);
-    gl.uniform1f(loc('uAtmosphereDensity'), 0.32);
-    gl.uniform1f(loc('uAmbientLight'), 0.02);
-    gl.uniform1f(loc('uSunIntensity'), 2.6);
-    gl.uniform2f(loc('sunDirectionXY'), 0.85, 0.35);
-    gl.uniform1f(loc('uQuality'), 1);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-    let css = 0;
-    let time = 0;
-    let last = performance.now();
-    let raf = 0;
-    let dead = false;
-    const uTime = loc('uTime');
-    const uResolution = loc('uResolution');
-
-    const draw = (now) => {
-      if (dead) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      time += dt * 0.45;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const next = Math.max(2, Math.round(css * dpr));
-      if (canvas.width !== next) {
-        canvas.width = canvas.height = next;
+  function attach(gl) {
+    if (job) return job;
+    job = (async () => {
+      const [vertexSource, fragmentSource, images] = await Promise.all([
+        fetch('./assets/planet/earth.vert.glsl').then((response) => response.text()),
+        fetch('./assets/planet/earth.frag.glsl').then((response) => response.text()),
+        Promise.all(files.map((entry) => loadImage(entry[1])))
+      ]);
+      const program = gl.createProgram();
+      gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertexSource));
+      gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragmentSource));
+      gl.bindAttribLocation(program, 0, 'position');
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(program) || 'program');
       }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(uTime, time);
-      gl.uniform2f(uResolution, css || 2, css || 2);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-
-    return {
-      setBox(x, y, diameter) {
-        const size = Math.max(48, diameter * 1.85);
-        css = size;
-        canvas.style.width = size + 'px';
-        canvas.style.height = size + 'px';
-        canvas.style.left = (x - size / 2) + 'px';
-        canvas.style.top = (y - size / 2) + 'px';
-      },
-      stop() {
-        dead = true;
-        cancelAnimationFrame(raf);
-        textures.forEach((texture) => gl.deleteTexture(texture));
-        gl.deleteProgram(program);
-        gl.deleteBuffer(buffer);
-        gl.deleteVertexArray(vao);
-        canvas.style.display = 'none';
-      }
-    };
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        0, 0, 0, 1, 0, 0, 0, 1, 0,
+        0, 1, 0, 1, 0, 0, 1, 1, 0
+      ]), gl.STATIC_DRAW);
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      images.forEach((image, index) => {
+        const texture = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + index);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      });
+      gl.useProgram(program);
+      const loc = (name) => gl.getUniformLocation(program, name);
+      files.forEach((entry, index) => gl.uniform1i(loc(entry[0]), index));
+      gl.uniform3f(loc('uPlanetPosition'), 0, 0, -8);
+      gl.uniform1f(loc('uPlanetRadius'), 2.35);
+      gl.uniform1f(loc('uRotationOffset'), 0.6);
+      gl.uniform1f(loc('uCloudsDensity'), 0.52);
+      gl.uniform3f(loc('uAtmosphereColor'), 0.05, 0.3, 0.9);
+      gl.uniform1f(loc('uAtmosphereDensity'), 0.32);
+      gl.uniform1f(loc('uAmbientLight'), 0.02);
+      gl.uniform1f(loc('uSunIntensity'), 2.6);
+      gl.uniform2f(loc('sunDirectionXY'), 0.85, 0.35);
+      gl.uniform1f(loc('uQuality'), 1);
+      return {
+        program,
+        vao,
+        uTime: loc('uTime'),
+        uResolution: loc('uResolution')
+      };
+    })().catch((error) => {
+      console.error(error);
+      job = null;
+      return null;
+    });
+    return job;
   }
 
-  window.PlanetIntro = {
-    start(canvas) {
-      return start(canvas).catch((error) => {
-        console.error(error);
-        return null;
+  let pass = null;
+  let inspect = false;
+  let extra = 0;
+  let rect = { left: 0, top: 0, size: 0 };
+  window.PlanetPass = {
+    get inspecting() { return inspect; },
+    toggle() { inspect = !inspect; },
+    leave() { inspect = false; },
+    orbit(dx) { extra += dx * 0.012; },
+    pick(x, y) {
+      return x >= rect.left && x <= rect.left + rect.size && y >= rect.top && y <= rect.top + rect.size;
+    },
+    attach(gl) {
+      return attach(gl).then((value) => {
+        pass = value;
+        return value;
       });
+    },
+    draw(gl, x, y, size, time) {
+      if (!pass || size < 8) return;
+      const canvas = gl.canvas;
+      if (inspect) {
+        size = Math.min(canvas.clientWidth, canvas.clientHeight) * 0.68;
+        x = (canvas.clientWidth - size) / 2;
+        y = (canvas.clientHeight - size) / 2;
+      }
+      rect = { left: x, top: y, size };
+      const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+      const px = Math.round(x * dpr);
+      const py = Math.round(canvas.height - (y + size) * dpr);
+      const ps = Math.max(2, Math.round(size * dpr));
+      gl.bindVertexArray(pass.vao);
+      gl.useProgram(pass.program);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+      gl.viewport(px, py, ps, ps);
+      gl.uniform1f(pass.uTime, time + extra);
+      gl.uniform2f(pass.uResolution, size, size);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disable(gl.BLEND);
     }
   };
 }());
