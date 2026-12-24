@@ -148,7 +148,7 @@ assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 
 assert.ok(!home.includes('HackerOne') && !home.includes('Bugcrowd'), 'unconfigured security profiles must stay out of the public homepage');
 assert.ok(!home.includes('evidencia reproducible') && !home.includes('No son conceptos en una diapositiva.'), 'the homepage must not reintroduce the previous explanatory copy');
 assert.ok(!home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'the homepage must not duplicate the old profile section');
-assert.ok(home.includes('class="home-footer-motto"') && !home.includes('footer-module-nav'), 'homepage must keep the simple footer and avoid a second grouped module directory');
+assert.ok(!home.includes('class="home-footer-motto"') && !home.includes('footer-module-nav'), 'homepage footer must not repeat the motto and must avoid a second grouped module directory');
 assert.ok(!home.includes('fonts.googleapis.com'), 'home must not add an external font dependency');
 
 const projectData = JSON.parse(read('data/projects.json'));
@@ -240,7 +240,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261224-menu-09') && home.includes('cinema.js?v=20261224-type-01') && home.includes('xlfr4n.js?v=20261224-menu-09') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261224-fit-02') && home.includes('cinema.js?v=20261224-type-01') && home.includes('xlfr4n.js?v=20261224-menu-09') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — Quiet authority'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');

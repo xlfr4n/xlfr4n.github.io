@@ -2277,8 +2277,8 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   100%{transform:translateX(420%);opacity:0}
 }
 
-.home-refresh .contact-layout{grid-template-columns:repeat(4,minmax(0,1fr))}
-.home-refresh .contact-panel{min-height:210px}
+.home-refresh .contact-layout{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.home-refresh .contact-panel{min-height:0;height:auto;padding:12px 14px}
 .home-refresh .contact-panel--key{grid-column:auto}
 .home-refresh .contact-panel--proton{
   border-color:rgba(139,124,255,.55);

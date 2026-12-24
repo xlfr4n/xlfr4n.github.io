@@ -131,7 +131,16 @@
   background-size:100% 100%,230% 100%;
   background-position:0 0,-170% 0;
   background-repeat:no-repeat;
-  filter:drop-shadow(0 0 14px rgba(214,164,74,.2));
+  filter:
+    drop-shadow(1px 0 0 #000)
+    drop-shadow(-1px 0 0 #000)
+    drop-shadow(0 1px 0 #000)
+    drop-shadow(0 -1px 0 #000)
+    drop-shadow(1px 1px 0 #000)
+    drop-shadow(-1px 1px 0 #000)
+    drop-shadow(1px -1px 0 #000)
+    drop-shadow(-1px -1px 0 #000)
+    drop-shadow(0 8px 14px rgba(0,0,0,.45));
 }
 .home-refresh .profile-hero--identity .hero-wordmark-glyph:nth-child(1){
   font-size:.94em;
@@ -202,15 +211,15 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 }
 .home-refresh .profile-hero--identity .hero-wordmark-dot{
   position:absolute;
-  top:-3.5px;
+  top:-11px;
   left:50%;
-  width:7px;
-  height:7px;
+  width:16px;
+  height:22px;
   margin:0;
-  transform:translateX(-50%) rotate(45deg);
-  border-radius:1px;
-  background:linear-gradient(135deg,#f8e7c4,#d7a441 58%,#8a5e22);
-  box-shadow:0 0 0 5px #0c0b0a,0 0 14px rgba(215,164,65,.4);
+  transform:translateX(-50%);
+  border-radius:0;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'><path fill='%23e4c17a' d='M14 0 3 16h8l-2 16 14-20h-9z'/></svg>") center/contain no-repeat;
+  box-shadow:none;
   animation:none!important;
 }
 .home-refresh .profile-hero--identity .hero-wordmark-subtitle{

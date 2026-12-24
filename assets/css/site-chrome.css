@@ -1388,3 +1388,21 @@ html{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
   .primary-nav.is-open,.primary-nav.is-open .nav-directory,.primary-nav.is-open .nav-directory-mark{animation:none!important}
 }
+
+/* Reloj: solo los números, más pequeños para que no rocen el borde. */
+.site-header>.header-clock,
+.home-page .site-header>.header-clock{
+  font-size:9px!important;
+  letter-spacing:.01em!important;
+  padding:0 8px!important;
+}
+
+/* El lema del hero no se repite en el pie. */
+.home-footer .home-footer-motto,
+.home-footer .home-footer-motto.is-typing,
+.home-page .home-footer-motto,
+.home-refresh .home-footer .home-footer-motto,
+.home-refresh .home-footer .home-footer-motto.is-typing,
+.feed-page .home-footer .home-footer-motto{
+  display:none!important;
+}
