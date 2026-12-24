@@ -72,9 +72,9 @@ void main() {
   float core = exp(-pow(across / max(width, 0.08), 2.0) * 3.4);
   float fade = exp(-along * 2.8) * (1.0 - smoothstep(0.72, 1.0, along));
   float flicker = 0.9 + 0.1 * sin(uTime * 24.0 - along * 10.0);
-  vec3 yellow = vec3(1.0, 0.84, 0.22);
-  vec3 gold = vec3(0.78, 0.55, 0.08);
-  vec3 color = mix(yellow, gold, along);
+  vec3 hot = vec3(1.0, 0.16, 0.03);
+  vec3 tail = vec3(0.45, 0.0, 0.0);
+  vec3 color = mix(hot, tail, along);
   float alpha = core * fade * flicker * uHot;
   fragColor = vec4(color * alpha, alpha);
 }`;
@@ -391,10 +391,11 @@ void main() {
         const dx = tip[0] - hot[0];
         const dy = tip[1] - hot[1];
         const len = Math.hypot(dx, dy) || 1;
-        const reach = size * 0.34;
-        const thick = size * 0.09;
+        const reach = size * 0.68;
+        const thick = size * 0.16;
+        const raise = size * 0.07;
         const plumeLeft = hot[0] + (dx / len) * reach;
-        const plumeTop = hot[1] + (dy / len) * (reach * 0.5) - thick / 2;
+        const plumeTop = hot[1] - raise + (dy / len) * (reach * 0.35) - thick / 2;
         const plumeWidth = Math.max(8, Math.abs(hot[0] - plumeLeft));
         gl.uniform1f(mesh.uHot, 1.05);
         gl.viewport(
