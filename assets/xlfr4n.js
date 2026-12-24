@@ -450,8 +450,8 @@
     modules.forEach(addEntry);
 
     const stackTools = [
-      'HTML5','CSS3','JavaScript','Python','Node.js','Bash','Linux','Arch Linux','Kali Linux','BSPWM',
-      'Git','GitHub','GitHub Actions','GitHub Pages','Vercel','Cloudflare Workers','Groq','Tailscale',
+      'HTML5','CSS3','JavaScript','Python','Node.js','Bash','Linux','Arch Linux','BlackArch','Kali Linux','BSPWM',
+      'Git','GitHub','GitHub Actions','Vercel','Cloudflare Workers','Groq','Tailscale',
       'Burp Suite','Nmap','Wireshark','Hack The Box','OWASP','Visual Studio Code','Playwright','pytest',
       'npm','Three.js','SQLite','iOS','Scriptable','OpenSSL','SVG','WebGL','Markdown','JSON','YAML',
       'OpenPGP','AGE','Canvas API'

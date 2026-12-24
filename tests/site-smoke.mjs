@@ -127,7 +127,7 @@ for (const [path, html] of livePages) {
 
 assert.ok(projectsPage.includes('xLFr4n-OSINT') && projectsPage.includes('REPO PRIVADO') && projectsPage.includes('FMCP Labs'), 'project register must keep principal projects and visibility labels');
 assert.ok(projectsPage.includes('id="github-public-load"') && githubSync.includes('api.github.com/users/xlfr4n/repos'), 'opt-in GitHub public lookup must remain');
-assert.ok(evidencePage.includes('id="stack-burp"') && evidencePage.includes('id="stack-nmap"') && evidencePage.includes('id="stack-wireshark"') && evidencePage.includes('id="stack-python"'), 'evidence register anchors must remain');
+assert.ok(!evidencePage.includes('Herramientas que nombro') && !evidencePage.includes('id="stack-burp"') && !evidencePage.includes('Fechas, en la cronología') && evidencePage.includes('stack-icons.svg#blackarch') && (evidencePage.match(/class="evidence-mark"/g) || []).length === 36, 'evidence page shows the full logo stack, with BlackArch, and without the declared-tool cards');
 assert.ok(timelinePage.includes('timeline-item') && timeline.length > 0, 'timeline route and data must exist');
 assert.ok(writeupsPage.includes('NOTE_001') && writeupsPage.includes('NOTE_002') && writeupsPage.includes('application/atom+xml') && writeupsPage.includes('../feed.xml') && writeupsPage.includes('../feed/') && writeupsPage.includes('./template/'), 'writeups index must expose publications, the visual subscription guide and the Atom endpoint');
 assert.ok(feedPage.includes('<title>Publicaciones — xLFr4n') && feedPage.includes('application/atom+xml') && feedPage.includes('https://xlfr4n.github.io/feed.xml'), 'visual feed page must advertise the canonical Atom endpoint');

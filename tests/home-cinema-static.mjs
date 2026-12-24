@@ -129,6 +129,8 @@ assert.equal(new Set(iconRefs).size, 36, 'all 36 visible technology icons must b
 assert.equal(spriteIds.length, 40, 'the local icon sprite must contain exactly 40 symbols');
 assert.ok(iconRefs.every((id) => spriteIds.includes(id)), 'every homepage technology icon must resolve to a local SVG symbol');
 assert.ok(!['playwright','svg','json','yaml'].some((id) => iconRefs.includes(id)), 'removed tool and format icons must stay out of the visible stack');
+assert.ok(iconRefs.includes('blackarch') && iconRefs[iconRefs.indexOf('archlinux') + 1] === 'blackarch' && !iconRefs.includes('githubpages'), 'BlackArch sits beside Arch and GitHub Pages stays off the grid');
+assert.ok(refreshCss.includes('[aria-label="Linux"]{color:#FFFFFF}') && refreshCss.includes('[aria-label="BlackArch"]{color:#95ADED}'), 'Linux is white and BlackArch keeps its mark color');
 assert.ok(techIcons.every((match) => /aria-label=/.test(match[0]) && /tabindex="0"/.test(match[0])), 'technology icons must remain accessible and keyboard focusable');
 assert.ok(home.includes('home-project-card--featured') && home.includes('IMG_2723.jpeg') && home.includes('E4E2DBCF-22B4-4129-B493-827185B43F1E.jpeg'), 'the two leading projects must use their updated local artwork');
 assert.ok(refreshCss.includes('@keyframes osint-glass-scan') && refreshCss.includes('@keyframes environment-scan'), 'real project captures must keep their distinct motion treatments');
@@ -240,7 +242,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261224-x-01') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-11') && home.includes('xlfr4n-identity.js?v=identity-hero-03'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261224-stack-02') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-11') && home.includes('xlfr4n-identity.js?v=identity-hero-03'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — Quiet authority'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');
