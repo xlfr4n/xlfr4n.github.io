@@ -1,4 +1,4 @@
-/* Rayo del wordmark. Un canvas WebGL2, el mismo tipo de render que las letras. */
+/* Rayo del wordmark. Silueta cerrada y pequeña, en el oro de las letras. */
 (() => {
   const host = document.querySelector('.profile-hero--identity .hero-wordmark-dot');
   if (!host) return;
@@ -19,84 +19,54 @@
   const program = gl.createProgram();
   gl.attachShader(program, compile(gl.VERTEX_SHADER, `#version 300 es
 layout(location=0) in vec2 a;
-void main(){gl_Position=vec4(a,0.0,1.0);}`));
+layout(location=1) in float c;
+uniform float uScale;
+out float vY;
+void main(){
+  vY=a.y;
+  gl_Position=vec4(a*uScale,0.0,1.0);
+}`));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float;
-uniform vec2 uRes;
 uniform float uTime;
 uniform float uStill;
+in float vY;
 out vec4 fragColor;
-float sdSeg(vec2 p, vec2 a, vec2 b, out float h){
-  vec2 pa=p-a, ba=b-a;
-  float l2=max(dot(ba,ba),1e-5);
-  h=clamp(dot(pa,ba)/l2,0.0,1.0);
-  return length(pa-ba*h);
-}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uRes;
-  float aspect=uRes.x/max(uRes.y,1.0);
-  vec2 p=vec2((uv.x-0.5)*aspect, 1.0-uv.y);
-  float t=uStill>0.5?0.0:uTime;
-  float sway=sin(t*1.05)*0.016;
-  vec2 A=vec2(0.055+sway, 0.03);
-  vec2 B=vec2(-0.095-sin(t*0.7)*0.012, 0.34);
-  vec2 C=vec2(0.07+sin(t*1.35)*0.014, 0.46);
-  vec2 D=vec2(-0.11+sway*0.6, 0.72);
-  vec2 E=vec2(0.01, 0.975);
-  float h1,h2,h3,h4;
-  float d1=sdSeg(p,A,B,h1);
-  float d2=sdSeg(p,B,C,h2);
-  float d3=sdSeg(p,C,D,h3);
-  float d4=sdSeg(p,D,E,h4);
-  float dist=min(min(d1,d2),min(d3,d4));
-  float lenAB=length(B-A), lenBC=length(C-B), lenCD=length(D-C), lenDE=length(E-D);
-  float total=lenAB+lenBC+lenCD+lenDE;
-  float along=h1*lenAB;
-  float best=d1;
-  if(d2<best){best=d2; along=lenAB+h2*lenBC;}
-  if(d3<best){best=d3; along=lenAB+lenBC+h3*lenCD;}
-  if(d4<best){along=lenAB+lenBC+lenCD+h4*lenDE;}
-  float trip=uStill>0.5?0.35:fract(t*0.38);
-  float band=exp(-pow((along/total-trip)/0.055,2.0));
-  float fork=uStill>0.5?0.0:smoothstep(0.08,0.22,fract(t*0.16))*(1.0-smoothstep(0.46,0.72,fract(t*0.16)));
-  vec2 tip=C+vec2(0.155+sin(t*2.1)*0.01, 0.07);
-  float hb; float db=sdSeg(p,C,tip,hb);
-  float core=smoothstep(0.034,0.008,dist);
-  float glow=exp(-pow(dist/0.075,2.0));
-  float branch=exp(-pow(db/0.04,2.0))*fork;
-  vec3 deep=vec3(0.42,0.22,0.05);
-  vec3 gold=vec3(0.894,0.757,0.478);
-  vec3 hot=vec3(1.0,0.97,0.9);
-  float body=clamp(core+glow*0.8,0.0,1.0);
-  vec3 col=mix(deep,gold,body);
-  col=mix(col,hot,core*(0.35+band*0.85));
-  col+=gold*glow*0.28;
-  col+=hot*branch*0.85;
-  float strike=uStill>0.5?0.0:exp(-pow(trip-0.97,2.0)/0.0008);
-  col+=hot*strike*exp(-dist*16.0)*0.55;
-  float alpha=clamp(core*0.95+glow*0.62+branch,0.0,1.0);
-  fragColor=vec4(col*alpha, alpha);
+  float t=uStill>0.5?0.15:fract(uTime*0.7);
+  float sweep=exp(-pow((vY-(0.85-t*1.7))/0.22,2.0));
+  vec3 deep=vec3(0.62,0.38,0.08);
+  vec3 gold=vec3(0.93,0.78,0.46);
+  vec3 hot=vec3(1.0,0.98,0.9);
+  vec3 col=mix(deep,gold,smoothstep(-0.7,0.7,vY));
+  col=mix(col,hot,sweep*0.72);
+  fragColor=vec4(col,1.0);
 }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  const pts = [[14, 0], [3, 16], [11, 16], [9, 32], [23, 12], [14, 12]];
+  const clip = pts.map(([x, y]) => [(x / 24 - 0.5) * 1.35, (0.5 - y / 32) * 1.55]);
+  const tris = [[0, 1, 5], [5, 1, 2], [5, 2, 4], [2, 3, 4]];
+  const data = new Float32Array(tris.length * 3 * 2);
+  let o = 0;
+  tris.forEach((tri) => tri.forEach((i) => { data[o++] = clip[i][0]; data[o++] = clip[i][1]; }));
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const uRes = gl.getUniformLocation(program, 'uRes');
+  const uScale = gl.getUniformLocation(program, 'uScale');
   const uTime = gl.getUniformLocation(program, 'uTime');
   const uStill = gl.getUniformLocation(program, 'uStill');
   host.classList.add('is-live');
   host.appendChild(canvas);
-  let raf = 0;
   const draw = (now) => {
-    raf = requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
     if (document.hidden || document.documentElement.classList.contains('cinema-running')) return;
     const rect = host.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
+    if (rect.width < 2) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(2, Math.round(rect.width * dpr));
     const h = Math.max(2, Math.round(rect.height * dpr));
@@ -104,16 +74,15 @@ void main(){
     gl.viewport(0, 0, w, h);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
     gl.bindVertexArray(vao);
-    gl.uniform2f(uRes, w, h);
     gl.uniform1f(uTime, now / 1000);
     gl.uniform1f(uStill, reduced ? 1 : 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(uScale, 1.08);
+    gl.drawArrays(gl.TRIANGLES, 0, 12);
   };
-  raf = requestAnimationFrame(draw);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(draw); });
+  requestAnimationFrame(draw);
 })();
