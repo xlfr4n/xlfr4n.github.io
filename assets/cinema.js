@@ -402,17 +402,17 @@
       galaxyPhase: rand() * Math.PI * 2,
       galaxyX: 0.4 + rand() * 0.12,
       galaxyY: 0.36 + rand() * 0.1,
-      gargInc: 1.28 + rand() * 0.12,
+      gargInc: 1.4 + rand() * 0.08,
       gargSpin: rand() < 0.5 ? -1 : 1,
       gargX: 0.8 + rand() * 0.07,
       gargY: 0.64 + rand() * 0.08,
-      gargRoll: (rand() - 0.5) * 0.4,
+      gargRoll: (rand() - 0.5) * 0.12,
       gargScale: 0.5 + rand() * 0.1,
       planetKind: rand(),
-      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.15 + rand() * 0.28),
-      planetLight: rand() * Math.PI * 2,
-      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.05 + rand() * 0.08),
-      ring: rand() > 0.45,
+      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.012 + rand() * 0.016),
+      planetLight: 0.45 + rand() * 0.7,
+      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.004 + rand() * 0.006),
+      ring: false,
       ringTilt: -0.5 + rand() * 0.4,
       meteorRate: 0.018 + rand() * 0.03,
       meteorCap: 3 + (rand() * 3 | 0),
@@ -531,23 +531,7 @@
     };
     const nebulaColors = ['rgba(48,28,82,0.28)', 'rgba(18,42,92,0.22)', 'rgba(92,36,48,0.16)', 'rgba(36,24,70,0.2)'];
     for (let index = 0; index < 3; index += 1) {
-      veil(rand() * width, rand() * height, width * (0.14 + rand() * 0.16), nebulaColors[(rand() * nebulaColors.length) | 0]);
-    }
-
-    for (let index = 0; index < 3; index += 1) {
-      context.save();
-      context.translate(rand() * width, rand() * height);
-      context.rotate(rand() * Math.PI);
-      const rw = 18 + rand() * 36;
-      const glow = context.createRadialGradient(0, 0, 0, 0, 0, rw);
-      glow.addColorStop(0, 'rgba(230,220,255,0.5)');
-      glow.addColorStop(0.25, 'rgba(140,150,190,0.2)');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      context.fillStyle = glow;
-      context.beginPath();
-      context.ellipse(0, 0, rw, rw * (0.22 + rand() * 0.2), 0, 0, Math.PI * 2);
-      context.fill();
-      context.restore();
+      veil(rand() * width, rand() * height, width * (0.12 + rand() * 0.1), nebulaColors[(rand() * nebulaColors.length) | 0]);
     }
 
     const count = Math.min(4600, Math.round((width * height) / 340));
@@ -712,24 +696,17 @@
       if (prevZ * zed < 0) {
         crossings += 1;
         const rHit = 1 / Math.max(u, 1e-4);
-        if (rHit > 6 && rHit < 32) addLight(rHit, Math.pow(6 / rHit, 2.15) * (crossings > 1 ? 2.1 : 1));
+        if (rHit > 6 && rHit < 24) addLight(rHit, Math.pow(6 / rHit, 1.65) * (crossings > 1 ? 0.72 : 1));
       }
       prevZ = zed;
       if (phi > 6.8) break;
     }
-    if (!diskHit.cap && minU > 0.3 && minU < 0.352) {
-      const ring = Math.exp(-((minU - 1 / 3) ** 2) / 0.00045);
-      rr += 255 * ring * 1.6;
-      gg += 214 * ring * 1.6;
-      bb += 150 * ring * 1.6;
-      energy += ring * 1.6;
-    }
-    if (energy > 0.02) {
-      const scale = Math.min(1.4, 0.62 + energy * 0.45) / energy;
+    if (energy > 0.05) {
+      const scale = Math.min(1.05, 0.28 + energy * 0.5) / energy;
       diskHit.r = Math.min(255, rr * scale);
       diskHit.g = Math.min(255, gg * scale);
       diskHit.b = Math.min(255, bb * scale);
-      diskHit.a = Math.min(255, 110 + energy * 210);
+      diskHit.a = Math.min(210, energy * 95);
       return;
     }
     if (diskHit.cap && b < 5.45) diskHit.a = 255;
@@ -737,7 +714,7 @@
 
   const beginGargantua = () => {
     const narrow = binaryWidth < 760;
-    const size = reducedMotion ? (narrow ? 180 : 220) : (narrow ? 300 : 360);
+    const size = reducedMotion ? (narrow ? 160 : 200) : (narrow ? 200 : 280);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const context = canvas.getContext('2d');
@@ -748,10 +725,10 @@
       size,
       y: 0,
       done: false,
-      view: 12.8,
+      view: 16.5,
       inc: visit.gargInc,
       spin: visit.gargSpin,
-      rows: reducedMotion ? size : (narrow ? 4 : 5)
+      rows: reducedMotion ? size : (narrow ? 10 : 6)
     };
   };
 
@@ -781,7 +758,7 @@
       const baked = job.context.getImageData(0, 0, size, size);
       const src = baked.data;
       const blurred = new Uint8ClampedArray(src.length);
-      const radius = 3;
+      const radius = 1;
       for (let y = 0; y < size; y += 1) {
         for (let x = 0; x < size; x += 1) {
           let red = 0;
@@ -810,31 +787,6 @@
             blurred[index + 1] = green / alpha;
             blurred[index + 2] = blue / alpha;
             blurred[index + 3] = alpha / count;
-          }
-        }
-      }
-      const mid = (size - 1) / 2;
-      const unit = size / (job.view * 2);
-      const shadow = 4.7 * unit;
-      const ringAt = 5.2 * unit;
-      for (let y = 0; y < size; y += 1) {
-        for (let x = 0; x < size; x += 1) {
-          const dist = Math.hypot(x - mid, y - mid);
-          const index = (y * size + x) * 4;
-          if (dist < shadow) {
-            blurred[index] = 0;
-            blurred[index + 1] = 0;
-            blurred[index + 2] = 0;
-            blurred[index + 3] = 255;
-          } else {
-            const band = Math.abs(dist - ringAt);
-            if (band < 1.8) {
-              const hot = (1 - band / 1.8) ** 2 * 210;
-              blurred[index] = Math.min(255, blurred[index] + hot);
-              blurred[index + 1] = Math.min(255, blurred[index + 1] + hot * 0.82);
-              blurred[index + 2] = Math.min(255, blurred[index + 2] + hot * 0.4);
-              blurred[index + 3] = Math.max(blurred[index + 3], Math.min(255, 160 + hot));
-            }
           }
         }
       }
@@ -892,10 +844,11 @@
         const sample = (sy * skinW + sx) * 4;
         const ocean = planetSkin[sample + 3] === 1;
         const ndot = Math.max(0, nx * lx + ny * ly + nz * lz);
-        const limb = Math.pow(nz, 0.65);
-        let r = planetSkin[sample] * (0.08 + ndot * 0.92) * limb;
-        let g = planetSkin[sample + 1] * (0.08 + ndot * 0.92) * limb;
-        let b = planetSkin[sample + 2] * (0.08 + ndot * 0.92) * limb;
+        const sun = 0.2 + Math.max(0, ndot) * 0.8;
+        const limb = 0.78 + nz * 0.22;
+        let r = planetSkin[sample] * sun * limb;
+        let g = planetSkin[sample + 1] * sun * limb;
+        let b = planetSkin[sample + 2] * sun * limb;
         if (ocean && ndot > 0) {
           const hx = lx;
           const hy = ly;
@@ -922,52 +875,15 @@
     }
     frame.putImageData(image, 0, 0);
 
-    if (visit.ring) {
-      context.save();
-      context.translate(cx, cy);
-      context.rotate(visit.ringTilt);
-      context.scale(1, 0.36);
-      context.beginPath();
-      context.strokeStyle = 'rgba(228,193,122,0.45)';
-      context.lineWidth = Math.max(1, radius * 0.07);
-      context.arc(0, 0, radius * 1.55, Math.PI * 0.05, Math.PI * 0.95);
-      context.stroke();
-      context.restore();
-    } else {
-      const mx = cx + radius * 1.7;
-      const my = cy - radius * 0.35;
-      const moon = context.createRadialGradient(mx - 3, my - 3, 1, mx, my, radius * 0.28);
-      moon.addColorStop(0, '#f2efe8');
-      moon.addColorStop(0.7, '#b7b1a6');
-      moon.addColorStop(1, '#6d675e');
-      context.fillStyle = moon;
-      context.beginPath();
-      context.arc(mx, my, radius * 0.28, 0, Math.PI * 2);
-      context.fill();
-    }
-
-    const air = context.createRadialGradient(cx, cy, radius * 0.82, cx, cy, radius * 1.28);
+    const air = context.createRadialGradient(cx, cy, radius * 0.9, cx, cy, radius * 1.08);
     air.addColorStop(0, 'rgba(0,0,0,0)');
-    air.addColorStop(0.72, visit.planetKind > 0.67 ? 'rgba(186,210,230,0.18)' : 'rgba(120,170,255,0.2)');
+    air.addColorStop(0.62, 'rgba(150,190,230,0.16)');
     air.addColorStop(1, 'rgba(0,0,0,0)');
     context.fillStyle = air;
     context.beginPath();
-    context.arc(cx, cy, radius * 1.28, 0, Math.PI * 2);
+    context.arc(cx, cy, radius * 1.08, 0, Math.PI * 2);
     context.fill();
     context.drawImage(planetFrame, cx - radius, cy - radius);
-
-    if (visit.ring) {
-      context.save();
-      context.translate(cx, cy);
-      context.rotate(visit.ringTilt);
-      context.scale(1, 0.36);
-      context.beginPath();
-      context.strokeStyle = 'rgba(244,226,176,0.8)';
-      context.lineWidth = Math.max(1, radius * 0.08);
-      context.arc(0, 0, radius * 1.55, -Math.PI * 0.95, -Math.PI * 0.05);
-      context.stroke();
-      context.restore();
-    }
   };
 
   const drawUfo = (context, time) => {
@@ -1085,24 +1001,8 @@
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       if (!gargBake.done) {
-        const glow = context.createRadialGradient(0, 0, drawSize * 0.08, 0, 0, drawSize * 0.5);
-        glow.addColorStop(0, 'rgba(8,6,8,0.92)');
-        glow.addColorStop(0.22, 'rgba(90,42,16,0.45)');
-        glow.addColorStop(0.55, 'rgba(228,170,80,0.16)');
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        context.fillStyle = glow;
-        context.beginPath();
-        context.arc(0, 0, drawSize * 0.5, 0, Math.PI * 2);
-        context.fill();
+        /* The disk is still tracing. A placeholder circle would read as fake. */
       } else {
-        const halo = context.createRadialGradient(0, 0, drawSize * 0.2, 0, 0, drawSize * 0.58);
-        halo.addColorStop(0, 'rgba(0,0,0,0)');
-        halo.addColorStop(0.42, 'rgba(160,78,28,0.14)');
-        halo.addColorStop(1, 'rgba(0,0,0,0)');
-        context.fillStyle = halo;
-        context.beginPath();
-        context.arc(0, 0, drawSize * 0.58, 0, Math.PI * 2);
-        context.fill();
         context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       }
       context.restore();
@@ -1180,7 +1080,6 @@
           context.fillRect(bit.x, bit.y, 1.4, 1.4);
         }
       }
-      drawUfo(context, time);
       if (gargBake && !gargBake.done) bakeGargantuaRows();
     }
   };
