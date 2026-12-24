@@ -949,7 +949,7 @@
       const top = titleBox.bottom - host.top;
       const bottom = percentBox.top - host.top;
       const band = Math.max(28, bottom - top);
-      const radius = Math.max(16, Math.min(band * 0.32, narrow ? 22 : 30, host.width * 0.07));
+      const radius = Math.max(28, Math.min(band * 0.5, narrow ? 40 : 54, host.width * 0.14));
       let x = host.width - radius - (narrow ? 42 : 52);
       let y = (labelBox.top + labelBox.bottom) / 2 - host.top + (narrow ? 46 : 34);
       y = Math.max(top + radius * 0.35, Math.min(bottom - radius - 6, y));
@@ -1121,6 +1121,7 @@
   };
 
   let spaceTime = 0;
+  let shipTravel = 0;
   let spaceDrag = null;
   let spaceBound = false;
   let planetLock = null;
@@ -1130,18 +1131,18 @@
 
   const shipAnchor = () => {
     const host = intro?.getBoundingClientRect();
-    if (!host) return { x: 80, y: 80, s: 72 };
-    const skip = document.getElementById('skip-intro')?.getBoundingClientRect();
-    const legal = document.querySelector('.intro-legal')?.getBoundingClientRect();
-    const top = (skip?.bottom ?? host.top + host.height * 0.7) - host.top + 8;
-    const bottom = legal ? legal.top - host.top - 6 : host.height - 28;
-    const band = Math.max(44, bottom - top);
-    const s = Math.max(64, Math.min(band * 0.86, host.width * 0.34, 150));
-    const driftX = Math.sin(spaceTime * 0.42) * 18;
-    const driftY = Math.cos(spaceTime * 0.31) * 7;
+    if (!host || !visit) return { x: -30, y: 420, s: 110 };
+    const narrow = host.width < 760;
+    const s = narrow ? Math.min(132, Math.max(96, host.width * 0.34)) : Math.min(188, host.width * 0.18);
+    const travel = 1 - Math.exp(-shipTravel / 5.2);
+    const startX = -s * 0.35;
+    const endX = (visit.planetX || host.width * 0.8) - (visit.planetR || 36) * 2.4 - s * 0.4;
+    const startY = (visit.planetY || host.height * 0.5) + (narrow ? 86 : 48);
+    const endY = (visit.planetY || host.height * 0.5) + (narrow ? 22 : 10);
+    const bob = Math.sin(shipTravel * 1.15) * 6;
     return {
-      x: Math.max(s * 0.55, Math.min(host.width - s * 0.55, host.width * 0.2 + driftX)),
-      y: Math.max(top + s * 0.42, Math.min(bottom - s * 0.42, top + band * 0.5 + driftY)),
+      x: startX + (endX - startX) * travel,
+      y: startY + (endY - startY) * travel + bob,
       s
     };
   };
@@ -1180,10 +1181,10 @@
       const onShip = lastShip && Math.abs(x - lastShip.x) <= lastShip.s * 0.5 && Math.abs(y - lastShip.y) <= lastShip.s * 0.5;
       const onPlanet = lastPlanet && Math.hypot(x - lastPlanet.x, y - lastPlanet.y) <= lastPlanet.s * 0.55;
       if (onShip) {
-        shipLock = shipLock ? null : { x: lastShip.x, y: lastShip.y, s: lastShip.s * 1.7 };
+        shipLock = shipLock ? null : { x: lastShip.x, y: lastShip.y, s: lastShip.s * 2.25 };
         planetLock = null;
       } else if (onPlanet) {
-        planetLock = planetLock ? null : { x: lastPlanet.x, y: lastPlanet.y, s: lastPlanet.s * 1.65 };
+        planetLock = planetLock ? null : { x: lastPlanet.x, y: lastPlanet.y, s: lastPlanet.s * 2.2 };
         shipLock = null;
       } else {
         shipLock = null;
@@ -1214,6 +1215,7 @@
     window.PlanetPass?.leave();
     shipLock = null;
     planetLock = null;
+    shipTravel = 0;
     intro?.classList.remove('has-gargantua');
   };
 
@@ -1228,6 +1230,7 @@
       still: reducedMotion,
       onFrame(gl, dt) {
         spaceTime += reducedMotion ? 0 : dt;
+        if (!shipLock && !reducedMotion) shipTravel += dt;
         parkPlanet();
         let globe = (visit.planetR || 28) * 2.2;
         let px = visit.planetX;

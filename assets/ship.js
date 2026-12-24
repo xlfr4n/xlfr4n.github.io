@@ -51,6 +51,35 @@ void main() {
   fragColor = vec4(lit + emit, 1.0);
 }`;
 
+  const PLUME_VERT = `#version 300 es
+layout(location=0) in vec2 position;
+out vec2 vUv;
+void main() {
+  vUv = position * 0.5 + 0.5;
+  gl_Position = vec4(position, 0.0, 1.0);
+}`;
+
+  const PLUME_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform float uTime;
+uniform float uHot;
+out vec4 fragColor;
+void main() {
+  float along = vUv.x;
+  float across = abs(vUv.y - 0.5) * 2.0;
+  float width = mix(0.16, 0.92, pow(along, 0.72));
+  float core = exp(-pow(across / max(width, 0.04), 2.0) * 2.6);
+  float fade = exp(-along * 1.55) * (1.0 - smoothstep(0.78, 1.0, along));
+  float flicker = 0.84 + 0.16 * sin(uTime * 22.0 - along * 16.0);
+  vec3 yellow = vec3(1.0, 0.84, 0.22);
+  vec3 red = vec3(0.78, 0.08, 0.02);
+  float mixRed = smoothstep(0.05, 0.9, across) * 0.55 + along * 0.5;
+  vec3 color = mix(yellow, red, clamp(mixRed, 0.0, 1.0));
+  float alpha = core * fade * flicker * uHot;
+  fragColor = vec4(color * alpha, alpha);
+}`;
+
   const mul = (a, b) => {
     const o = new Float32Array(16);
     for (let c = 0; c < 4; c += 1) {
@@ -258,7 +287,24 @@ void main() {
       gl.uniform1i(loc('uBase'), 0);
       gl.uniform1i(loc('uMetal'), 1);
       gl.uniform1i(loc('uEmit'), 2);
-      return { program, vao, textures, loc, radius: 1.15 };
+      const plume = gl.createProgram();
+      gl.attachShader(plume, compile(gl, gl.VERTEX_SHADER, PLUME_VERT));
+      gl.attachShader(plume, compile(gl, gl.FRAGMENT_SHADER, PLUME_FRAG));
+      gl.bindAttribLocation(plume, 0, 'position');
+      gl.linkProgram(plume);
+      if (!gl.getProgramParameter(plume, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(plume) || 'plume');
+      const plumeVao = gl.createVertexArray();
+      gl.bindVertexArray(plumeVao);
+      const plumeBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, plumeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      return {
+        program, vao, textures, loc, radius: 1.15, plume, plumeVao,
+        uTime: gl.getUniformLocation(plume, 'uTime'),
+        uHot: gl.getUniformLocation(plume, 'uHot')
+      };
     })().catch((error) => {
       console.error(error);
       job = null;
@@ -305,18 +351,45 @@ void main() {
       let size = box.s;
       let left = box.x - size / 2;
       let top = box.y - size / 2;
-      if (!reduced) yaw += dt * 0.32;
+      if (!inspect && !reduced) {
+        yaw += (0.95 - yaw) * Math.min(1, dt * 1.6);
+        pitch += (0.16 - pitch) * Math.min(1, dt * 1.6);
+      } else if (!reduced) yaw += dt * 0.12;
       rect = { left, top, size };
-      const dist = (mesh.radius / Math.tan(0.42)) * 1.55 * (inspect ? zoom : 1);
+      const dist = (mesh.radius / Math.tan(0.42)) * 1.35 * (inspect ? zoom : 1);
       const eye = [
         Math.sin(yaw) * Math.cos(pitch) * dist,
-        Math.sin(pitch) * dist + 0.15 + (reduced ? 0 : Math.sin(time * 0.8) * 0.12),
+        Math.sin(pitch) * dist + 0.12 + (reduced ? 0 : Math.sin(time * 0.8) * 0.08),
         Math.cos(yaw) * Math.cos(pitch) * dist
       ];
       const view = lookAt(eye, [0, 0, 0]);
       const proj = perspective(0.78, 1);
       const viewProj = mul(proj, view);
-      const spin = spinMatrix(reduced ? 0.4 : time * 0.15);
+      const spin = spinMatrix(inspect ? time * 0.12 : 0.2);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.bindVertexArray(mesh.plumeVao);
+      gl.useProgram(mesh.plume);
+      gl.uniform1f(mesh.uTime, time);
+      const layers = [
+        { len: size * 1.35, h: size * 0.34, inset: size * 0.22, hot: 0.85 },
+        { len: size * 0.82, h: size * 0.2, inset: size * 0.16, hot: 1.05 },
+        { len: size * 0.4, h: size * 0.12, inset: size * 0.1, hot: 1.25 }
+      ];
+      layers.forEach((layer) => {
+        const plumeLeft = box.x - layer.inset - layer.len;
+        const plumeTop = box.y - layer.h / 2;
+        gl.uniform1f(mesh.uHot, layer.hot);
+        gl.viewport(
+          Math.round(plumeLeft * dpr),
+          Math.round(canvas.height - (plumeTop + layer.h) * dpr),
+          Math.max(2, Math.round(layer.len * dpr)),
+          Math.max(2, Math.round(layer.h * dpr))
+        );
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      });
+      gl.disable(gl.BLEND);
       gl.bindVertexArray(mesh.vao);
       gl.useProgram(mesh.program);
       gl.enable(gl.DEPTH_TEST);
