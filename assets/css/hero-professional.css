@@ -530,3 +530,25 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   from{transform:translate3d(0,10px,0)}
   to{transform:translate3d(-8px,-16px,0)}
 }
+
+.home-refresh .profile-hero--identity .hero-wordmark{
+  display:block;
+  width:min(980px,calc(100vw - 36px));
+  margin-inline:auto;
+  font-size:0;
+  line-height:0;
+  letter-spacing:0;
+  filter:none;
+  perspective:none;
+}
+.home-refresh .profile-hero--identity .hero-wordmark .identity-anchor--letters{
+  width:100%;
+  aspect-ratio:3.05;
+}
+.home-refresh .profile-hero--identity .hero-wordmark .identity-fallback{
+  color:#e7e9ec;
+  font-size:clamp(68px,12vw,156px);
+  font-weight:280;
+  letter-spacing:-.07em;
+}
+.home-refresh .profile-hero--identity .hero-wordmark .identity-four{color:#e4c17a}

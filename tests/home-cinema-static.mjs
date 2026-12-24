@@ -45,8 +45,8 @@ assert.ok(
   'homepage must use the shared 3D identity in intro, header and footer without loading the archived mascot SVG'
 );
 assert.ok(
-  home.includes('hero-wordmark-four') &&
-  home.includes('hero-wordmark-silver') &&
+  home.includes('identity-anchor--letters') &&
+  home.includes('identity-four') &&
   home.includes('xlfr4n-identity-social.svg') &&
   read('assets/brand/xlfr4n-identity-social.svg').includes('viewBox="0 0 1200 630"') &&
   read('assets/logo.svg').includes('xLFr4n'),
@@ -56,7 +56,7 @@ assert.ok(
   identityCss.includes('.site-header .brand-lockup .identity-anchor--full') &&
   identityCss.includes('.home-footer .footer-brand .identity-anchor--full') &&
   identity3d.includes("mode: 'header'") && identity3d.includes("mode: 'footer'") &&
-  identity3d.includes('stableBrand ? 0'),
+  identity3d.includes('stableBrand || reduced ? 0'),
   'shared header and footer must use one stable 3D robot-plus-wordmark lockup'
 );
 assert.ok(!home.includes('Perfil pendiente de configurar') && !home.includes('nivel y rango pendientes de verificación'), 'homepage must not show unconfigured profile placeholders');
@@ -217,10 +217,10 @@ assert.ok(css.includes('.cinema-pending .home-page .site-shell .cinema-scene img
 const heroStartIndex = home.indexOf('<section class="cinema-hero profile-hero profile-hero--identity"');
 const heroEndIndex = home.indexOf('</section>', heroStartIndex) + 10;
 const heroMarkup = home.slice(heroStartIndex, heroEndIndex);
-assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('class="profile-brand hero-wordmark"') && heroMarkup.includes('hero-wordmark-four') && heroMarkup.includes('hero-wordmark-silver') && !heroMarkup.includes('cinema-title--wordmark') && !heroMarkup.includes('identity-anchor--letters'), 'the homepage centre must use the prominent custom xLFr4n wordmark instead of the undersized 3D letters');
+assert.ok(heroMarkup.includes('id="home-title"') && heroMarkup.includes('class="profile-brand hero-wordmark"') && heroMarkup.includes('identity-anchor--letters') && heroMarkup.includes('identity-four') && !heroMarkup.includes('cinema-title--wordmark') && !heroMarkup.includes('hero-wordmark-silver'), 'the homepage centre must use the master 3D letters without the robot');
 assert.ok(heroMarkup.includes('Investigar → Construir → Comprobar → Documentar') && heroMarkup.includes('hero-motto-typed') && !heroMarkup.includes('SEGURIDAD') && !heroMarkup.includes('DESARROLLO'), 'the hero must display the animated technical motto instead of the old static tagline');
 assert.ok(heroMarkup.includes('hero-identity-scene') && heroMarkup.includes('hero-scene-grid') && !heroMarkup.includes('hero-scene-light-sweep') && !heroMarkup.includes('hero-scene-spark') && !heroMarkup.includes('hero-atmosphere') && !heroMarkup.includes('hero-atrium.svg'), 'the new wordmark hero must use its own restrained static backdrop, not a particle or energy sphere scene');
-assert.ok(identity3d.includes("mode: 'header'") && identity3d.includes("mode: 'intro'") && !identity3d.includes("mode: 'wordmark'") && identity3d.includes('FRAME.full'), 'the 3D identity renderer must remain focused on the robot lockups');
+assert.ok(identity3d.includes("mode: 'header'") && identity3d.includes("mode: 'intro'") && identity3d.includes("mode: 'hero'") && identity3d.includes('FRAME.letters') && !identity3d.includes("mode: 'wordmark'"), 'the hero must render the letter lockup from the same identity model');
 assert.ok(!/Francisco|24 años|ciberseguridad|contacto/.test(heroMarkup), 'hero must not contain biography copy or calls to action');
 const bioStartIndex = home.indexOf('<section class="home-section bio-section"');
 const projectsStartIndex = home.indexOf('<section class="home-section" id="projects"');
@@ -240,7 +240,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Plantilla de informe') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261224-fit-02') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-10') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261224-fit-02') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-10') && home.includes('xlfr4n-identity.js?v=identity-hero-03'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — Quiet authority'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');
