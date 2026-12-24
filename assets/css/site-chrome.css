@@ -157,8 +157,8 @@
   .site-header .primary-nav-shortcuts a[aria-current]{border-color:rgba(228,193,122,.72)!important;background:rgba(228,193,122,.1);color:#ffe7c2!important}
   .site-header .nav-directory,.home-page .site-header .nav-directory{display:block;flex:0 0 auto;width:100%;min-width:0;padding:0 0 12px}
   .nav-directory-input{
-    display:block;flex:0 0 auto;width:100%;height:44px;margin:0 0 10px;padding:0 13px;
-    border:1px solid rgba(231,190,126,.25);border-radius:10px;background:rgba(14,17,21,.94);
+    display:block;flex:0 0 auto;width:100%;height:44px;margin:0;padding:0 46px 0 14px;
+    border:1px solid rgba(231,190,126,.28);border-radius:12px;background:#0c1016;
     color:#f1eee8;font:16px var(--mono);outline:none
   }
   .nav-directory-input:focus{border-color:rgba(231,190,126,.7);box-shadow:0 0 0 3px rgba(231,190,126,.08)}
@@ -886,8 +886,8 @@ html.cinema-running .site-header .footer-mascot-wrap{
     box-shadow:0 24px 70px rgba(0,0,0,.55);animation:xlf-panel-in .22s cubic-bezier(.2,.8,.2,1) both
   }
   .primary-nav.is-open .nav-directory-input{
-    display:block;box-sizing:border-box;width:100%;height:44px;margin:0 0 14px;padding:0 13px;border:1px solid rgba(231,190,126,.25);
-    border-radius:10px;background:#0e1115;color:#f1eee8;font:13px var(--mono);outline:none
+    display:block;box-sizing:border-box;width:100%;height:44px;margin:0;padding:0 46px 0 14px;border:1px solid rgba(231,190,126,.28);
+    border-radius:12px;background:#0c1016;color:#f1eee8;font:13px var(--mono);outline:none
   }
   .primary-nav.is-open .nav-directory-input:focus{border-color:rgba(231,190,126,.7)}
   .primary-nav.is-open .nav-directory-results{display:grid;gap:12px}
@@ -922,7 +922,24 @@ html.cinema-running .site-header .footer-mascot-wrap{
 
 /* Directorio: iconos y color en todos los tamaños. */
 .nav-directory-link svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#e5b66e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.site-header .primary-nav .nav-directory-link span{color:inherit}
+.nav-directory-search{position:relative;flex:0 0 auto;margin:0 0 14px}
+.nav-directory-send{
+  position:absolute;top:50%;right:6px;display:none;place-items:center;width:32px;height:32px;margin:0;padding:0;
+  border:0;border-radius:8px;background:transparent;color:#e4c17a;transform:translateY(-50%);cursor:pointer
+}
+.primary-nav.is-open .nav-directory-send{display:grid}
+.nav-directory-send svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-directory-send:hover,.nav-directory-send:focus-visible{background:rgba(228,193,122,.14);color:#ffe7c2;outline:none}
+html.menu-open .site-header,
+html.menu-open .home-page .site-header,
+html.menu-open .home-refresh .site-header,
+html.menu-open .feed-page .site-header{
+  background:#050c11!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:0 1px 0 #050c11!important;
+}
 @media(min-width:981px){
   .site-header .menu-toggle,.home-page .site-header .menu-toggle{order:10}
 }
@@ -1245,6 +1262,7 @@ html{overflow-x:clip}
     max-height:none!important;
     overflow:hidden!important;
     padding-bottom:max(14px,env(safe-area-inset-bottom,0px))!important;
+    background:#050b11!important;
     animation:xlf-drawer-in .28s cubic-bezier(.2,.8,.2,1) both;
   }
   .site-header .nav-directory,
@@ -1258,21 +1276,7 @@ html{overflow-x:clip}
   }
   .site-header .primary-nav-shortcuts,
   .home-page .site-header .primary-nav-shortcuts{
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:6px;
-    flex:0 0 auto;
-    width:100%;
-    margin:0 0 14px;
-  }
-  .site-header .primary-nav-shortcuts a,
-  .home-page .site-header .primary-nav-shortcuts a{
-    min-height:46px;
-    padding:7px 4px!important;
-    border-radius:12px;
-    font-size:10px!important;
-    line-height:1.15;
-    white-space:normal!important;
+    display:none!important;
   }
   .nav-directory-group-links{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .site-header .primary-nav .nav-directory-link,

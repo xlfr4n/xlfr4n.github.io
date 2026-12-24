@@ -528,25 +528,19 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }
 
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
-    if (isMobile) await page.locator('#menu').click();
-    await bioNav.click();
+    if (isMobile) await page.locator('#biografia').scrollIntoViewIfNeeded();
+    else await bioNav.click();
     await page.waitForFunction(() =>
       document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
     );
     assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
-    if (isMobile) {
-      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'false', 'mobile in-page biography navigation must close after selection');
-    }
 
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
-    if (isMobile) await page.locator('#menu').click();
-    await projectsNav.click();
+    if (isMobile) await page.locator('#projects').scrollIntoViewIfNeeded();
+    else await projectsNav.click();
     await page.waitForFunction(() =>
       document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
     );
-    if (isMobile) {
-      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'false', 'mobile in-page navigation must close after selection');
-    }
 
     const projectCards = page.locator('#project-grid .home-project-card');
     assert.equal(await projectCards.count(), 5, 'homepage must show the five selected project cards');
