@@ -798,8 +798,8 @@
 .cinematic-intro .intro-divider{
   width:58px;
   height:1px;
-  margin:20px auto 18px;
-  background:linear-gradient(90deg,transparent,rgba(100,202,207,.5),transparent);
+  margin:8px auto 6px;
+  background:linear-gradient(90deg,transparent,rgba(228,193,122,.9),transparent);
   box-shadow:none;
 }
 .intro-terminal-logs p{
@@ -975,7 +975,15 @@
 }
 .intro-progress-head output{color:#e4c17a!important}
 .intro-sequence,#intro-status,#intro-stage-count{color:rgba(174,209,213,.74)!important}
-.intro-skip{border-color:rgba(174,209,213,.32)!important;color:rgba(174,209,213,.74)!important;box-shadow:none!important}
-.intro-skip svg{stroke:rgba(174,209,213,.7)!important}
-.intro-skip:hover,.intro-skip:focus-visible{border-color:rgba(174,209,213,.55)!important;color:rgba(214,228,230,.92)!important;background:rgba(8,16,20,.4)!important;box-shadow:none!important}
+.intro-skip,
+.intro-skip:hover,
+.intro-skip:focus,
+.intro-skip:focus-visible{
+  border-color:rgba(228,193,122,.72)!important;
+  color:#e4c17a!important;
+  background:rgba(8,10,14,.28)!important;
+  box-shadow:none!important;
+  outline:none!important;
+}
+.intro-skip svg{stroke:#e4c17a!important}
 

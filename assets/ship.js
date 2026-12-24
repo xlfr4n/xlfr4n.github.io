@@ -66,16 +66,15 @@ uniform float uTime;
 uniform float uHot;
 out vec4 fragColor;
 void main() {
-  float along = vUv.x;
+  float along = 1.0 - vUv.x;
   float across = abs(vUv.y - 0.5) * 2.0;
-  float width = mix(0.16, 0.92, pow(along, 0.72));
-  float core = exp(-pow(across / max(width, 0.04), 2.0) * 2.6);
-  float fade = exp(-along * 1.55) * (1.0 - smoothstep(0.78, 1.0, along));
-  float flicker = 0.84 + 0.16 * sin(uTime * 22.0 - along * 16.0);
+  float width = mix(0.28, 0.9, along);
+  float core = exp(-pow(across / max(width, 0.08), 2.0) * 3.4);
+  float fade = exp(-along * 2.8) * (1.0 - smoothstep(0.72, 1.0, along));
+  float flicker = 0.9 + 0.1 * sin(uTime * 24.0 - along * 10.0);
   vec3 yellow = vec3(1.0, 0.84, 0.22);
-  vec3 red = vec3(0.78, 0.08, 0.02);
-  float mixRed = smoothstep(0.05, 0.9, across) * 0.55 + along * 0.5;
-  vec3 color = mix(yellow, red, clamp(mixRed, 0.0, 1.0));
+  vec3 gold = vec3(0.78, 0.55, 0.08);
+  vec3 color = mix(yellow, gold, along);
   float alpha = core * fade * flicker * uHot;
   fragColor = vec4(color * alpha, alpha);
 }`;
@@ -372,20 +371,37 @@ void main() {
       gl.bindVertexArray(mesh.plumeVao);
       gl.useProgram(mesh.plume);
       gl.uniform1f(mesh.uTime, time);
-      const layers = [
-        { len: size * 1.35, h: size * 0.34, inset: size * 0.22, hot: 0.85 },
-        { len: size * 0.82, h: size * 0.2, inset: size * 0.16, hot: 1.05 },
-        { len: size * 0.4, h: size * 0.12, inset: size * 0.1, hot: 1.25 }
-      ];
-      layers.forEach((layer) => {
-        const plumeLeft = box.x - layer.inset - layer.len;
-        const plumeTop = box.y - layer.h / 2;
-        gl.uniform1f(mesh.uHot, layer.hot);
+      const project = (point) => {
+        const x = spin[0] * point[0] + spin[4] * point[1] + spin[8] * point[2];
+        const y = spin[1] * point[0] + spin[5] * point[1] + spin[9] * point[2];
+        const z = spin[2] * point[0] + spin[6] * point[1] + spin[10] * point[2];
+        const clipX = viewProj[0] * x + viewProj[4] * y + viewProj[8] * z + viewProj[12];
+        const clipY = viewProj[1] * x + viewProj[5] * y + viewProj[9] * z + viewProj[13];
+        const clipW = viewProj[3] * x + viewProj[7] * y + viewProj[11] * z + viewProj[15];
+        if (clipW <= 0.001) return null;
+        return [
+          left + (clipX / clipW * 0.5 + 0.5) * size,
+          top + (1 - (clipY / clipW * 0.5 + 0.5)) * size
+        ];
+      };
+      [[-0.307, -0.018, -0.543], [0.297, -0.017, -0.543]].forEach((engine) => {
+        const hot = project(engine);
+        const tip = project([engine[0], engine[1], engine[2] - 0.34]);
+        if (!hot || !tip) return;
+        const dx = tip[0] - hot[0];
+        const dy = tip[1] - hot[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const reach = size * 0.34;
+        const thick = size * 0.09;
+        const plumeLeft = hot[0] + (dx / len) * reach;
+        const plumeTop = hot[1] + (dy / len) * (reach * 0.5) - thick / 2;
+        const plumeWidth = Math.max(8, Math.abs(hot[0] - plumeLeft));
+        gl.uniform1f(mesh.uHot, 1.05);
         gl.viewport(
-          Math.round(plumeLeft * dpr),
-          Math.round(canvas.height - (plumeTop + layer.h) * dpr),
-          Math.max(2, Math.round(layer.len * dpr)),
-          Math.max(2, Math.round(layer.h * dpr))
+          Math.round(Math.min(hot[0], plumeLeft) * dpr),
+          Math.round(canvas.height - (plumeTop + thick) * dpr),
+          Math.round(plumeWidth * dpr),
+          Math.max(2, Math.round(thick * dpr))
         );
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       });

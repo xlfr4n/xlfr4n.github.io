@@ -1362,8 +1362,6 @@
       if (token === runToken) releaseReadyIdentity();
     }, 180));
 
-    if (focus) skip?.focus({ preventScroll: true });
-
     if (reducedMotion) {
       clearSequenceTimers();
       setIntroLog('interface', 'done', introLogDefaults.get('interface'));
