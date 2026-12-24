@@ -369,6 +369,8 @@
   const introBinary = intro?.querySelector('#intro-binary');
   let binaryFrame = 0;
   let holeView = null;
+  let planetView = null;
+  let planetToken = 0;
   let binaryRunning = false;
   let binaryWidth = 0;
   let binaryHeight = 0;
@@ -972,6 +974,7 @@
     if (!clear(spot[0], spot[1])) spot = spots.find((item) => clear(item[0], item[1])) || spots[0];
     visit.planetX = spot[0] * binaryWidth;
     visit.planetY = spot[1] * binaryHeight;
+    placeEarth();
   };
 
   const resizeIntroBinary = () => {
@@ -1052,8 +1055,6 @@
       context.restore();
     }
     }
-
-    drawPlanet(context, reducedMotion ? 0 : time);
 
     if (!reducedMotion) {
       if (meteors.length < visit.meteorCap && Math.random() < visit.meteorRate) {
@@ -1137,7 +1138,31 @@
       holeView.stop();
       holeView = null;
     }
+    planetToken += 1;
+    if (planetView) {
+      planetView.stop();
+      planetView = null;
+    }
     intro?.classList.remove('has-gargantua');
+  };
+
+  const placeEarth = () => {
+    if (!planetView || !visit) return;
+    planetView.setBox(visit.planetX, visit.planetY, (visit.planetR || 32) * 2);
+  };
+
+  const mountEarth = () => {
+    const canvas = document.getElementById('intro-planet');
+    if (!canvas || !window.PlanetIntro) return;
+    const token = ++planetToken;
+    window.PlanetIntro.start(canvas).then((view) => {
+      if (!view || token !== planetToken) {
+        view?.stop();
+        return;
+      }
+      planetView = view;
+      placeEarth();
+    });
   };
 
   const mountHole = () => {
@@ -1159,6 +1184,7 @@
     rollVisit();
     resizeIntroBinary();
     mountHole();
+    mountEarth();
     if (!holeView) buildFallbackSky();
     if (reducedMotion) {
       paintIntroBinary(0);

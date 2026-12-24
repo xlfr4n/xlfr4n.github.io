@@ -946,6 +946,7 @@
 .cinematic-intro{background:#03040c}
 #intro-hole{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;background:#03040c}
 #intro-binary{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;background:transparent}
+#intro-planet{position:absolute;z-index:1;width:1px;height:1px;pointer-events:none;background:transparent}
 .cinematic-intro:not(.has-gargantua) #intro-binary{background:#03040c}
 .cinematic-intro-backdrop{visibility:hidden}
 .cinematic-intro:before{background:radial-gradient(ellipse at 50% 45%,transparent 0%,rgba(3,4,12,.28) 72%,rgba(3,4,12,.72) 100%)}
