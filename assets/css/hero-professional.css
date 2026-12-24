@@ -554,3 +554,88 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 .home-refresh .profile-hero--identity .hero-wordmark .identity-four{color:#e4c17a}
 .home-refresh .profile-hero--identity .hero-wordmark-dot.is-live{background:none}
 .home-refresh .profile-hero--identity .hero-bolt-canvas{display:block;width:100%;height:100%}
+
+.home-refresh .bio-marks{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:20px 0 0;
+  padding:0;
+  list-style:none;
+}
+.home-refresh .bio-mark{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  overflow:hidden;
+  border:1px solid rgba(228,193,122,.32);
+  border-radius:15px;
+  background:
+    radial-gradient(120% 80% at 50% 0%,rgba(228,193,122,.14),transparent 58%),
+    linear-gradient(180deg,rgba(255,244,220,.045),rgba(8,10,14,.35));
+  color:#e4c17a;
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.08);
+}
+.home-refresh .bio-mark svg{
+  width:26px;
+  height:26px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.home-refresh .bio-mark--secure .mark-draw{
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  animation:bio-mark-draw 3.4s ease-in-out infinite;
+}
+.home-refresh .bio-mark--secure:after{
+  content:"";
+  position:absolute;
+  left:-20%;
+  width:46%;
+  top:-10%;
+  bottom:-10%;
+  background:linear-gradient(90deg,transparent,rgba(255,244,214,.28),transparent);
+  transform:skewX(-16deg) translateX(-180%);
+  animation:bio-mark-sheen 3.4s ease-in-out infinite;
+}
+.home-refresh .bio-mark--build .mark-caret{animation:bio-mark-caret 1.05s steps(1) infinite}
+.home-refresh .bio-mark--build svg{animation:bio-mark-prompt 2.6s ease-in-out infinite}
+.home-refresh .bio-mark--lab .mark-bubble{
+  fill:currentColor;
+  stroke:none;
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:bio-mark-bubble 2.2s ease-in infinite;
+}
+@keyframes bio-mark-draw{
+  0%{stroke-dashoffset:1}
+  42%,78%{stroke-dashoffset:0}
+  100%{stroke-dashoffset:1}
+}
+@keyframes bio-mark-sheen{
+  0%,18%{transform:skewX(-16deg) translateX(-180%)}
+  62%,100%{transform:skewX(-16deg) translateX(320%)}
+}
+@keyframes bio-mark-caret{50%{opacity:0}}
+@keyframes bio-mark-prompt{
+  0%,100%{transform:translateX(0)}
+  50%{transform:translateX(1.5px)}
+}
+@keyframes bio-mark-bubble{
+  0%{transform:translateY(3px);opacity:0}
+  18%{opacity:1}
+  100%{transform:translateY(-9px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-refresh .bio-mark--secure .mark-draw,
+  .home-refresh .bio-mark--secure:after,
+  .home-refresh .bio-mark--build .mark-caret,
+  .home-refresh .bio-mark--build svg,
+  .home-refresh .bio-mark--lab .mark-bubble{animation:none}
+  .home-refresh .bio-mark--secure .mark-draw{stroke-dashoffset:0}
+}
