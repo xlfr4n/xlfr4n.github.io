@@ -109,7 +109,8 @@
     message: "",
     messageUntil: 0,
     bestTime: Number(readStore("xlfr4n-microdoom-best") || "0"),
-    menuReturn: "pause"
+    menuReturn: "pause",
+    preferWindow: false
   };
 
   const player = {
@@ -127,6 +128,7 @@
   const barrels = [];
   const projectiles = [];
   const particles = [];
+  const tracers = [];
   const navCache = new Map();
   let soundAlert = 0;
   const doors = new Map();
@@ -294,7 +296,7 @@
       type, x: p.x, y: p.y, hp: d.hp, maxHp: d.hp, alive: true,
       cd: rand(1.0, 1.0 + d.cooldown), pain: 0, state: "idle",
       angle: 0, phase: rand(0, TAU), strafe: Math.random() < 0.5 ? -1 : 1,
-      target: player, pathTimer: 0, path: [], dead:false, deathTimer:0
+      target: player, pathTimer: 0, path: [], dead:false, deathTimer:0, windup: 0, attackFlash: 0
     });
   }
 
@@ -318,7 +320,7 @@
   }
 
   function setupLevel() {
-    enemies.length = 0; pickups.length = 0; barrels.length = 0; projectiles.length = 0; particles.length = 0;
+    enemies.length = 0; pickups.length = 0; barrels.length = 0; projectiles.length = 0; particles.length = 0; tracers.length = 0;
     doors.clear(); explored.clear();
     for (let y = 0; y < MAP.length; y++) {
       for (let x = 0; x < MAP[y].length; x++) {
@@ -407,6 +409,10 @@
     writeStore(SETTINGS_KEY, JSON.stringify(settings));
   }
 
+  function applyFrame() {
+    const compact = window.matchMedia("(max-width: 900px)").matches;
+    document.body.classList.toggle("md-full", isTouch && compact && !state.preferWindow && state.mode !== "title");
+  }
   let menuShownAt = -1000;
   function showMenu(name) {
     if (!gameUI) return;
@@ -414,7 +420,7 @@
     visibleMenu = name || "";
     gameUI.dataset.screen = visibleMenu || "hidden";
     gameUI.hidden = !visibleMenu;
-    document.body.classList.toggle("md-full", isTouch && state.mode !== "title");
+    applyFrame();
     for (const panel of menuPanels) panel.hidden = panel.dataset.menu !== visibleMenu;
     const sens = document.getElementById("setting-sensitivity");
     const sensValue = document.getElementById("setting-sensitivity-value");
@@ -862,7 +868,7 @@
 
     if (name === "rocket") {
       projectiles.push({
-        x: player.x, y: player.y, a: player.a,
+        x: player.x + Math.cos(player.a) * 0.42, y: player.y + Math.sin(player.a) * 0.42, a: player.a,
         speed: 7.0, damage: int(w.damage[0], w.damage[1]), life: 4,
         owner: player, type: "rocket"
       });
@@ -872,7 +878,7 @@
 
     if (name === "plasma") {
       projectiles.push({
-        x: player.x, y: player.y, a: player.a + rand(-w.spread, w.spread),
+        x: player.x + Math.cos(player.a) * 0.42, y: player.y + Math.sin(player.a) * 0.42, a: player.a + rand(-w.spread, w.spread),
         speed: 15, damage: int(w.damage[0], w.damage[1]), life: 2,
         owner: player, type: "plasma"
       });
@@ -882,7 +888,7 @@
 
     if (name === "bfg") {
       projectiles.push({
-        x: player.x, y: player.y, a: player.a,
+        x: player.x + Math.cos(player.a) * 0.5, y: player.y + Math.sin(player.a) * 0.5, a: player.a,
         speed: 5.2, damage: int(w.damage[0], w.damage[1]), life: 5,
         owner: player, type: "bfg"
       });
@@ -908,25 +914,45 @@
     }
     beep(name);
   }
+  function muzzlePoint(e, a) {
+    const reach = ENEMIES[e.type].radius + 0.62;
+    let x = e.x + Math.cos(a) * reach;
+    let y = e.y + Math.sin(a) * reach;
+    if (blocked(x, y, 0.05)) {
+      x = e.x + Math.cos(a) * 0.2;
+      y = e.y + Math.sin(a) * 0.2;
+    }
+    return { x, y };
+  }
+  function launchTracer(x, y, tx, ty, color) {
+    tracers.push({ x, y, tx, ty, life: 0.38, max: 0.38, color });
+    impact(tx, ty, color, 6);
+  }
   function enemyAttack(e) {
     const d=ENEMIES[e.type];
     const t=targetPosition(e);
     const v=t.target;
     const a=Math.atan2(t.y-e.y,t.x-e.x);
+    e.angle = a;
 
     if(d.projectile){
+      const m = muzzlePoint(e, a);
       projectiles.push({
-        x:e.x,y:e.y,a,
-        speed:e.type==="cacodemon"?2.6:e.type==="baron"?3.2:4.1,
+        x:m.x,y:m.y,a,
+        speed:e.type==="cacodemon"?4.4:e.type==="baron"?6.0:5.6,
         damage:d.damage,life:5,owner:e,
         type:e.type==="baron"?"baronball":"fireball"
       });
+      impact(m.x, m.y, e.type==="baron"?"120,230,140":"255,150,40", 5);
     }else if(d.pellets){
+      const wall=rayCast(e.x,e.y,a);
+      const dist=Math.hypot(t.x-e.x,t.y-e.y);
+      const reach=Math.min(dist, wall.dist);
+      launchTracer(e.x, e.y, e.x+Math.cos(a)*reach, e.y+Math.sin(a)*reach, "255,214,120");
       for(let i=0;i<d.pellets;i++){
         const sa=a+rand(-d.spread,d.spread);
-        const wall=rayCast(e.x,e.y,sa);
-        const dist=Math.hypot(t.x-e.x,t.y-e.y);
-        if(wall.dist>=dist-.05&&Math.random()<.72){
+        const pelletWall=rayCast(e.x,e.y,sa);
+        if(pelletWall.dist>=dist-.05&&Math.random()<.72){
           const amount=int(3,d.damage);
           if(v===player)hurt(amount);else{
             v.hp-=amount;v.pain=.10;v.target=e;v.state="chase";
@@ -937,6 +963,8 @@
     }else{
       const wall=rayCast(e.x,e.y,a);
       const dist=Math.hypot(t.x-e.x,t.y-e.y);
+      const reach=Math.min(dist, wall.dist);
+      launchTracer(e.x, e.y, e.x+Math.cos(a)*reach, e.y+Math.sin(a)*reach, d.attackRange<1.4?"255,90,60":"255,230,140");
       if(wall.dist>=dist-.05&&Math.random()<.72){
         if(v===player)hurt(d.damage);else{
           v.hp-=d.damage;v.pain=.12;v.target=e;v.state="chase";
@@ -944,7 +972,7 @@
         }
       }
     }
-    e.cd=d.cooldown;e.attackFlash=.1;beep("monster");
+    e.cd=d.cooldown;e.attackFlash=.34;beep("monster");
   }
   function moveEnemy(e, dx, dy) {
     const r = ENEMIES[e.type].radius;
@@ -993,9 +1021,17 @@
       }
 
       if (dist <= d.attackRange && sees) {
-        if (e.cd <= 0) enemyAttack(e);
+        if (e.windup > 0) {
+          e.windup -= dt;
+          e.attackFlash = Math.max(e.attackFlash || 0, 0.12);
+          if (e.windup <= 0) enemyAttack(e);
+        } else if (e.cd <= 0) {
+          e.windup = d.projectile ? 0.42 : 0.26;
+          e.attackFlash = e.windup + 0.2;
+        }
         continue;
       }
+      e.windup = 0;
 
       if ((sees && dist < d.sight) || e.state === "chase") {
         e.state="chase";
@@ -1078,6 +1114,8 @@
     for (const p of projectiles) {
       p.life -= dt;
       if (p.life <= 0) continue;
+      const trail = p.type === "baronball" ? "90,220,130" : p.type === "plasma" ? "90,220,255" : p.type === "bfg" ? "170,255,190" : "255,120,40";
+      particles.push({ x: p.x, y: p.y, vx: rand(-0.4, 0.4), vy: rand(-0.4, 0.4), life: 0.16, max: 0.16, rgb: trail });
 
       // Substep fast projectiles so they cannot tunnel through thin enemies.
       const travel = p.speed * dt;
@@ -1091,7 +1129,7 @@
 
         if (blocked(nx, ny, .07)) {
           if (p.type === "rocket" || p.type === "bfg") explode(p.x,p.y,p.damage,p.type==="bfg"?4.5:2.2,p.owner);
-          else impact(p.x,p.y,"120,190,255",4);
+          else impact(p.x,p.y,p.type==="baronball"?"120,230,140":"255,140,40",6);
           p.life=0;
           consumed=true;
           break;
@@ -1130,6 +1168,10 @@
       }
     }
     for(let i=projectiles.length-1;i>=0;i--)if(projectiles[i].life<=0)projectiles.splice(i,1);
+  }
+  function updateTracers(dt) {
+    for (const t of tracers) t.life -= dt;
+    for (let i = tracers.length - 1; i >= 0; i--) if (tracers[i].life <= 0) tracers.splice(i, 1);
   }
   function updateParticles(dt) {
     for (const p of particles) { p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.92; p.vy*=.92; }
@@ -1267,6 +1309,7 @@
     collect();
     updateEnemies(dt);
     updateProjectiles(dt);
+    updateTracers(dt);
     updateParticles(dt);
     {
       const ex = Math.floor(player.x), ey = Math.floor(player.y);
@@ -1439,7 +1482,7 @@
     }
     for(const p of projectiles){
       const dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy),da=angleDiff(Math.atan2(dy,dx),player.a);
-      if(Math.abs(da)<FOV*.80&&lineOfSight(player.x,player.y,p.x,p.y))vis.push({type:"projectile",d,da,o:p});
+      if(Math.abs(da)<FOV*.80)vis.push({type:"projectile",d,da,o:p});
     }
     for(const b of barrels){
       if(!b.alive)continue;
@@ -1462,6 +1505,7 @@
       else drawFireball(sx,s.d,s.o);
     }
     drawParticles();
+    drawTracers();
     drawWeapon();
   }
 
@@ -2029,13 +2073,42 @@
 
 
   function drawFireball(sx,d,p){
-    const proj = projectSprite(d, p?.type==="bfg" ? 0.42 : 0.18, 0.22);
-    const r = Math.max(2, Math.floor(proj.dh * 0.5));
+    const heavy = p?.type==="bfg" || p?.type==="rocket";
+    const proj = projectSprite(d, heavy ? 0.5 : 0.4, 0.32);
+    const r = Math.max(4, Math.floor(proj.dh * 0.55));
     const y = Math.floor(proj.feet - r);
-    const color=p?.type==="baronball"?"#70e98b":p?.type==="plasma"?"#72e8ff":"#e85224";
-    const core=p?.type==="baronball"?"#d7ffe0":p?.type==="plasma"?"#d4ffff":"#ffe66a";
+    const color=p?.type==="baronball"?"#39d56a":p?.type==="plasma"?"#3ad4ff":p?.type==="bfg"?"#b6ffc8":"#ff5a1e";
+    const mid=p?.type==="baronball"?"#b6ffc4":p?.type==="plasma"?"#d8fbff":p?.type==="bfg"?"#f4fff6":"#ffb020";
+    const core=p?.type==="baronball"?"#f4fff8":p?.type==="plasma"?"#ffffff":"#fff6c8";
     spriteRect(sx-r,y-r,r*2,r*2,color,d);
-    spriteRect(sx-r*.4,y-r*.4,r*.8,r*.8,core,d);
+    spriteRect(sx-r*.62,y-r*.62,r*1.24,r*1.24,mid,d);
+    spriteRect(sx-r*.28,y-r*.28,r*.56,r*.56,core,d);
+  }
+  function drawTracers() {
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.lineCap = "butt";
+    for (const t of tracers) {
+      const proj = (x, y) => {
+        const dx = x - player.x, dy = y - player.y, dist = Math.hypot(dx, dy);
+        const da = angleDiff(Math.atan2(dy, dx), player.a);
+        if (dist < 0.35) return { sx: W / 2, sy: VIEW_H / 2 };
+        if (Math.abs(da) > FOV * 0.95) return null;
+        return { sx: W / 2 + (da / FOV) * W, sy: VIEW_H * 0.48 };
+      };
+      const a = proj(t.x, t.y);
+      const b = proj(t.tx, t.ty);
+      if (!a || !b) continue;
+      ctx.globalAlpha = clamp(t.life / t.max, 0.45, 1);
+      ctx.strokeStyle = "rgb(" + t.color + ")";
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+      ctx.fillStyle = "#fff4c8";
+      ctx.fillRect(b.sx - 2, b.sy - 2, 5, 5);
+    }
+    ctx.restore();
   }
 
 
@@ -2105,49 +2178,65 @@
   function label(t,x,y,size,color,align){ctx.font="700 "+size+"px monospace";ctx.textAlign=align||"left";ctx.textBaseline="top";ctx.fillStyle=color;ctx.fillText(t,Math.floor(x),Math.floor(y));}
 
   function drawFace(){
-    const cx=228,cy=177;
-    rect(cx-11,cy-10,22,22,player.hp<35?"#713527":"#a16d4c");
-    rect(cx-7,cy-5,4,3,"#eee4bd");rect(cx+3,cy-5,4,3,"#eee4bd");
-    rect(cx-6,cy-5,2,3,"#111");rect(cx+4,cy-5,2,3,"#111");rect(cx-5,cy+6,10,3,"#39130e");
-  }
-
-  function hudBar(x, y, w, value, max, fill) {
-    rect(x, y, w, 4, "#14161a");
-    rect(x + 1, y + 1, Math.max(1, (w - 2) * clamp(value / max, 0, 1)), 2, fill);
+    const cx=158, cy=180;
+    const pain = state.damageFlash > 0.04;
+    const low = player.hp < 40;
+    const dead = state.mode === "dead" || player.hp <= 0;
+    rect(cx-16, cy-16, 32, 32, "#0c0a08");
+    rect(cx-14, cy-14, 28, 28, dead ? "#4a2420" : low ? "#8d4032" : "#c48a62");
+    rect(cx-14, cy-14, 28, 6, "#2c241c");
+    rect(cx-14, cy-9, 28, 2, "#6a5340");
+    if (pain || dead) {
+      rect(cx-10, cy-2, 8, 2, "#1a100c");
+      rect(cx+2, cy-2, 8, 2, "#1a100c");
+    } else {
+      const look = Math.sin(state.time * 0.7) > 0.82 ? 2 : 0;
+      rect(cx-10, cy-6, 7, 5, "#f4ecd4");
+      rect(cx+3, cy-6, 7, 5, "#f4ecd4");
+      rect(cx-8+look, cy-5, 3, 4, "#14110e");
+      rect(cx+5+look, cy-5, 3, 4, "#14110e");
+    }
+    rect(cx-5, cy+5, 10, dead ? 2 : 3, low ? "#6a1814" : "#3a1612");
+    if (low && !dead) rect(cx-2, cy+7, 4, 2, "#a02018");
   }
 
   function drawHUD(){
-    rect(0,160,W,40,"#101217");
-    rect(0,160,W,2,"#542025");
-    rect(0,162,W,1,"#2c3038");
+    rect(0,160,W,40,"#241e18");
+    rect(0,160,W,2,"#8a6a42");
+    rect(0,162,W,1,"#3a3026");
+    rect(0,198,W,2,"#0c0a08");
 
-    rect(4,166,58,29,"#171a20"); rect(63,166,52,29,"#171a20");
-    rect(116,166,91,29,"#171a20"); rect(208,166,40,29,"#171a20"); rect(249,166,67,29,"#171a20");
-    rect(62,166,1,29,"#30343b"); rect(115,166,1,29,"#30343b");
-    rect(207,166,1,29,"#30343b"); rect(248,166,1,29,"#30343b");
+    rect(4,166,72,28,"#100e0c");
+    const w=WEAPONS[player.ready];
+    const ammo=w.ammo?player.ammo[w.ammo]:"--";
+    const short={fist:"PUÑOS",pistol:"PISTOLA",shotgun:"ESCOPETA",chaingun:"CADENA",rocket:"COHETE",plasma:"PLASMA",bfg:"BFG",chainsaw:"SIERRA"};
+    label(short[player.ready]||w.name, 8, 167, 5, "#b7ad9e");
+    label(String(ammo).padStart(3,"0"), 8, 176, 12, ammo===0?"#ff5360":"#e7c56a");
 
-    label("⚡ xLFr4n", 8, 164, 5, "#e7e7e7");
-    label("SALUD", 8, 169, 5, "#7e828a");
-    label(String(Math.max(0,player.hp|0)).padStart(3,"0"), 8, 174, 11, player.hp<35 ? "#ff5360" : "#f0f1f2");
-    hudBar(8,188,48,player.hp,200,player.hp<35?"#d6424f":"#d9dadd");
-
-    label(player.armorType===2 ? "BLUE" : player.armorType===1 ? "GREEN" : "ARMADURA", 67, 169, 5, player.armorType ? "#7dbbcb" : "#7e828a");
-    label(String(Math.max(0,player.armor|0)).padStart(3,"0"), 67, 174, 11, "#e7eaed");
-    hudBar(67,188,41,player.armor,200,player.armorType===2?"#73c4d6":"#648b91");
-
-    const w=WEAPONS[player.ready],ammo=w.ammo?player.ammo[w.ammo]:"-";
-    label(w.name, 121, 168, 6, "#f0f1f2");
-    label("MUNICIÓN", 121, 176, 5, "#7e828a");
-    label(String(ammo).padStart(3,"0"), 143, 174, 12, ammo === 0 ? "#ff5360" : "#e7eaed");
-    label(w.ammo ? w.ammo.toUpperCase() : "CUERPO A CUERPO", 121, 188, 5, "#777b84");
+    rect(80,166,54,28,"#100e0c");
+    label("SALUD", 84, 167, 5, "#b7ad9e");
+    label(String(Math.max(0,player.hp|0)).padStart(3,"0"), 84, 176, 12, player.hp<35?"#ff5360":"#f4f1ea");
 
     drawFace();
-    label("BAJAS", 256, 168, 5, "#7e828a");
-    label(String(state.kills).padStart(2,"0")+"/"+String(state.totalKills).padStart(2,"0"), 256, 174, 8, "#e7eaed");
-    label("OBJETOS", 256, 183, 5, "#7e828a");
-    label(String(state.items).padStart(2,"0")+"/"+String(state.totalItems).padStart(2,"0"), 283, 181, 7, "#e7eaed");
-    label(hasKeycard() ? "LLAVE" : "—", 308, 168, 5, hasKeycard() ? "#6ba9ff" : "#555963", "right");
-    label(String(state.time|0).padStart(3,"0")+"s", 308, 187, 6, "#8f949d", "right");
+
+    rect(190,166,50,28,"#100e0c");
+    label(player.armorType===2?"AZUL":player.armorType===1?"VERDE":"ARMOR", 194, 167, 5, "#b7ad9e");
+    label(String(Math.max(0,player.armor|0)).padStart(3,"0"), 194, 176, 12, player.armorType===2?"#8fd4ff":"#d5ece4");
+
+    const slots=["pistol","shotgun","chaingun","rocket","plasma","bfg","chainsaw","fist"];
+    const nums=["2","3","4","5","6","7","8","1"];
+    for(let i=0;i<8;i++){
+      const col=i%4, row=i<4?0:1;
+      const x=250+col*16, y=166+row*14;
+      const on=player.owned[slots[i]];
+      const cur=player.ready===slots[i];
+      rect(x, y, 14, 12, cur?"#7f2331":on?"#3a3228":"#14110e");
+      label(nums[i], x+4, y+3, 6, on?"#f3ead8":"#4e473e");
+    }
+    if(hasKeycard()){
+      rect(176, 186, 10, 8, "#2a62c8");
+      rect(177, 188, 8, 2, "#d6e4ff");
+    }
   }
 
   function drawAutomap(){
@@ -2209,11 +2298,8 @@
   }
 
   function drawTopStatus() {
-    rect(5, 5, 108, 10, "rgba(6,8,12,.65)");
-    rect(W - 97, 5, 92, 10, "rgba(6,8,12,.65)");
-    label("S01 · SEC "+state.secrets+"/"+state.totalSecrets, 9, 7, 5, state.secrets ? "#e6c56a" : "#d7d9dc");
-    const armorName = player.armorType === 2 ? "ARMADURA AZUL" : player.armorType === 1 ? "ARMADURA VERDE" : "SIN ARMADURA";
-    label(armorName, W - 9, 7, 5, player.armorType ? "#7cd0ff" : "#777", "right");
+    label("SEC "+state.secrets+"/"+state.totalSecrets, 8, 6, 5, state.secrets ? "#e6c56a" : "#d5d0c6");
+    label(String(state.kills).padStart(2,"0")+"/"+String(state.totalKills).padStart(2,"0"), W-8, 6, 5, "#d5d0c6", "right");
   }
 
   function render(){
@@ -2476,7 +2562,7 @@
     if (!isTouch) return;
     const pad = document.createElement("div");
     pad.className = "md-touch";
-    pad.innerHTML = '<div class="md-look" aria-label="Arrastra para girar"></div><div class="md-stick" aria-label="Joystick"><i class="md-knob"></i></div><div class="md-buttons"><button data-t="map">MAPA</button><button data-t="pause">PAUSA</button><button data-t="weapon">ARMA</button><button data-t="run">CORRER</button><button data-t="use">USAR</button><button data-t="fire">FUEGO</button></div>';
+    pad.innerHTML = '<div class="md-look" aria-label="Arrastra para girar"></div><div class="md-stick" aria-label="Joystick"><i class="md-knob"></i></div><div class="md-buttons"><button data-t="map">MAPA</button><button data-t="pause">PAUSA</button><button data-t="weapon">ARMA</button><button data-t="run">CORRER</button><button data-t="use">USAR</button><button data-t="fit">VENTANA</button><button data-t="fire">FUEGO</button></div>';
     frame.appendChild(pad);
     const drag = (el, down, move, up) => {
       let id = null;
@@ -2501,6 +2587,12 @@
     for (const b of pad.querySelectorAll("button")) {
       drag(b, () => {
         const t = b.dataset.t;
+        if (t === "fit") {
+          state.preferWindow = !state.preferWindow;
+          applyFrame();
+          b.setAttribute("aria-pressed", String(state.preferWindow));
+          return;
+        }
         if (state.mode !== "playing" || state.paused) return;
         if (t === "fire") { keys.MouseLeft = true; shoot(); }
         else if (t === "use") useDoor();
@@ -2529,6 +2621,14 @@
     requestAnimationFrame(loop);
   }
 
+  frame.addEventListener("dblclick", (e) => e.preventDefault());
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+  let lastTapEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = performance.now();
+    if (now - lastTapEnd < 320 && e.cancelable) e.preventDefault();
+    lastTapEnd = now;
+  }, { passive: false });
   document.addEventListener("touchend", initAudio, { passive: true });
   setupTouch();
   newGame();
