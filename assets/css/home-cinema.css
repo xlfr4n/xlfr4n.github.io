@@ -942,17 +942,17 @@
   }
 }
 
-/* Intro field: falling binary behind the lockup. The logo markup is unchanged. */
-.cinematic-intro{background:#02110c}
-#intro-binary{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
-.cinematic-intro-backdrop img{opacity:.07!important;filter:grayscale(.55) brightness(.28) saturate(.4)!important}
-.cinematic-intro:before{background:linear-gradient(180deg,rgba(2,12,8,.55),rgba(2,12,8,.28) 46%,rgba(2,12,8,.72))}
-.cinematic-intro:after{background:radial-gradient(ellipse at 50% 38%,rgba(2,14,8,.2),transparent 46%)}
+/* Intro field: galaxia detrás del lockup. El contenido de la intro no cambia. */
+.cinematic-intro{background:#03040c}
+#intro-binary{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;background:#03040c}
+.cinematic-intro-backdrop{visibility:hidden}
+.cinematic-intro:before{background:radial-gradient(ellipse at 50% 45%,transparent 0%,rgba(3,4,12,.28) 72%,rgba(3,4,12,.72) 100%)}
+.cinematic-intro:after{background:none}
 .intro-code-columns{opacity:0!important}
 .intro-content-inner{position:relative}
 .intro-content-inner:before{
   content:"";position:absolute;z-index:-1;inset:-34px -22px;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 42%,rgba(2,12,8,.84),rgba(2,12,8,.46) 62%,transparent 78%);
+  background:radial-gradient(ellipse at 50% 42%,rgba(3,4,12,.5),rgba(3,4,12,.18) 60%,transparent 78%);
 }
 .cinematic-intro .intro-subtitle{
   width:100%;min-height:1.5em;margin:10px 0 0;overflow:hidden;
