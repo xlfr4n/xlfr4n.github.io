@@ -90,10 +90,19 @@
       clockTimer = window.setTimeout(updateClock, untilNextMinute + 25);
     };
     header.append(clock);
-    const lang = doc.createElement('div');
+    const lang = doc.createElement('label');
     lang.className = 'header-lang';
-    lang.setAttribute('role', 'group');
-    lang.setAttribute('aria-label', 'Idioma');
+    const langName = doc.createElement('span');
+    langName.className = 'sr-only';
+    langName.textContent = 'Idioma';
+    const select = doc.createElement('select');
+    select.setAttribute('aria-label', 'Idioma');
+    [['es', 'ES'], ['en', 'EN']].forEach(([code, label]) => {
+      const option = doc.createElement('option');
+      option.value = code;
+      option.textContent = label;
+      select.append(option);
+    });
     const stored = (() => {
       try { return localStorage.getItem('xlfr4n-lang'); }
       catch { return null; }
@@ -104,22 +113,12 @@
       locale = next;
       doc.documentElement.lang = next;
       doc.documentElement.dataset.locale = next;
-      lang.querySelectorAll('button').forEach((button) => {
-        const on = button.dataset.lang === next;
-        button.setAttribute('aria-pressed', String(on));
-        button.classList.toggle('is-on', on);
-      });
+      select.value = next;
       try { localStorage.setItem('xlfr4n-lang', next); }
-      catch { /* El navegador puede bloquear el almacén. El botón sigue funcionando. */ }
+      catch { /* El almacén puede estar bloqueado. La elección sigue en esta visita. */ }
     };
-    ['es', 'en'].forEach((code) => {
-      const button = doc.createElement('button');
-      button.type = 'button';
-      button.dataset.lang = code;
-      button.textContent = code.toUpperCase();
-      button.addEventListener('click', () => applyLocale(code));
-      lang.append(button);
-    });
+    select.addEventListener('change', () => applyLocale(select.value));
+    lang.append(langName, select);
     header.insertBefore(lang, clock);
     applyLocale(locale);
     updateClock();

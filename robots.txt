@@ -1,4 +1,17 @@
+# xLFr4n · lo que puede leer un robot, y lo que no.
 User-agent: *
 Allow: /
-Disallow: /assets/archive/identity-past/
+Allow: /feed.xml
+Allow: /pgp/xlfr4n.asc
+
+# El cajón privado, el archivo viejo y las herramientas del repo no son páginas.
+Disallow: /bildu8/
+Disallow: /assets/archive/
+Disallow: /docs/
+Disallow: /cloudflare/
+Disallow: /design/
+Disallow: /tests/
+Disallow: /status/
+Disallow: /test-permissions.txt
+
 Sitemap: https://xlfr4n.github.io/sitemap.xml
