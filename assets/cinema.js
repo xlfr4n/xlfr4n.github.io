@@ -376,6 +376,11 @@
   let galaxySize = 0;
   let twinkles = [];
   let meteors = [];
+  let visit = null;
+  let gargBake = null;
+  let planetSkin = null;
+  let cloudSkin = null;
+  let planetFrame = null;
 
   const spaceRand = (seed) => {
     let value = seed >>> 0;
@@ -384,6 +389,39 @@
       let t = Math.imul(value ^ (value >>> 15), 1 | value);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  const rollVisit = () => {
+    const rand = spaceRand((Math.random() * 0x100000000) >>> 0 || 1);
+    visit = {
+      starSeed: (rand() * 0x100000000) >>> 0,
+      galaxySeed: (rand() * 0x100000000) >>> 0,
+      galaxyTilt: 0.58 + rand() * 0.3,
+      galaxySpin: (rand() < 0.5 ? -1 : 1) * (0.01 + rand() * 0.016),
+      galaxyPhase: rand() * Math.PI * 2,
+      galaxyX: 0.4 + rand() * 0.12,
+      galaxyY: 0.36 + rand() * 0.1,
+      gargInc: 1.28 + rand() * 0.12,
+      gargSpin: rand() < 0.5 ? -1 : 1,
+      gargX: 0.8 + rand() * 0.07,
+      gargY: 0.64 + rand() * 0.08,
+      gargRoll: (rand() - 0.5) * 0.4,
+      gargScale: 0.5 + rand() * 0.1,
+      planetKind: rand(),
+      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.15 + rand() * 0.28),
+      planetLight: rand() * Math.PI * 2,
+      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.05 + rand() * 0.08),
+      ring: rand() > 0.45,
+      ringTilt: -0.5 + rand() * 0.4,
+      meteorRate: 0.018 + rand() * 0.03,
+      meteorCap: 3 + (rand() * 3 | 0),
+      meteorAim: -0.4 + rand() * 1.4,
+      ufoSpeed: 0.22 + rand() * 0.28,
+      ufoPhase: rand() * Math.PI * 2,
+      ufoAx: 90 + rand() * 80,
+      ufoAy: 28 + rand() * 36,
+      drift: 6 + rand() * 12
     };
   };
 
@@ -398,12 +436,82 @@
     }
   };
 
+  const valueNoise = (x, y, seed) => {
+    const x0 = Math.floor(x);
+    const y0 = Math.floor(y);
+    const fx = x - x0;
+    const fy = y - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const hash = (ix, iy) => {
+      let h = Math.imul(ix + seed, 374761393) ^ Math.imul(iy - seed, 668265263);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    };
+    const a = hash(x0, y0);
+    const b = hash(x0 + 1, y0);
+    const c = hash(x0, y0 + 1);
+    const d = hash(x0 + 1, y0 + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+
+  const fbm = (x, y, seed) => valueNoise(x, y, seed) * 0.52
+    + valueNoise(x * 2.05 + 4, y * 2.05, seed + 11) * 0.26
+    + valueNoise(x * 4.2 + 9, y * 4.2, seed + 29) * 0.14
+    + valueNoise(x * 8.1, y * 8.1, seed + 47) * 0.08;
+
+  const buildPlanetSkins = () => {
+    const width = 360;
+    const height = 180;
+    planetSkin = new Uint8ClampedArray(width * height * 4);
+    cloudSkin = new Uint8Array(width * height);
+    const kind = visit.planetKind;
+    const landA = kind < 0.34 ? [46, 92, 48] : kind < 0.67 ? [150, 72, 42] : [210, 214, 220];
+    const landB = kind < 0.34 ? [24, 58, 32] : kind < 0.67 ? [92, 40, 28] : [150, 158, 170];
+    const sea = kind < 0.34 ? [18, 48, 92] : kind < 0.67 ? [64, 28, 24] : [70, 110, 140];
+    const seed = visit.starSeed ^ 0x51a7;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const u = x / width;
+        const v = y / height;
+        const lat = Math.abs(v - 0.5) * 2;
+        const n = fbm(u * 7, v * 3.4, seed);
+        const ridge = fbm(u * 16 + 2, v * 8, seed + 3);
+        const ice = lat > 0.78 || n > 0.86;
+        const land = n > 0.52;
+        const index = (y * width + x) * 4;
+        let r;
+        let g;
+        let b;
+        if (ice) {
+          r = 220 + ridge * 30;
+          g = 226 + ridge * 24;
+          b = 232;
+        } else if (land) {
+          const blend = ridge;
+          r = landB[0] + (landA[0] - landB[0]) * blend;
+          g = landB[1] + (landA[1] - landB[1]) * blend;
+          b = landB[2] + (landA[2] - landB[2]) * blend;
+        } else {
+          r = sea[0] + ridge * 18;
+          g = sea[1] + ridge * 22;
+          b = sea[2] + ridge * 28;
+        }
+        planetSkin[index] = r;
+        planetSkin[index + 1] = g;
+        planetSkin[index + 2] = b;
+        planetSkin[index + 3] = land || ice ? 0 : 1;
+        cloudSkin[y * width + x] = fbm(u * 5 + 20, v * 2.6, seed + 90) > 0.58 ? 1 : 0;
+      }
+    }
+  };
+
   const buildSpaceField = (width, height) => {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.floor(width));
     canvas.height = Math.max(1, Math.floor(height));
     const context = canvas.getContext('2d');
-    const rand = spaceRand(0x51a7c3);
+    const rand = spaceRand(visit.starSeed);
     const sky = context.createLinearGradient(0, 0, width, height);
     sky.addColorStop(0, '#090b1c');
     sky.addColorStop(0.42, '#050712');
@@ -420,31 +528,28 @@
       context.arc(x, y, radius, 0, Math.PI * 2);
       context.fill();
     };
-    veil(width * 0.12, height * 0.2, width * 0.28, 'rgba(48,28,82,0.28)');
-    veil(width * 0.84, height * 0.74, width * 0.24, 'rgba(18,42,92,0.22)');
-    veil(width * 0.7, height * 0.16, width * 0.16, 'rgba(92,36,48,0.14)');
+    const nebulaColors = ['rgba(48,28,82,0.28)', 'rgba(18,42,92,0.22)', 'rgba(92,36,48,0.16)', 'rgba(36,24,70,0.2)'];
+    for (let index = 0; index < 3; index += 1) {
+      veil(rand() * width, rand() * height, width * (0.14 + rand() * 0.16), nebulaColors[(rand() * nebulaColors.length) | 0]);
+    }
 
-    const distant = [
-      [0.16, 0.62, 46, 14],
-      [0.88, 0.28, 34, 11],
-      [0.78, 0.84, 22, 8]
-    ];
-    for (const [px, py, rw, rh] of distant) {
+    for (let index = 0; index < 3; index += 1) {
       context.save();
-      context.translate(width * px, height * py);
-      context.rotate(-0.4);
+      context.translate(rand() * width, rand() * height);
+      context.rotate(rand() * Math.PI);
+      const rw = 18 + rand() * 36;
       const glow = context.createRadialGradient(0, 0, 0, 0, 0, rw);
-      glow.addColorStop(0, 'rgba(230,220,255,0.55)');
-      glow.addColorStop(0.25, 'rgba(140,150,190,0.22)');
+      glow.addColorStop(0, 'rgba(230,220,255,0.5)');
+      glow.addColorStop(0.25, 'rgba(140,150,190,0.2)');
       glow.addColorStop(1, 'rgba(0,0,0,0)');
       context.fillStyle = glow;
       context.beginPath();
-      context.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2);
+      context.ellipse(0, 0, rw, rw * (0.22 + rand() * 0.2), 0, 0, Math.PI * 2);
       context.fill();
       context.restore();
     }
 
-    const count = Math.min(4200, Math.round((width * height) / 380));
+    const count = Math.min(4600, Math.round((width * height) / 340));
     const bright = [];
     for (let index = 0; index < count; index += 1) {
       const x = rand() * width;
@@ -452,10 +557,9 @@
       const roll = rand();
       const tone = rand();
       const color = tone < 0.12 ? '#9eb6ff' : tone < 0.22 ? '#ffd0a4' : tone < 0.28 ? '#ff9d92' : '#f4f7ff';
-      const size = roll > 0.992 ? 2.1 : roll > 0.96 ? 1.35 : roll > 0.8 ? 1 : 0.65;
-      const alpha = 0.18 + rand() * 0.72;
-      paintStar(context, x, y, size, color, alpha);
-      if (roll > 0.97) bright.push({ x, y, size, color, phase: rand() * Math.PI * 2 });
+      const size = roll > 0.992 ? 2.2 : roll > 0.96 ? 1.35 : roll > 0.8 ? 1 : 0.65;
+      paintStar(context, x, y, size, color, 0.18 + rand() * 0.75);
+      if (roll > 0.965) bright.push({ x, y, size, color, phase: rand() * Math.PI * 2 });
     }
     context.globalAlpha = 1;
     twinkles = bright;
@@ -466,12 +570,11 @@
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const context = canvas.getContext('2d');
-    const rand = spaceRand(0xc0ffee);
+    const rand = spaceRand(visit.galaxySeed);
     const cx = size * 0.5;
     const cy = size * 0.5;
     const maxR = size * 0.46;
-    const tilt = 0.78;
-
+    const tilt = visit.galaxyTilt;
     const place = (angle, radius) => ({
       x: cx + Math.cos(angle) * radius,
       y: cy + Math.sin(angle) * radius * tilt
@@ -479,9 +582,9 @@
 
     for (let arm = 0; arm < 4; arm += 1) {
       const major = arm < 2;
-      const offset = arm * (Math.PI / 2);
-      const stars = major ? 2600 : 900;
-      const wind = major ? 3.5 : 2.4;
+      const offset = visit.galaxyPhase + arm * (Math.PI / 2);
+      const stars = major ? 2400 : 800;
+      const wind = major ? 3.3 + rand() * 0.6 : 2.2;
       for (let index = 0; index < stars; index += 1) {
         const along = index / stars;
         const theta = offset + along * Math.PI * wind;
@@ -489,79 +592,373 @@
         const scatter = (rand() - 0.5) * maxR * (0.025 + along * (major ? 0.07 : 0.04));
         const point = place(theta + (rand() - 0.5) * 0.28, radius + scatter);
         const roll = rand();
-        const color = along > 0.55 && roll > 0.62
-          ? '#b9d0ff'
-          : along < 0.28
-            ? '#ffe0b4'
-            : '#f7f8ff';
+        const color = along > 0.55 && roll > 0.62 ? '#b9d0ff' : along < 0.28 ? '#ffe0b4' : '#f7f8ff';
         paintStar(context, point.x, point.y, roll > 0.985 ? 2 : roll > 0.9 ? 1.25 : 0.7, color, 0.28 + rand() * 0.7);
       }
     }
     context.globalAlpha = 1;
 
     for (let arm = 0; arm < 2; arm += 1) {
-      for (let index = 0; index < 70; index += 1) {
+      for (let index = 0; index < 54; index += 1) {
         const along = 0.18 + rand() * 0.72;
-        const theta = arm * Math.PI + along * Math.PI * 3.5 + 0.18;
+        const theta = visit.galaxyPhase + arm * Math.PI + along * Math.PI * 3.5 + 0.18;
         const radius = maxR * (0.06 + Math.pow(along, 0.82) * 0.94);
         const point = place(theta, radius);
-        const dustRadius = 16 + rand() * 26;
+        const dustRadius = 14 + rand() * 24;
         const dust = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, dustRadius);
-        dust.addColorStop(0, 'rgba(18,8,12,0.55)');
+        dust.addColorStop(0, 'rgba(18,8,12,0.5)');
         dust.addColorStop(1, 'rgba(0,0,0,0)');
         context.fillStyle = dust;
         context.beginPath();
         context.arc(point.x, point.y, dustRadius, 0, Math.PI * 2);
         context.fill();
       }
-      for (let index = 0; index < 16; index += 1) {
-        const along = 0.22 + rand() * 0.68;
-        const theta = arm * Math.PI + along * Math.PI * 3.5;
-        const radius = maxR * (0.06 + Math.pow(along, 0.82) * 0.94);
-        const point = place(theta, radius);
-        const nebulaRadius = 12 + rand() * 24;
-        const nebula = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, nebulaRadius);
-        nebula.addColorStop(0, rand() > 0.4 ? 'rgba(255,110,150,0.5)' : 'rgba(110,160,255,0.46)');
-        nebula.addColorStop(1, 'rgba(0,0,0,0)');
-        context.fillStyle = nebula;
-        context.beginPath();
-        context.arc(point.x, point.y, nebulaRadius, 0, Math.PI * 2);
-        context.fill();
-      }
     }
 
-    for (let index = 0; index < 1100; index += 1) {
+    for (let index = 0; index < 900; index += 1) {
       const angle = rand() * Math.PI * 2;
       const radius = Math.pow(rand(), 0.42) * maxR * 0.22;
       const point = place(angle, radius);
       paintStar(context, point.x, point.y, rand() > 0.92 ? 1.5 : 0.75, rand() > 0.75 ? '#fff6e4' : '#ffd7a4', 0.45 + rand() * 0.55);
     }
     context.globalAlpha = 1;
-
-    const core = context.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.24);
+    const core = context.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.22);
     core.addColorStop(0, 'rgba(255,250,236,0.95)');
-    core.addColorStop(0.16, 'rgba(255,196,120,0.72)');
-    core.addColorStop(0.42, 'rgba(176,86,64,0.28)');
+    core.addColorStop(0.18, 'rgba(255,196,120,0.7)');
+    core.addColorStop(0.45, 'rgba(176,86,64,0.25)');
     core.addColorStop(1, 'rgba(0,0,0,0)');
     context.fillStyle = core;
     context.beginPath();
-    context.arc(cx, cy, maxR * 0.24, 0, Math.PI * 2);
-    context.fill();
-
-    const satellite = place(0.9, maxR * 0.72);
-    const dwarf = context.createRadialGradient(satellite.x, satellite.y, 0, satellite.x, satellite.y, 28);
-    dwarf.addColorStop(0, 'rgba(230,220,255,0.7)');
-    dwarf.addColorStop(0.4, 'rgba(120,140,190,0.25)');
-    dwarf.addColorStop(1, 'rgba(0,0,0,0)');
-    context.fillStyle = dwarf;
-    context.beginPath();
-    context.arc(satellite.x, satellite.y, 28, 0, Math.PI * 2);
+    context.arc(cx, cy, maxR * 0.22, 0, Math.PI * 2);
     context.fill();
     return canvas;
   };
 
+  // Schwarzschild, M = 1. Orbit equation u'' = 3u² − u, u = 1/r.
+  // Disk crossings use the plane of the ray. Brightness is the Luminet g-factor, g³.
+  const diskHit = { r: 0, g: 0, b: 0, a: 0, cap: false };
+  const traceDisk = (alpha, beta, inc, spin) => {
+    diskHit.r = 0;
+    diskHit.g = 0;
+    diskHit.b = 0;
+    diskHit.a = 0;
+    diskHit.cap = false;
+    const b = Math.hypot(alpha, beta);
+    if (b < 0.04) {
+      diskHit.cap = true;
+      diskHit.a = 255;
+      return;
+    }
+    const tiltA = Math.cos(inc);
+    const tiltB = (beta / b) * Math.sin(inc);
+    const bPhi = Math.sin(inc) * alpha * spin;
+    let u = 1 / 80;
+    let velocity = Math.sqrt(Math.max(0, 1 / (b * b) - u * u + 2 * u * u * u));
+    let phi = 0;
+    const dphi = 0.0085;
+    let prevZ = tiltA;
+    let rr = 0;
+    let gg = 0;
+    let bb = 0;
+    let energy = 0;
+    let minU = u;
+    let crossings = 0;
+    const addLight = (rHit, weight) => {
+      const den = Math.sqrt(Math.max(1e-4, 1 - 3 / rHit));
+      const shift = (1 - bPhi * Math.sqrt(1 / (rHit * rHit * rHit))) / den;
+      const gFactor = shift > 0.05 ? Math.min(2.7, 1 / shift) : 0;
+      const intensity = Math.min(3.4, weight * gFactor * gFactor * gFactor);
+      if (intensity <= 0) return;
+      const temp = Math.min(1.25, gFactor * Math.pow(6 / rHit, 0.5));
+      let cr;
+      let cg;
+      let cb;
+      if (temp < 0.4) {
+        const mix = temp / 0.4;
+        cr = 120 + mix * 90;
+        cg = 24 + mix * 36;
+        cb = 16;
+      } else if (temp < 0.82) {
+        const mix = (temp - 0.4) / 0.42;
+        cr = 210 + mix * 18;
+        cg = 60 + mix * 133;
+        cb = 16 + mix * 106;
+      } else {
+        const mix = Math.min(1, (temp - 0.82) / 0.43);
+        cr = 228 + mix * 27;
+        cg = 193 + mix * 55;
+        cb = 122 + mix * 120;
+      }
+      rr += cr * intensity;
+      gg += cg * intensity;
+      bb += cb * intensity;
+      energy += intensity;
+    };
+
+    for (let step = 0; step < 980; step += 1) {
+      const bend = 3 * u * u - u;
+      velocity += bend * dphi * 0.5;
+      u += velocity * dphi;
+      velocity += (3 * u * u - u) * dphi * 0.5;
+      phi += dphi;
+      if (u > minU) minU = u;
+      if (u > 0.49) {
+        diskHit.cap = true;
+        break;
+      }
+      if (u < 1 / 95 && phi > 0.45) break;
+      const zed = tiltA * Math.cos(phi) + tiltB * Math.sin(phi);
+      if (prevZ * zed < 0) {
+        crossings += 1;
+        const rHit = 1 / Math.max(u, 1e-4);
+        if (rHit > 6 && rHit < 32) addLight(rHit, Math.pow(6 / rHit, 2.15) * (crossings > 1 ? 2.1 : 1));
+      }
+      prevZ = zed;
+      if (phi > 6.8) break;
+    }
+    if (!diskHit.cap && minU > 0.3 && minU < 0.352) {
+      const ring = Math.exp(-((minU - 1 / 3) ** 2) / 0.00045);
+      rr += 255 * ring * 1.6;
+      gg += 214 * ring * 1.6;
+      bb += 150 * ring * 1.6;
+      energy += ring * 1.6;
+    }
+    if (energy > 0.02) {
+      const scale = Math.min(1.4, 0.62 + energy * 0.45) / energy;
+      diskHit.r = Math.min(255, rr * scale);
+      diskHit.g = Math.min(255, gg * scale);
+      diskHit.b = Math.min(255, bb * scale);
+      diskHit.a = Math.min(255, 110 + energy * 210);
+      return;
+    }
+    if (diskHit.cap && b < 5.45) diskHit.a = 255;
+  };
+
+  const beginGargantua = () => {
+    const narrow = binaryWidth < 760;
+    const size = narrow ? 104 : 156;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    gargBake = {
+      canvas,
+      context,
+      image: context.createImageData(size, size),
+      size,
+      y: 0,
+      done: false,
+      view: 12.8,
+      inc: visit.gargInc,
+      spin: visit.gargSpin,
+      rows: reducedMotion ? size : (narrow ? 8 : 5)
+    };
+  };
+
+  const bakeGargantuaRows = () => {
+    const job = gargBake;
+    if (!job || job.done) return;
+    const end = Math.min(job.size, job.y + job.rows);
+    const data = job.image.data;
+    const { size, view, inc, spin } = job;
+    for (let y = job.y; y < end; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const alpha = ((x + 0.5) / size - 0.5) * view * 2;
+        const beta = (0.5 - (y + 0.5) / size) * view * 2;
+        if (alpha * alpha + beta * beta > view * view) continue;
+        traceDisk(alpha, beta, inc, spin);
+        const index = (y * size + x) * 4;
+        data[index] = diskHit.r;
+        data[index + 1] = diskHit.g;
+        data[index + 2] = diskHit.b;
+        data[index + 3] = diskHit.a;
+      }
+    }
+    job.y = end;
+    job.context.putImageData(job.image, 0, 0);
+    if (job.y >= size) job.done = true;
+  };
+
+  const drawPlanet = (context, time) => {
+    if (!planetSkin) return;
+    const narrow = binaryWidth < 760;
+    const radius = narrow
+      ? Math.max(42, Math.min(68, binaryWidth * 0.15))
+      : Math.max(78, Math.min(128, Math.min(binaryWidth, binaryHeight) * 0.15));
+    const cx = binaryWidth * (narrow ? 0.16 : 0.12);
+    const cy = binaryHeight * (narrow ? 0.13 : 0.15);
+    const spin = time * visit.planetSpin;
+    const clouds = time * visit.cloudSpin;
+    const light = visit.planetLight;
+    const lx = Math.cos(light);
+    const ly = 0.22;
+    const lz = Math.sin(light);
+    const size = Math.round(radius * 2);
+    if (!planetFrame || planetFrame.width !== size) {
+      planetFrame = document.createElement('canvas');
+      planetFrame.width = planetFrame.height = size;
+    }
+    const frame = planetFrame.getContext('2d');
+    const image = frame.createImageData(size, size);
+    const data = image.data;
+    const skinW = 360;
+    const skinH = 180;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const nx = (x + 0.5) / radius - 1;
+        const ny = (y + 0.5) / radius - 1;
+        const rr = nx * nx + ny * ny;
+        const index = (y * size + x) * 4;
+        if (rr > 1) continue;
+        const nz = Math.sqrt(1 - rr);
+        const lat = Math.asin(Math.max(-1, Math.min(1, -ny)));
+        const lon = Math.atan2(nx, nz) + spin;
+        const u = ((lon / (Math.PI * 2)) % 1 + 1) % 1;
+        const v = Math.max(0, Math.min(0.999, lat / Math.PI + 0.5));
+        const sx = (u * skinW) | 0;
+        const sy = (v * skinH) | 0;
+        const sample = (sy * skinW + sx) * 4;
+        const ocean = planetSkin[sample + 3] === 1;
+        const ndot = Math.max(0, nx * lx + ny * ly + nz * lz);
+        const limb = Math.pow(nz, 0.65);
+        let r = planetSkin[sample] * (0.08 + ndot * 0.92) * limb;
+        let g = planetSkin[sample + 1] * (0.08 + ndot * 0.92) * limb;
+        let b = planetSkin[sample + 2] * (0.08 + ndot * 0.92) * limb;
+        if (ocean && ndot > 0) {
+          const hx = lx;
+          const hy = ly;
+          const hz = lz + 1;
+          const hl = Math.hypot(hx, hy, hz) || 1;
+          const spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 42);
+          r += spec * 220;
+          g += spec * 210;
+          b += spec * 180;
+        }
+        const cu = ((u + clouds) % 1 + 1) % 1;
+        const cloud = cloudSkin[(sy * skinW + ((cu * skinW) | 0)) % cloudSkin.length];
+        if (cloud && ndot > 0.05) {
+          const shade = 180 + ndot * 70;
+          r = r * 0.45 + shade;
+          g = g * 0.45 + shade;
+          b = b * 0.45 + shade + 8;
+        }
+        if (ndot < 0.08 && !ocean && ((sx * 13 + sy * 7 + visit.starSeed) % 17) > 14) {
+          r += 180;
+          g += 150;
+          b += 70;
+        }
+        data[index] = Math.min(255, r);
+        data[index + 1] = Math.min(255, g);
+        data[index + 2] = Math.min(255, b);
+        data[index + 3] = 255;
+      }
+    }
+    frame.putImageData(image, 0, 0);
+
+    if (visit.ring) {
+      context.save();
+      context.translate(cx, cy);
+      context.rotate(visit.ringTilt);
+      context.scale(1, 0.36);
+      context.beginPath();
+      context.strokeStyle = 'rgba(228,193,122,0.45)';
+      context.lineWidth = Math.max(4, radius * 0.08);
+      context.arc(0, 0, radius * 1.55, Math.PI * 0.05, Math.PI * 0.95);
+      context.stroke();
+      context.restore();
+    } else {
+      const mx = cx + radius * 1.7;
+      const my = cy - radius * 0.35;
+      const moon = context.createRadialGradient(mx - 3, my - 3, 1, mx, my, radius * 0.28);
+      moon.addColorStop(0, '#f2efe8');
+      moon.addColorStop(0.7, '#b7b1a6');
+      moon.addColorStop(1, '#6d675e');
+      context.fillStyle = moon;
+      context.beginPath();
+      context.arc(mx, my, radius * 0.28, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    const air = context.createRadialGradient(cx, cy, radius * 0.82, cx, cy, radius * 1.28);
+    air.addColorStop(0, 'rgba(0,0,0,0)');
+    air.addColorStop(0.72, visit.planetKind > 0.67 ? 'rgba(186,210,230,0.18)' : 'rgba(120,170,255,0.2)');
+    air.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = air;
+    context.beginPath();
+    context.arc(cx, cy, radius * 1.28, 0, Math.PI * 2);
+    context.fill();
+    context.drawImage(planetFrame, cx - radius, cy - radius);
+
+    if (visit.ring) {
+      context.save();
+      context.translate(cx, cy);
+      context.rotate(visit.ringTilt);
+      context.scale(1, 0.36);
+      context.beginPath();
+      context.strokeStyle = 'rgba(244,226,176,0.8)';
+      context.lineWidth = Math.max(4, radius * 0.09);
+      context.arc(0, 0, radius * 1.55, -Math.PI * 0.95, -Math.PI * 0.05);
+      context.stroke();
+      context.restore();
+    }
+  };
+
+  const drawUfo = (context, time) => {
+    const narrow = binaryWidth < 760;
+    const baseX = binaryWidth * (narrow ? 0.72 : 0.78);
+    const baseY = binaryHeight * (narrow ? 0.2 : 0.16);
+    const travel = time * visit.ufoSpeed + visit.ufoPhase;
+    const x = baseX + Math.sin(travel) * visit.ufoAx * (narrow ? 0.45 : 1);
+    const y = baseY + Math.cos(travel * 0.85) * visit.ufoAy + Math.sin(travel * 2.2) * 6;
+    const bank = Math.cos(travel) * 0.22;
+    context.save();
+    context.translate(x, y);
+    context.rotate(bank);
+    const pulse = 0.45 + Math.sin(time * 7) * 0.2;
+    const beam = context.createLinearGradient(0, 2, 0, 54);
+    beam.addColorStop(0, 'rgba(228,193,122,' + (0.28 * pulse).toFixed(3) + ')');
+    beam.addColorStop(1, 'rgba(228,193,122,0)');
+    context.fillStyle = beam;
+    context.beginPath();
+    context.moveTo(-5, 4);
+    context.lineTo(5, 4);
+    context.lineTo(18, 56);
+    context.lineTo(-18, 56);
+    context.fill();
+    context.fillStyle = 'rgba(210, 214, 220, 0.95)';
+    context.beginPath();
+    context.ellipse(0, 2, 26, 8, 0, 0, Math.PI * 2);
+    context.fill();
+    const hull = context.createLinearGradient(0, -8, 0, 10);
+    hull.addColorStop(0, '#f7f4ee');
+    hull.addColorStop(0.45, '#9aa3ae');
+    hull.addColorStop(1, '#2c3138');
+    context.fillStyle = hull;
+    context.beginPath();
+    context.ellipse(0, 0, 24, 7.5, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = 'rgba(228,193,122,0.95)';
+    context.fillRect(-24, -1, 48, 1.4);
+    const dome = context.createLinearGradient(0, -16, 0, 0);
+    dome.addColorStop(0, 'rgba(210,236,255,0.95)');
+    dome.addColorStop(1, 'rgba(90,140,170,0.35)');
+    context.fillStyle = dome;
+    context.beginPath();
+    context.ellipse(0, -2, 9, 11, 0, Math.PI, 0);
+    context.fill();
+    for (let index = 0; index < 6; index += 1) {
+      const angle = time * 2.4 + index / 6 * Math.PI * 2;
+      const on = Math.sin(time * 6 + index) > -0.2;
+      context.fillStyle = on ? '#ffe3a3' : 'rgba(228,193,122,0.25)';
+      context.beginPath();
+      context.arc(Math.cos(angle) * 16, Math.sin(angle) * 4.2, 1.35, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  };
+
   const resizeIntroBinary = () => {
     if (!introBinary) return;
+    if (!visit) rollVisit();
     const context = introBinary.getContext('2d', { alpha: false });
     if (!context) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -572,69 +969,133 @@
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.imageSmoothingEnabled = true;
     spaceField = buildSpaceField(binaryWidth, binaryHeight);
-    galaxySize = Math.max(520, Math.min(binaryWidth, binaryHeight) * 1.05);
-    galaxySprite = buildGalaxy(Math.round(Math.min(980, galaxySize)));
+    galaxySize = Math.max(480, Math.min(binaryWidth, binaryHeight) * 0.92);
+    galaxySprite = buildGalaxy(Math.round(Math.min(860, galaxySize)));
+    buildPlanetSkins();
+    planetFrame = null;
     meteors = [];
+    beginGargantua();
+    if (reducedMotion) {
+      while (gargBake && !gargBake.done) bakeGargantuaRows();
+    }
   };
 
   const paintIntroBinary = (now) => {
     if (!introBinary) return;
     const context = introBinary.getContext('2d', { alpha: false });
-    if (!context || !binaryWidth || !spaceField) return;
+    if (!context || !binaryWidth || !spaceField || !visit) return;
     const time = (now || 0) / 1000;
-    const driftX = Math.sin(time * 0.08) * 12;
-    const driftY = Math.cos(time * 0.05) * 8;
+    const driftX = Math.sin(time * 0.08) * visit.drift;
+    const driftY = Math.cos(time * 0.05) * visit.drift * 0.7;
     context.drawImage(spaceField, driftX - 16, driftY - 12, binaryWidth + 32, binaryHeight + 24);
 
     if (galaxySprite) {
-      const spin = reducedMotion ? -0.42 : -0.5 + time * 0.018;
-      const pulse = 1 + Math.sin(time * 0.45) * 0.01;
-      const size = galaxySize * pulse;
+      const spin = reducedMotion ? visit.galaxyPhase : visit.galaxyPhase + time * visit.galaxySpin;
+      const size = galaxySize * (1 + Math.sin(time * 0.4) * 0.008);
       context.save();
-      context.translate(binaryWidth * 0.5, binaryHeight * 0.42);
+      context.translate(binaryWidth * visit.galaxyX, binaryHeight * visit.galaxyY);
       context.rotate(spin);
       context.drawImage(galaxySprite, -size / 2, -size / 2, size, size);
       context.restore();
     }
 
+    if (gargBake) {
+      const narrow = binaryWidth < 760;
+      const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.62 : visit.gargScale);
+      const gx = binaryWidth * (narrow ? 0.8 : visit.gargX);
+      const gy = binaryHeight * (narrow ? 0.78 : visit.gargY);
+      context.save();
+      context.translate(gx, gy);
+      context.rotate(visit.gargRoll);
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = 0.8;
+      context.drawImage(gargBake.canvas, -drawSize * 0.62, -drawSize * 0.62, drawSize * 1.24, drawSize * 1.24);
+      context.globalCompositeOperation = 'source-over';
+      context.globalAlpha = 1;
+      context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      context.restore();
+    }
+
+    drawPlanet(context, reducedMotion ? 0 : time);
+
     for (const star of twinkles) {
-      const alpha = 0.25 + (Math.sin(time * 1.7 + star.phase) * 0.5 + 0.5) * 0.75;
+      const alpha = 0.2 + (Math.sin(time * (1.4 + star.phase) + star.phase) * 0.5 + 0.5) * 0.8;
       paintStar(context, star.x + driftX, star.y + driftY, star.size, star.color, alpha);
     }
     context.globalAlpha = 1;
 
     if (!reducedMotion) {
-      if (meteors.length < 2 && Math.random() < 0.012) {
+      if (meteors.length < visit.meteorCap && Math.random() < visit.meteorRate) {
+        const angle = visit.meteorAim + (Math.random() - 0.5) * 0.8;
+        const speed = 9 + Math.random() * 10;
+        const tone = Math.random();
         meteors.push({
           x: Math.random() * binaryWidth,
-          y: Math.random() * binaryHeight * 0.55,
-          vx: 7 + Math.random() * 6,
-          vy: 2.4 + Math.random() * 2.2,
-          life: 1
+          y: Math.random() * binaryHeight * 0.72,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed * 0.65 + 1.5,
+          life: 1,
+          wide: 1.1 + Math.random() * 2.1,
+          color: tone < 0.45 ? '255,236,196' : tone < 0.75 ? '228,193,122' : '186,214,255',
+          sparks: []
         });
       }
       for (let index = meteors.length - 1; index >= 0; index -= 1) {
         const meteor = meteors[index];
         meteor.x += meteor.vx;
         meteor.y += meteor.vy;
-        meteor.life -= 0.012;
-        if (meteor.life <= 0) {
+        meteor.life -= 0.008;
+        if (Math.random() < 0.45) {
+          meteor.sparks.push({
+            x: meteor.x,
+            y: meteor.y,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: (Math.random() - 0.5) * 1.4,
+            life: 0.35
+          });
+        }
+        if (meteor.life <= 0 || meteor.x < -80 || meteor.x > binaryWidth + 80 || meteor.y > binaryHeight + 40) {
           meteors.splice(index, 1);
           continue;
         }
+        const tail = 5 + meteor.wide * 3.2;
         const gradient = context.createLinearGradient(
           meteor.x, meteor.y,
-          meteor.x - meteor.vx * 4, meteor.y - meteor.vy * 4
+          meteor.x - meteor.vx * tail * 0.35,
+          meteor.y - meteor.vy * tail * 0.35
         );
-        gradient.addColorStop(0, 'rgba(255,248,230,' + meteor.life + ')');
-        gradient.addColorStop(1, 'rgba(255,248,230,0)');
+        gradient.addColorStop(0, 'rgba(255,252,245,' + meteor.life + ')');
+        gradient.addColorStop(0.25, 'rgba(' + meteor.color + ',' + (meteor.life * 0.85).toFixed(3) + ')');
+        gradient.addColorStop(1, 'rgba(' + meteor.color + ',0)');
         context.strokeStyle = gradient;
-        context.lineWidth = 1.4;
+        context.lineWidth = meteor.wide;
+        context.lineCap = 'round';
         context.beginPath();
         context.moveTo(meteor.x, meteor.y);
-        context.lineTo(meteor.x - meteor.vx * 4, meteor.y - meteor.vy * 4);
+        context.lineTo(meteor.x - meteor.vx * tail * 0.35, meteor.y - meteor.vy * tail * 0.35);
         context.stroke();
+        const glow = context.createRadialGradient(meteor.x, meteor.y, 0, meteor.x, meteor.y, meteor.wide * 4);
+        glow.addColorStop(0, 'rgba(255,250,240,' + (meteor.life * 0.9).toFixed(3) + ')');
+        glow.addColorStop(1, 'rgba(' + meteor.color + ',0)');
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(meteor.x, meteor.y, meteor.wide * 4, 0, Math.PI * 2);
+        context.fill();
+        for (let spark = meteor.sparks.length - 1; spark >= 0; spark -= 1) {
+          const bit = meteor.sparks[spark];
+          bit.x += bit.vx;
+          bit.y += bit.vy;
+          bit.life -= 0.02;
+          if (bit.life <= 0) {
+            meteor.sparks.splice(spark, 1);
+            continue;
+          }
+          context.fillStyle = 'rgba(' + meteor.color + ',' + bit.life.toFixed(3) + ')';
+          context.fillRect(bit.x, bit.y, 1.4, 1.4);
+        }
       }
+      drawUfo(context, time);
+      if (gargBake && !gargBake.done) bakeGargantuaRows();
     }
   };
 
@@ -647,6 +1108,7 @@
   const startIntroBinary = () => {
     if (!introBinary) return;
     stopIntroBinary();
+    rollVisit();
     resizeIntroBinary();
     if (reducedMotion) {
       paintIntroBinary(0);
