@@ -9,6 +9,21 @@
 .option-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #252a31}.option-row:last-child{border-bottom:0}.option-row label{font-size:9px;color:#d7dbe0;text-transform:uppercase;letter-spacing:.07em}.option-desc{display:block;margin-top:4px;color:#6f7782;font-size:7px;line-height:1.5;letter-spacing:.03em}.value{font-size:9px;color:#f0f2f4;min-width:42px;text-align:right}.slider{grid-column:1 / -1;width:100%;accent-color:#c43c4f}.check{width:15px;height:15px;accent-color:#b83449}.menu-actions{display:flex;gap:8px;margin-top:15px}.menu-actions .menu-btn{flex:1}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:15px 0}.control{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #20252c;font-size:8px}.control span:first-child{color:#9aa2ad}.control strong{color:#eceef0;font-size:8px}
 @media(max-width:700px){.game-head{align-items:start;flex-direction:column}.game-head .hint{text-align:left}.game-wrap{margin-top:10px}.menu-panel{padding:20px}.controls{grid-template-columns:1fr}}
+@media(max-width:700px){#frame:has(#game-ui:not([hidden])){min-height:520px}#game-ui{overflow:auto}#game{height:100%;object-fit:contain}}
+.md-touch{display:none}
+body.md-full{overflow:hidden}
+body.md-full #frame{position:fixed;inset:0;z-index:2000;border:0;min-height:0}
+body.md-full #game{width:100%;height:100%;object-fit:contain;object-position:center top;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+body.md-full .md-touch{display:block;position:absolute;inset:0;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.md-look{position:absolute;inset:0 0 0 40%;touch-action:none}
+.md-stick{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:2px solid #e5b66e88;background:#ffffff10;touch-action:none}
+.md-knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#e5b66ecc;pointer-events:none}
+.md-buttons{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,68px);gap:8px}
+.md-buttons button{height:56px;border-radius:14px;border:1px solid #e5b66e77;background:#141820cc;color:#eee;font:700 10px monospace;touch-action:none}
+.md-buttons button[aria-pressed="true"]{background:#7f2331}
+.md-buttons [data-t="fire"]{background:#9b2f40dd}
+@media(orientation:landscape){.md-stick,.md-buttons{bottom:calc(22% + env(safe-area-inset-bottom))}}
+@media(orientation:landscape) and (max-height:340px){.md-buttons button{height:48px}}
 </style>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
@@ -40,6 +55,7 @@
     <div class="menu-subtitle">Un FPS original de estilo retro. Encuentra la tarjeta azul, despeja el sector y llega a la salida.</div>
     <div class="menu-grid">
       <button class="menu-btn primary" data-action="start">▶ EMPEZAR MISIÓN</button>
+      <button class="menu-btn" data-action="load">▤ CARGAR PARTIDA</button>
       <button class="menu-btn" data-action="controls">⌨ CONTROLES</button>
       <button class="menu-btn" data-action="options">⚙ OPCIONES</button>
       <button class="menu-btn danger" data-action="exit">↩ VOLVER AL LABORATORIO</button>
@@ -54,6 +70,7 @@
     <div class="menu-grid">
       <button class="menu-btn primary" data-action="resume">▶ CONTINUAR</button>
       <button class="menu-btn" data-action="save">▣ GUARDAR PARTIDA</button>
+      <button class="menu-btn" data-action="load">▤ CARGAR PARTIDA</button>
       <button class="menu-btn" data-action="controls">⌨ CONTROLES</button>
       <button class="menu-btn" data-action="options">⚙ OPCIONES</button>
       <button class="menu-btn" data-action="restart">↻ REINICIAR MISIÓN</button>
@@ -79,6 +96,7 @@
       <div class="control"><span>REINICIAR</span><strong>R</strong></div>
       <div class="control"><span>MENÚ</span><strong>ESC</strong></div>
     </div>
+    <p class="menu-subtitle">TÁCTIL: joystick para moverte, arrastra a la derecha para girar y usa los botones.</p>
     <div class="menu-actions"><button class="menu-btn" data-action="back">← VOLVER</button></div>
   </section>
 
@@ -110,15 +128,16 @@
     <div class="menu-kicker">misión fallida</div>
     <div class="menu-title">HAS <span class="accent">MUERTO</span></div>
     <div class="menu-subtitle">El sector sigue activo. Vuelve a entrar en la misión e intenta otra ruta.</div>
-    <div class="menu-stats"><div class="stat"><span class="stat-label">BAJAS</span><span class="stat-value" class="menu-kills">00 / 12</span></div><div class="stat"><span class="stat-label">OBJETOS</span><span class="stat-value" class="menu-items">00 / 19</span></div><div class="stat"><span class="stat-label">TIEMPO</span><span class="stat-value" class="menu-time">0.0s</span></div></div>
-    <div class="menu-grid"><button class="menu-btn primary" data-action="restart">↻ REINICIAR MISIÓN</button><button class="menu-btn" data-action="main-menu">↩ MENÚ PRINCIPAL</button></div>
+    <div class="menu-stats"><div class="stat"><span class="stat-label">BAJAS</span><span class="stat-value menu-kills">00 / 12</span></div><div class="stat"><span class="stat-label">OBJETOS</span><span class="stat-value menu-items">00 / 19</span></div><div class="stat"><span class="stat-label">TIEMPO</span><span class="stat-value menu-time">0.0s</span></div></div>
+    <div class="menu-grid"><button class="menu-btn primary" data-action="restart">↻ REINICIAR MISIÓN</button><button class="menu-btn" data-action="load">▤ CARGAR PARTIDA</button>
+      <button class="menu-btn" data-action="main-menu">↩ MENÚ PRINCIPAL</button></div>
   </section>
 
   <section class="menu-panel" data-menu="won" hidden>
     <div class="menu-kicker">misión completada</div>
     <div class="menu-title">SECTOR <span class="accent">DESPEJADO</span></div>
     <div class="menu-subtitle">Todos los enemigos han sido eliminados. La salida está despejada.</div>
-    <div class="menu-stats"><div class="stat"><span class="stat-label">BAJAS</span><span class="stat-value" class="menu-kills">12 / 12</span></div><div class="stat"><span class="stat-label">OBJETOS</span><span class="stat-value" class="menu-items">00 / 19</span></div><div class="stat"><span class="stat-label">TIEMPO</span><span class="stat-value" class="menu-time">0.0s</span></div></div>
+    <div class="menu-stats"><div class="stat"><span class="stat-label">BAJAS</span><span class="stat-value menu-kills">12 / 12</span></div><div class="stat"><span class="stat-label">OBJETOS</span><span class="stat-value menu-items">00 / 19</span></div><div class="stat"><span class="stat-label">TIEMPO</span><span class="stat-value menu-time">0.0s</span></div></div>
     <div class="menu-grid"><button class="menu-btn primary" data-action="restart">↻ VOLVER A JUGAR</button><button class="menu-btn" data-action="main-menu">↩ MENÚ PRINCIPAL</button></div>
   </section>
 </div><canvas id="game" width="320" height="200" aria-label="MICRODOOM retro first-person game"></canvas></div>

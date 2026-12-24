@@ -37,9 +37,12 @@
       return { ...DEFAULT_SETTINGS };
     }
   }
+  function readStore(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function writeStore(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
   const settings = loadSettings();
 
   ctx.imageSmoothingEnabled = false;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
   const MAP = [
     "###############################",
@@ -81,10 +84,10 @@
   };
 
   const ENEMIES = {
-    zombieman: { hp: 20, speed: 0.78, radius: 0.23, sight: 11, attackRange: 7, cooldown: 1.30, damage: 8, painChance: 0.22, projectile: false },
-    shotguy: { hp: 30, speed: 0.74, radius: 0.24, sight: 11, attackRange: 7, cooldown: 1.45, damage: 6, painChance: 0.22, pellets: 5, spread: 0.13, projectile: false },
+    zombieman: { hp: 20, speed: 0.78, radius: 0.23, sight: 11, attackRange: 7, cooldown: 1.30, damage: 5, painChance: 0.22, projectile: false },
+    shotguy: { hp: 30, speed: 0.74, radius: 0.24, sight: 11, attackRange: 7, cooldown: 1.45, damage: 4, painChance: 0.22, pellets: 5, spread: 0.13, projectile: false },
     imp: { hp: 60, speed: 0.64, radius: 0.27, sight: 12, attackRange: 8, cooldown: 1.65, damage: 12, painChance: 0.18, projectile: true },
-    demon: { hp: 150, speed: 0.96, radius: 0.35, sight: 10, attackRange: 1.0, cooldown: 1.05, damage: 18, painChance: 0.28, projectile: false },
+    demon: { hp: 150, speed: 0.96, radius: 0.35, sight: 10, attackRange: 1.0, cooldown: 1.05, damage: 14, painChance: 0.28, projectile: false },
     cacodemon: { hp: 400, speed: 0.50, radius: 0.38, sight: 14, attackRange: 9, cooldown: 2.0, damage: 18, painChance: 0.12, projectile: true },
     baron: { hp: 1000, speed: 0.42, radius: 0.38, sight: 16, attackRange: 9, cooldown: 1.75, damage: 25, painChance: 0.08, projectile: true }
   };;;;
@@ -102,7 +105,7 @@
     pickupFlash: 0,
     message: "",
     messageUntil: 0,
-    bestTime: Number(localStorage.getItem("xlfr4n-microdoom-best") || "0"),
+    bestTime: Number(readStore("xlfr4n-microdoom-best") || "0"),
     menuReturn: "pause"
   };
 
@@ -279,7 +282,7 @@
     const d = ENEMIES[type];
     enemies.push({
       type, x: p.x, y: p.y, hp: d.hp, maxHp: d.hp, alive: true,
-      cd: rand(0.4, d.cooldown), pain: 0, state: "idle",
+      cd: rand(1.0, 1.0 + d.cooldown), pain: 0, state: "idle",
       angle: 0, phase: rand(0, TAU), strafe: Math.random() < 0.5 ? -1 : 1,
       target: player, pathTimer: 0, path: [], dead:false, deathTimer:0
     });
@@ -359,6 +362,7 @@
   }
 
   function newGame() {
+    resetInput();
     resetPlayer();
     setupLevel();
     state.mode = "playing";
@@ -377,14 +381,17 @@
   }
 
   function persistSettings() {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    writeStore(SETTINGS_KEY, JSON.stringify(settings));
   }
 
+  let menuShownAt = -1000;
   function showMenu(name) {
     if (!gameUI) return;
+    if (!visibleMenu && name) menuShownAt = performance.now();
     visibleMenu = name || "";
     gameUI.dataset.screen = visibleMenu || "hidden";
     gameUI.hidden = !visibleMenu;
+    document.body.classList.toggle("md-full", isTouch && state.mode !== "title");
     for (const panel of menuPanels) panel.hidden = panel.dataset.menu !== visibleMenu;
     const sens = document.getElementById("setting-sensitivity");
     const sensValue = document.getElementById("setting-sensitivity-value");
@@ -434,12 +441,15 @@
     showMenu("title");
   }
 
+  let pausedAt = 0;
   function pauseGame() {
     if (state.mode !== "playing" || state.paused) return;
     state.paused = true;
+    pausedAt = performance.now();
     state.menuReturn = "pause";
     document.exitPointerLock?.();
     for (const k of Object.keys(keys)) keys[k] = false;
+    releaseTouch();
     showMenu("pause");
   }
 
@@ -457,6 +467,9 @@
   }
 
   function buttonAction(action) {
+    if(isTouch&&performance.now()-menuShownAt<400)return;
+    initAudio();
+    beep("menu");
     if (action === "start" || action === "restart") {
       newGame();
       showMenu("");
@@ -493,6 +506,11 @@
       if (state.mode === "playing" && state.paused) saveGame();
       return;
     }
+    if (action === "load") {
+      loadGame();
+      if (state.mode === "playing") { showMenu(""); lockMouse(); } else showMessageOnMenu();
+      return;
+    }
     if (action === "exit") {
       window.location.href = "../";
       return;
@@ -504,12 +522,17 @@
     }
   }
 
+  function showMessageOnMenu() {
+    const note = gameUI.querySelector("[data-menu=\"" + visibleMenu + "\"] .menu-subtitle");
+    if (note) note.textContent = state.message;
+  }
+
   function initAudio() {
     if (!audio) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (C) audio = new C();
     }
-    if (audio?.state === "suspended") audio.resume().catch(() => {});
+    if (audio && audio.state !== "running") audio.resume().catch(() => {});
   }
 
   function beep(kind) {
@@ -529,7 +552,12 @@
       hurt:[65,30,.14,"sawtooth",.05],
       door:[170,75,.28,"sawtooth",.018],
       monster:[82,45,.14,"triangle",.025],
-      death:[105,34,.45,"sawtooth",.05]
+      death:[105,34,.45,"sawtooth",.05],
+      explosion:[120,22,.5,"sawtooth",.08],
+      hit:[240,120,.05,"triangle",.025],
+      menu:[520,660,.05,"square",.02],
+      win:[330,990,.6,"triangle",.045],
+      ambient:[48,41,2.4,"sine",.03]
     }[kind] || [160,80,.08,"square",.03];
     const now = audio.currentTime;
     const o = audio.createOscillator(), g = audio.createGain();
@@ -572,10 +600,10 @@
     state.paused=false;
     if(!state.bestTime || state.time<state.bestTime){
       state.bestTime=state.time;
-      localStorage.setItem("xlfr4n-microdoom-best",String(state.time));
+      writeStore("xlfr4n-microdoom-best",String(state.time));
     }
     document.exitPointerLock?.();
-    beep("key");
+    beep("win");
   }
 
   function useDoor() {
@@ -681,6 +709,7 @@
   function hitEnemy(e,damage,source=player) {
     if(!e?.alive)return;
     e.hp-=damage;
+    beep("hit");
     if(Math.random()<ENEMIES[e.type].painChance)e.pain=.12;
     if(source&&source!==e)e.target=source;
     e.state="chase";
@@ -777,6 +806,7 @@
   function enemyAttack(e) {
     const d=ENEMIES[e.type];
     const t=targetPosition(e);
+    const v=t.target;
     const a=Math.atan2(t.y-e.y,t.x-e.x);
 
     if(d.projectile){
@@ -793,9 +823,9 @@
         const dist=Math.hypot(t.x-e.x,t.y-e.y);
         if(wall.dist>=dist-.05&&Math.random()<.72){
           const amount=int(3,d.damage);
-          if(t===player)hurt(amount);else{
-            t.hp-=amount;t.pain=.10;t.target=e;t.state="chase";
-            if(t.hp<=0)killEnemy(t);
+          if(v===player)hurt(amount);else{
+            v.hp-=amount;v.pain=.10;v.target=e;v.state="chase";
+            if(v.hp<=0)killEnemy(v);
           }
         }
       }
@@ -803,9 +833,9 @@
       const wall=rayCast(e.x,e.y,a);
       const dist=Math.hypot(t.x-e.x,t.y-e.y);
       if(wall.dist>=dist-.05&&Math.random()<.72){
-        if(t===player)hurt(d.damage);else{
-          t.hp-=d.damage;t.pain=.12;t.target=e;t.state="chase";
-          if(t.hp<=0)killEnemy(t);
+        if(v===player)hurt(d.damage);else{
+          v.hp-=d.damage;v.pain=.12;v.target=e;v.state="chase";
+          if(v.hp<=0)killEnemy(v);
         }
       }
     }
@@ -887,6 +917,7 @@
 
   function explode(x, y, damage, radius, source) {
     impact(x, y, "255,130,60", 14);
+    beep("explosion");
     const entities = [
       { obj: player, d: Math.hypot(player.x-x, player.y-y), isPlayer: true },
       ...enemies.filter(e => e.alive).map(e => ({ obj:e, d:Math.hypot(e.x-x,e.y-y), isPlayer:false }))
@@ -1033,16 +1064,16 @@
     }
   }
   function updateMovement(dt) {
-    const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
-    const strafe=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+    const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y;
+    const strafe=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
     const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
     player.a=wrapAngle(player.a+turn*2.7*dt);
     let vx=0,vy=0;
     if(forward){vx+=Math.cos(player.a)*forward;vy+=Math.sin(player.a)*forward;}
     if(strafe){vx+=Math.cos(player.a+Math.PI/2)*strafe;vy+=Math.sin(player.a+Math.PI/2)*strafe;}
     const len=Math.hypot(vx,vy);
-    if(len){vx/=len;vy/=len;}
-    const max=keys.ShiftLeft||keys.ShiftRight?3.65:2.55;
+    if(len>1){vx/=len;vy/=len;}
+    const max=keys.ShiftLeft||keys.ShiftRight||touchRun?3.65:2.55;
     const response=Math.min(1,14*dt);
     player.vx += (vx*max-player.vx)*response;
     player.vy += (vy*max-player.vy)*response;
@@ -1054,6 +1085,7 @@
   function update(dt) {
     if(state.mode!=="playing"||state.paused)return;
     state.time += dt;
+    if(Math.floor(state.time/2.4)!==Math.floor((state.time-dt)/2.4))beep("ambient");
     soundAlert = Math.max(0, soundAlert - dt);
     state.damageFlash=Math.max(0,state.damageFlash-dt);
     state.pickupFlash=Math.max(0,state.pickupFlash-dt);
@@ -1432,16 +1464,17 @@
       })),
       pickups:pickups.map(p=>({type:p.type,x:p.x,y:p.y,value:p.value,taken:p.taken,phase:p.phase}))
     };
-    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
-    toast("PARTIDA GUARDADA",1.2);
+    toast(writeStore(SAVE_KEY,JSON.stringify(payload))?"PARTIDA GUARDADA":"NO SE PUDO GUARDAR",1.2);
   }
 
   function loadGame(){
     try{
-      const raw=localStorage.getItem(SAVE_KEY);
+      const raw=readStore(SAVE_KEY);
       if(!raw){toast("NO HAY PARTIDA GUARDADA",1.2);return;}
       const s=JSON.parse(raw);
       if(s.version!==2&&s.version!==3)throw new Error("unsupported save");
+      // Validar antes de tocar la partida actual.
+      if(!s.state||!s.player||![s.player.x,s.player.y,s.player.a,s.player.hp].every(Number.isFinite)||!WEAPONS[s.player.ready]||!Array.isArray(s.enemies)||!Array.isArray(s.pickups))throw new Error("corrupt save");
       setupLevel();
       Object.assign(player,s.player);
       player.weaponState="ready"; player.pending=null; player.weaponTimer=0;
@@ -1480,6 +1513,7 @@
   function lockMouse(){
     initAudio();
     if(state.mode!=="playing"||state.paused) return false;
+    if(isTouch) return true;
     if(document.pointerLockElement===canvas||pointerLockRequested) return true;
     pointerLockRequested=true;
     pointerLockFailed=false;
@@ -1565,7 +1599,7 @@
   });
 
   addEventListener("mousedown",(e)=>{
-    if(e.button!==0)return;
+    if(isTouch||e.button!==0||e.target!==canvas)return;
     keys.MouseLeft=true;initAudio();
     if(state.mode==="playing"&&!state.paused) shoot();
   });
@@ -1575,9 +1609,13 @@
     if(state.mode==="playing"&&!state.paused)pauseGame();
   });
 
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden){releaseTouch();pauseGame();} });
+
   addEventListener("keydown",(e)=>{
+    const live=state.mode==="playing"&&!state.paused;
+    if(!live&&e.target.closest?.("button,input,select,a")&&/^(Enter|Space|Tab|Arrow)/.test(e.code))return;
     keys[e.code]=true;
-    if(["Space","Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","F2","F3"].includes(e.code))e.preventDefault();
+    if(live&&["Space","Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","F2","F3"].includes(e.code))e.preventDefault();
     initAudio();
 
     if(e.code==="Enter"&&!e.repeat&&(state.mode==="title"||state.mode==="dead"||state.mode==="won")){
@@ -1595,7 +1633,7 @@
       }else if(state.mode==="playing"&&!state.paused){
         pauseGame();
       }else if(state.mode==="playing"&&state.paused){
-        returnToTitle();
+        if(performance.now()-pausedAt>300)resumeGame();
       }else if(state.mode==="dead"||state.mode==="won"){
         returnToTitle();
       }
@@ -1618,6 +1656,60 @@
 
   addEventListener("keyup",(e)=>{keys[e.code]=false;});
 
+  function resetInput() {
+    for (const k of Object.keys(keys)) keys[k] = false;
+    releaseTouch();
+    touchRun = false;
+    document.querySelector('.md-buttons [data-t="run"]')?.setAttribute("aria-pressed", "false");
+  }
+
+  // Controles táctiles (iPhone/iPad). No usan Pointer Lock.
+  const stick = { x: 0, y: 0 };
+  let touchRun = false;
+  const releaseTouch = () => { stick.x = stick.y = 0; keys.MouseLeft = false; const n = document.querySelector(".md-knob"); if (n) n.style.transform = ""; };
+  function setupTouch() {
+    if (!isTouch) return;
+    const pad = document.createElement("div");
+    pad.className = "md-touch";
+    pad.innerHTML = '<div class="md-look" aria-label="Arrastra para girar"></div><div class="md-stick" aria-label="Joystick"><i class="md-knob"></i></div><div class="md-buttons"><button data-t="map">MAPA</button><button data-t="pause">PAUSA</button><button data-t="weapon">ARMA</button><button data-t="run">CORRER</button><button data-t="use">USAR</button><button data-t="fire">FUEGO</button></div>';
+    frame.appendChild(pad);
+    const drag = (el, down, move, up) => {
+      let id = null;
+      el.addEventListener("pointerdown", e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; el.setPointerCapture?.(id); initAudio(); down(e); });
+      el.addEventListener("pointermove", e => { if (e.pointerId === id) move(e); });
+      for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, e => { if (e.pointerId === id) { id = null; up(); } });
+    };
+    const base = pad.querySelector(".md-stick"), knob = pad.querySelector(".md-knob");
+    const steer = e => {
+      const r = base.getBoundingClientRect(), R = r.width / 2;
+      let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+      const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+      stick.x = Math.abs(x) < .12 ? 0 : x; stick.y = Math.abs(y) < .12 ? 0 : y;
+      knob.style.transform = "translate(" + x * R * .6 + "px," + y * R * .6 + "px)";
+    };
+    drag(base, steer, steer, releaseTouch);
+    let lx = 0;
+    drag(pad.querySelector(".md-look"), e => { lx = e.clientX; }, e => {
+      if (state.mode === "playing" && !state.paused) player.a = wrapAngle(player.a + (e.clientX - lx) * settings.mouseSensitivity * 8);
+      lx = e.clientX;
+    }, () => {});
+    for (const b of pad.querySelectorAll("button")) {
+      drag(b, () => {
+        const t = b.dataset.t;
+        if (state.mode !== "playing" || state.paused) return;
+        if (t === "fire") { keys.MouseLeft = true; shoot(); }
+        else if (t === "use") useDoor();
+        else if (t === "weapon") nextWeapon();
+        else if (t === "map") state.automap = !state.automap;
+        else if (t === "run") { touchRun = !touchRun; b.setAttribute("aria-pressed", String(touchRun)); }
+      }, () => {}, () => {
+        if (b.dataset.t === "fire") keys.MouseLeft = false;
+        else if (b.dataset.t === "pause") pauseGame();
+      });
+    }
+    pad.addEventListener("contextmenu", e => e.preventDefault());
+  }
+
   function loop(now){
     const dt=Math.min(MAX_DT,Math.max(.001,(now-last)/1000));
     last=now;
@@ -1632,6 +1724,8 @@
     requestAnimationFrame(loop);
   }
 
+  document.addEventListener("touchend", initAudio, { passive: true });
+  setupTouch();
   newGame();
   state.mode="title";
   state.paused=false;
