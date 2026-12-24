@@ -1106,8 +1106,12 @@ body:not(.home-page) .site-shell{padding-top:76px}
   transform-origin:center;
   animation:footer-rule-in 1s cubic-bezier(.2,.7,.2,1) both;
 }
-.footer-copy{color:#e4c17a;font-weight:650;letter-spacing:.16em}
-.footer-rights{color:rgba(226,214,196,.62)}
+.footer-copy.ink-line{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:46rem;margin-inline:auto;
+  color:#fff;font:600 13px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:0;text-transform:none
+}
+.footer-copy.ink-line > span{color:#fff;font:inherit;letter-spacing:0}
+.footer-rights[hidden]{display:none}
 .footer-replay{
   color:rgba(196,214,220,.58)!important;
   font-size:9px;
@@ -1288,19 +1292,13 @@ html{overflow-x:clip}
   display:inline-block;
   color:#fff;
   opacity:0;
-  animation:ink-type 8.8s ease-in-out infinite;
-  animation-delay:calc(var(--i) * .42s);
+  animation-duration:10.4s;
+  animation-timing-function:ease-in-out;
+  animation-iteration-count:infinite;
 }
 .ink-line > span.ink-four{color:#e4c17a}
-.ink-line > span.ink-copy{margin-left:7px;color:#e4c17a;font-size:.92em}
-.footer-copy.ink-line{gap:0;letter-spacing:0}
-.footer-copy.ink-line > span{font:inherit;letter-spacing:0}
-@keyframes ink-type{
-  0%,2%{opacity:0;transform:translateY(8px)}
-  7%{opacity:1;transform:translateY(-3px)}
-  12%,58%{opacity:1;transform:none}
-  72%,100%{opacity:0;transform:translateY(6px)}
-}
+.footer-copy.ink-line{gap:0;letter-spacing:0;text-transform:none}
+.footer-copy.ink-line > span{font:inherit;letter-spacing:0;text-transform:none}
 @media(prefers-reduced-motion:reduce){
   .ink-line > span{animation:none;opacity:1;transform:none}
 }

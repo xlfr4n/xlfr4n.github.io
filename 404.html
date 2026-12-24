@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><base href="/"><meta name="theme-color" content="#080a0f"><meta name="robots" content="noindex"><meta name="description" content="La ruta solicitada no existe en el laboratorio xLFr4n."><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><script src="./assets/theme-init.js"></script><link rel="stylesheet" href="./assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="./assets/css/site-chrome.css?v=20261224-menu-06"><title>404 — xLFr4n</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><base href="/"><meta name="theme-color" content="#080a0f"><meta name="robots" content="noindex"><meta name="description" content="La ruta solicitada no existe en el laboratorio xLFr4n."><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><script src="./assets/theme-init.js"></script><link rel="stylesheet" href="./assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="./assets/css/site-chrome.css?v=20261224-menu-07"><title>404 — xLFr4n</title>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
@@ -21,7 +21,36 @@
     <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
   </nav>
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
-</header><main class="section-wrap" style="min-height:calc(100vh - 220px);display:grid;align-content:center;padding-block:70px"><div class="article-callout" style="max-width:650px"><span class="eyebrow">404 / RUTA NO ENCONTRADA</span><div class="error-identity"><span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span></div><h1 style="margin:16px 0;font-size:clamp(44px,8vw,78px);line-height:1;letter-spacing:-.07em">No hay nada<br><span class="text-gradient">por aquí.</span></h1><p style="color:var(--muted);font-size:13px">La dirección no existe o ha cambiado. Puedes volver al inicio o consultar los proyectos.</p><div class="hero-actions"><a class="button button-primary" href="./">Volver al laboratorio <span>↗</span></a><a class="button button-quiet" href="./proyectos/">Ver proyectos</a></div></div></main><footer class="home-footer">
+</header><main id="contenido" class="lost-room">
+  <div class="lost-room-stage">
+    <div class="lost-cross" aria-hidden="true"><i></i><b></b></div>
+    <p class="lost-code">404</p>
+    <div class="error-identity"><span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span></div>
+    <h1>Esta puerta no da a ninguna habitación.</h1>
+    <p>La dirección no está en el plano. Puede que se haya movido, o que nunca estuviera.</p>
+    <div class="lost-doors">
+      <a href="/">Volver al inicio</a>
+      <a href="/sitemap/">Abrir el plano</a>
+      <a href="/proyectos/">Ver proyectos</a>
+    </div>
+  </div>
+</main><style>
+.lost-room{min-height:calc(100vh - 220px);display:grid;place-items:center;padding:48px 20px 72px}
+.lost-room-stage{position:relative;width:min(680px,100%);padding:28px 8px 8px}
+.lost-code{margin:0;color:transparent;-webkit-text-stroke:1px rgba(228,193,122,.85);font:600 clamp(92px,18vw,148px)/.8 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.08em}
+.lost-room h1{margin:8px 0 10px;max-width:16ch;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.04em}
+.lost-room p{max-width:46ch;color:var(--muted);font-size:14px;line-height:1.6}
+.lost-doors{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.lost-doors a{padding:10px 14px;border:1px solid rgba(228,193,122,.4);border-radius:999px;color:#fff;font-size:13px}
+.lost-doors a:first-child{background:#e4c17a;color:#1a1208;border-color:#e4c17a}
+.lost-cross{position:absolute;top:18px;right:8px;width:120px;height:120px;pointer-events:none}
+.lost-cross i,.lost-cross b{position:absolute;background:rgba(228,193,122,.7)}
+.lost-cross i{left:50%;top:0;width:1px;height:100%}
+.lost-cross b{top:50%;left:0;width:100%;height:1px}
+.lost-cross::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:1px solid #e4c17a;border-radius:50%;animation:lost-hunt 4.8s ease-in-out infinite}
+@keyframes lost-hunt{0%{transform:translate(-36px,-18px)}45%{transform:translate(28px,22px)}100%{transform:translate(-36px,-18px)}}
+@media(prefers-reduced-motion:reduce){.lost-cross::after{animation:none}}
+</style><footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
   </a>
@@ -38,6 +67,7 @@
     <a href="/reto/">Reto</a>
     <a href="/terminal/">Terminal</a>
     <a href="/play/">MICRODOOM</a>
+    <a href="/sitemap/">Plano</a>
     <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
   </div>
   <span class="home-footer-motto">Investigar → Construir → Comprobar → Documentar</span>
@@ -45,4 +75,4 @@
     <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
     <span class="footer-rights">Todos los derechos reservados</span>
   </p>
-</footer></div><script src="./assets/xlfr4n.js?v=20261224-menu-06" defer></script></body></html>
+</footer></div><script src="./assets/xlfr4n.js?v=20261224-menu-07" defer></script></body></html>
