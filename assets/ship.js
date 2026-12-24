@@ -365,7 +365,7 @@ void main() {
       const view = lookAt(eye, [0, 0, 0]);
       const proj = perspective(0.78, 1);
       const viewProj = mul(proj, view);
-      const spin = spinMatrix(inspect ? time * 0.12 : 0.2);
+      const spin = spinMatrix(inspect ? time * 0.12 : Math.PI + 0.2);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);

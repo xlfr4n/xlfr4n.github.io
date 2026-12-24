@@ -949,8 +949,8 @@
       const top = titleBox.bottom - host.top;
       const bottom = percentBox.top - host.top;
       const band = Math.max(28, bottom - top);
-      const radius = Math.max(28, Math.min(band * 0.5, narrow ? 40 : 54, host.width * 0.14));
-      let x = host.width - radius - (narrow ? 42 : 52);
+      const radius = Math.max(52, Math.min(band * 0.78, narrow ? 78 : 108, host.width * 0.24));
+      let x = host.width - radius - (narrow ? 16 : 28);
       let y = (labelBox.top + labelBox.bottom) / 2 - host.top + (narrow ? 46 : 34);
       y = Math.max(top + radius * 0.35, Math.min(bottom - radius - 6, y));
       visit.planetR = radius;
@@ -1133,7 +1133,7 @@
     const host = intro?.getBoundingClientRect();
     if (!host || !visit) return { x: -30, y: 420, s: 110 };
     const narrow = host.width < 760;
-    const s = narrow ? Math.min(132, Math.max(96, host.width * 0.34)) : Math.min(188, host.width * 0.18);
+    const s = narrow ? Math.min(86, Math.max(68, host.width * 0.2)) : Math.min(118, host.width * 0.11);
     const travel = 1 - Math.exp(-shipTravel / 5.2);
     const startX = -s * 0.35;
     const endX = (visit.planetX || host.width * 0.8) - (visit.planetR || 36) * 2.4 - s * 0.4;

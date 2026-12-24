@@ -8,19 +8,23 @@
   // Keep the footer year current without requiring a build step.
   const year = String(new Date().getFullYear());
   doc.querySelectorAll('[data-year]').forEach((node) => { node.textContent = year; });
-  const ensureInk = (count) => {
-    const id = 'ink-sheet-' + count;
+  const ensureInk = (count, once) => {
+    const id = (once ? 'ink-once-' : 'ink-sheet-') + count;
     if (doc.getElementById(id)) return;
-    const total = count + 4 + count + 3;
-    const at = (step) => (step / total * 100).toFixed(2);
+    const total = once ? count + 1.2 : count + 4 + count + 3;
+    const at = (step) => ((step / total) * (once ? 72 : 100)).toFixed(2);
     let css = '';
     for (let index = 0; index < count; index += 1) {
       const rise = at(index + 0.28);
       const peak = at(index + 0.55);
       const settle = at(index + 0.9);
-      const fade = at(count + 4 + (count - 1 - index));
-      const gone = at(count + 4 + (count - 1 - index) + 0.65);
-      css += `@keyframes ink-${count}-${index}{0%,${at(index)}%{opacity:0;transform:translateY(11px)}${rise}%{opacity:1;transform:translateY(-8px)}${peak}%{opacity:1;transform:translateY(3px)}${settle}%,${fade}%{opacity:1;transform:none}${gone}%,100%{opacity:0;transform:translateY(6px)}}`;
+      if (once) {
+        css += `@keyframes ink-once-${count}-${index}{0%,${at(index)}%{opacity:0;transform:translateY(11px)}${rise}%{opacity:1;transform:translateY(-8px)}${peak}%{opacity:1;transform:translateY(3px)}${settle}%,100%{opacity:1;transform:none}}`;
+      } else {
+        const fade = at(count + 4 + (count - 1 - index));
+        const gone = at(count + 4 + (count - 1 - index) + 0.65);
+        css += `@keyframes ink-${count}-${index}{0%,${at(index)}%{opacity:0;transform:translateY(11px)}${rise}%{opacity:1;transform:translateY(-8px)}${peak}%{opacity:1;transform:translateY(3px)}${settle}%,${fade}%{opacity:1;transform:none}${gone}%,100%{opacity:0;transform:translateY(6px)}}`;
+      }
     }
     const sheet = doc.createElement('style');
     sheet.id = id;
@@ -29,13 +33,19 @@
   };
   const paintInk = (node, text) => {
     const chars = [...text];
+    const once = !!node.closest('#cinematic-intro');
     node.classList.add('ink-line');
     node.replaceChildren();
-    ensureInk(chars.length);
+    ensureInk(chars.length, once);
     chars.forEach((char, index) => {
       const glyph = doc.createElement('span');
       glyph.textContent = char === ' ' ? '\u00a0' : char;
-      glyph.style.animationName = 'ink-' + chars.length + '-' + index;
+      glyph.style.animationName = (once ? 'ink-once-' : 'ink-') + chars.length + '-' + index;
+      if (once) {
+        glyph.style.animationDuration = '7.4s';
+        glyph.style.animationIterationCount = '1';
+        glyph.style.animationFillMode = 'forwards';
+      }
       if (char === '4') glyph.classList.add('ink-four');
       node.append(glyph);
     });
