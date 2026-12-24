@@ -948,32 +948,34 @@
     const narrow = binaryWidth < 760;
     visit.holeNX = narrow ? 0.84 : 0.88;
     visit.holeNY = narrow ? 0.14 : 0.28;
-    const radius = narrow
-      ? Math.max(26, Math.min(36, binaryWidth * 0.09))
-      : Math.max(40, Math.min(56, Math.min(binaryWidth, binaryHeight) * 0.055));
-    visit.planetR = radius;
-    const spots = narrow
-      ? [[0.16, 0.12], [0.18, 0.9], [0.5, 0.08]]
-      : [[0.1, 0.22], [0.1, 0.74], [0.9, 0.16]];
-    const content = intro?.querySelector('.intro-content');
-    const box = content?.getBoundingClientRect();
     const host = intro?.getBoundingClientRect();
-    const holeR = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.14 : 0.12);
-    const clear = (nx, ny) => {
-      const x = nx * binaryWidth;
-      const y = ny * binaryHeight;
-      if (Math.hypot(x - visit.holeNX * binaryWidth, y - visit.holeNY * binaryHeight) < holeR + radius + 28) return false;
-      if (!box || !host || box.width < 8) return true;
-      const left = box.left - host.left - 20;
-      const top = box.top - host.top - 20;
-      const right = left + box.width + 40;
-      const bottom = top + box.height + 40;
-      return x + radius < left || x - radius > right || y + radius < top || y - radius > bottom;
-    };
-    let spot = spots[visit.spotIndex % spots.length];
-    if (!clear(spot[0], spot[1])) spot = spots.find((item) => clear(item[0], item[1])) || spots[0];
-    visit.planetX = spot[0] * binaryWidth;
-    visit.planetY = spot[1] * binaryHeight;
+    const label = intro?.querySelector('.intro-terminal-head span');
+    const title = intro?.querySelector('#intro-title');
+    const percent = document.getElementById('intro-value');
+    if (host && label && title && percent && host.width > 8) {
+      const labelBox = label.getBoundingClientRect();
+      const titleBox = title.getBoundingClientRect();
+      const percentBox = percent.getBoundingClientRect();
+      const top = titleBox.bottom - host.top;
+      const bottom = percentBox.top - host.top;
+      const band = Math.max(28, bottom - top);
+      const radius = Math.max(14, Math.min(band * 0.42, narrow ? 30 : 42, host.width * 0.1));
+      let x = labelBox.right - host.left + radius + 10;
+      x = Math.min(host.width - radius - 4, Math.max(radius + 4, x));
+      let y = (labelBox.top + labelBox.bottom) / 2 - host.top;
+      y = Math.max(top + radius * 0.55, Math.min(bottom - radius - 2, y));
+      visit.planetR = radius;
+      visit.planetX = x;
+      visit.planetY = y;
+      placeEarth();
+      return;
+    }
+    const radius = narrow
+      ? Math.max(22, Math.min(30, binaryWidth * 0.08))
+      : Math.max(36, Math.min(48, Math.min(binaryWidth, binaryHeight) * 0.05));
+    visit.planetR = radius;
+    visit.planetX = binaryWidth * (narrow ? 0.78 : 0.72);
+    visit.planetY = binaryHeight * (narrow ? 0.42 : 0.46);
     placeEarth();
   };
 
@@ -1012,6 +1014,7 @@
     const context = introBinary.getContext('2d', { alpha: true });
     if (!context || !binaryWidth || !visit) return;
     const time = (now || 0) / 1000;
+    parkPlanet();
     const kerr = intro?.classList.contains('has-gargantua');
     if (kerr) {
       context.clearRect(0, 0, binaryWidth, binaryHeight);
