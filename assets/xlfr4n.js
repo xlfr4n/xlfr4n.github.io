@@ -15,10 +15,12 @@
     const at = (step) => (step / total * 100).toFixed(2);
     let css = '';
     for (let index = 0; index < count; index += 1) {
-      const shown = at(index + 0.65);
+      const rise = at(index + 0.28);
+      const peak = at(index + 0.55);
+      const settle = at(index + 0.9);
       const fade = at(count + 4 + (count - 1 - index));
       const gone = at(count + 4 + (count - 1 - index) + 0.65);
-      css += `@keyframes ink-${count}-${index}{0%,${at(index)}%{opacity:0;transform:translateY(7px)}${shown}%,${fade}%{opacity:1;transform:none}${gone}%,100%{opacity:0;transform:translateY(5px)}}`;
+      css += `@keyframes ink-${count}-${index}{0%,${at(index)}%{opacity:0;transform:translateY(11px)}${rise}%{opacity:1;transform:translateY(-8px)}${peak}%{opacity:1;transform:translateY(3px)}${settle}%,${fade}%{opacity:1;transform:none}${gone}%,100%{opacity:0;transform:translateY(6px)}}`;
     }
     const sheet = doc.createElement('style');
     sheet.id = id;
@@ -38,8 +40,9 @@
       node.append(glyph);
     });
   };
+  const legalLine = '© ' + year + ' xLFr4n · Todos los derechos reservados';
   doc.querySelectorAll('.footer-copy').forEach((node) => {
-    paintInk(node, '© ' + year + ' xLFr4n · Todos los derechos reservados');
+    paintInk(node, legalLine);
   });
   doc.querySelectorAll('.footer-rights').forEach((node) => { node.hidden = true; });
 
@@ -137,7 +140,7 @@
     };
     select.addEventListener('change', () => applyLocale(select.value));
     lang.append(select);
-    header.insertBefore(lang, clock);
+    header.append(lang);
     applyLocale(locale);
     updateClock();
     doc.addEventListener('visibilitychange', () => {
@@ -379,7 +382,7 @@
     const mark = doc.createElement('p');
     mark.className = 'nav-directory-mark';
     mark.setAttribute('aria-hidden', 'true');
-    paintInk(mark, 'xLFr4n©');
+    paintInk(mark, legalLine);
     search.append(input, send);
     directory.append(search, results, mark);
     primaryNav.append(directory);
@@ -402,7 +405,6 @@
       { label: 'Notas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom notas plantilla' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
       { label: 'Publicaciones · RSS/Atom', short: 'Publicaciones', icon: 'rss', href: '/feed/', group: 'REGISTROS', keywords: 'rss atom suscripción publicaciones feed notas lector reader' },
-      { label: 'Plano del sitio', short: 'Plano', icon: 'grid', href: '/sitemap/', group: 'REGISTROS', keywords: 'sitemap mapa índice plano habitaciones directorio' },
 
       { label: 'De dónde sale cada dato', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia note_001' },
       { label: 'Un escritorio que no pide atención', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch note_002' },
@@ -557,7 +559,7 @@
 
     // typeMotto: el mismo lema, en el mismo compás. Se escribe, espera y se borra.
     const phrase = 'Investigar → Construir → Comprobar → Documentar';
-    const mottoNodes = [...doc.querySelectorAll('.home-footer .home-footer-motto, .hero-wordmark-subtitle, .intro-subtitle')];
+    const mottoNodes = [...doc.querySelectorAll('.hero-wordmark-subtitle, .intro-subtitle')];
     const typedNodes = mottoNodes.map((node) => {
       const typed = doc.createElement('span');
       typed.className = node.classList.contains('hero-wordmark-subtitle') ? 'hero-motto-typed' : 'motto-typed';
