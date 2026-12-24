@@ -17,7 +17,8 @@ El objetivo es reproducir el tipo de experiencia y sensaciones mecánicas del DO
 - seis tipos de enemigo con perfiles de combate diferenciados;
 - proyectiles enemigos;
 - pickups de salud, armadura verde/azul, munición, armas y keycard;
-- puertas normales y puerta azul bloqueada;
+- un sector con tarjeta azul, panel secreto, barriles y salida;
+- paredes, suelo y techo con textura; armas y enemigos de perfil;
 - automapa explorado;
 - menú principal, pausa, opciones persistentes, controles, muerte y victoria;
 - contador de kills/items;
