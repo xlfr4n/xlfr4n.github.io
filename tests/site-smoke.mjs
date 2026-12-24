@@ -59,7 +59,7 @@ assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge')
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
 assert.ok(!/class="lvl">\s*24\s*</.test(home) && !/Apprentice/i.test(home), 'home must not publish unverified HTB level or rank');
-assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261224-type-01"') && home.includes('src="./assets/xlfr4n.js?v=20261224-menu-10"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
+assert.ok(home.includes('href="./assets/css/portfolio.css?v=20261224-type-01"') && home.includes('src="./assets/xlfr4n.js?v=20261224-menu-11"') && home.includes('xlfr4n-identity.js?v=identity-hero-02'), 'home must use current cache-busted shared assets and the letters-only centre wordmark');
 assert.ok(home.includes('data-copy-email') && sharedJs.includes('[data-copy-email]'), 'home copy-email control must be handled by the shared script');
 assert.ok(home.includes('class="tech-grid"') && (home.match(/class="tech-icon"/g) || []).length === 36, 'homepage must show its 36-icon aligned technology grid');
 

@@ -529,7 +529,7 @@
         ['/terminal/', 'Terminal', 'terminal'],
         ['/play/', 'MICRODOOM', 'game'],
         ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code'],
-        ['https://x.com/h3r0b0y', 'X', 'xlogo']
+        ['/#contacto', 'Contacto', 'mail']
       ];
       const known = new Set(tiles.map((tile) => tile[0]));
       [...footerLinks.querySelectorAll('a')].forEach((link) => {
@@ -541,6 +541,7 @@
         let link = footerLinks.querySelector('a[href="' + href + '"]');
         if (!link) { link = doc.createElement('a'); link.setAttribute('href', href); }
         if (href === '/' && onHome) link.setAttribute('href', '#inicio');
+        if (href === '/#contacto' && onHome) link.setAttribute('href', '#contacto');
         if (href.startsWith('http')) {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
