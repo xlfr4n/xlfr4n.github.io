@@ -466,9 +466,9 @@
     planetSkin = new Uint8ClampedArray(width * height * 4);
     cloudSkin = new Uint8Array(width * height);
     const kind = visit.planetKind;
-    const landA = kind < 0.34 ? [46, 92, 48] : kind < 0.67 ? [150, 72, 42] : [210, 214, 220];
-    const landB = kind < 0.34 ? [24, 58, 32] : kind < 0.67 ? [92, 40, 28] : [150, 158, 170];
-    const sea = kind < 0.34 ? [18, 48, 92] : kind < 0.67 ? [64, 28, 24] : [70, 110, 140];
+    const landA = kind < 0.34 ? [78, 122, 62] : kind < 0.67 ? [168, 104, 62] : [92, 128, 150];
+    const landB = kind < 0.34 ? [36, 74, 40] : kind < 0.67 ? [110, 62, 40] : [48, 72, 96];
+    const sea = kind < 0.34 ? [16, 58, 112] : kind < 0.67 ? [72, 36, 30] : [20, 64, 108];
     const seed = visit.starSeed ^ 0x51a7;
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
@@ -477,7 +477,7 @@
         const lat = Math.abs(v - 0.5) * 2;
         const n = fbm(u * 7, v * 3.4, seed);
         const ridge = fbm(u * 16 + 2, v * 8, seed + 3);
-        const ice = lat > 0.78 || n > 0.86;
+        const ice = lat > 0.9;
         const land = n > 0.52;
         const index = (y * width + x) * 4;
         let r;
@@ -736,7 +736,7 @@
 
   const beginGargantua = () => {
     const narrow = binaryWidth < 760;
-    const size = narrow ? 104 : 156;
+    const size = reducedMotion ? (narrow ? 180 : 220) : (narrow ? 300 : 360);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const context = canvas.getContext('2d');
@@ -750,7 +750,7 @@
       view: 12.8,
       inc: visit.gargInc,
       spin: visit.gargSpin,
-      rows: reducedMotion ? size : (narrow ? 8 : 5)
+      rows: reducedMotion ? size : (narrow ? 4 : 5)
     };
   };
 
@@ -775,7 +775,54 @@
     }
     job.y = end;
     job.context.putImageData(job.image, 0, 0);
-    if (job.y >= size) job.done = true;
+    if (job.y >= size) {
+      job.done = true;
+      const baked = job.context.getImageData(0, 0, size, size);
+      const src = baked.data;
+      const blurred = new Uint8ClampedArray(src.length);
+      const radius = 2;
+      for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+          let red = 0;
+          let green = 0;
+          let blue = 0;
+          let alpha = 0;
+          let count = 0;
+          for (let oy = -radius; oy <= radius; oy += 1) {
+            const yy = y + oy;
+            if (yy < 0 || yy >= size) continue;
+            for (let ox = -radius; ox <= radius; ox += 1) {
+              const xx = x + ox;
+              if (xx < 0 || xx >= size) continue;
+              const index = (yy * size + xx) * 4;
+              const weight = src[index + 3];
+              red += src[index] * weight;
+              green += src[index + 1] * weight;
+              blue += src[index + 2] * weight;
+              alpha += weight;
+              count += 1;
+            }
+          }
+          const index = (y * size + x) * 4;
+          if (alpha > 0) {
+            blurred[index] = red / alpha;
+            blurred[index + 1] = green / alpha;
+            blurred[index + 2] = blue / alpha;
+            blurred[index + 3] = alpha / count;
+          }
+        }
+      }
+      baked.data.set(blurred);
+      job.context.putImageData(baked, 0, 0);
+      const smooth = document.createElement('canvas');
+      smooth.width = size * 2;
+      smooth.height = size * 2;
+      const smoothed = smooth.getContext('2d');
+      smoothed.imageSmoothingEnabled = true;
+      smoothed.imageSmoothingQuality = 'high';
+      smoothed.drawImage(job.canvas, 0, 0, smooth.width, smooth.height);
+      job.canvas = smooth;
+    }
   };
 
   const drawPlanet = (context, time) => {
@@ -792,7 +839,7 @@
     const lx = Math.cos(light);
     const ly = 0.22;
     const lz = Math.sin(light);
-    const size = Math.round(radius * 2);
+    const size = Math.min(420, Math.round(radius * 4));
     if (!planetFrame || planetFrame.width !== size) {
       planetFrame = document.createElement('canvas');
       planetFrame.width = planetFrame.height = size;
@@ -804,8 +851,8 @@
     const skinH = 180;
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
-        const nx = (x + 0.5) / radius - 1;
-        const ny = (y + 0.5) / radius - 1;
+        const nx = ((x + 0.5) / size) * 2 - 1;
+        const ny = ((y + 0.5) / size) * 2 - 1;
         const rr = nx * nx + ny * ny;
         const index = (y * size + x) * 4;
         if (rr > 1) continue;
@@ -836,10 +883,10 @@
         const cu = ((u + clouds) % 1 + 1) % 1;
         const cloud = cloudSkin[(sy * skinW + ((cu * skinW) | 0)) % cloudSkin.length];
         if (cloud && ndot > 0.05) {
-          const shade = 180 + ndot * 70;
-          r = r * 0.45 + shade;
-          g = g * 0.45 + shade;
-          b = b * 0.45 + shade + 8;
+          const veil = 0.42 * ndot;
+          r = r * (1 - veil) + 236 * veil;
+          g = g * (1 - veil) + 240 * veil;
+          b = b * (1 - veil) + 246 * veil;
         }
         if (ndot < 0.08 && !ocean && ((sx * 13 + sy * 7 + visit.starSeed) % 17) > 14) {
           r += 180;
@@ -961,13 +1008,14 @@
     if (!visit) rollVisit();
     const context = introBinary.getContext('2d', { alpha: false });
     if (!context) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     binaryWidth = window.innerWidth;
     binaryHeight = window.innerHeight;
     introBinary.width = Math.max(1, Math.floor(binaryWidth * dpr));
     introBinary.height = Math.max(1, Math.floor(binaryHeight * dpr));
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     spaceField = buildSpaceField(binaryWidth, binaryHeight);
     galaxySize = Math.max(480, Math.min(binaryWidth, binaryHeight) * 0.92);
     galaxySprite = buildGalaxy(Math.round(Math.min(860, galaxySize)));
@@ -1001,18 +1049,32 @@
 
     if (gargBake) {
       const narrow = binaryWidth < 760;
-      const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.62 : visit.gargScale);
-      const gx = binaryWidth * (narrow ? 0.8 : visit.gargX);
-      const gy = binaryHeight * (narrow ? 0.78 : visit.gargY);
+      const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.58 : visit.gargScale);
+      const gx = binaryWidth * (narrow ? 0.73 : visit.gargX);
+      const gy = binaryHeight * (narrow ? 0.76 : visit.gargY);
       context.save();
       context.translate(gx, gy);
       context.rotate(visit.gargRoll);
-      context.globalCompositeOperation = 'lighter';
-      context.globalAlpha = 0.8;
-      context.drawImage(gargBake.canvas, -drawSize * 0.62, -drawSize * 0.62, drawSize * 1.24, drawSize * 1.24);
-      context.globalCompositeOperation = 'source-over';
-      context.globalAlpha = 1;
-      context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      if (!gargBake.done) {
+        const glow = context.createRadialGradient(0, 0, drawSize * 0.08, 0, 0, drawSize * 0.5);
+        glow.addColorStop(0, 'rgba(8,6,8,0.92)');
+        glow.addColorStop(0.22, 'rgba(90,42,16,0.45)');
+        glow.addColorStop(0.55, 'rgba(228,170,80,0.16)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(0, 0, drawSize * 0.5, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        context.globalCompositeOperation = 'lighter';
+        context.globalAlpha = 0.72;
+        context.drawImage(gargBake.canvas, -drawSize * 0.6, -drawSize * 0.6, drawSize * 1.2, drawSize * 1.2);
+        context.globalCompositeOperation = 'source-over';
+        context.globalAlpha = 1;
+        context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      }
       context.restore();
     }
 
