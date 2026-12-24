@@ -1134,16 +1134,16 @@
     if (!host || !visit) return { x: -30, y: 420, s: 110 };
     const narrow = host.width < 760;
     const s = narrow ? Math.min(108, Math.max(88, host.width * 0.26)) : Math.min(146, host.width * 0.14);
-    const travel = 1 - Math.exp(-shipTravel / 2.2);
-    const reach = Math.max(26, (visit.planetR || 36) * 0.7);
-    const startX = -s * 0.1;
-    const endX = (visit.planetX || host.width * 0.8) - reach - s * 0.34;
-    const endY = (visit.planetY || host.height * 0.5) + (visit.planetR || 36) * 0.12;
-    const startY = endY + (narrow ? 16 : 8);
-    const bob = Math.sin(shipTravel * 1.15) * 6;
+    const legal = intro.querySelector('.intro-legal')?.getBoundingClientRect();
+    const legalTop = legal ? legal.top - host.top : host.height - 36;
+    const y = Math.max(s * 0.55, legalTop - s * 0.46);
+    const travel = 1 - Math.exp(-shipTravel / 2.6);
+    const startX = -s * 0.45;
+    const endX = Math.min(host.width * 0.62, (visit.planetX || host.width * 0.78) - (visit.planetR || 36) - s * 0.2);
+    const bob = Math.sin(shipTravel * 1.1) * 4;
     return {
       x: startX + (endX - startX) * travel,
-      y: startY + (endY - startY) * travel + bob,
+      y: y + bob,
       s
     };
   };
@@ -1153,7 +1153,11 @@
     spaceBound = true;
     intro.addEventListener('pointerdown', (event) => {
       if (event.target.closest('button, a, input, label')) return;
-      if (!holeView) return;
+      if (!holeView || !intro) return;
+      const host = intro.getBoundingClientRect();
+      const x = event.clientX - host.left;
+      const y = event.clientY - host.top;
+      if (lastShip && Math.abs(x - lastShip.x) <= lastShip.s * 0.5 && Math.abs(y - lastShip.y) <= lastShip.s * 0.5) return;
       spaceDrag = { x: event.clientX, y: event.clientY, moved: false, id: event.pointerId };
     }, true);
     intro.addEventListener('pointermove', (event) => {
@@ -1181,10 +1185,8 @@
       const y = event.clientY - host.top;
       const onShip = lastShip && Math.abs(x - lastShip.x) <= lastShip.s * 0.5 && Math.abs(y - lastShip.y) <= lastShip.s * 0.5;
       const onPlanet = lastPlanet && Math.hypot(x - lastPlanet.x, y - lastPlanet.y) <= lastPlanet.s * 0.55;
-      if (onShip) {
-        shipLock = shipLock ? null : { x: lastShip.x, y: lastShip.y, s: lastShip.s * 2.25 };
-        planetLock = null;
-      } else if (onPlanet) {
+      if (onShip) return;
+      if (onPlanet) {
         planetLock = planetLock ? null : { x: lastPlanet.x, y: lastPlanet.y, s: lastPlanet.s * 2.2 };
         shipLock = null;
       } else {
