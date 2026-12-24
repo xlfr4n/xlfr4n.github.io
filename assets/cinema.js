@@ -368,6 +368,7 @@
   };
   const introBinary = intro?.querySelector('#intro-binary');
   let binaryFrame = 0;
+  let holeView = null;
   let binaryRunning = false;
   let binaryWidth = 0;
   let binaryHeight = 0;
@@ -408,10 +409,10 @@
       gargY: 0.64 + rand() * 0.08,
       gargRoll: (rand() - 0.5) * 0.12,
       gargScale: 0.5 + rand() * 0.1,
-      planetKind: rand(),
-      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.045 + rand() * 0.02),
-      planetLight: 0.45 + rand() * 0.7,
-      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.07 + rand() * 0.03),
+      planetKind: 0.2,
+      planetSpin: 0.05,
+      planetLight: 0.85,
+      cloudSpin: 0.075,
       ring: false,
       ringTilt: -0.5 + rand() * 0.4,
       meteorRate: 0.018 + rand() * 0.03,
@@ -421,6 +422,9 @@
       ufoPhase: rand() * Math.PI * 2,
       ufoAx: 90 + rand() * 80,
       ufoAy: 28 + rand() * 36,
+      spotIndex: (rand() * 3) | 0,
+      holeNX: 0,
+      holeNY: 0,
       drift: 6 + rand() * 12
     };
   };
@@ -465,11 +469,11 @@
     const height = 180;
     planetSkin = new Uint8ClampedArray(width * height * 4);
     cloudSkin = new Uint8Array(width * height);
-    const kind = visit.planetKind;
-    const landA = kind < 0.34 ? [78, 122, 62] : kind < 0.67 ? [168, 104, 62] : [92, 128, 150];
-    const landB = kind < 0.34 ? [36, 74, 40] : kind < 0.67 ? [110, 62, 40] : [48, 72, 96];
-    const sea = kind < 0.34 ? [16, 58, 112] : kind < 0.67 ? [72, 36, 30] : [20, 64, 108];
-    const seed = visit.starSeed ^ 0x51a7;
+    const kind = 0.2;
+    const landA = [78, 122, 62];
+    const landB = [36, 74, 40];
+    const sea = [16, 58, 112];
+    const seed = 0x51a7c0de;
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
         const u = x / width;
@@ -803,11 +807,11 @@
   const drawPlanet = (context, time) => {
     if (!planetSkin) return;
     const narrow = binaryWidth < 760;
-    const radius = narrow
+    const radius = visit.planetR || (narrow
       ? Math.max(26, Math.min(36, binaryWidth * 0.09))
-      : Math.max(40, Math.min(56, Math.min(binaryWidth, binaryHeight) * 0.055));
-    const cx = radius + (narrow ? 8 : 18);
-    const cy = radius + (narrow ? 12 : 20);
+      : Math.max(40, Math.min(56, Math.min(binaryWidth, binaryHeight) * 0.055)));
+    const cx = visit.planetX || radius + (narrow ? 8 : 18);
+    const cy = visit.planetY || radius + (narrow ? 12 : 20);
     const spin = time * visit.planetSpin;
     const clouds = time * visit.cloudSpin;
     const light = visit.planetLight;
@@ -937,10 +941,43 @@
     context.restore();
   };
 
+  const parkPlanet = () => {
+    if (!visit) return;
+    const narrow = binaryWidth < 760;
+    visit.holeNX = narrow ? 0.84 : 0.88;
+    visit.holeNY = narrow ? 0.14 : 0.28;
+    const radius = narrow
+      ? Math.max(26, Math.min(36, binaryWidth * 0.09))
+      : Math.max(40, Math.min(56, Math.min(binaryWidth, binaryHeight) * 0.055));
+    visit.planetR = radius;
+    const spots = narrow
+      ? [[0.16, 0.12], [0.18, 0.9], [0.5, 0.08]]
+      : [[0.1, 0.22], [0.1, 0.74], [0.9, 0.16]];
+    const content = intro?.querySelector('.intro-content');
+    const box = content?.getBoundingClientRect();
+    const host = intro?.getBoundingClientRect();
+    const holeR = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.14 : 0.12);
+    const clear = (nx, ny) => {
+      const x = nx * binaryWidth;
+      const y = ny * binaryHeight;
+      if (Math.hypot(x - visit.holeNX * binaryWidth, y - visit.holeNY * binaryHeight) < holeR + radius + 28) return false;
+      if (!box || !host || box.width < 8) return true;
+      const left = box.left - host.left - 20;
+      const top = box.top - host.top - 20;
+      const right = left + box.width + 40;
+      const bottom = top + box.height + 40;
+      return x + radius < left || x - radius > right || y + radius < top || y - radius > bottom;
+    };
+    let spot = spots[visit.spotIndex % spots.length];
+    if (!clear(spot[0], spot[1])) spot = spots.find((item) => clear(item[0], item[1])) || spots[0];
+    visit.planetX = spot[0] * binaryWidth;
+    visit.planetY = spot[1] * binaryHeight;
+  };
+
   const resizeIntroBinary = () => {
     if (!introBinary) return;
     if (!visit) rollVisit();
-    const context = introBinary.getContext('2d', { alpha: false });
+    const context = introBinary.getContext('2d', { alpha: true });
     if (!context) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     binaryWidth = window.innerWidth;
@@ -950,12 +987,17 @@
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    spaceField = buildSpaceField(binaryWidth, binaryHeight);
-    galaxySize = Math.max(280, Math.min(binaryWidth, binaryHeight) * (binaryWidth < 760 ? 0.62 : 0.5));
-    galaxySprite = buildGalaxy(Math.round(Math.min(860, galaxySize)));
+    parkPlanet();
     buildPlanetSkins();
     planetFrame = null;
     meteors = [];
+    if (!window.GargantuaIntro) buildFallbackSky();
+  };
+
+  const buildFallbackSky = () => {
+    spaceField = buildSpaceField(binaryWidth, binaryHeight);
+    galaxySize = Math.max(280, Math.min(binaryWidth, binaryHeight) * (binaryWidth < 760 ? 0.62 : 0.5));
+    galaxySprite = buildGalaxy(Math.round(Math.min(860, galaxySize)));
     beginGargantua();
     if (reducedMotion) {
       while (gargBake && !gargBake.done) bakeGargantuaRows();
@@ -964,12 +1006,17 @@
 
   const paintIntroBinary = (now) => {
     if (!introBinary) return;
-    const context = introBinary.getContext('2d', { alpha: false });
-    if (!context || !binaryWidth || !spaceField || !visit) return;
+    const context = introBinary.getContext('2d', { alpha: true });
+    if (!context || !binaryWidth || !visit) return;
     const time = (now || 0) / 1000;
-    const driftX = Math.sin(time * 0.08) * visit.drift;
-    const driftY = Math.cos(time * 0.05) * visit.drift * 0.7;
-    context.drawImage(spaceField, driftX - 16, driftY - 12, binaryWidth + 32, binaryHeight + 24);
+    const kerr = intro?.classList.contains('has-gargantua');
+    if (kerr) {
+      context.clearRect(0, 0, binaryWidth, binaryHeight);
+    } else {
+      if (!spaceField) return;
+      const driftX = Math.sin(time * 0.08) * visit.drift;
+      const driftY = Math.cos(time * 0.05) * visit.drift * 0.7;
+      context.drawImage(spaceField, driftX - 16, driftY - 12, binaryWidth + 32, binaryHeight + 24);
 
     if (galaxySprite) {
       const spin = reducedMotion ? visit.galaxyPhase : visit.galaxyPhase + time * visit.galaxySpin;
@@ -1003,6 +1050,7 @@
         context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       }
       context.restore();
+    }
     }
 
     drawPlanet(context, reducedMotion ? 0 : time);
@@ -1085,6 +1133,24 @@
     binaryRunning = false;
     if (binaryFrame) window.cancelAnimationFrame(binaryFrame);
     binaryFrame = 0;
+    if (holeView) {
+      holeView.stop();
+      holeView = null;
+    }
+    intro?.classList.remove('has-gargantua');
+  };
+
+  const mountHole = () => {
+    const canvas = document.getElementById('intro-hole');
+    const mount = window.GargantuaIntro;
+    if (!canvas || !mount || !visit || holeView) return;
+    const narrow = binaryWidth < 760;
+    holeView = mount.start(canvas, {
+      look: mount.look(visit.holeNX, visit.holeNY, binaryWidth, binaryHeight),
+      narrow,
+      still: reducedMotion
+    });
+    if (holeView) intro?.classList.add('has-gargantua');
   };
 
   const startIntroBinary = () => {
@@ -1092,6 +1158,8 @@
     stopIntroBinary();
     rollVisit();
     resizeIntroBinary();
+    mountHole();
+    if (!holeView) buildFallbackSky();
     if (reducedMotion) {
       paintIntroBinary(0);
       return;
