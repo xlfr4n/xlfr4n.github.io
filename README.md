@@ -49,3 +49,11 @@ La escena combina un atrio SVG arquitectónico, un núcleo secundario con órbit
 - Respetar navegación por teclado y `prefers-reduced-motion`.
 
 **Portfolio xLFr4n — Seguridad · Desarrollo · Investigación**
+
+---
+
+## Licencia y propiedad intelectual / License & intellectual property
+
+**ES:** Los materiales originales de este proyecto creados por xLFr4n son propietarios. Todos los derechos reservados. No se concede una licencia general de uso, modificación, redistribución o explotación comercial. Para solicitar autorización, visita https://xlfr4n.github.io y utiliza el apartado **Contacto**. Consulta [LICENSE](LICENSE) y [NOTICE](NOTICE.md); los componentes de terceros conservan sus propias licencias.
+
+**EN:** Original project materials created by xLFr4n are proprietary. All rights reserved. No general license is granted for use, modification, redistribution or commercial exploitation. To request permission, visit https://xlfr4n.github.io and use the **Contact** section. See [LICENSE](LICENSE) and [NOTICE](NOTICE.md); third-party components remain under their own licenses.
