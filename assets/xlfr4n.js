@@ -20,27 +20,39 @@
     } catch { /* Ignore malformed or non-navigation links. */ }
   });
 
-  // Homepage section navigation follows the section currently in view.
+  // En la portada, Inicio sigue activo mientras el héroe ocupa la pantalla.
+  // Una sección solo se marca cuando de verdad llega arriba, no por asomarse al cargar.
   const sectionLinks = [...doc.querySelectorAll('.site-header .primary-nav a[href^="#"]')];
   const sectionTargets = sectionLinks
     .map((link) => doc.getElementById(link.hash.slice(1)))
     .filter(Boolean);
-  if (sectionTargets.length && 'IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      const current = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (!current) return;
+  if (sectionTargets.length) {
+    const homeLink = doc.querySelector('.site-header .primary-nav a[href="/"]');
+    const syncSectionNav = () => {
+      const headerBottom = doc.querySelector('.site-header')?.getBoundingClientRect().bottom || 68;
+      const marker = headerBottom + Math.min(180, window.innerHeight * 0.32);
+      const hero = doc.getElementById('inicio');
+      const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+      const stillOnHero = heroBottom > headerBottom + 72;
+      let active = null;
+      if (!stillOnHero) {
+        sectionTargets.forEach((section) => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= marker && rect.bottom > marker) active = section;
+        });
+      }
       sectionLinks.forEach((link) => {
-        if (link.hash === '#' + current.target.id) {
-          link.setAttribute('aria-current', 'location');
-        } else if (link.getAttribute('aria-current') === 'location') {
-          link.removeAttribute('aria-current');
-        }
+        if (active && link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+        else if (link.getAttribute('aria-current') === 'location') link.removeAttribute('aria-current');
       });
-      doc.querySelector('.site-header .primary-nav a[href="/"]')?.removeAttribute('aria-current');
-    }, { rootMargin: '-34% 0px -56% 0px', threshold: 0 });
-    sectionTargets.forEach((section) => sectionObserver.observe(section));
+      if (active) homeLink?.removeAttribute('aria-current');
+      else if (homeLink) homeLink.setAttribute('aria-current', 'page');
+    };
+    syncSectionNav();
+    window.addEventListener('scroll', syncSectionNav, { passive: true });
+    window.addEventListener('resize', syncSectionNav);
+    window.addEventListener('hashchange', syncSectionNav);
+    window.requestAnimationFrame(syncSectionNav);
   }
 
   // Compact local clock replaces the former theme switch and mobile menu control.

@@ -979,7 +979,7 @@
           if (data.level && data.rank) {
             return ['Nivel ' + data.level + ' · ' + data.rank + (data.checked_at ? ' (verificado ' + data.checked_at + ')' : '')];
           }
-          return ['Nivel y rango: pendientes de verificación.'];
+          return ['El rango está en el perfil. Entra y míralo allí.'];
         })
       ];
     },
