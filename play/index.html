@@ -1,6 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta name="theme-color" content="#06080c"><meta name="description" content="MICRODOOM — experimento original de juego de disparos para navegador de xLFr4n."><link rel="canonical" href="https://xlfr4n.github.io/play/"><meta property="og:type" content="website"><meta property="og:title" content="MICRODOOM — xLFr4n"><meta property="og:description" content="Experimento jugable para navegador."><meta property="og:url" content="https://xlfr4n.github.io/play/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261224-menu-08"><title>xLFr4n — MICRODOOM</title><style>
-.game-wrap{max-width:1040px;margin:18px auto 0}.game-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:15px 0 8px;font:700 11px monospace;text-transform:uppercase;letter-spacing:.08em}.game-head .hint{color:var(--muted);font-size:9px;text-align:right}#frame{position:relative;background:#000;border:2px solid #25282e;box-shadow:0 0 0 1px #000,0 20px 60px rgba(0,0,0,.5);overflow:hidden}#game{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}.under{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font:9px/1.5 monospace;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}.note{color:#ddd}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta name="theme-color" content="#06080c"><meta name="description" content="MICRODOOM — experimento original de juego de disparos para navegador de xLFr4n."><link rel="canonical" href="https://xlfr4n.github.io/play/"><meta property="og:type" content="website"><meta property="og:title" content="MICRODOOM — xLFr4n"><meta property="og:description" content="Experimento jugable para navegador."><meta property="og:url" content="https://xlfr4n.github.io/play/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261224-menu-09"><title>xLFr4n — MICRODOOM</title><style>
+.game-wrap{max-width:1040px;margin:8px auto 0}.doom-mast{display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:end;margin:4px 0 12px}.doom-hero{margin:0;width:148px;height:196px;overflow:hidden;border:1px solid #3a2a2c;background:#07090d;box-shadow:inset 0 0 0 3px #0c0e12}.doom-hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 16%;image-rendering:auto}.doom-copy h1{margin:0;color:#f4f1ea;font:900 clamp(56px,9vw,96px)/.82 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.055em;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}.doom-copy h1 span{color:#e34b5d}.doom-date{margin:0 0 6px;color:#f3efe6;font:700 clamp(22px,3.4vw,34px)/1 ui-monospace,monospace;letter-spacing:.12em}#frame{position:relative;background:#000;border:2px solid #25282e;box-shadow:0 0 0 1px #000,0 20px 60px rgba(0,0,0,.5);overflow:hidden;touch-action:none}#game{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}.doom-line{margin:10px 0 0;color:#ddd;font:700 clamp(11px,2.4vw,14px)/1.2 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.control-board{margin:14px 0 8px}.control-board h2{margin:0 0 8px;font:700 11px ui-monospace,monospace;letter-spacing:.14em;color:#e4c17a}.play-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.play-keys div{padding:8px 10px;border:1px solid #2a3038;background:#12161c}.play-keys span{display:block;color:#8b939e;font:8px ui-monospace,monospace;letter-spacing:.08em}.play-keys strong{display:block;margin-top:3px;color:#f2f3f4;font:700 12px ui-monospace,monospace}
+@media(max-width:820px){.doom-mast{grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center}.doom-hero{width:86px;height:112px}.doom-copy h1{font-size:clamp(40px,12vw,64px)}.doom-date{font-size:clamp(16px,4.5vw,22px)}.play-keys{grid-template-columns:1fr 1fr}.doom-line{letter-spacing:.04em}}
 #game-ui{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,5,8,.66),rgba(3,5,8,.84));font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;pointer-events:none}
 #game-ui[hidden]{display:none}#game-ui:before{content:"";position:absolute;inset:10px;border:1px solid rgba(190,45,58,.32);pointer-events:none}
 .menu-panel{position:relative;width:min(420px,88%);padding:24px 26px 22px;background:rgba(9,12,17,.94);border:1px solid #4a1f27;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);pointer-events:auto}.menu-panel[hidden]{display:none}
@@ -8,8 +10,8 @@
 .menu-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{padding:9px;background:#11151b;border:1px solid #252b33}.stat-label{display:block;font-size:7px;color:#707784;letter-spacing:.1em}.stat-value{display:block;margin-top:3px;font-size:12px;color:#edf0f2}
 .option-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #252a31}.option-row:last-child{border-bottom:0}.option-row label{font-size:9px;color:#d7dbe0;text-transform:uppercase;letter-spacing:.07em}.option-desc{display:block;margin-top:4px;color:#6f7782;font-size:7px;line-height:1.5;letter-spacing:.03em}.value{font-size:9px;color:#f0f2f4;min-width:42px;text-align:right}.slider{grid-column:1 / -1;width:100%;accent-color:#c43c4f}.check{width:15px;height:15px;accent-color:#b83449}.menu-actions{display:flex;gap:8px;margin-top:15px}.menu-actions .menu-btn{flex:1}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:15px 0}.control{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #20252c;font-size:8px}.control span:first-child{color:#9aa2ad}.control strong{color:#eceef0;font-size:8px}
-@media(max-width:700px){.game-head{align-items:start;flex-direction:column}.game-head .hint{text-align:left}.game-wrap{margin-top:10px}.menu-panel{padding:20px}.controls{grid-template-columns:1fr}}
-@media(max-width:700px){#frame:has(#game-ui:not([hidden])){min-height:520px}#game-ui{overflow:auto}#game{height:100%;object-fit:contain}}
+@media(max-width:700px){.game-wrap{margin-top:10px}.menu-panel{padding:20px}.controls{grid-template-columns:1fr}}
+@media(max-width:700px){#frame:has(#game-ui:not([hidden])){min-height:520px}#game-ui{overflow:auto}}
 .md-touch{display:none}
 body.md-full{overflow:hidden}
 body.md-full #frame{position:fixed;inset:0;z-index:2000;border:0;min-height:0}
@@ -44,10 +46,13 @@ body.md-full .md-touch{display:block;position:absolute;inset:0;z-index:5;touch-a
   </nav>
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
 </header><main class="game-wrap">
-<div class="game-head">
-<strong>MICRODOOM <span style="color:var(--red)">// MODO 1993</span></strong>
-<span class="hint">WASD MOVERSE · RATÓN / FLECHAS GIRAR · MAYÚS CORRER · 1-8 ARMAS · E USAR · TAB MAPA</span>
-</div>
+<header class="doom-mast">
+  <figure class="doom-hero"><img src="/assets/projects/microdoom-marine.jpg" width="480" height="780" alt="Protagonista de MICRODOOM"></figure>
+  <div class="doom-copy">
+    <p class="doom-date">26.09.2026</p>
+    <h1>MICRO<span>DOOM</span></h1>
+  </div>
+</header>
 <div id="frame"><div id="game-ui" data-screen="title" role="dialog" aria-label="Menú de MICRODOOM">
   <section class="menu-panel" data-menu="title">
     <div class="menu-kicker">xLFr4n // laboratorio de combate // sector 01</div>
@@ -141,7 +146,25 @@ body.md-full .md-touch{display:block;position:absolute;inset:0;z-index:5;touch-a
     <div class="menu-grid"><button class="menu-btn primary" data-action="restart">↻ VOLVER A JUGAR</button><button class="menu-btn" data-action="main-menu">↩ MENÚ PRINCIPAL</button></div>
   </section>
 </div><canvas id="game" width="320" height="200" aria-label="MICRODOOM retro first-person game"></canvas></div>
-<div class="under"><span class="note">320×200 BAJA RESOLUCIÓN // CÓDIGO PROPIO // PIXEL ART</span><span>UN MAPA // DESPEJA LA ZONA // ENCUENTRA LA SALIDA // AJUSTES EN EL JUEGO</span></div>
+<p class="doom-line">Mapa · despeja · salida</p>
+<section class="control-board" aria-label="Controles">
+  <h2>CONTROLES</h2>
+  <div class="play-keys">
+    <div><span>MOVER</span><strong>W A S D</strong></div>
+    <div><span>GIRAR</span><strong>RATÓN / FLECHAS</strong></div>
+    <div><span>CORRER</span><strong>MAYÚS</strong></div>
+    <div><span>DISPARAR</span><strong>CLIC / ESPACIO</strong></div>
+    <div><span>ARMAS</span><strong>1–8 / Q</strong></div>
+    <div><span>USAR</span><strong>E</strong></div>
+    <div><span>MAPA</span><strong>TAB / M</strong></div>
+    <div><span>PAUSA</span><strong>P / ESC</strong></div>
+    <div><span>GUARDAR</span><strong>F2</strong></div>
+    <div><span>CARGAR</span><strong>F3</strong></div>
+    <div><span>REINICIAR</span><strong>R</strong></div>
+    <div><span>MENÚ</span><strong>ESC</strong></div>
+    <div><span>TÁCTIL</span><strong>JOYSTICK / ARRASTRE</strong></div>
+  </div>
+</section>
 </main><footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
@@ -166,4 +189,4 @@ body.md-full .md-touch{display:block;position:absolute;inset:0;z-index:5;touch-a
     <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
     <span class="footer-rights">Todos los derechos reservados</span>
   </p>
-</footer></div><script src="../assets/xlfr4n.js?v=20261224-menu-08"></script><script src="./microdoom.js"></script></body></html>
+</footer></div><script src="../assets/xlfr4n.js?v=20261224-menu-09"></script><script src="./microdoom.js"></script></body></html>

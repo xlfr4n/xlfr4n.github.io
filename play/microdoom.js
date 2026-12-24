@@ -103,6 +103,7 @@
     automap: false,
     damageFlash: 0,
     pickupFlash: 0,
+    safeUntil: 0,
     message: "",
     messageUntil: 0,
     bestTime: Number(readStore("xlfr4n-microdoom-best") || "0"),
@@ -134,6 +135,7 @@
   let audio = null;
   let pointerLockRequested = false;
   let pointerLockFailed = false;
+  let pointerWasLocked = false;
   const gameUI = document.getElementById("game-ui");
   const menuPanels = [...document.querySelectorAll("[data-menu]")];
   let visibleMenu = "";
@@ -279,6 +281,7 @@
 
   function spawnEnemy(type, x, y) {
     const p = findFloorNear(x, y);
+    if (p.x < 10.2 && p.y < 11.2) { p.x = 14.5; p.y = 5.5; }
     const d = ENEMIES[type];
     enemies.push({
       type, x: p.x, y: p.y, hp: d.hp, maxHp: d.hp, alive: true,
@@ -311,11 +314,11 @@
       }
     }
 
-    spawnEnemy("zombieman", 6.5, 5.5);
-    spawnEnemy("shotguy", 10.5, 7.5);
+    spawnEnemy("zombieman", 13.5, 4.5);
+    spawnEnemy("shotguy", 16.5, 6.5);
     spawnEnemy("imp", 14.5, 3.5);
     spawnEnemy("zombieman", 24.5, 4.5);
-    spawnEnemy("demon", 6.5, 9.5);
+    spawnEnemy("demon", 13.5, 8.5);
     spawnEnemy("imp", 25.5, 9.5);
     spawnEnemy("zombieman", 15.5, 9.5);
     spawnEnemy("demon", 7.5, 15.5);
@@ -371,6 +374,7 @@
     state.time = 0;
     state.damageFlash = 0;
     state.pickupFlash = 0;
+    state.safeUntil = 2.2;
     toast("ENCUENTRA LA TARJETA AZUL · LIMPIA EL SECTOR · LLEGA A LA SALIDA", 4);
     beep("start");
   }
@@ -571,6 +575,7 @@
 
   function hurt(amount) {
     if(state.mode!=="playing")return;
+    if(state.time < state.safeUntil)return;
     let saved=0;
     if(player.armorType===1)saved=Math.floor(amount/3);
     else if(player.armorType===2)saved=Math.floor(amount/2);
@@ -874,6 +879,10 @@
       const dx=t.x-e.x, dy=t.y-e.y, dist=Math.hypot(dx,dy);
       const sees=lineOfSight(e.x,e.y,t.x,t.y);
       e.angle=Math.atan2(dy,dx);
+      if (sees && dist < d.sight && e.state !== "chase") {
+        e.state = "chase";
+        e.cd = Math.max(e.cd, 0.9);
+      }
 
       if (e.target === player && soundAlert > 0 && dist < d.sight * 1.4 && sees) {
         e.state="chase";
@@ -1200,41 +1209,210 @@
     for(let sx=left;sx<=right;sx++)if(zBuffer[sx]>=d)rect(sx,b,1,h,color);
   }
 
+  const bakedSprites = {};
+  function bakeSprite(name, paint) {
+    const c = document.createElement("canvas");
+    c.width = 96;
+    c.height = 128;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = true;
+    paint(g, c.width, c.height);
+    bakedSprites[name] = c;
+  }
+  function blob(g, x, y, rx, ry, inner, outer) {
+    const grd = g.createRadialGradient(x - rx * .28, y - ry * .34, Math.min(rx, ry) * .12, x, y, Math.max(rx, ry));
+    grd.addColorStop(0, inner);
+    grd.addColorStop(1, outer);
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  function paintShadow(g, w, h) {
+    g.fillStyle = "rgba(0,0,0,.38)";
+    g.beginPath();
+    g.ellipse(w * .5, h - 7, w * .24, 5, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  function paintHuman(g, w, h, o) {
+    const step = o.step || 0;
+    paintShadow(g, w, h);
+    g.fillStyle = o.boot;
+    g.fillRect(w * .30, h * .78 + step, w * .15, h * .16);
+    g.fillRect(w * .55, h * .78 - step, w * .15, h * .16);
+    g.fillStyle = o.dark;
+    g.fillRect(w * .32, h * .58 + step, w * .13, h * .24);
+    g.fillRect(w * .55, h * .58 - step, w * .13, h * .24);
+    blob(g, w * .50, h * .50, w * .24, h * .20, o.lite, o.cloth);
+    g.fillStyle = o.trim;
+    g.fillRect(w * .32, h * .56, w * .36, h * .035);
+    g.fillStyle = o.dark;
+    g.fillRect(w * .16, h * .42, w * .12, h * .22);
+    g.fillRect(w * .72, h * .40 - (o.attack ? h * .04 : 0), w * .12, h * .24);
+    blob(g, w * .50, h * .24, w * .15, h * .12, o.skinLite, o.skin);
+    if (o.horns) {
+      g.fillStyle = o.horn;
+      g.beginPath();
+      g.moveTo(w * .36, h * .16); g.lineTo(w * .30, h * .02); g.lineTo(w * .44, h * .14); g.fill();
+      g.beginPath();
+      g.moveTo(w * .64, h * .16); g.lineTo(w * .70, h * .02); g.lineTo(w * .56, h * .14); g.fill();
+    } else {
+      g.fillStyle = o.helm;
+      g.beginPath();
+      g.ellipse(w * .50, h * .16, w * .16, h * .07, 0, Math.PI, 0);
+      g.fill();
+    }
+    if (!o.dead) {
+      blob(g, w * .44, h * .24, w * .035, h * .02, "#fff8e8", "#d9c89a");
+      blob(g, w * .56, h * .24, w * .035, h * .02, "#fff8e8", "#d9c89a");
+      g.fillStyle = "#1a120e";
+      g.fillRect(w * .435, h * .232, w * .016, h * .022);
+      g.fillRect(w * .555, h * .232, w * .016, h * .022);
+      g.fillStyle = o.skin;
+      g.fillRect(w * .47, h * .30, w * .06, h * .012);
+    }
+    if (o.gun === "rifle") {
+      g.fillStyle = "#1b1d20";
+      g.fillRect(w * .70, h * .48, w * .24, h * .035);
+      g.fillStyle = "#8d9298";
+      g.fillRect(w * .90, h * .472, w * .06, h * .02);
+    } else if (o.gun === "shotgun") {
+      g.fillStyle = "#3a2a22";
+      g.fillRect(w * .68, h * .46, w * .26, h * .045);
+      g.fillStyle = "#c8c2b4";
+      g.fillRect(w * .90, h * .45, w * .07, h * .028);
+      g.fillRect(w * .90, h * .478, w * .07, h * .02);
+    } else if (o.gun === "claws") {
+      g.fillStyle = "#e6c56a";
+      g.fillRect(w * .14, h * .60, w * .04, h * .05);
+      g.fillRect(w * .82, h * .58, w * .04, h * .05);
+      if (o.attack) blob(g, w * .90, h * .52, w * .06, h * .04, "#ffe08a", "#e25822");
+    }
+  }
+  function paintBeast(g, w, h, o) {
+    const step = o.step || 0;
+    paintShadow(g, w, h);
+    g.fillStyle = o.dark;
+    g.fillRect(w * .28, h * .72 + step, w * .16, h * .16);
+    g.fillRect(w * .56, h * .72 - step, w * .16, h * .16);
+    blob(g, w * .50, h * .52, w * .30, h * .22, o.lite, o.body);
+    blob(g, w * .50, h * .34, w * .20, h * .14, o.lite, o.body);
+    g.fillStyle = o.horn;
+    g.beginPath();
+    g.moveTo(w * .32, h * .24); g.lineTo(w * .22, h * .04); g.lineTo(w * .42, h * .22); g.fill();
+    g.beginPath();
+    g.moveTo(w * .68, h * .24); g.lineTo(w * .78, h * .04); g.lineTo(w * .58, h * .22); g.fill();
+    g.fillStyle = o.dark;
+    g.beginPath();
+    g.moveTo(w * .08, h * .46); g.lineTo(w * .02, h * .62); g.lineTo(w * .20, h * .58); g.fill();
+    g.beginPath();
+    g.moveTo(w * .92, h * .46); g.lineTo(w * .98, h * .62); g.lineTo(w * .80, h * .58); g.fill();
+    if (!o.dead) {
+      blob(g, w * .42, h * .33, w * .04, h * .025, "#fff1c4", "#e0b85a");
+      blob(g, w * .58, h * .33, w * .04, h * .025, "#fff1c4", "#e0b85a");
+      g.fillStyle = "#140e0c";
+      g.fillRect(w * .412, h * .322, w * .018, h * .02);
+      g.fillRect(w * .572, h * .322, w * .018, h * .02);
+      g.fillStyle = o.dark;
+      g.fillRect(w * .44, h * .40, w * .12, h * .03);
+      if (o.attack) blob(g, w * .50, h * .46, w * .08, h * .04, "#ffe7a2", "#ff6a2a");
+    }
+  }
+  function paintCaco(g, w, h, o) {
+    paintShadow(g, w, h);
+    blob(g, w * .50, h * .48, w * .36, h * .28, o.lite, o.body);
+    g.fillStyle = o.dark;
+    g.beginPath();
+    g.moveTo(w * .18, h * .36); g.lineTo(w * .08, h * .22); g.lineTo(w * .28, h * .34); g.fill();
+    g.beginPath();
+    g.moveTo(w * .82, h * .36); g.lineTo(w * .92, h * .22); g.lineTo(w * .72, h * .34); g.fill();
+    if (!o.dead) {
+      blob(g, w * .50, h * .46, w * .16, h * .11, "#f8f1d8", "#c9b27a");
+      blob(g, w * .50, h * .47, w * .08, h * .055, "#1a100c", "#0c0806");
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(w * .47, h * .44, w * .02, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = o.dark;
+      g.beginPath();
+      g.ellipse(w * .50, h * .64, w * .12, h * .045, 0, 0, Math.PI);
+      g.fill();
+      g.fillStyle = "#f3e4d8";
+      for (let i = 0; i < 4; i++) g.fillRect(w * (.40 + i * .05), h * .62, w * .02, h * .03);
+      if (o.attack) blob(g, w * .50, h * .70, w * .07, h * .035, "#ffd27a", "#e24a22");
+    }
+  }
+  function bakeRoster() {
+    const humans = {
+      zombieman: { cloth:"#3f5336", lite:"#7d9a62", dark:"#24281f", trim:"#8d7a48", skin:"#b98462", skinLite:"#e7c2a2", helm:"#4d5550", boot:"#1c1a18", gun:"rifle" },
+      shotguy: { cloth:"#5a4634", lite:"#a68458", dark:"#2a2118", trim:"#c2a15a", skin:"#c4926e", skinLite:"#f0d0b0", helm:"#3a342c", boot:"#1a1410", gun:"shotgun" },
+      imp: { cloth:"#7a3024", lite:"#d26448", dark:"#3d1610", trim:"#e6c56a", skin:"#c46a48", skinLite:"#f0a080", helm:"#5a2418", boot:"#2a120e", gun:"claws", horns:true, horn:"#e7d7a2" }
+    };
+    const beasts = {
+      demon: { body:"#8d2c24", lite:"#e07464", dark:"#3a100e", horn:"#1a0c0a" },
+      baron: { body:"#2f6a3c", lite:"#8fd0a0", dark:"#163222", horn:"#f0e2b0" }
+    };
+    for (const [type, pal] of Object.entries(humans)) {
+      for (const step of [-5, 5]) {
+        bakeSprite(type + (step < 0 ? "-a" : "-b"), (g, w, h) => paintHuman(g, w, h, { ...pal, step }));
+        bakeSprite(type + (step < 0 ? "-a" : "-b") + "-dead", (g, w, h) => paintHuman(g, w, h, {
+          ...pal, step, dead:true, cloth:"#4a403c", lite:"#6e625c", dark:"#2c2725", skin:"#6a564c", skinLite:"#8a7368", helm:"#3a342f", boot:"#241e1c", horn:"#6a6258", gun:pal.gun
+        }));
+      }
+      bakeSprite(type + "-atk", (g, w, h) => paintHuman(g, w, h, { ...pal, attack:true }));
+    }
+    for (const [type, pal] of Object.entries(beasts)) {
+      for (const step of [-4, 4]) {
+        bakeSprite(type + (step < 0 ? "-a" : "-b"), (g, w, h) => paintBeast(g, w, h, { ...pal, step }));
+        bakeSprite(type + (step < 0 ? "-a" : "-b") + "-dead", (g, w, h) => paintBeast(g, w, h, { body:"#4a403c", lite:"#6e625c", dark:"#2c2725", horn:"#5c564e", step, dead:true }));
+      }
+      bakeSprite(type + "-atk", (g, w, h) => paintBeast(g, w, h, { ...pal, attack:true }));
+    }
+    for (const step of [0, 1]) {
+      const name = step ? "cacodemon-b" : "cacodemon-a";
+      bakeSprite(name, (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814" }));
+      bakeSprite(name + "-dead", (g, w, h) => paintCaco(g, w, h, { body:"#4a403c", lite:"#6e625c", dark:"#2c2725", dead:true }));
+    }
+    bakeSprite("cacodemon-atk", (g, w, h) => paintCaco(g, w, h, { body:"#8a342c", lite:"#e07a68", dark:"#4a1814", attack:true }));
+  }
+  try { bakeRoster(); } catch {}
+
   function drawEnemy(e,sx,d){
     const dead=e.dead&&!e.alive;
     const fall=dead?Math.min(1,e.deathTimer):0;
-    const z=clamp(11/Math.max(.25,d),.25,3);
-    const baseW=e.type==="cacodemon"?34:e.type==="baron"?32:e.type==="demon"?28:23;
-    const baseH=e.type==="cacodemon"?31:e.type==="baron"?42:e.type==="demon"?38:34;
-    const w=Math.max(5,Math.floor(baseW*z));
-    const h=Math.max(4,Math.floor(baseH*z*(dead?Math.max(.30,1-fall*.70):1)));
-    const left=Math.floor(sx-w/2);
-    const top=Math.floor(80-h*.55+fall*h*.25+(dead?0:Math.sin(performance.now()/120+e.phase)*Math.min(2,z)));
-    const tint=dead?"#5a3028":"";
-
-    if(e.type==="cacodemon"){
-      spriteRect(left,top+h*.18,w,h*.64,dead?"#4e3836":"#73423e",d);
-      spriteRect(left+w*.18,top,w*.64,h*.28,dead?"#5f403d":"#98564c",d);
-      if(!dead){spriteRect(left+w*.25,top+h*.3,w*.16,h*.12,"#ffe56b",d);spriteRect(left+w*.59,top+h*.3,w*.16,h*.12,"#ffe56b",d);}
-    }else if(e.type==="baron"){
-      spriteRect(left+w*.12,top+h*.16,w*.76,h*.72,dead?"#394638":"#48634a",d);
-      spriteRect(left+w*.19,top,w*.62,h*.42,dead?"#475846":"#5f815f",d);
-      if(!dead){spriteRect(left+w*.28,top+h*.25,w*.12,h*.08,"#ffe66b",d);spriteRect(left+w*.60,top+h*.25,w*.12,h*.08,"#ffe66b",d);}
-    }else if(e.type==="demon"){
-      spriteRect(left+w*.12,top+h*.18,w*.76,h*.70,dead?"#4b201c":"#67251f",d);
-      spriteRect(left+w*.18,top,w*.64,h*.48,dead?"#603027":"#92382a",d);
-      if(!dead){spriteRect(left+w*.26,top+h*.23,w*.13,h*.10,"#f3c958",d);spriteRect(left+w*.61,top+h*.23,w*.13,h*.10,"#f3c958",d);}
-    }else{
-      const base=e.type==="imp"?"#883325":"#595b56";
-      spriteRect(left+w*.2,top+h*.2,w*.6,h*.62,dead?"#4b4844":base,d);
-      spriteRect(left+w*.27,top+h*.06,w*.46,h*.30,dead?"#55514b":e.type==="imp"?"#a6482e":e.type==="shotguy"?"#7a746b":"#6a6d67",d);
-      if(!dead){spriteRect(left+w*.31,top+h*.22,w*.1,h*.09,"#ffe76a",d);spriteRect(left+w*.59,top+h*.22,w*.1,h*.09,"#ffe76a",d);}
+    const frame=Math.floor(performance.now()/140+e.phase)%2===0?"a":"b";
+    const attacking=!dead&&e.attackFlash>0;
+    const key=(attacking?e.type+"-atk":e.type+"-"+frame)+(dead?"-dead":"");
+    const img=bakedSprites[key]||bakedSprites[e.type+"-a"];
+    if(!img){
+      const z=clamp(12/Math.max(.3,d),.4,3);
+      const bw=Math.max(8,Math.floor(18*z)), bh=Math.max(10,Math.floor(32*z));
+      spriteRect(sx-bw/2, 80-bh, bw, bh, dead?"#4a403c":"#8d3424", d);
+      return;
     }
-
-    if(!dead&&e.pain>0)spriteRect(left,top,w,h,"rgba(255,255,255,.4)",d);
+    const z=clamp(16/Math.max(.34,d),.42,3.3);
+    const wide=e.type==="cacodemon"?1.05:e.type==="baron"?1.12:e.type==="demon"?1.05:.86;
+    const dw=Math.max(12,Math.floor(img.width*z*wide*(dead?1.08:1)));
+    const dh=Math.max(14,Math.floor(img.height*z*(e.type==="cacodemon"?.82:1)*(dead?Math.max(.30,1-fall*.66):1)));
+    const bob=dead?0:Math.sin(performance.now()/170+e.phase)*Math.min(2.2,z);
+    const left=Math.floor(sx-dw/2);
+    const top=Math.floor(84-dh*.72+bob+fall*dh*.28);
+    const prev=ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled=true;
+    const srcW=img.width/dw;
+    for(let x=0;x<dw;x++){
+      const screen=left+x;
+      if(screen<0||screen>=W) continue;
+      if(zBuffer[screen] < d) continue;
+      const sx0=Math.min(img.width-1, x*srcW);
+      const sw=Math.max(.5, Math.min(srcW, img.width-sx0));
+      ctx.drawImage(img, sx0, 0, sw, img.height, screen, top, 1, dh);
+    }
+    ctx.imageSmoothingEnabled=prev;
+    if(!dead&&e.pain>0) spriteRect(left, top, dw, dh, "rgba(255,255,255,.35)", d);
     if(!dead&&e.hp<e.maxHp){
-      spriteRect(left,top-3,w,2,"#161616",d);
-      spriteRect(left,top-3,Math.max(1,w*clamp(e.hp/e.maxHp,0,1)),2,"#d13b2c",d);
+      spriteRect(left, top-4, dw, 2, "#120e0c", d);
+      spriteRect(left, top-4, Math.max(1, dw*clamp(e.hp/e.maxHp,0,1)), 2, "#d13b2c", d);
     }
   }
 
@@ -1587,9 +1765,11 @@
     canvas.classList.toggle("mouse-unlocked",!captured);
     if(captured){
       pointerLockFailed=false;
+      pointerWasLocked=true;
       return;
     }
-    if(state.mode==="playing"&&!state.paused) pauseGame();
+    if(pointerWasLocked&&state.mode==="playing"&&!state.paused) pauseGame();
+    pointerWasLocked=false;
   });
 
   document.addEventListener("pointerlockerror",()=>{
