@@ -185,10 +185,6 @@
       if (phase.label !== lastPhase) {
         lastPhase = phase.label;
         if (progressLabel) progressLabel.textContent = phase.label;
-        setIntroLog('interface', 'done');
-        setIntroLog('scene', 'done');
-        setIntroLog('identity', 'done');
-        setIntroLog('reveal', 'active', phase.label);
       }
 
       if (ratio < 1) {
@@ -209,10 +205,6 @@
         const line = holdLines[hold % holdLines.length];
         hold += 1;
         if (progressLabel) progressLabel.textContent = line;
-        setIntroLog('interface', 'done');
-        setIntroLog('scene', 'done');
-        setIntroLog('identity', 'done');
-        setIntroLog('reveal', 'active', line);
         const next = Math.min(99, progressNow + 0.4);
         renderIntroProgress(next);
         progressTarget = Math.max(progressTarget, next);
@@ -958,7 +950,7 @@
       const bottom = percentBox.top - host.top;
       const band = Math.max(28, bottom - top);
       const radius = Math.max(16, Math.min(band * 0.32, narrow ? 22 : 30, host.width * 0.07));
-      let x = host.width - radius - (narrow ? 10 : 20);
+      let x = host.width - radius - (narrow ? 42 : 52);
       let y = (labelBox.top + labelBox.bottom) / 2 - host.top + (narrow ? 46 : 34);
       y = Math.max(top + radius * 0.35, Math.min(bottom - radius - 6, y));
       visit.planetR = radius;
@@ -1131,56 +1123,27 @@
   let spaceTime = 0;
   let spaceDrag = null;
   let spaceBound = false;
+  let planetLock = null;
+  let shipLock = null;
+  let lastPlanet = null;
+  let lastShip = null;
 
   const shipAnchor = () => {
     const host = intro?.getBoundingClientRect();
     if (!host) return { x: 80, y: 80, s: 72 };
     const skip = document.getElementById('skip-intro')?.getBoundingClientRect();
-    const top = (skip?.bottom ?? host.top + host.height * 0.7) - host.top + 12;
-    const bottom = host.height - 12;
+    const legal = document.querySelector('.intro-legal')?.getBoundingClientRect();
+    const top = (skip?.bottom ?? host.top + host.height * 0.7) - host.top + 8;
+    const bottom = legal ? legal.top - host.top - 6 : host.height - 28;
     const band = Math.max(44, bottom - top);
-    const s = Math.max(64, Math.min(band * 0.9, host.width * 0.36, 168));
-    const drift = window.ShipPass?.inspecting ? 0 : Math.sin(spaceTime * 0.17) * Math.min(28, host.width * 0.05);
+    const s = Math.max(64, Math.min(band * 0.86, host.width * 0.34, 150));
+    const driftX = Math.sin(spaceTime * 0.42) * 18;
+    const driftY = Math.cos(spaceTime * 0.31) * 7;
     return {
-      x: Math.max(s * 0.55, Math.min(host.width - s * 0.55, host.width * 0.22 + drift)),
-      y: Math.max(top + s * 0.45, Math.min(bottom - s * 0.45, top + band * 0.48)),
+      x: Math.max(s * 0.55, Math.min(host.width - s * 0.55, host.width * 0.2 + driftX)),
+      y: Math.max(top + s * 0.42, Math.min(bottom - s * 0.42, top + band * 0.5 + driftY)),
       s
     };
-  };
-
-  const growAround = (cx, cy, size, scale, extra) => {
-    const host = intro?.getBoundingClientRect();
-    if (!host) return { x: cx, y: cy, s: size };
-    const nodes = intro.querySelectorAll('.intro-eyebrow, #intro-title, .intro-subtitle, .intro-terminal-head > span, .intro-terminal-logs span, #intro-progress-label, #intro-value, #intro-progress, #intro-status, #intro-stage-count, #skip-intro');
-    const blocks = [...nodes].map((node) => {
-      const box = node.getBoundingClientRect();
-      return {
-        left: box.left - host.left - 8,
-        top: box.top - host.top - 8,
-        right: box.right - host.left + 8,
-        bottom: box.bottom - host.top + 8
-      };
-    }).concat(extra || []);
-    const holeR = Math.min(host.width, host.height) * 0.15;
-    blocks.push({
-      left: host.width * (visit?.holeNX || 0.84) - holeR,
-      top: host.height * (visit?.holeNY || 0.14) - holeR,
-      right: host.width * (visit?.holeNX || 0.84) + holeR,
-      bottom: host.height * (visit?.holeNY || 0.14) + holeR
-    });
-    const hits = (span) => {
-      const left = cx - span / 2;
-      const top = cy - span / 2;
-      const right = left + span;
-      const bottom = top + span;
-      if (left < 2 || top < 2 || right > host.width - 2 || bottom > host.height - 2) return true;
-      return blocks.some((block) => left < block.right && right > block.left && top < block.bottom && bottom > block.top);
-    };
-    let span = size;
-    const max = size * scale;
-    if (hits(span)) return { x: cx, y: cy, s: size };
-    while (span + 3 <= max && !hits(span + 3)) span += 3;
-    return { x: cx, y: cy, s: span };
   };
 
   const bindSpaceInput = () => {
@@ -1190,17 +1153,17 @@
       if (event.target.closest('button, a, input, label')) return;
       if (!holeView) return;
       spaceDrag = { x: event.clientX, y: event.clientY, moved: false, id: event.pointerId };
-    });
+    }, true);
     intro.addEventListener('pointermove', (event) => {
       if (!spaceDrag || event.pointerId !== spaceDrag.id || !holeView) return;
       const dx = event.clientX - spaceDrag.x;
       const dy = event.clientY - spaceDrag.y;
-      if (Math.hypot(dx, dy) > 3) spaceDrag.moved = true;
+      if (Math.hypot(dx, dy) > 12) spaceDrag.moved = true;
       spaceDrag.x = event.clientX;
       spaceDrag.y = event.clientY;
       if (!spaceDrag.moved) return;
-      if (window.ShipPass?.inspecting) window.ShipPass.orbit(dx, dy);
-      else if (window.PlanetPass?.inspecting) window.PlanetPass.orbit(dx);
+      if (shipLock) window.ShipPass?.orbit(dx, dy);
+      else if (planetLock) window.PlanetPass?.orbit(dx);
       else {
         holeView.camera.theta += dx * 0.005;
         holeView.camera.phi = Math.max(-0.85, Math.min(1.15, holeView.camera.phi - dy * 0.004));
@@ -1208,27 +1171,33 @@
     });
     intro.addEventListener('pointerup', (event) => {
       if (!spaceDrag || event.pointerId !== spaceDrag.id) return;
-      if (!spaceDrag.moved && window.ShipPass && intro) {
-        const host = intro.getBoundingClientRect();
-        const x = event.clientX - host.left;
-        const y = event.clientY - host.top;
-        if (window.ShipPass.pick(x, y)) {
-          window.ShipPass.toggle();
-          window.PlanetPass?.leave();
-        } else if (window.PlanetPass?.pick(x, y)) {
-          window.PlanetPass.toggle();
-          window.ShipPass.leave();
-        } else {
-          window.ShipPass.leave();
-          window.PlanetPass?.leave();
-        }
-      }
+      const tap = !spaceDrag.moved;
       spaceDrag = null;
-    });
+      if (!tap || !intro) return;
+      const host = intro.getBoundingClientRect();
+      const x = event.clientX - host.left;
+      const y = event.clientY - host.top;
+      const onShip = lastShip && Math.abs(x - lastShip.x) <= lastShip.s * 0.5 && Math.abs(y - lastShip.y) <= lastShip.s * 0.5;
+      const onPlanet = lastPlanet && Math.hypot(x - lastPlanet.x, y - lastPlanet.y) <= lastPlanet.s * 0.55;
+      if (onShip) {
+        shipLock = shipLock ? null : { x: lastShip.x, y: lastShip.y, s: lastShip.s * 1.7 };
+        planetLock = null;
+      } else if (onPlanet) {
+        planetLock = planetLock ? null : { x: lastPlanet.x, y: lastPlanet.y, s: lastPlanet.s * 1.65 };
+        shipLock = null;
+      } else {
+        shipLock = null;
+        planetLock = null;
+      }
+      if (shipLock) window.ShipPass?.setInspect?.(true);
+      else window.ShipPass?.leave();
+      if (planetLock) window.PlanetPass?.setInspect?.(true);
+      else window.PlanetPass?.leave();
+    }, true);
     intro.addEventListener('wheel', (event) => {
       if (!holeView) return;
       event.preventDefault();
-      if (window.ShipPass?.inspecting) window.ShipPass.zoom(event.deltaY);
+      if (shipLock) window.ShipPass?.zoom(event.deltaY);
       else holeView.camera.dist = Math.max(18, Math.min(86, holeView.camera.dist * (1 + event.deltaY * 0.001)));
     }, { passive: false });
   };
@@ -1243,6 +1212,8 @@
     }
     window.ShipPass?.leave();
     window.PlanetPass?.leave();
+    shipLock = null;
+    planetLock = null;
     intro?.classList.remove('has-gargantua');
   };
 
@@ -1259,27 +1230,18 @@
         spaceTime += reducedMotion ? 0 : dt;
         parkPlanet();
         let globe = (visit.planetR || 28) * 2.2;
+        let px = visit.planetX;
+        let py = visit.planetY;
         let ship = shipAnchor();
-        if (window.PlanetPass?.inspecting) {
-          const grown = growAround(visit.planetX, visit.planetY, globe, 1.8, [{
-            left: ship.x - ship.s / 2,
-            top: ship.y - ship.s / 2,
-            right: ship.x + ship.s / 2,
-            bottom: ship.y + ship.s / 2
-          }]);
-          globe = grown.s;
-          visit.planetX = grown.x;
-          visit.planetY = grown.y;
+        if (planetLock) {
+          px = planetLock.x;
+          py = planetLock.y;
+          globe = planetLock.s;
         }
-        if (window.ShipPass?.inspecting) {
-          ship = growAround(ship.x, ship.y, ship.s, 1.85, [{
-            left: visit.planetX - globe / 2,
-            top: visit.planetY - globe / 2,
-            right: visit.planetX + globe / 2,
-            bottom: visit.planetY + globe / 2
-          }]);
-        }
-        window.PlanetPass?.draw(gl, visit.planetX - globe / 2, visit.planetY - globe / 2, globe, spaceTime);
+        if (shipLock) ship = { x: shipLock.x, y: shipLock.y, s: shipLock.s };
+        lastPlanet = { x: px, y: py, s: globe };
+        lastShip = ship;
+        window.PlanetPass?.draw(gl, px - globe / 2, py - globe / 2, globe, spaceTime);
         window.ShipPass?.draw(gl, dt, ship, spaceTime, reducedMotion);
         if (!reducedMotion) paintIntroBinary(performance.now());
       }

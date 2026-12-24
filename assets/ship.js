@@ -280,7 +280,8 @@ void main() {
   window.ShipPass = {
     get inspecting() { return inspect; },
     toggle() { inspect = !inspect; },
-    leave() { inspect = false; },
+    setInspect(on) { inspect = !!on; if (!on) zoom = 1; },
+    leave() { inspect = false; zoom = 1; },
     orbit(dx, dy) {
       yaw += dx * 0.008;
       pitch = clamp(pitch + dy * 0.006, -0.7, 0.85);
@@ -304,12 +305,12 @@ void main() {
       let size = box.s;
       let left = box.x - size / 2;
       let top = box.y - size / 2;
-      if (!reduced) yaw += dt * 0.12;
+      if (!reduced) yaw += dt * 0.32;
       rect = { left, top, size };
       const dist = (mesh.radius / Math.tan(0.42)) * 1.55 * (inspect ? zoom : 1);
       const eye = [
         Math.sin(yaw) * Math.cos(pitch) * dist,
-        Math.sin(pitch) * dist + 0.15,
+        Math.sin(pitch) * dist + 0.15 + (reduced ? 0 : Math.sin(time * 0.8) * 0.12),
         Math.cos(yaw) * Math.cos(pitch) * dist
       ];
       const view = lookAt(eye, [0, 0, 0]);

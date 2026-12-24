@@ -99,6 +99,7 @@
   window.PlanetPass = {
     get inspecting() { return inspect; },
     toggle() { inspect = !inspect; },
+    setInspect(on) { inspect = !!on; },
     leave() { inspect = false; },
     orbit(dx) { extra += dx * 0.012; },
     pick(x, y) {
