@@ -213,10 +213,10 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   position:absolute;
   top:0;
   left:50%;
-  width:18px;
-  height:24px;
+  width:24px;
+  height:32px;
   margin:0;
-  transform:translate(-50%,-92%);
+  transform:translate(-50%,-50%);
   border-radius:0;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'><path fill='%23e4c17a' d='M14 0 3 16h8l-2 16 14-20h-9z'/></svg>") center/contain no-repeat;
   box-shadow:none;
