@@ -409,9 +409,9 @@
       gargRoll: (rand() - 0.5) * 0.12,
       gargScale: 0.5 + rand() * 0.1,
       planetKind: rand(),
-      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.012 + rand() * 0.016),
+      planetSpin: (rand() < 0.5 ? -1 : 1) * (0.045 + rand() * 0.02),
       planetLight: 0.45 + rand() * 0.7,
-      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.004 + rand() * 0.006),
+      cloudSpin: (rand() < 0.5 ? -1 : 1) * (0.07 + rand() * 0.03),
       ring: false,
       ringTilt: -0.5 + rand() * 0.4,
       meteorRate: 0.018 + rand() * 0.03,
@@ -429,7 +429,7 @@
     context.globalAlpha = alpha;
     context.fillStyle = color;
     context.fillRect(x, y, size, size);
-    if (size > 1.5) {
+    if (size > 2.4) {
       context.globalAlpha = alpha * 0.45;
       context.fillRect(x - size * 2.2, y + size * 0.3, size * 5.4, Math.max(0.6, size * 0.28));
       context.fillRect(x + size * 0.3, y - size * 2.2, Math.max(0.6, size * 0.28), size * 5.4);
@@ -564,34 +564,27 @@
       x: cx + Math.cos(angle) * radius,
       y: cy + Math.sin(angle) * radius * tilt
     });
-
-    for (let arm = 0; arm < 4; arm += 1) {
-      const major = arm < 2;
-      const offset = visit.galaxyPhase + arm * (Math.PI / 2);
-      const stars = major ? 2400 : 800;
-      const wind = major ? 3.3 + rand() * 0.6 : 2.2;
-      for (let index = 0; index < stars; index += 1) {
-        const along = index / stars;
-        const theta = offset + along * Math.PI * wind;
-        const radius = maxR * (0.06 + Math.pow(along, 0.82) * (major ? 0.94 : 0.62));
-        const scatter = (rand() - 0.5) * maxR * (0.025 + along * (major ? 0.07 : 0.04));
-        const point = place(theta + (rand() - 0.5) * 0.28, radius + scatter);
-        const roll = rand();
-        const color = along > 0.55 && roll > 0.62 ? '#b9d0ff' : along < 0.28 ? '#ffe0b4' : '#f7f8ff';
-        paintStar(context, point.x, point.y, roll > 0.985 ? 2 : roll > 0.9 ? 1.25 : 0.7, color, 0.28 + rand() * 0.7);
-      }
-    }
-    context.globalAlpha = 1;
-
+    const bulge = context.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.36);
+    bulge.addColorStop(0, 'rgba(255,248,236,0.92)');
+    bulge.addColorStop(0.14, 'rgba(255,186,110,0.5)');
+    bulge.addColorStop(0.42, 'rgba(120,58,72,0.14)');
+    bulge.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = bulge;
+    context.beginPath();
+    context.ellipse(cx, cy, maxR * 0.36, maxR * 0.36 * tilt, 0, 0, Math.PI * 2);
+    context.fill();
+    context.globalCompositeOperation = 'lighter';
     for (let arm = 0; arm < 2; arm += 1) {
-      for (let index = 0; index < 54; index += 1) {
-        const along = 0.18 + rand() * 0.72;
-        const theta = visit.galaxyPhase + arm * Math.PI + along * Math.PI * 3.5 + 0.18;
-        const radius = maxR * (0.06 + Math.pow(along, 0.82) * 0.94);
+      const offset = visit.galaxyPhase + arm * Math.PI;
+      for (let index = 0; index < 64; index += 1) {
+        const along = index / 64;
+        const theta = offset + along * Math.PI * 3.2;
+        const radius = maxR * (0.1 + Math.pow(along, 0.72) * 0.9);
         const point = place(theta, radius);
-        const dustRadius = 14 + rand() * 24;
+        const dustRadius = maxR * (0.045 + along * 0.08);
         const dust = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, dustRadius);
-        dust.addColorStop(0, 'rgba(18,8,12,0.5)');
+        const hot = 1 - along;
+        dust.addColorStop(0, 'rgba(' + (210 + (hot * 40 | 0)) + ',' + (150 + (hot * 50 | 0)) + ',120,' + (0.14 + hot * 0.14).toFixed(3) + ')');
         dust.addColorStop(1, 'rgba(0,0,0,0)');
         context.fillStyle = dust;
         context.beginPath();
@@ -599,23 +592,27 @@
         context.fill();
       }
     }
-
-    for (let index = 0; index < 900; index += 1) {
-      const angle = rand() * Math.PI * 2;
-      const radius = Math.pow(rand(), 0.42) * maxR * 0.22;
-      const point = place(angle, radius);
-      paintStar(context, point.x, point.y, rand() > 0.92 ? 1.5 : 0.75, rand() > 0.75 ? '#fff6e4' : '#ffd7a4', 0.45 + rand() * 0.55);
+    context.globalCompositeOperation = 'source-over';
+    context.save();
+    context.translate(cx, cy);
+    context.scale(1, tilt);
+    const lane = context.createLinearGradient(-maxR, 0, maxR, 0);
+    lane.addColorStop(0, 'rgba(0,0,0,0)');
+    lane.addColorStop(0.3, 'rgba(6,4,8,0.22)');
+    lane.addColorStop(0.5, 'rgba(4,3,6,0.38)');
+    lane.addColorStop(0.7, 'rgba(6,4,8,0.22)');
+    lane.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = lane;
+    context.fillRect(-maxR, -maxR * 0.035, maxR * 2, maxR * 0.07);
+    context.restore();
+    for (let index = 0; index < 520; index += 1) {
+      const along = rand();
+      const theta = visit.galaxyPhase + (index % 2) * Math.PI + along * Math.PI * 3.2 + (rand() - 0.5) * 0.4;
+      const radius = maxR * (0.1 + Math.pow(along, 0.72) * 0.9) + (rand() - 0.5) * maxR * 0.05;
+      const point = place(theta, radius);
+      paintStar(context, point.x, point.y, rand() > 0.98 ? 1.3 : 0.55, along < 0.25 ? '#ffe6c4' : '#f3f6ff', 0.22 + rand() * 0.55);
     }
     context.globalAlpha = 1;
-    const core = context.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.22);
-    core.addColorStop(0, 'rgba(255,250,236,0.95)');
-    core.addColorStop(0.18, 'rgba(255,196,120,0.7)');
-    core.addColorStop(0.45, 'rgba(176,86,64,0.25)');
-    core.addColorStop(1, 'rgba(0,0,0,0)');
-    context.fillStyle = core;
-    context.beginPath();
-    context.arc(cx, cy, maxR * 0.22, 0, Math.PI * 2);
-    context.fill();
     return canvas;
   };
 
@@ -706,7 +703,7 @@
       diskHit.r = Math.min(255, rr * scale);
       diskHit.g = Math.min(255, gg * scale);
       diskHit.b = Math.min(255, bb * scale);
-      diskHit.a = Math.min(210, energy * 95);
+      diskHit.a = Math.min(235, energy * 140);
       return;
     }
     if (diskHit.cap && b < 5.45) diskHit.a = 255;
@@ -725,7 +722,7 @@
       size,
       y: 0,
       done: false,
-      view: 16.5,
+      view: 13.2,
       inc: visit.gargInc,
       spin: visit.gargSpin,
       rows: reducedMotion ? size : (narrow ? 10 : 6)
@@ -807,8 +804,8 @@
     if (!planetSkin) return;
     const narrow = binaryWidth < 760;
     const radius = narrow
-      ? Math.max(16, Math.min(24, binaryWidth * 0.058))
-      : Math.max(30, Math.min(42, Math.min(binaryWidth, binaryHeight) * 0.042));
+      ? Math.max(26, Math.min(36, binaryWidth * 0.09))
+      : Math.max(40, Math.min(56, Math.min(binaryWidth, binaryHeight) * 0.055));
     const cx = radius + (narrow ? 8 : 18);
     const cy = radius + (narrow ? 12 : 20);
     const spin = time * visit.planetSpin;
@@ -954,7 +951,7 @@
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
     spaceField = buildSpaceField(binaryWidth, binaryHeight);
-    galaxySize = Math.max(480, Math.min(binaryWidth, binaryHeight) * 0.92);
+    galaxySize = Math.max(280, Math.min(binaryWidth, binaryHeight) * (binaryWidth < 760 ? 0.62 : 0.5));
     galaxySprite = buildGalaxy(Math.round(Math.min(860, galaxySize)));
     buildPlanetSkins();
     planetFrame = null;
@@ -978,7 +975,7 @@
       const spin = reducedMotion ? visit.galaxyPhase : visit.galaxyPhase + time * visit.galaxySpin;
       const size = galaxySize * (1 + Math.sin(time * 0.4) * 0.008);
       context.save();
-      context.translate(binaryWidth * visit.galaxyX, binaryHeight * visit.galaxyY);
+      context.translate(binaryWidth * (binaryWidth < 760 ? 0.5 : visit.galaxyX), binaryHeight * (binaryWidth < 760 ? 0.36 : visit.galaxyY));
       context.rotate(spin);
       context.drawImage(galaxySprite, -size / 2, -size / 2, size, size);
       context.restore();
@@ -992,9 +989,9 @@
 
     if (gargBake) {
       const narrow = binaryWidth < 760;
-      const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.58 : visit.gargScale);
-      const gx = binaryWidth * (narrow ? 0.73 : visit.gargX);
-      const gy = binaryHeight * (narrow ? 0.76 : visit.gargY);
+      const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.3 : 0.28);
+      const gx = binaryWidth * (narrow ? 0.78 : 0.86);
+      const gy = binaryHeight * (narrow ? 0.1 : 0.26);
       context.save();
       context.translate(gx, gy);
       context.rotate(visit.gargRoll);
