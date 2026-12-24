@@ -319,6 +319,8 @@
   const markIdentityPlaying = (event) => {
     if (reducedMotion || !intro || !root.classList.contains('cinema-running') || logMilestones.reveal) return;
     logMilestones.reveal = true;
+    const clipSeconds = Number(event?.detail?.duration);
+    if (Number.isFinite(clipSeconds) && clipSeconds > 0) shipExitAt = performance.now() + clipSeconds * 1000;
     startIdentityProgress(event?.detail?.duration, runToken);
     announceIntroMilestone(3, 'Cargando la identidad');
     processIntroLogs();
@@ -1122,6 +1124,7 @@
 
   let spaceTime = 0;
   let shipTravel = 0;
+  let shipExitAt = 0;
   let spaceDrag = null;
   let spaceBound = false;
   let planetLock = null;
@@ -1137,15 +1140,27 @@
     const legal = intro.querySelector('.intro-legal')?.getBoundingClientRect();
     const legalTop = legal ? legal.top - host.top : host.height - 36;
     const y = Math.max(s * 0.55, legalTop - s * 0.46);
-    const travel = 1 - Math.exp(-shipTravel / 2.6);
-    const startX = -s * 0.45;
-    const endX = Math.min(host.width * 0.62, (visit.planetX || host.width * 0.78) - (visit.planetR || 36) - s * 0.2);
-    const bob = Math.sin(shipTravel * 1.1) * 4;
-    return {
-      x: startX + (endX - startX) * travel,
-      y: y + bob,
-      s
-    };
+    const now = performance.now();
+    const started = introStartedAt || now;
+    const total = Math.max(4, ((shipExitAt || (started + 14000)) - started) / 1000);
+    const t = Math.min(1.05, (now - started) / 1000 / total);
+    const cruiseX = Math.min(host.width * 0.46, (visit.planetX || host.width * 0.72) - (visit.planetR || 36) - s * 0.45);
+    const startX = -s * 0.6;
+    const offX = host.width + s * 0.72;
+    let x;
+    if (t < 0.22) {
+      const u = t / 0.22;
+      x = startX + (cruiseX - startX) * (1 - (1 - u) * (1 - u));
+    } else if (t < 0.7) {
+      x = cruiseX + Math.min(host.width * 0.08, 36) * ((t - 0.22) / 0.48);
+    } else {
+      const u = Math.min(1, (t - 0.7) / 0.22);
+      const from = cruiseX + Math.min(host.width * 0.08, 36);
+      x = from + (offX - from) * u * u;
+    }
+    if (t >= 0.92) x = offX;
+    const bob = Math.sin(t * 18) * 3;
+    return { x, y: y + bob, s };
   };
 
   const bindSpaceInput = () => {
@@ -1219,6 +1234,7 @@
     shipLock = null;
     planetLock = null;
     shipTravel = 0;
+    shipExitAt = 0;
     intro?.classList.remove('has-gargantua');
   };
 
