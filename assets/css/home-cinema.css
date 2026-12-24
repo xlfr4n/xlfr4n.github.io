@@ -964,7 +964,9 @@
   letter-spacing:.01em;text-align:center;white-space:nowrap;
 }
 .cinematic-intro .intro-subtitle .motto-typed{color:#e4c17a!important}
-.intro-eyebrow{color:#b7e7a4}
+.intro-eyebrow{color:rgba(174,209,213,.74);gap:5px;letter-spacing:.18em}
+.intro-eyebrow:before,.intro-eyebrow:after{content:none!important;display:none!important;width:0!important;box-shadow:none!important}
+.intro-bolt{display:block;width:11px;height:11px;flex:0 0 auto;fill:#e4c17a}
 .intro-terminal-indicator{background:#9fef78;box-shadow:0 0 12px rgba(159,239,120,.55)}
 .intro-log-prefix{color:#b6e38a}
 .intro-progress-track{background:rgba(228,193,122,.14)!important;box-shadow:inset 0 0 0 1px rgba(228,193,122,.38)!important}
@@ -973,7 +975,8 @@
   box-shadow:0 0 16px rgba(228,193,122,.72)!important;
 }
 .intro-progress-head output{color:#e4c17a!important}
-.intro-sequence span:last-child{color:#c6f0a4}
-.intro-skip{border-color:rgba(150,210,120,.4);color:rgba(226,240,214,.82)}
-.intro-skip svg{stroke:rgba(186,230,140,.9)}
+.intro-sequence,#intro-status,#intro-stage-count{color:rgba(174,209,213,.74)!important}
+.intro-skip{border-color:rgba(174,209,213,.32)!important;color:rgba(174,209,213,.74)!important;box-shadow:none!important}
+.intro-skip svg{stroke:rgba(174,209,213,.7)!important}
+.intro-skip:hover,.intro-skip:focus-visible{border-color:rgba(174,209,213,.55)!important;color:rgba(214,228,230,.92)!important;background:rgba(8,16,20,.4)!important;box-shadow:none!important}
 

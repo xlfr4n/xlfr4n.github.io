@@ -305,13 +305,8 @@ void main() {
       let left = box.x - size / 2;
       let top = box.y - size / 2;
       if (!reduced) yaw += dt * 0.12;
-      if (inspect) {
-        size = Math.min(cssW, cssH) * 0.62;
-        left = (cssW - size) / 2;
-        top = (cssH - size) / 2;
-      }
       rect = { left, top, size };
-      const dist = (mesh.radius / Math.tan(0.42)) * (inspect ? zoom : 1.55);
+      const dist = (mesh.radius / Math.tan(0.42)) * 1.55 * (inspect ? zoom : 1);
       const eye = [
         Math.sin(yaw) * Math.cos(pitch) * dist,
         Math.sin(pitch) * dist + 0.15,

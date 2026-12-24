@@ -113,11 +113,6 @@
     draw(gl, x, y, size, time) {
       if (!pass || size < 8) return;
       const canvas = gl.canvas;
-      if (inspect) {
-        size = Math.min(canvas.clientWidth, canvas.clientHeight) * 0.68;
-        x = (canvas.clientWidth - size) / 2;
-        y = (canvas.clientHeight - size) / 2;
-      }
       rect = { left: x, top: y, size };
       const dpr = canvas.width / Math.max(1, canvas.clientWidth);
       const px = Math.round(x * dpr);

@@ -957,11 +957,10 @@
       const top = titleBox.bottom - host.top;
       const bottom = percentBox.top - host.top;
       const band = Math.max(28, bottom - top);
-      const radius = Math.max(14, Math.min(band * 0.42, narrow ? 30 : 42, host.width * 0.1));
-      let x = labelBox.right - host.left + radius + 10;
-      x = Math.min(host.width - radius - 4, Math.max(radius + 4, x));
-      let y = (labelBox.top + labelBox.bottom) / 2 - host.top;
-      y = Math.max(top + radius * 0.55, Math.min(bottom - radius - 2, y));
+      const radius = Math.max(16, Math.min(band * 0.32, narrow ? 22 : 30, host.width * 0.07));
+      let x = host.width - radius - (narrow ? 10 : 20);
+      let y = (labelBox.top + labelBox.bottom) / 2 - host.top + (narrow ? 46 : 34);
+      y = Math.max(top + radius * 0.35, Math.min(bottom - radius - 6, y));
       visit.planetR = radius;
       visit.planetX = x;
       visit.planetY = y;
@@ -1137,9 +1136,8 @@
     const host = intro?.getBoundingClientRect();
     if (!host) return { x: 80, y: 80, s: 72 };
     const skip = document.getElementById('skip-intro')?.getBoundingClientRect();
-    const engine = document.querySelector('.intro-engine')?.getBoundingClientRect();
     const top = (skip?.bottom ?? host.top + host.height * 0.7) - host.top + 12;
-    const bottom = (engine?.top ?? host.bottom - 10) - host.top - 8;
+    const bottom = host.height - 12;
     const band = Math.max(44, bottom - top);
     const s = Math.max(64, Math.min(band * 0.9, host.width * 0.36, 168));
     const drift = window.ShipPass?.inspecting ? 0 : Math.sin(spaceTime * 0.17) * Math.min(28, host.width * 0.05);
@@ -1148,6 +1146,41 @@
       y: Math.max(top + s * 0.45, Math.min(bottom - s * 0.45, top + band * 0.48)),
       s
     };
+  };
+
+  const growAround = (cx, cy, size, scale, extra) => {
+    const host = intro?.getBoundingClientRect();
+    if (!host) return { x: cx, y: cy, s: size };
+    const nodes = intro.querySelectorAll('.intro-eyebrow, #intro-title, .intro-subtitle, .intro-terminal-head > span, .intro-terminal-logs span, #intro-progress-label, #intro-value, #intro-progress, #intro-status, #intro-stage-count, #skip-intro');
+    const blocks = [...nodes].map((node) => {
+      const box = node.getBoundingClientRect();
+      return {
+        left: box.left - host.left - 8,
+        top: box.top - host.top - 8,
+        right: box.right - host.left + 8,
+        bottom: box.bottom - host.top + 8
+      };
+    }).concat(extra || []);
+    const holeR = Math.min(host.width, host.height) * 0.15;
+    blocks.push({
+      left: host.width * (visit?.holeNX || 0.84) - holeR,
+      top: host.height * (visit?.holeNY || 0.14) - holeR,
+      right: host.width * (visit?.holeNX || 0.84) + holeR,
+      bottom: host.height * (visit?.holeNY || 0.14) + holeR
+    });
+    const hits = (span) => {
+      const left = cx - span / 2;
+      const top = cy - span / 2;
+      const right = left + span;
+      const bottom = top + span;
+      if (left < 2 || top < 2 || right > host.width - 2 || bottom > host.height - 2) return true;
+      return blocks.some((block) => left < block.right && right > block.left && top < block.bottom && bottom > block.top);
+    };
+    let span = size;
+    const max = size * scale;
+    if (hits(span)) return { x: cx, y: cy, s: size };
+    while (span + 3 <= max && !hits(span + 3)) span += 3;
+    return { x: cx, y: cy, s: span };
   };
 
   const bindSpaceInput = () => {
@@ -1225,9 +1258,29 @@
       onFrame(gl, dt) {
         spaceTime += reducedMotion ? 0 : dt;
         parkPlanet();
-        const globe = (visit.planetR || 28) * 2.2;
+        let globe = (visit.planetR || 28) * 2.2;
+        let ship = shipAnchor();
+        if (window.PlanetPass?.inspecting) {
+          const grown = growAround(visit.planetX, visit.planetY, globe, 1.8, [{
+            left: ship.x - ship.s / 2,
+            top: ship.y - ship.s / 2,
+            right: ship.x + ship.s / 2,
+            bottom: ship.y + ship.s / 2
+          }]);
+          globe = grown.s;
+          visit.planetX = grown.x;
+          visit.planetY = grown.y;
+        }
+        if (window.ShipPass?.inspecting) {
+          ship = growAround(ship.x, ship.y, ship.s, 1.85, [{
+            left: visit.planetX - globe / 2,
+            top: visit.planetY - globe / 2,
+            right: visit.planetX + globe / 2,
+            bottom: visit.planetY + globe / 2
+          }]);
+        }
         window.PlanetPass?.draw(gl, visit.planetX - globe / 2, visit.planetY - globe / 2, globe, spaceTime);
-        window.ShipPass?.draw(gl, dt, shipAnchor(), spaceTime, reducedMotion);
+        window.ShipPass?.draw(gl, dt, ship, spaceTime, reducedMotion);
         if (!reducedMotion) paintIntroBinary(performance.now());
       }
     });
