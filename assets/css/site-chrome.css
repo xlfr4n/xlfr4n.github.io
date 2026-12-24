@@ -940,6 +940,35 @@ html.menu-open .feed-page .site-header{
   backdrop-filter:none!important;
   box-shadow:0 1px 0 #050c11!important;
 }
+.site-header,.home-page .site-header,.home-refresh .site-header,.feed-page .site-header{
+  padding-left:max(6px,env(safe-area-inset-left,0px))!important;
+  background:#050c11!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.site-header .brand,.home-page .site-header .brand{margin-left:0!important}
+.header-lang{
+  display:inline-flex;flex:0 0 auto;align-items:center;height:32px;margin-left:auto;padding:2px;
+  border:1px solid rgba(228,193,122,.35);border-radius:8px;background:#070b10
+}
+.header-lang button{
+  min-width:28px;height:26px;padding:0 6px;border:0;border-radius:6px;background:transparent;
+  color:rgba(255,255,255,.55);font:10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.08em;cursor:pointer
+}
+.header-lang button.is-on{background:rgba(228,193,122,.16);color:#fff}
+.header-lang button:focus-visible{outline:2px solid #e4c17a;outline-offset:1px}
+.site-header>.header-clock{
+  height:32px;border-color:rgba(228,193,122,.55);border-radius:8px;background:#05080c;
+  color:#f6e7c6;font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 0 16px rgba(228,193,122,.12),0 0 0 1px rgba(228,193,122,.12);
+  text-shadow:0 0 8px rgba(228,193,122,.35)
+}
+@media(max-width:980px){
+  .site-header>.header-lang,.home-page .site-header>.header-lang{order:2;height:30px;margin-left:auto}
+  .site-header>.header-clock{order:3;height:30px;margin-left:6px!important}
+  .site-header .menu-toggle,.home-page .site-header .menu-toggle{order:4}
+}
 @media(min-width:981px){
   .site-header .menu-toggle,.home-page .site-header .menu-toggle{order:10}
 }
@@ -1252,7 +1281,7 @@ html{overflow-x:clip}
   color:#fff;
   opacity:0;
   animation:ink-type 8.8s ease-in-out infinite;
-  animation-delay:calc(var(--i) * -0.34s);
+  animation-delay:calc(var(--i) * .42s);
 }
 .ink-line > span.ink-four{color:#e4c17a}
 .ink-line > span.ink-copy{margin-left:7px;color:#e4c17a;font-size:.92em}

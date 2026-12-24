@@ -90,6 +90,38 @@
       clockTimer = window.setTimeout(updateClock, untilNextMinute + 25);
     };
     header.append(clock);
+    const lang = doc.createElement('div');
+    lang.className = 'header-lang';
+    lang.setAttribute('role', 'group');
+    lang.setAttribute('aria-label', 'Idioma');
+    const stored = (() => {
+      try { return localStorage.getItem('xlfr4n-lang'); }
+      catch { return null; }
+    })();
+    let locale = stored === 'en' || stored === 'es' ? stored : (doc.documentElement.lang || 'es').slice(0, 2);
+    if (locale !== 'en' && locale !== 'es') locale = 'es';
+    const applyLocale = (next) => {
+      locale = next;
+      doc.documentElement.lang = next;
+      doc.documentElement.dataset.locale = next;
+      lang.querySelectorAll('button').forEach((button) => {
+        const on = button.dataset.lang === next;
+        button.setAttribute('aria-pressed', String(on));
+        button.classList.toggle('is-on', on);
+      });
+      try { localStorage.setItem('xlfr4n-lang', next); }
+      catch { /* El navegador puede bloquear el almacén. El botón sigue funcionando. */ }
+    };
+    ['es', 'en'].forEach((code) => {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.dataset.lang = code;
+      button.textContent = code.toUpperCase();
+      button.addEventListener('click', () => applyLocale(code));
+      lang.append(button);
+    });
+    header.insertBefore(lang, clock);
+    applyLocale(locale);
     updateClock();
     doc.addEventListener('visibilitychange', () => {
       if (!doc.hidden) updateClock();

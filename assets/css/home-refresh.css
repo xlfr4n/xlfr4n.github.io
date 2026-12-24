@@ -2233,4 +2233,81 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
     transform:none!important;
     will-change:auto;
   }
+  .home-refresh .bio-signal-beam{animation:none!important}
+}
+
+/* Contorno negro del wordmark grande: el degradado se recorta al texto, el filo va por fuera. */
+.home-refresh .profile-hero--identity .hero-wordmark-silver,
+.home-refresh .profile-hero--identity .hero-wordmark-four{
+  filter:
+    drop-shadow(1px 0 0 #000)
+    drop-shadow(-1px 0 0 #000)
+    drop-shadow(0 1px 0 #000)
+    drop-shadow(0 -1px 0 #000)
+    drop-shadow(1px 1px 0 #000)
+    drop-shadow(-1px 1px 0 #000)
+    drop-shadow(1px -1px 0 #000)
+    drop-shadow(-1px -1px 0 #000)
+    drop-shadow(0 8px 14px rgba(0,0,0,.45));
+}
+
+/* Bajo la biografía: un haz que cruza, no tres tarjetas. */
+.home-refresh .bio-signal{margin-top:26px;max-width:520px}
+.home-refresh .bio-signal-kicker{
+  margin:0 0 10px;color:#e4c17a;font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase
+}
+.home-refresh .bio-signal-rail{
+  position:relative;height:18px;overflow:hidden;border-radius:999px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.home-refresh .bio-signal-beam{
+  position:absolute;top:0;bottom:0;left:0;width:28%;
+  background:linear-gradient(90deg,transparent,rgba(255,244,214,0) 8%,#fff6df 48%,#e4c17a 62%,transparent 100%);
+  filter:blur(.2px);
+  animation:bio-beam 7.6s cubic-bezier(.45,.05,.25,1) infinite;
+}
+.home-refresh .bio-signal-note{margin:12px 0 0;max-width:46ch;color:rgba(226,214,196,.72);font-size:13px;line-height:1.6}
+@keyframes bio-beam{
+  0%{transform:translateX(-120%);opacity:0}
+  12%{opacity:1}
+  78%{opacity:1}
+  100%{transform:translateX(420%);opacity:0}
+}
+
+.home-refresh .contact-layout{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-refresh .contact-panel{min-height:210px}
+.home-refresh .contact-panel--key{grid-column:auto}
+.home-refresh .contact-panel--proton{
+  border-color:rgba(139,124,255,.55);
+  background:radial-gradient(ellipse at 100% 0%,rgba(109,74,255,.28),transparent 52%),linear-gradient(165deg,#161226,#0b0a10);
+}
+.home-refresh .contact-panel--proton .contact-kicker,
+.home-refresh .contact-panel--proton a{color:#c9bfff}
+.home-refresh .contact-panel--proton .contact-copy{border-color:rgba(167,139,250,.5);background:rgba(109,74,255,.16);color:#efeaff}
+.home-refresh .contact-panel--github{
+  border-color:rgba(240,246,252,.28);
+  background:radial-gradient(ellipse at 0% 0%,rgba(63,185,80,.22),transparent 46%),linear-gradient(165deg,#161b22,#0d1117);
+}
+.home-refresh .contact-panel--github .contact-kicker,
+.home-refresh .contact-panel--github a{color:#3fb950}
+.home-refresh .contact-panel--htb{
+  border-color:rgba(159,239,0,.45);
+  background:radial-gradient(ellipse at 100% 100%,rgba(159,239,0,.2),transparent 50%),linear-gradient(165deg,#12180c,#070b08);
+}
+.home-refresh .contact-panel--htb .contact-kicker,
+.home-refresh .contact-panel--htb a{color:#9fef00}
+.home-refresh .contact-panel--pgp{
+  border-color:rgba(212,168,74,.5);
+  background:radial-gradient(ellipse at 0% 100%,rgba(212,168,74,.22),transparent 48%),linear-gradient(165deg,#1a140c,#0c0a08);
+}
+.home-refresh .contact-panel--pgp .contact-kicker,
+.home-refresh .contact-panel--pgp a{color:#e4c17a}
+@media(max-width:980px){
+  .home-refresh .contact-layout{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .home-refresh .contact-layout{grid-template-columns:1fr}
 }
