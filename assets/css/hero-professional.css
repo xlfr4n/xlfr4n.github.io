@@ -555,11 +555,14 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 .home-refresh .profile-hero--identity .hero-wordmark-dot.is-live{background:none}
 .home-refresh .profile-hero--identity .hero-bolt-canvas{display:block;width:100%;height:100%}
 
+.home-refresh .bio-signal{max-width:none;width:100%}
 .home-refresh .bio-marks{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin:20px 0 0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  width:100%;
+  margin:22px 0 0;
   padding:0;
   list-style:none;
 }
@@ -567,11 +570,12 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   position:relative;
   display:grid;
   place-items:center;
-  width:54px;
-  height:54px;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
   overflow:hidden;
   border:1px solid rgba(228,193,122,.32);
-  border-radius:15px;
+  border-radius:22px;
   background:
     radial-gradient(120% 80% at 50% 0%,rgba(228,193,122,.14),transparent 58%),
     linear-gradient(180deg,rgba(255,244,220,.045),rgba(8,10,14,.35));
@@ -579,11 +583,11 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   box-shadow:inset 0 1px 0 rgba(255,236,200,.08);
 }
 .home-refresh .bio-mark svg{
-  width:26px;
-  height:26px;
+  width:42%;
+  height:42%;
   fill:none;
   stroke:currentColor;
-  stroke-width:1.5;
+  stroke-width:1.6;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
