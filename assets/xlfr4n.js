@@ -430,6 +430,7 @@
       { label: 'FMCP Labs', short: 'FMCP Labs', icon: 'globe', href: 'https://www.fmcplabs.com/', group: 'PROYECTOS', keywords: 'web desarrollo productos herramientas' },
 
       { label: 'GitHub · perfil', short: 'GitHub', icon: 'code', href: 'https://github.com/xlfr4n', group: 'PERFILES', keywords: 'repositorios código github' },
+      { label: 'X · @H3ROBOY', short: 'X', icon: 'xlogo', href: 'https://x.com/h3r0b0y', group: 'PERFILES', keywords: 'twitter x h3r0b0y red social perfil' },
       { label: 'Hack The Box · perfil', short: 'Hack The Box', icon: 'cube', href: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44', group: 'PERFILES', keywords: 'htb ciberseguridad labs' },
       { label: 'Clave PGP', short: 'PGP', icon: 'key', href: '/pgp/', group: 'PERFILES', keywords: 'pgp openpgp gpg clave pública cifrado fingerprint contacto' }
     ];
@@ -489,6 +490,7 @@
       mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
       key: 'M15 8a4 4 0 1 0-3.46 3.96L8 15.5 6.5 14 5 15.5 6.5 17 5 18.5h3.2l3.3-3.3A4 4 0 0 0 15 8z',
       send: 'M4 12L20 4l-7 16-2.2-6.8z',
+      xlogo: 'M5 5l14 14M19 5L5 19',
       link: 'M7 17L17 7M9 7h8v8',
       play: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM10 8l6 4l-6 4z',
       home: 'M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6',
@@ -526,7 +528,8 @@
         ['/reto/', 'Reto', 'lock'],
         ['/terminal/', 'Terminal', 'terminal'],
         ['/play/', 'MICRODOOM', 'game'],
-        ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code']
+        ['https://github.com/xlfr4n?tab=repositories', 'Repos', 'code'],
+        ['https://x.com/h3r0b0y', 'X', 'xlogo']
       ];
       const known = new Set(tiles.map((tile) => tile[0]));
       [...footerLinks.querySelectorAll('a')].forEach((link) => {

@@ -145,5 +145,12 @@
     "type": "Perfil",
     "url": "https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44",
     "source": "Correo de bienvenida de Hack The Box, 12 ene 2024"
+  },
+  {
+    "date": "2015-11",
+    "label": "Se abre la cuenta de X",
+    "type": "Perfil",
+    "url": "https://x.com/h3r0b0y",
+    "source": "La cuenta pública dice noviembre de 2015. El día no lo enseña."
   }
 ]

@@ -35,7 +35,9 @@
     evidence: '../evidencia/', timeline: '../timeline/', projects: '../proyectos/',
     writeups: '../writeups/', microdoom: '../play/',
     htb: 'https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44',
-    github: 'https://github.com/xlfr4n', contact: '/#contacto'
+    github: 'https://github.com/xlfr4n',
+    twitter: 'https://x.com/h3r0b0y',
+    contact: '/#contacto'
   });
 
   const ALIASES = Object.assign(Object.create(null), {
@@ -895,6 +897,7 @@
       '  timeline    últimos hitos y cronología',
       '  platforms   estado de HackerOne y Bugcrowd',
       '  htb         abrir perfil HTB',
+      '  twitter     abrir perfil de X',
       '  contact     mostrar canales públicos',
       '  play        abrir MICRODOOM',
       '  github      abrir perfil de GitHub',
@@ -1004,6 +1007,7 @@
         'Email: ' + (data.email || 'no publicado'),
         'PGP: ' + (data.pgp || 'no publicada'),
         'GitHub: ' + (data.github || 'no publicado'),
+        'X: ' + (data.x || 'no publicado'),
         'HTB: ' + (data.hackthebox || 'no publicado')
       ];
     }),
@@ -1024,6 +1028,7 @@
     }),
     play: () => ['MICRODOOM → ../play/', { navigate: '../play/', label: 'Abrir MICRODOOM' }],
     github: () => [openTarget(links.github)],
+    twitter: () => [openTarget(links.twitter)],
 
     pwd: () => ['/home/xLFr4n/lab'],
     ls: () => [

@@ -21,6 +21,13 @@
     "note": "Se verifica el enlace proporcionado; estadísticas y rango no verificados."
   },
   {
+    "claim": "Perfil público de X, @H3ROBOY",
+    "type": "profile",
+    "url": "https://x.com/h3r0b0y",
+    "verified_at": "2026-12-24",
+    "note": "La cuenta muestra el alta en noviembre de 2015. El día exacto no aparece."
+  },
+  {
     "id": "stack-burp",
     "claim": "Burp Suite forma parte del stack declarado por el propietario.",
     "type": "tool-declaration",

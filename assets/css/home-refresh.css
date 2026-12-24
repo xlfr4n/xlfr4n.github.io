@@ -2277,7 +2277,7 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
   100%{transform:translateX(420%);opacity:0}
 }
 
-.home-refresh .contact-layout{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.home-refresh .contact-layout{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
 .home-refresh .contact-panel{min-height:0;height:auto;padding:12px 14px}
 .home-refresh .contact-panel--key{grid-column:auto}
 .home-refresh .contact-panel--proton{
@@ -2299,6 +2299,12 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 }
 .home-refresh .contact-panel--htb .contact-kicker,
 .home-refresh .contact-panel--htb a{color:#9fef00}
+.home-refresh .contact-panel--x{
+  border-color:rgba(255,255,255,.28);
+  background:radial-gradient(ellipse at 0% 0%,rgba(255,255,255,.14),transparent 46%),linear-gradient(165deg,#141414,#050505);
+}
+.home-refresh .contact-panel--x .contact-kicker,
+.home-refresh .contact-panel--x a{color:#f4f4f4}
 .home-refresh .contact-panel--pgp{
   border-color:rgba(212,168,74,.5);
   background:radial-gradient(ellipse at 0% 100%,rgba(212,168,74,.22),transparent 48%),linear-gradient(165deg,#1a140c,#0c0a08);
