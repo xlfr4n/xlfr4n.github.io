@@ -475,10 +475,11 @@
         const u = x / width;
         const v = y / height;
         const lat = Math.abs(v - 0.5) * 2;
-        const n = fbm(u * 7, v * 3.4, seed);
-        const ridge = fbm(u * 16 + 2, v * 8, seed + 3);
-        const ice = lat > 0.9;
-        const land = n > 0.52;
+        const n = fbm(u * 5.2, v * 3.1, seed);
+        const coast = fbm(u * 13, v * 7.5, seed + 5);
+        const ridge = fbm(u * 18 + 2, v * 9, seed + 3);
+        const ice = lat > 0.92;
+        const land = n + (coast - 0.5) * 0.22 > 0.5;
         const index = (y * width + x) * 4;
         let r;
         let g;
@@ -501,7 +502,7 @@
         planetSkin[index + 1] = g;
         planetSkin[index + 2] = b;
         planetSkin[index + 3] = land || ice ? 0 : 1;
-        cloudSkin[y * width + x] = fbm(u * 5 + 20, v * 2.6, seed + 90) > 0.58 ? 1 : 0;
+        cloudSkin[y * width + x] = Math.max(0, Math.min(255, (fbm(u * 4.2 + 20, v * 2.4, seed + 90) - 0.58) * 780));
       }
     }
   };
@@ -780,7 +781,7 @@
       const baked = job.context.getImageData(0, 0, size, size);
       const src = baked.data;
       const blurred = new Uint8ClampedArray(src.length);
-      const radius = 2;
+      const radius = 3;
       for (let y = 0; y < size; y += 1) {
         for (let x = 0; x < size; x += 1) {
           let red = 0;
@@ -812,6 +813,31 @@
           }
         }
       }
+      const mid = (size - 1) / 2;
+      const unit = size / (job.view * 2);
+      const shadow = 4.7 * unit;
+      const ringAt = 5.2 * unit;
+      for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+          const dist = Math.hypot(x - mid, y - mid);
+          const index = (y * size + x) * 4;
+          if (dist < shadow) {
+            blurred[index] = 0;
+            blurred[index + 1] = 0;
+            blurred[index + 2] = 0;
+            blurred[index + 3] = 255;
+          } else {
+            const band = Math.abs(dist - ringAt);
+            if (band < 1.8) {
+              const hot = (1 - band / 1.8) ** 2 * 210;
+              blurred[index] = Math.min(255, blurred[index] + hot);
+              blurred[index + 1] = Math.min(255, blurred[index + 1] + hot * 0.82);
+              blurred[index + 2] = Math.min(255, blurred[index + 2] + hot * 0.4);
+              blurred[index + 3] = Math.max(blurred[index + 3], Math.min(255, 160 + hot));
+            }
+          }
+        }
+      }
       baked.data.set(blurred);
       job.context.putImageData(baked, 0, 0);
       const smooth = document.createElement('canvas');
@@ -829,10 +855,10 @@
     if (!planetSkin) return;
     const narrow = binaryWidth < 760;
     const radius = narrow
-      ? Math.max(42, Math.min(68, binaryWidth * 0.15))
-      : Math.max(78, Math.min(128, Math.min(binaryWidth, binaryHeight) * 0.15));
-    const cx = binaryWidth * (narrow ? 0.16 : 0.12);
-    const cy = binaryHeight * (narrow ? 0.13 : 0.15);
+      ? Math.max(16, Math.min(24, binaryWidth * 0.058))
+      : Math.max(30, Math.min(42, Math.min(binaryWidth, binaryHeight) * 0.042));
+    const cx = radius + (narrow ? 8 : 18);
+    const cy = radius + (narrow ? 12 : 20);
     const spin = time * visit.planetSpin;
     const clouds = time * visit.cloudSpin;
     const light = visit.planetLight;
@@ -881,17 +907,12 @@
           b += spec * 180;
         }
         const cu = ((u + clouds) % 1 + 1) % 1;
-        const cloud = cloudSkin[(sy * skinW + ((cu * skinW) | 0)) % cloudSkin.length];
-        if (cloud && ndot > 0.05) {
-          const veil = 0.42 * ndot;
-          r = r * (1 - veil) + 236 * veil;
-          g = g * (1 - veil) + 240 * veil;
-          b = b * (1 - veil) + 246 * veil;
-        }
-        if (ndot < 0.08 && !ocean && ((sx * 13 + sy * 7 + visit.starSeed) % 17) > 14) {
-          r += 180;
-          g += 150;
-          b += 70;
+        const cloud = cloudSkin[(sy * skinW + ((cu * skinW) | 0)) % cloudSkin.length] / 255;
+        if (cloud > 0.04 && ndot > 0.02) {
+          const veil = cloud * (0.2 + ndot * 0.55);
+          r = r * (1 - veil) + 232 * veil;
+          g = g * (1 - veil) + 236 * veil;
+          b = b * (1 - veil) + 242 * veil;
         }
         data[index] = Math.min(255, r);
         data[index + 1] = Math.min(255, g);
@@ -908,7 +929,7 @@
       context.scale(1, 0.36);
       context.beginPath();
       context.strokeStyle = 'rgba(228,193,122,0.45)';
-      context.lineWidth = Math.max(4, radius * 0.08);
+      context.lineWidth = Math.max(1, radius * 0.07);
       context.arc(0, 0, radius * 1.55, Math.PI * 0.05, Math.PI * 0.95);
       context.stroke();
       context.restore();
@@ -942,7 +963,7 @@
       context.scale(1, 0.36);
       context.beginPath();
       context.strokeStyle = 'rgba(244,226,176,0.8)';
-      context.lineWidth = Math.max(4, radius * 0.09);
+      context.lineWidth = Math.max(1, radius * 0.08);
       context.arc(0, 0, radius * 1.55, -Math.PI * 0.95, -Math.PI * 0.05);
       context.stroke();
       context.restore();
@@ -1047,6 +1068,12 @@
       context.restore();
     }
 
+    for (const star of twinkles) {
+      const alpha = 0.2 + (Math.sin(time * (1.4 + star.phase) + star.phase) * 0.5 + 0.5) * 0.8;
+      paintStar(context, star.x + driftX, star.y + driftY, star.size, star.color, alpha);
+    }
+    context.globalAlpha = 1;
+
     if (gargBake) {
       const narrow = binaryWidth < 760;
       const drawSize = Math.min(binaryWidth, binaryHeight) * (narrow ? 0.58 : visit.gargScale);
@@ -1068,23 +1095,20 @@
         context.arc(0, 0, drawSize * 0.5, 0, Math.PI * 2);
         context.fill();
       } else {
-        context.globalCompositeOperation = 'lighter';
-        context.globalAlpha = 0.72;
-        context.drawImage(gargBake.canvas, -drawSize * 0.6, -drawSize * 0.6, drawSize * 1.2, drawSize * 1.2);
-        context.globalCompositeOperation = 'source-over';
-        context.globalAlpha = 1;
+        const halo = context.createRadialGradient(0, 0, drawSize * 0.2, 0, 0, drawSize * 0.58);
+        halo.addColorStop(0, 'rgba(0,0,0,0)');
+        halo.addColorStop(0.42, 'rgba(160,78,28,0.14)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        context.fillStyle = halo;
+        context.beginPath();
+        context.arc(0, 0, drawSize * 0.58, 0, Math.PI * 2);
+        context.fill();
         context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       }
       context.restore();
     }
 
     drawPlanet(context, reducedMotion ? 0 : time);
-
-    for (const star of twinkles) {
-      const alpha = 0.2 + (Math.sin(time * (1.4 + star.phase) + star.phase) * 0.5 + 0.5) * 0.8;
-      paintStar(context, star.x + driftX, star.y + driftY, star.size, star.color, alpha);
-    }
-    context.globalAlpha = 1;
 
     if (!reducedMotion) {
       if (meteors.length < visit.meteorCap && Math.random() < visit.meteorRate) {
