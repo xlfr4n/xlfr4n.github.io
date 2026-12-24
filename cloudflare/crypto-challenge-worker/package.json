@@ -10,5 +10,6 @@
   },
   "dependencies": {
     "openpgp": "6.3.3"
-  }
+  },
+  "license": "SEE LICENSE IN ../../LICENSE"
 }
