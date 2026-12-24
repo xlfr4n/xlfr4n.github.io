@@ -46,6 +46,10 @@ El objetivo es reproducir el tipo de experiencia y sensaciones mecánicas del DO
 | F3 | cargar |
 | R | reiniciar |
 
+### 📱 iPhone / iPad
+
+Joystick a la izquierda, arrastre a la derecha para girar y botones de fuego, usar, arma, correr, mapa y pausa. Guardar y cargar desde los menús. Zombis, escopeteros y demonios ahora hacen daño (antes nunca lo hacían). Probado solo con emulación táctil; falta validar en dispositivo real.
+
 ### 🧪 Verificación
 
 node --check play/microdoom.js
