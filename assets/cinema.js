@@ -1133,12 +1133,13 @@
     const host = intro?.getBoundingClientRect();
     if (!host || !visit) return { x: -30, y: 420, s: 110 };
     const narrow = host.width < 760;
-    const s = narrow ? Math.min(86, Math.max(68, host.width * 0.2)) : Math.min(118, host.width * 0.11);
-    const travel = 1 - Math.exp(-shipTravel / 5.2);
-    const startX = -s * 0.35;
-    const endX = (visit.planetX || host.width * 0.8) - (visit.planetR || 36) * 2.4 - s * 0.4;
-    const startY = (visit.planetY || host.height * 0.5) + (narrow ? 86 : 48);
-    const endY = (visit.planetY || host.height * 0.5) + (narrow ? 22 : 10);
+    const s = narrow ? Math.min(108, Math.max(88, host.width * 0.26)) : Math.min(146, host.width * 0.14);
+    const travel = 1 - Math.exp(-shipTravel / 2.2);
+    const reach = Math.max(26, (visit.planetR || 36) * 0.7);
+    const startX = -s * 0.1;
+    const endX = (visit.planetX || host.width * 0.8) - reach - s * 0.34;
+    const endY = (visit.planetY || host.height * 0.5) + (visit.planetR || 36) * 0.12;
+    const startY = endY + (narrow ? 16 : 8);
     const bob = Math.sin(shipTravel * 1.15) * 6;
     return {
       x: startX + (endX - startX) * travel,

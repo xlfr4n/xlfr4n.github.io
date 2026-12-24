@@ -72,11 +72,11 @@ void main() {
   float core = exp(-pow(across / max(width, 0.08), 2.0) * 3.4);
   float fade = exp(-along * 2.8) * (1.0 - smoothstep(0.72, 1.0, along));
   float flicker = 0.9 + 0.1 * sin(uTime * 24.0 - along * 10.0);
-  vec3 hot = vec3(1.0, 0.16, 0.03);
-  vec3 tail = vec3(0.45, 0.0, 0.0);
+  vec3 hot = vec3(1.0, 0.05, 0.01);
+  vec3 tail = vec3(0.62, 0.0, 0.0);
   vec3 color = mix(hot, tail, along);
   float alpha = core * fade * flicker * uHot;
-  fragColor = vec4(color * alpha, alpha);
+  fragColor = vec4(color * 1.8, alpha);
 }`;
 
   const mul = (a, b) => {
@@ -110,8 +110,8 @@ void main() {
     return shader;
   };
 
-  let yaw = 0.5;
-  let pitch = 0.18;
+  let yaw = 1.55;
+  let pitch = 1.05;
   let zoom = 1;
   let inspect = false;
   let rect = { left: 0, top: 0, size: 0 };
@@ -351,9 +351,9 @@ void main() {
       let left = box.x - size / 2;
       let top = box.y - size / 2;
       if (!inspect && !reduced) {
-        yaw += (0.95 - yaw) * Math.min(1, dt * 1.6);
-        pitch += (0.16 - pitch) * Math.min(1, dt * 1.6);
-      } else if (!reduced) yaw += dt * 0.12;
+        yaw += (1.55 - yaw) * Math.min(1, dt * 3);
+        pitch += (1.05 - pitch) * Math.min(1, dt * 3);
+      } else if (!reduced) yaw += dt * 0.08;
       rect = { left, top, size };
       const dist = (mesh.radius / Math.tan(0.42)) * 1.35 * (inspect ? zoom : 1);
       const eye = [
@@ -364,7 +364,27 @@ void main() {
       const view = lookAt(eye, [0, 0, 0]);
       const proj = perspective(0.78, 1);
       const viewProj = mul(proj, view);
-      const spin = spinMatrix(inspect ? time * 0.12 : Math.PI + 0.2);
+      const spin = spinMatrix(inspect ? time * 0.12 : Math.PI);
+      gl.bindVertexArray(mesh.vao);
+      gl.useProgram(mesh.program);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.disable(gl.BLEND);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.viewport(Math.round(left * dpr), Math.round(canvas.height - (top + size) * dpr), Math.round(size * dpr), Math.round(size * dpr));
+      const loc = mesh.loc;
+      gl.uniformMatrix4fv(loc('uViewProj'), false, viewProj);
+      gl.uniformMatrix4fv(loc('uSpin'), false, spin);
+      gl.uniform3f(loc('uEye'), eye[0], eye[1], eye[2]);
+      gl.uniform3f(loc('uLight'), 0.45, 0.75, 0.55);
+      gl.uniform1f(loc('uTime'), time);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[0]);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[1]);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[2]);
+      gl.drawElements(gl.TRIANGLES, 67896, gl.UNSIGNED_INT, 0);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -384,20 +404,29 @@ void main() {
           top + (1 - (clipY / clipW * 0.5 + 0.5)) * size
         ];
       };
-      [[-0.307, -0.018, -0.543], [0.297, -0.017, -0.543]].forEach((engine) => {
+      const nozzles = [[-0.307, -0.02, -0.72], [0.297, -0.02, -0.72]].map((engine) => {
         const hot = project(engine);
-        const tip = project([engine[0], engine[1], engine[2] - 0.34]);
-        if (!hot || !tip) return;
+        const tip = project([engine[0], engine[1], engine[2] - 0.85]);
+        if (!hot || !tip) return null;
+        return { hot, tip };
+      }).filter(Boolean);
+      if (nozzles.length === 2) {
+        const mid = (nozzles[0].hot[1] + nozzles[1].hot[1]) / 2;
+        const gap = Math.max(Math.abs(nozzles[0].hot[1] - nozzles[1].hot[1]), size * 0.26);
+        const sign = nozzles[0].hot[1] <= nozzles[1].hot[1] ? -1 : 1;
+        nozzles[0].hot[1] = mid + sign * gap / 2;
+        nozzles[1].hot[1] = mid - sign * gap / 2;
+      }
+      nozzles.forEach(({ hot, tip }) => {
         const dx = tip[0] - hot[0];
         const dy = tip[1] - hot[1];
         const len = Math.hypot(dx, dy) || 1;
-        const reach = size * 0.68;
-        const thick = size * 0.16;
-        const raise = size * 0.07;
+        const reach = size * 0.72;
+        const thick = size * 0.05;
         const plumeLeft = hot[0] + (dx / len) * reach;
-        const plumeTop = hot[1] - raise + (dy / len) * (reach * 0.35) - thick / 2;
+        const plumeTop = hot[1] + (dy / len) * reach * 0.5 - thick / 2;
         const plumeWidth = Math.max(8, Math.abs(hot[0] - plumeLeft));
-        gl.uniform1f(mesh.uHot, 1.05);
+        gl.uniform1f(mesh.uHot, 1.45);
         gl.viewport(
           Math.round(Math.min(hot[0], plumeLeft) * dpr),
           Math.round(canvas.height - (plumeTop + thick) * dpr),
@@ -407,27 +436,6 @@ void main() {
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       });
       gl.disable(gl.BLEND);
-      gl.bindVertexArray(mesh.vao);
-      gl.useProgram(mesh.program);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LEQUAL);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.disable(gl.BLEND);
-      gl.viewport(Math.round(left * dpr), Math.round(canvas.height - (top + size) * dpr), Math.round(size * dpr), Math.round(size * dpr));
-      const loc = mesh.loc;
-      gl.uniformMatrix4fv(loc('uViewProj'), false, viewProj);
-      gl.uniformMatrix4fv(loc('uSpin'), false, spin);
-      gl.uniform3f(loc('uEye'), eye[0], eye[1], eye[2]);
-      gl.uniform3f(loc('uLight'), 0.45, 0.75, 0.55);
-      gl.uniform1f(loc('uTime'), time);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[0]);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[1]);
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, mesh.textures[2]);
-      gl.drawElements(gl.TRIANGLES, 67896, gl.UNSIGNED_INT, 0);
-      gl.disable(gl.DEPTH_TEST);
     }
   };
 }());
