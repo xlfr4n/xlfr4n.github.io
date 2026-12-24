@@ -8,6 +8,19 @@
   // Keep the footer year current without requiring a build step.
   const year = String(new Date().getFullYear());
   doc.querySelectorAll('[data-year]').forEach((node) => { node.textContent = year; });
+  doc.querySelectorAll('.footer-copy').forEach((node) => {
+    const label = '© ' + year + ' xLFr4n';
+    node.classList.add('ink-line');
+    node.replaceChildren();
+    [...label].forEach((char, index) => {
+      const glyph = doc.createElement('span');
+      glyph.textContent = char === ' ' ? '\u00a0' : char;
+      glyph.style.setProperty('--i', String(index));
+      if (char === '4') glyph.className = 'ink-four';
+      if (char === '©') glyph.className = 'ink-copy';
+      node.append(glyph);
+    });
+  });
 
   // Mark the current section/page where a conventional nav is present.
   const currentPath = window.location.pathname.replace(/\/+$/, '/') || '/';
@@ -315,15 +328,16 @@
     send.className = 'nav-directory-send';
     send.setAttribute('aria-label', 'Ir al primer resultado');
     const mark = doc.createElement('p');
-    mark.className = 'nav-directory-mark';
+    mark.className = 'nav-directory-mark ink-line';
     mark.setAttribute('aria-hidden', 'true');
-    const markLead = doc.createElement('span');
-    markLead.textContent = 'xLFr';
-    const markFour = doc.createElement('span');
-    markFour.textContent = '4';
-    const markTail = doc.createElement('span');
-    markTail.textContent = 'n';
-    mark.append(markLead, markFour, markTail);
+    'xLFr4n©'.split('').forEach((char, index) => {
+      const glyph = doc.createElement('span');
+      glyph.textContent = char;
+      glyph.style.setProperty('--i', String(index));
+      if (char === '4') glyph.className = 'ink-four';
+      if (char === '©') glyph.className = 'ink-copy';
+      mark.append(glyph);
+    });
     search.append(input, send);
     directory.append(search, results, mark);
     primaryNav.append(directory);
