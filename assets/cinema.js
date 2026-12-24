@@ -363,6 +363,7 @@
   const introBinary = intro?.querySelector('#intro-binary');
   let binaryFrame = 0;
   let holeView = null;
+  let holeLook = null;
   let binaryRunning = false;
   let binaryWidth = 0;
   let binaryHeight = 0;
@@ -1127,6 +1128,10 @@
   let shipExitAt = 0;
   let spaceDrag = null;
   let spaceBound = false;
+  const scenePan = { x: 0, y: 0 };
+  const sceneTarget = { x: 0, y: 0 };
+  const sceneTilt = { x: 0, y: 0 };
+  const scenePointer = { x: 0, y: 0 };
   let planetLock = null;
   let shipLock = null;
   let lastPlanet = null;
@@ -1143,23 +1148,11 @@
     const now = performance.now();
     const started = introStartedAt || now;
     const total = Math.max(4, ((shipExitAt || (started + 14000)) - started) / 1000);
-    const t = Math.min(1.05, (now - started) / 1000 / total);
-    const cruiseX = Math.min(host.width * 0.46, (visit.planetX || host.width * 0.72) - (visit.planetR || 36) - s * 0.45);
-    const startX = -s * 0.6;
-    const offX = host.width + s * 0.72;
-    let x;
-    if (t < 0.22) {
-      const u = t / 0.22;
-      x = startX + (cruiseX - startX) * (1 - (1 - u) * (1 - u));
-    } else if (t < 0.7) {
-      x = cruiseX + Math.min(host.width * 0.08, 36) * ((t - 0.22) / 0.48);
-    } else {
-      const u = Math.min(1, (t - 0.7) / 0.22);
-      const from = cruiseX + Math.min(host.width * 0.08, 36);
-      x = from + (offX - from) * u * u;
-    }
-    if (t >= 0.92) x = offX;
-    const bob = Math.sin(t * 18) * 3;
+    const t = Math.min(1, (now - started) / 1000 / total);
+    const startX = -s * 0.72;
+    const offX = host.width + s * 0.78;
+    const x = startX + (offX - startX) * Math.min(1, t / 0.96);
+    const bob = Math.sin(t * 10) * 3;
     return { x, y: y + bob, s };
   };
 
@@ -1182,12 +1175,16 @@
       if (Math.hypot(dx, dy) > 12) spaceDrag.moved = true;
       spaceDrag.x = event.clientX;
       spaceDrag.y = event.clientY;
+      const host = intro?.getBoundingClientRect();
+      if (host) {
+        scenePointer.x = (event.clientX - host.left) / host.width * 2 - 1;
+        scenePointer.y = (event.clientY - host.top) / host.height * 2 - 1;
+      }
       if (!spaceDrag.moved) return;
-      if (shipLock) window.ShipPass?.orbit(dx, dy);
-      else if (planetLock) window.PlanetPass?.orbit(dx);
+      if (planetLock) window.PlanetPass?.orbit(dx);
       else {
-        holeView.camera.theta += dx * 0.005;
-        holeView.camera.phi = Math.max(-0.85, Math.min(1.15, holeView.camera.phi - dy * 0.004));
+        sceneTarget.x = Math.max(-150, Math.min(150, sceneTarget.x + dx));
+        sceneTarget.y = Math.max(-110, Math.min(110, sceneTarget.y + dy));
       }
     });
     intro.addEventListener('pointerup', (event) => {
@@ -1202,7 +1199,7 @@
       const onPlanet = lastPlanet && Math.hypot(x - lastPlanet.x, y - lastPlanet.y) <= lastPlanet.s * 0.55;
       if (onShip) return;
       if (onPlanet) {
-        planetLock = planetLock ? null : { x: lastPlanet.x, y: lastPlanet.y, s: lastPlanet.s * 2.2 };
+        planetLock = planetLock ? null : { x: lastPlanet.x - scenePan.x, y: lastPlanet.y - scenePan.y, s: lastPlanet.s * 2.2 };
         shipLock = null;
       } else {
         shipLock = null;
@@ -1219,6 +1216,17 @@
       if (shipLock) window.ShipPass?.zoom(event.deltaY);
       else holeView.camera.dist = Math.max(18, Math.min(86, holeView.camera.dist * (1 + event.deltaY * 0.001)));
     }, { passive: false });
+    intro.addEventListener('pointermove', (event) => {
+      const host = intro.getBoundingClientRect();
+      if (!host.width || !host.height) return;
+      scenePointer.x = (event.clientX - host.left) / host.width * 2 - 1;
+      scenePointer.y = (event.clientY - host.top) / host.height * 2 - 1;
+    }, { passive: true });
+    window.addEventListener('deviceorientation', (event) => {
+      if (event.gamma == null) return;
+      sceneTilt.x = Math.max(-1, Math.min(1, event.gamma / 28)) * 26;
+      sceneTilt.y = Math.max(-1, Math.min(1, ((event.beta || 0) - 42) / 32)) * 16;
+    }, { passive: true });
   };
 
   const stopIntroBinary = () => {
@@ -1235,6 +1243,11 @@
     planetLock = null;
     shipTravel = 0;
     shipExitAt = 0;
+    scenePan.x = 0;
+    scenePan.y = 0;
+    sceneTarget.x = 0;
+    sceneTarget.y = 0;
+    holeLook = null;
     intro?.classList.remove('has-gargantua');
   };
 
@@ -1243,14 +1256,29 @@
     const mount = window.GargantuaIntro;
     if (!canvas || !mount || !visit || holeView) return;
     const narrow = binaryWidth < 760;
+    holeLook = mount.look(visit.holeNX, visit.holeNY, binaryWidth, binaryHeight);
     holeView = mount.start(canvas, {
-      look: mount.look(visit.holeNX, visit.holeNY, binaryWidth, binaryHeight),
+      look: holeLook,
       narrow,
       still: reducedMotion,
       onFrame(gl, dt) {
         spaceTime += reducedMotion ? 0 : dt;
         if (!shipLock && !reducedMotion) shipTravel += dt;
+        const restX = sceneTilt.x + scenePointer.x * 18;
+        const restY = sceneTilt.y + scenePointer.y * 12;
+        if (!spaceDrag) {
+          sceneTarget.x += (restX - sceneTarget.x) * Math.min(1, dt * 1.4);
+          sceneTarget.y += (restY - sceneTarget.y) * Math.min(1, dt * 1.4);
+        }
+        scenePan.x += (sceneTarget.x - scenePan.x) * Math.min(1, dt * 7);
+        scenePan.y += (sceneTarget.y - scenePan.y) * Math.min(1, dt * 7);
         parkPlanet();
+        if (holeLook && intro) {
+          const host = intro.getBoundingClientRect();
+          const aspect = host.width / Math.max(1, host.height);
+          holeLook[0] = (visit.holeNX - 0.5) * aspect + scenePan.x / Math.max(1, host.width) * aspect;
+          holeLook[1] = (0.5 - visit.holeNY) - scenePan.y / Math.max(1, host.height);
+        }
         let globe = (visit.planetR || 28) * 2.2;
         let px = visit.planetX;
         let py = visit.planetY;
@@ -1261,6 +1289,9 @@
           globe = planetLock.s;
         }
         if (shipLock) ship = { x: shipLock.x, y: shipLock.y, s: shipLock.s };
+        px += scenePan.x;
+        py += scenePan.y;
+        ship = { x: ship.x + scenePan.x, y: ship.y + scenePan.y, s: ship.s };
         lastPlanet = { x: px, y: py, s: globe };
         lastShip = ship;
         window.PlanetPass?.draw(gl, px - globe / 2, py - globe / 2, globe, spaceTime);
@@ -1303,6 +1334,10 @@
     if (!binaryRunning && !reducedMotion) return;
     resizeIntroBinary();
     if (!binaryRunning) paintIntroBinary(0);
+  }, { passive: true });
+  window.visualViewport?.addEventListener('resize', () => {
+    if (!binaryRunning && !reducedMotion) return;
+    resizeIntroBinary();
   }, { passive: true });
 
   const finishIntro = (focusMain = true, skipped = false) => {
