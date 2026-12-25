@@ -83,6 +83,7 @@ assert.ok(identity3d.includes('xlfr4n:identity-playing') && identity3d.includes(
 assert.ok(identity3d.includes('detail: { duration: model.clips.intro.duration }'), 'GLB intro event must publish the exact clip duration');
 assert.ok(controller.includes('startIdentityProgress(event?.detail?.duration') && controller.includes('event?.detail?.duration') && controller.includes('ratio < 1'), 'loading progress must track the actual GLB clip timeline');
 assert.ok(controller.includes('identityProgressActive') && controller.includes('Math.min(99') && controller.includes('setIntroProgressImmediate(100'), 'progress must stay under 100 until the GLB completion event');
+assert.ok(controller.includes('const earlyTarget = Math.min(97, startValue + 6)'), 'GLB progress must advance visibly from the first identity frame');
 assert.ok(controller.includes("if (!identityProgressActive) setIntroProgress(34") && controller.includes("if (!identityProgressActive) setIntroProgress(58"), 'late resource events must not override the active GLB progress timeline');
 assert.ok(!controller.includes('}, 20500));'), 'a fixed global timeout must not cut off a longer GLB intro animation');
 assert.ok(home.includes('id="site-shell"') && home.includes('id="contenido"'), 'main shell and content landmark must exist');
