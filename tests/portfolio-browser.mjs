@@ -582,12 +582,12 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       // The mobile drawer intentionally hides the desktop quick-link row and
       // exposes the full directory tiles instead.
       await openMobileNav();
-      const biographyEntry = page.locator('.site-header .primary-nav .nav-directory-link[href="/biografia/"]');
-      const projectsEntry = page.locator('.site-header .primary-nav .nav-directory-link[href="/proyectos/"]');
+      const biographyEntry = page.locator('.site-header .primary-nav .nav-directory-link[href$="/biografia/"]');
+      const projectsEntry = page.locator('.site-header .primary-nav .nav-directory-link[href$="/proyectos/"]');
       assert.equal(await biographyEntry.isVisible(), true, 'mobile directory must expose the full biography page');
       assert.equal(await projectsEntry.isVisible(), true, 'mobile directory must expose the full project register');
-      assert.equal(await biographyEntry.getAttribute('href'), '/biografia/');
-      assert.equal(await projectsEntry.getAttribute('href'), '/proyectos/');
+      assert.equal(new URL(await biographyEntry.getAttribute('href')).pathname, '/biografia/');
+      assert.equal(new URL(await projectsEntry.getAttribute('href')).pathname, '/proyectos/');
       await page.locator('#menu').click();
       await closeMobileNav();
     } else {
