@@ -157,8 +157,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
-    assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
-
     try {
       // Observe the stage transition itself. WebKit can load the page after the
       // 02 / 04 interval has started, so checking only the current text is racy.
@@ -184,6 +182,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
     assert.ok(observedStages.includes('01 / 04') && observedStages.includes('02 / 04'),
       'sequence must pass through opening and scene preparation stages');
+    await page.locator('#skip-intro').waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible once the intro content has entered');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
     // When WebGL is available, progress must continue moving with the active identity clip.
