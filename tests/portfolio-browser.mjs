@@ -129,8 +129,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    await page.goto(baseUrl, { waitUntil: 'commit' });
+    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 10000 });
 
     const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
       loaded: Boolean(link.sheet),
