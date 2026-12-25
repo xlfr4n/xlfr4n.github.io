@@ -240,8 +240,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const wordRect = rect(wordmark);
       const mottoRect = rect(motto);
       const bioStyle = getComputedStyle(bio);
+      const viewportCenter = document.documentElement.clientWidth / 2;
       return {
-        wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - viewportCenter),
+        innerCenterDelta: Math.abs((innerRect.left + innerRect.width / 2) - viewportCenter),
         innerRect: { left: innerRect.left, width: innerRect.width },
         wordmarkRect: { left: wordRect.left, width: wordRect.width },
         layoutStyles: {
