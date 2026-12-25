@@ -242,6 +242,17 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const bioStyle = getComputedStyle(bio);
       return {
         wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        innerRect: { left: innerRect.left, width: innerRect.width },
+        wordmarkRect: { left: wordRect.left, width: wordRect.width },
+        layoutStyles: {
+          innerDisplay: getComputedStyle(inner).display,
+          innerMarginLeft: getComputedStyle(inner).marginLeft,
+          wordmarkMarginLeft: getComputedStyle(wordmark).marginLeft,
+          wordmarkMarginRight: getComputedStyle(wordmark).marginRight,
+          wordmarkTransform: getComputedStyle(wordmark).transform,
+          identityOnlyWidth: getComputedStyle(document.querySelector('.profile-identity-only')).width,
+          lockupWidth: getComputedStyle(document.querySelector('.hero-wordmark-lockup')).width
+        },
         mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
         mottoClientWidth: motto.clientWidth,
         mottoScrollWidth: motto.scrollWidth,
@@ -258,7 +269,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       };
     });
     assert.ok(identityLayout, 'hero and biography layout nodes must exist');
-    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
+    if (identityLayout.wordmarkCenterDelta > 2) console.error('Wordmark centring diagnostic:', JSON.stringify(identityLayout));
+    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px; inner=${JSON.stringify(identityLayout.innerRect)}; wordmark=${JSON.stringify(identityLayout.wordmarkRect)}; styles=${JSON.stringify(identityLayout.layoutStyles)})`);
     assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
     assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
       `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
