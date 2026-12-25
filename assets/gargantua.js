@@ -1432,8 +1432,11 @@ void main(){
     const cumulative = 1 / (samples + 1);
     return moving ? Math.max(cumulative, 1 / (1 + SHUTTER / (2 * dt))) : cumulative;
   }
-  function historyKey(cam, s) {
-    return [cam.phi, cam.dist, s.fov, s.spin, s.diskTemp, s.stars, s.accretionDisk ? 1 : 0];
+  function historyKey(cam, s, look) {
+    // uLook changes the rendered view independently of the camera pose.
+    // Invalidate temporal samples when the viewport is dragged to avoid ghosting
+    // from pixels accumulated at the previous screen-space offset.
+    return [cam.phi, cam.dist, look[0], look[1], s.fov, s.spin, s.diskTemp, s.stars, s.accretionDisk ? 1 : 0];
   }
   function sameKey(a, b) {
     return a.length === b.length && a.every((v, i) => v === b[i]);
@@ -1522,7 +1525,7 @@ void main(){
       const h = Math.max(1, Math.round(ch * scale));
       if (this.history?.width !== w || this.history?.height !== h) this.resize(w, h);
       const history = this.history;
-      const key = historyKey(camera, settings);
+      const key = historyKey(camera, settings, look2);
       if (!sameKey(key, this.key)) this.samples = 0;
       this.key = key;
       this.timer?.begin();
