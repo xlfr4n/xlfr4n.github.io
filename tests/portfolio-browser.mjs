@@ -577,21 +577,31 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     };
 
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
-    await openMobileNav();
-    await bioNav.click();
-    await closeMobileNav();
-    await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
-    );
-    assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
-
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
-    await openMobileNav();
-    await projectsNav.click();
-    await closeMobileNav();
-    await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
-    );
+    if (isMobile) {
+      // The mobile drawer intentionally hides the desktop quick-link row and
+      // exposes the full directory tiles instead.
+      await openMobileNav();
+      const biographyEntry = page.locator('.site-header .primary-nav .nav-directory-link[href="/biografia/"]');
+      const projectsEntry = page.locator('.site-header .primary-nav .nav-directory-link[href="/proyectos/"]');
+      assert.equal(await biographyEntry.isVisible(), true, 'mobile directory must expose the full biography page');
+      assert.equal(await projectsEntry.isVisible(), true, 'mobile directory must expose the full project register');
+      assert.equal(await biographyEntry.getAttribute('href'), '/biografia/');
+      assert.equal(await projectsEntry.getAttribute('href'), '/proyectos/');
+      await page.locator('#menu').click();
+      await closeMobileNav();
+    } else {
+      await bioNav.click();
+      await page.waitForFunction(() =>
+        document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
+      );
+      assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
+
+      await projectsNav.click();
+      await page.waitForFunction(() =>
+        document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
+      );
+    }
 
     const projectCards = page.locator('#project-grid .home-project-card');
     assert.equal(await projectCards.count(), 5, 'homepage must show the five selected project cards');
