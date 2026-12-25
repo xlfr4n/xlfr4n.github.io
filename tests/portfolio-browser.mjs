@@ -510,13 +510,25 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     assert.equal(await page.locator('#hero-atmosphere, #inicio .hero-scene-spark, #inicio .hero-scene-ribbon, #inicio .hero-scene-light-sweep').count(), 0,
       'quiet hero must not render particles, animated ribbons, light sweeps or a canvas layer');
-    const glyphMotion = await page.locator('#home-title .hero-wordmark-glyph').first().evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { names: style.animationName, iterations: style.animationIterationCount };
+    const heroIdentity = await page.evaluate(() => {
+      const anchor = document.querySelector('#home-title .identity-anchor--letters');
+      const api = window.XLFR4N_IDENTITY;
+      const instance = api?.instances?.find((item) => item.mode === 'hero');
+      const rendered = Boolean(
+        instance &&
+        instance.canvas?.width > 0 &&
+        instance.canvas?.height > 0 &&
+        instance.host?.classList.contains('xlf3d-on')
+      );
+      return {
+        anchor: Boolean(anchor),
+        state: api?.state || 'missing',
+        rendered,
+        fallback: api?.state === 'off'
+      };
     });
-    assert.ok(glyphMotion.names.includes('hero-glyph-reveal') && glyphMotion.names.includes('hero-glyph-shimmer'),
-      'wordmark must keep a subtle per-letter entrance and metallic highlight');
-    assert.equal(glyphMotion.iterations, '1, 1', 'wordmark animations must play once rather than loop continuously');
+    assert.ok(heroIdentity.anchor && (heroIdentity.rendered || heroIdentity.fallback),
+      `wordmark must use the shared GLB letters-only identity or its static fallback (state=${heroIdentity.state})`);
     await page.locator('#inicio').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
