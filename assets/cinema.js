@@ -146,7 +146,9 @@
 
     const startedAt = performance.now();
     const startValue = progressNow;
-    const earlyTarget = Math.max(startValue, 28);
+    // Keep the indicator visibly moving from the first GLB frame, even when
+    // earlier milestones have already brought it to 34% or 58%.
+    const earlyTarget = Math.min(97, startValue + 6);
     let lastPhase = '';
 
     const phases = [
