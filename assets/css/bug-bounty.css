@@ -1,0 +1,149 @@
+/* xLFr4n · Perfiles de investigación Bug Bounty */
+.home-refresh .bug-bounty-section{
+  position:relative;
+}
+.home-refresh .bug-bounty-lead{
+  max-width:700px;
+  margin:-8px 0 24px;
+  color:rgba(207,205,198,.68);
+  font-size:12px;
+  line-height:1.75;
+}
+.home-refresh .bug-bounty-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+.home-refresh .bug-bounty-card{
+  --platform-accent:#d6b77f;
+  position:relative;
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  min-height:116px;
+  overflow:hidden;
+  padding:16px 14px;
+  border:1px solid rgba(231,190,126,.13);
+  border-radius:10px;
+  background:linear-gradient(150deg,rgba(20,22,26,.94),rgba(8,11,16,.98));
+  color:#f1eee8;
+  text-decoration:none;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.home-refresh .bug-bounty-card::before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:2px;
+  background:var(--platform-accent);
+  opacity:.88;
+}
+.home-refresh .bug-bounty-card:hover,
+.home-refresh .bug-bounty-card:focus-visible{
+  z-index:1;
+  transform:translateY(-3px);
+  border-color:var(--platform-accent);
+  background:linear-gradient(145deg,rgba(25,27,32,.98),rgba(10,13,19,.99));
+  box-shadow:0 12px 32px rgba(0,0,0,.24),0 0 22px color-mix(in srgb,var(--platform-accent) 13%,transparent);
+  outline:none;
+}
+.home-refresh .bug-bounty-mark{
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  flex:0 0 auto;
+}
+.home-refresh .bug-bounty-mark svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.home-refresh .bug-bounty-card-content{
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+.home-refresh .bug-bounty-platform{
+  overflow:hidden;
+  color:#f1eee8;
+  font-size:14px;
+  font-weight:720;
+  line-height:1.2;
+  letter-spacing:-.035em;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.home-refresh .bug-bounty-card--bugcrowd .bug-bounty-platform{
+  color:#ff873f;
+  letter-spacing:-.045em;
+}
+.home-refresh .bug-bounty-card--intigriti .bug-bounty-platform{
+  letter-spacing:-.055em;
+}
+.home-refresh .bug-bounty-handle{
+  color:rgba(202,202,199,.58);
+  font:9px var(--mono);
+  letter-spacing:.04em;
+}
+.home-refresh .bug-bounty-action{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:3px;
+  color:var(--platform-accent);
+  font-size:9px;
+  font-weight:650;
+  letter-spacing:.015em;
+}
+.home-refresh .bug-bounty-action span{
+  display:inline-block;
+  transition:transform .2s ease;
+}
+.home-refresh .bug-bounty-card:hover .bug-bounty-action span,
+.home-refresh .bug-bounty-card:focus-visible .bug-bounty-action span{
+  transform:translate(2px,-2px);
+}
+.home-refresh .bug-bounty-index{
+  align-self:start;
+  padding-top:2px;
+  color:rgba(205,204,198,.25);
+  font:8px var(--mono);
+  letter-spacing:.08em;
+}
+.home-refresh .bug-bounty-card--hackerone{--platform-accent:#ED15C4}
+.home-refresh .bug-bounty-card--bugcrowd{--platform-accent:#F26822}
+.home-refresh .bug-bounty-card--intigriti{--platform-accent:#7BCFDB}
+.home-refresh .bug-bounty-card--yeswehack{--platform-accent:#E60000}
+
+@media(max-width:1080px){
+  .home-refresh .bug-bounty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .home-refresh .bug-bounty-lead{margin:-6px 0 18px;font-size:11px}
+  .home-refresh .bug-bounty-grid{gap:9px}
+  .home-refresh .bug-bounty-card{
+    grid-template-columns:40px minmax(0,1fr);
+    gap:10px;
+    min-height:108px;
+    padding:13px 11px;
+  }
+  .home-refresh .bug-bounty-mark{width:39px;height:39px}
+  .home-refresh .bug-bounty-platform{font-size:13px}
+  .home-refresh .bug-bounty-index{position:absolute;top:10px;right:10px}
+  .home-refresh .bug-bounty-action{font-size:8px}
+}
+@media(max-width:380px){
+  .home-refresh .bug-bounty-grid{grid-template-columns:1fr}
+  .home-refresh .bug-bounty-card{grid-template-columns:44px minmax(0,1fr);min-height:96px;padding:13px}
+  .home-refresh .bug-bounty-mark{width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-refresh .bug-bounty-card,
+  .home-refresh .bug-bounty-action span{transition:none}
+  .home-refresh .bug-bounty-card:hover,
+  .home-refresh .bug-bounty-card:focus-visible{transform:none}
+}
