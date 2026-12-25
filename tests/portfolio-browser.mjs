@@ -538,6 +538,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'mobile menu must open');
       assert.equal(await page.locator('#primary-nav').evaluate((node) => node.classList.contains('is-open')), true, 'mobile navigation panel must open');
       await menu.click();
+      await page.waitForFunction(() => {
+        const toggle = document.getElementById('menu');
+        const nav = document.getElementById('primary-nav');
+        return toggle?.getAttribute('aria-expanded') === 'false' && !nav?.classList.contains('is-open');
+      }, null, { timeout: 5000 });
 
       const headerClock = page.locator('.site-header .header-clock');
       assert.equal(await headerClock.isVisible(), true, 'shared local clock must remain visible on mobile');
@@ -548,17 +553,42 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
+    const openMobileNav = async () => {
+      if (!isMobile) return;
+      const menu = page.locator('#menu');
+      if (await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
+      await page.waitForFunction(() => {
+        const toggle = document.getElementById('menu');
+        const nav = document.getElementById('primary-nav');
+        const rect = nav?.getBoundingClientRect();
+        return toggle?.getAttribute('aria-expanded') === 'true'
+          && nav?.classList.contains('is-open')
+          && getComputedStyle(nav).display !== 'none'
+          && Boolean(rect && rect.width > 0 && rect.height > 0);
+      }, null, { timeout: 5000 });
+    };
+    const closeMobileNav = async () => {
+      if (!isMobile) return;
+      await page.waitForFunction(() => {
+        const toggle = document.getElementById('menu');
+        const nav = document.getElementById('primary-nav');
+        return toggle?.getAttribute('aria-expanded') === 'false' && !nav?.classList.contains('is-open');
+      }, null, { timeout: 5000 });
+    };
+
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
-    if (isMobile) await page.locator('#menu').click();
+    await openMobileNav();
     await bioNav.click();
+    await closeMobileNav();
     await page.waitForFunction(() =>
       document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
     );
     assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
 
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
-    if (isMobile) await page.locator('#menu').click();
+    await openMobileNav();
     await projectsNav.click();
+    await closeMobileNav();
     await page.waitForFunction(() =>
       document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
     );
