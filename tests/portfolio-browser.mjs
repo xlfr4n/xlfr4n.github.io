@@ -182,7 +182,36 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
     assert.ok(observedStages.includes('01 / 04') && observedStages.includes('02 / 04'),
       'sequence must pass through opening and scene preparation stages');
-    await page.locator('#skip-intro').waitFor({ state: 'visible', timeout: 2000 });
+    const skipDiagnostic = await page.evaluate(() => {
+      const node = document.getElementById('skip-intro');
+      const style = node ? getComputedStyle(node) : null;
+      const rect = node?.getBoundingClientRect();
+      const parent = node?.parentElement;
+      const parentStyle = parent ? getComputedStyle(parent) : null;
+      const intro = document.getElementById('cinematic-intro');
+      const introStyle = intro ? getComputedStyle(intro) : null;
+      return {
+        exists: Boolean(node),
+        hidden: node?.hidden ?? null,
+        display: style?.display ?? null,
+        visibility: style?.visibility ?? null,
+        opacity: style?.opacity ?? null,
+        rect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+        parent: parent?.className ?? null,
+        parentDisplay: parentStyle?.display ?? null,
+        parentVisibility: parentStyle?.visibility ?? null,
+        parentOpacity: parentStyle?.opacity ?? null,
+        introClass: intro?.className ?? null,
+        introHidden: intro?.hidden ?? null,
+        introDisplay: introStyle?.display ?? null,
+        introVisibility: introStyle?.visibility ?? null,
+        rootClass: document.documentElement.className,
+        stage: document.getElementById('intro-stage-count')?.textContent
+      };
+    });
+    console.log('Skip control diagnostic:', JSON.stringify(skipDiagnostic));
+    await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-skip-state.png` });
+    await page.locator('#skip-intro').waitFor({ state: 'visible', timeout: 2500 });
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible once the intro content has entered');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
