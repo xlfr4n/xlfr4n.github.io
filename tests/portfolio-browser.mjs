@@ -222,16 +222,24 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const inner = document.querySelector('#inicio .cinema-hero-inner');
       const wordmark = document.querySelector('#home-title');
       const motto = document.querySelector('.hero-wordmark-subtitle');
-      const glyph = document.querySelector('#home-title .hero-wordmark-glyph');
+      const letterAnchor = document.querySelector('#home-title .identity-anchor--letters');
       const bio = document.querySelector('#biografia');
       const bioLayout = document.querySelector('#biografia .bio-layout');
-      if (!inner || !wordmark || !motto || !glyph || !bio || !bioLayout) return null;
+      const identity = window.XLFR4N_IDENTITY;
+      const heroInstance = identity?.instances?.find((instance) => instance.mode === 'hero');
+      const heroIdentityRendered = Boolean(
+        heroInstance &&
+        heroInstance.canvas?.width > 0 &&
+        heroInstance.canvas?.height > 0 &&
+        heroInstance.host?.classList.contains('xlf3d-on')
+      );
+      const identityFallback = identity?.state === 'off';
+      if (!inner || !wordmark || !motto || !letterAnchor || !bio || !bioLayout || (!heroIdentityRendered && !identityFallback)) return null;
       const rect = (node) => node.getBoundingClientRect();
       const innerRect = rect(inner);
       const wordRect = rect(wordmark);
       const mottoRect = rect(motto);
       const bioStyle = getComputedStyle(bio);
-      const glyphStyle = getComputedStyle(glyph);
       return {
         wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
         mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
@@ -239,7 +247,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         mottoScrollWidth: motto.scrollWidth,
         mottoClientHeight: motto.clientHeight,
         mottoScrollHeight: motto.scrollHeight,
-        glyphAnimation: glyphStyle.animationName,
+        identityState: identity?.state || 'missing',
+        heroIdentityRendered,
         bioWidth: rect(bio).width,
         viewportWidth: document.documentElement.clientWidth,
         bioBorderLeft: bioStyle.borderLeftWidth,
@@ -255,8 +264,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
     assert.ok(identityLayout.mottoScrollHeight <= identityLayout.mottoClientHeight + 1,
       'motto must not create a second clipped line');
-    assert.ok(identityLayout.glyphAnimation.includes('hero-glyph-reveal') && identityLayout.glyphAnimation.includes('hero-glyph-shimmer'),
-      `per-letter entrance and metallic shimmer must be active (${identityLayout.glyphAnimation})`);
+    assert.ok(identityLayout.heroIdentityRendered || identityLayout.identityState === 'off',
+      `letters-only hero must render through the shared GLB identity or use its static fallback (state=${identityLayout.identityState})`);
     assert.equal(identityLayout.bioWidth, identityLayout.viewportWidth, 'biography section must not be constrained into a cropped card');
     assert.equal(identityLayout.bioBorderLeft, '0px', 'biography must not have a clipped left frame');
     assert.equal(identityLayout.bioBorderRight, '0px', 'biography must not have a clipped right frame');
