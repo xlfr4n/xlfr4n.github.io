@@ -129,7 +129,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
 
     const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
@@ -596,36 +596,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       // The mobile drawer intentionally hides the desktop quick-link row and
       // exposes the full directory tiles instead.
       await openMobileNav();
-      const directoryDiagnostic = await page.evaluate(() => {
-        const nav = document.getElementById('primary-nav');
-        const directory = nav?.querySelector('.nav-directory');
-        const results = directory?.querySelector('.nav-directory-results');
-        const links = [...(results?.querySelectorAll('.nav-directory-link') || [])];
-        const target = links.find((node) => new URL(node.href).pathname === '/biografia/');
-        return {
-          navClass: nav?.className,
-          navDisplay: nav ? getComputedStyle(nav).display : null,
-          navVisibility: nav ? getComputedStyle(nav).visibility : null,
-          navAriaHidden: nav?.getAttribute('aria-hidden'),
-          directoryDisplay: directory ? getComputedStyle(directory).display : null,
-          resultsDisplay: results ? getComputedStyle(results).display : null,
-          linkCount: links.length,
-          biographyFound: Boolean(target),
-          biographyDisplay: target ? getComputedStyle(target).display : null,
-          biographyVisibility: target ? getComputedStyle(target).visibility : null,
-          biographyRect: target ? (() => { const r = target.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })() : null,
-          groups: [...(results?.querySelectorAll('.nav-directory-group') || [])].map((group) => ({
-            name: group.dataset.group,
-            count: group.querySelectorAll('.nav-directory-link').length
-          }))
-        };
-      });
-      console.log('Mobile directory diagnostic:', JSON.stringify(directoryDiagnostic));
-      await page.screenshot({ path: `${output}/${engineName}-mobile-directory-open.png` });
       const biographyEntry = page.locator('.site-header .primary-nav .nav-directory-link[href$="/biografia/"]');
       const projectsEntry = page.locator('.site-header .primary-nav .nav-directory-link[href$="/proyectos/"]');
-      assert.equal(await biographyEntry.count(), 1, 'mobile directory must contain the full biography page');
-      assert.equal(await projectsEntry.count(), 1, 'mobile directory must contain the full project register');
+      assert.equal(await biographyEntry.isVisible(), true, 'mobile directory must expose the full biography page');
+      assert.equal(await projectsEntry.isVisible(), true, 'mobile directory must expose the full project register');
       assert.equal(new URL(await biographyEntry.getAttribute('href')).pathname, '/biografia/');
       assert.equal(new URL(await projectsEntry.getAttribute('href')).pathname, '/proyectos/');
       await page.locator('#menu').click();
