@@ -9,6 +9,7 @@ const refreshCss = read('assets/css/home-refresh.css');
 const iconSprite = read('assets/stack-icons.svg');
 const boot = read('assets/cinema-boot.js');
 const controller = read('assets/cinema.js');
+const gargantua = read('assets/gargantua.js');
 const browserTest = read('tests/portfolio-browser.mjs');
 const shared = read('assets/xlfr4n.js');
 const identityCss = read('assets/css/xlfr4n-identity.css');
@@ -20,6 +21,12 @@ assert.ok(boot.includes("if (root.classList.contains('cinema-booting'))"), 'fall
 assert.ok(boot.includes("document.addEventListener('cinema:controller-ready'"), 'boot must wait for the controller hand-off event');
 assert.ok(boot.includes('window.clearTimeout(watchdogTimer)'), 'boot must cancel the first-visit watchdog after controller hand-off');
 assert.ok(controller.includes("document.dispatchEvent(new Event('cinema:controller-ready'))"), 'controller must announce readiness after registering replay controls');
+assert.ok(
+  gargantua.includes('function historyKey(cam, s, look)') &&
+  gargantua.includes('look[0], look[1]') &&
+  gargantua.includes('const key = historyKey(camera, settings, look2)'),
+  'Gargantua temporal history must be invalidated when the interactive screen-space view offset changes'
+);
 const replayBindingIndex = controller.indexOf("document.querySelectorAll('[data-replay-intro]')");
 const handoffIndex = controller.indexOf("document.dispatchEvent(new Event('cinema:controller-ready'))");
 assert.ok(replayBindingIndex >= 0 && handoffIndex > replayBindingIndex, 'watchdog hand-off must happen after replay controls are bound');
