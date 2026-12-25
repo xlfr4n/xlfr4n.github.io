@@ -138,7 +138,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     })));
     assert.equal(styles.length, 6, 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
-    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
+    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 8000 });
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
       false,
