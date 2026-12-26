@@ -1687,11 +1687,36 @@
     });
   };
 
+  // Mientras el aviso está abierto, la página de detrás no se mueve.
+  const lockPageScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    document.documentElement.classList.add('lang-notice-open');
+    document.body.dataset.langScroll = String(y);
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${y}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+  };
+
+  const unlockPageScroll = () => {
+    const y = Number(document.body.dataset.langScroll || 0);
+    document.documentElement.classList.remove('lang-notice-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    delete document.body.dataset.langScroll;
+    window.scrollTo(0, y);
+  };
+
   const closeLangNotice = () => {
     if (!langNotice) return;
     stopLangFlags();
     langNotice.classList.remove('is-open');
     langNotice.hidden = true;
+    unlockPageScroll();
     const back = langNoticeReturn;
     langNoticeReturn = null;
     if (back && back.isConnected) back.focus({ preventScroll: true });
@@ -1712,6 +1737,7 @@
     document.body.append(langNotice);
     langNotice.hidden = false;
     langNotice.classList.add('is-open');
+    lockPageScroll();
     startLangFlags();
     langNotice.focus({ preventScroll: true });
   }
@@ -1723,6 +1749,12 @@
     if (performance.now() - langNoticeOpenedAt < 700) return;
     if (event.target === langNotice) closeLangNotice();
   });
+  langNotice?.addEventListener('touchmove', (event) => {
+    if (langNotice.scrollHeight <= langNotice.clientHeight + 2) event.preventDefault();
+  }, { passive: false });
+  langNotice?.addEventListener('wheel', (event) => {
+    if (langNotice.scrollHeight <= langNotice.clientHeight + 2) event.preventDefault();
+  }, { passive: false });
   langNotice?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();

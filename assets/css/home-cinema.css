@@ -990,6 +990,11 @@
 .intro-skip svg{stroke:#e4c17a!important}
 
 /* Aviso de traducción: chasis al terminar la cinemática. */
+html.lang-notice-open,
+html.lang-notice-open body{
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
 .intro-lang-notice{
   position:fixed;
   inset:0;
@@ -998,6 +1003,8 @@
   flex-direction:column;
   align-items:center;
   overflow:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
   padding:max(18px,env(safe-area-inset-top,0px)) 14px max(18px,env(safe-area-inset-bottom,0px));
   background:rgba(2,6,10,.84);
 }
