@@ -413,12 +413,11 @@
       { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Notas', short: 'Notas', icon: 'note', href: '/writeups/', group: 'REGISTROS', keywords: 'writeups documentación informes publicaciones atom notas plantilla' },
-      { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'fuentes pruebas evidencias procedencia htb' },
+      { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'herramientas stack informes bug bounty pruebas documentación' },
       { label: 'Publicaciones · RSS/Atom', short: 'Publicaciones', icon: 'rss', href: '/feed/', group: 'REGISTROS', keywords: 'rss atom suscripción publicaciones feed notas lector reader' },
 
       { label: 'De dónde sale cada dato', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia note_001' },
       { label: 'Un escritorio que no pide atención', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch note_002' },
-      { label: 'Plantilla de informe', short: 'Plantilla', icon: 'template', href: '/writeups/template/', group: 'INFORMES', keywords: 'report plantilla auditoría seguridad documentación' },
 
       { label: 'Reto criptográfico', short: 'Reto', icon: 'lock', href: '/reto/', group: 'LABORATORIO', keywords: 'kyc cifrado criptografía pgp age desafío reto' },
       { label: 'Terminal', short: 'Terminal', icon: 'terminal', href: '/terminal/', group: 'LABORATORIO', keywords: 'consola comandos shell neofetch hardware' },
@@ -521,7 +520,6 @@
         ['/proyectos/', 'Proyectos', 'grid'],
         ['/timeline/', 'Cronología', 'clock'],
         ['/writeups/', 'Notas', 'note'],
-        ['/writeups/template/', 'Plantilla', 'template'],
         ['/evidencia/', 'Evidencias', 'shield'],
         ['/pgp/', 'PGP', 'key'],
         ['/feed/', 'Publicaciones', 'rss'],
