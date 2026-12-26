@@ -1379,8 +1379,6 @@
     finishing = false;
 
     intro.hidden = false;
-    const langNotice = intro.querySelector('#intro-lang-notice');
-    if (langNotice) langNotice.hidden = false;
     if (introMascot) introMascot.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
@@ -1470,20 +1468,33 @@
 
   skip?.addEventListener('click', () => finishIntro(true, true));
 
-  const langNotice = intro?.querySelector('#intro-lang-notice');
+  const langNotice = document.querySelector('#intro-lang-notice');
+  let langNoticeShown = false;
   const closeLangNotice = () => {
     if (langNotice) langNotice.hidden = true;
   };
+  const showLangNotice = () => {
+    if (!langNotice || langNoticeShown) return;
+    langNoticeShown = true;
+    langNotice.hidden = false;
+    queueMicrotask(() => {
+      langNotice.querySelector('[data-close-lang-notice]')?.focus({ preventScroll: true });
+    });
+  };
   langNotice?.querySelector('[data-close-lang-notice]')?.addEventListener('click', closeLangNotice);
+  langNotice?.addEventListener('click', (event) => {
+    if (event.target === langNotice) closeLangNotice();
+  });
+  langNotice?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    closeLangNotice();
+  });
+  document.addEventListener('cinema:intro-finished', showLangNotice);
+  if (!root.classList.contains('cinema-pending') && !root.classList.contains('cinema-running')) showLangNotice();
 
   intro?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (langNotice && !langNotice.hidden) {
-        event.preventDefault();
-        event.stopPropagation();
-        closeLangNotice();
-        return;
-      }
       event.preventDefault();
       finishIntro(true, true);
       return;

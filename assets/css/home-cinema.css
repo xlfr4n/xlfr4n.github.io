@@ -989,24 +989,26 @@
 }
 .intro-skip svg{stroke:#e4c17a!important}
 
-/* Aviso de la intro: la traducción todavía no existe. */
+/* Aviso al entrar: aparece al terminar la cinemática, centrado. */
 .intro-lang-notice{
-  position:absolute;
-  z-index:8;
-  top:max(18px,env(safe-area-inset-top,0px));
-  left:50%;
-  width:min(440px,calc(100% - 28px));
-  transform:translateX(-50%);
-  pointer-events:none;
+  position:fixed;
+  inset:0;
+  z-index:2600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+  background:rgba(3,8,12,.72);
 }
 .intro-lang-notice[hidden]{display:none!important}
 .intro-lang-card{
-  pointer-events:auto;
-  padding:18px 18px 16px;
+  width:min(440px,100%);
+  padding:22px 22px 18px;
   border:1px solid rgba(228,193,122,.55);
   background:linear-gradient(165deg,rgba(24,19,12,.97),rgba(7,10,14,.98));
   box-shadow:0 22px 60px rgba(0,0,0,.48);
   color:#f4efe6;
+  text-align:center;
 }
 .intro-lang-kicker{
   margin:0;
@@ -1033,6 +1035,7 @@
 .intro-lang-card button{
   display:inline-flex;
   align-items:center;
+  justify-content:center;
   min-height:40px;
   margin-top:6px;
   padding:0 14px;
@@ -1046,8 +1049,7 @@
 .intro-lang-card button:hover{filter:brightness(1.06)}
 .intro-lang-card button:focus-visible{outline:2px solid #fff6d8;outline-offset:3px}
 @media(max-width:760px){
-  .intro-lang-notice{top:max(12px,env(safe-area-inset-top,0px))}
-  .intro-lang-card{padding:16px 14px 14px}
+  .intro-lang-card{padding:18px 16px 16px}
   .intro-lang-card h2{font-size:22px}
   .intro-lang-card p{font-size:13px}
 }
