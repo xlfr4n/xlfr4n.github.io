@@ -1366,6 +1366,7 @@
       root.classList.remove('cinema-running');
       finishing = false;
       window.dispatchEvent(new Event('cinema:intro-finished'));
+      showLangNotice();
       if (focusMain) main?.focus({ preventScroll: true });
       stopIntroBinary();
     }, reducedMotion ? 40 : 850));
@@ -1470,19 +1471,30 @@
 
   const langNotice = document.querySelector('#intro-lang-notice');
   let langNoticeShown = false;
+  let langNoticeOpenedAt = 0;
   const closeLangNotice = () => {
-    if (langNotice) langNotice.hidden = true;
+    if (!langNotice) return;
+    langNotice.classList.remove('is-open');
+    langNotice.hidden = true;
   };
-  const showLangNotice = () => {
+  function showLangNotice() {
     if (!langNotice || langNoticeShown) return;
+    const introOpen = intro && !intro.hidden && (
+      root.classList.contains('cinema-pending')
+      || root.classList.contains('cinema-running')
+      || intro.classList.contains('is-running')
+      || intro.classList.contains('is-leaving')
+    );
+    if (introOpen) return;
     langNoticeShown = true;
+    langNoticeOpenedAt = performance.now();
+    document.body.append(langNotice);
     langNotice.hidden = false;
-    queueMicrotask(() => {
-      langNotice.querySelector('[data-close-lang-notice]')?.focus({ preventScroll: true });
-    });
-  };
+    langNotice.classList.add('is-open');
+  }
   langNotice?.querySelector('[data-close-lang-notice]')?.addEventListener('click', closeLangNotice);
   langNotice?.addEventListener('click', (event) => {
+    if (performance.now() - langNoticeOpenedAt < 700) return;
     if (event.target === langNotice) closeLangNotice();
   });
   langNotice?.addEventListener('keydown', (event) => {
@@ -1491,7 +1503,11 @@
     closeLangNotice();
   });
   document.addEventListener('cinema:intro-finished', showLangNotice);
-  if (!root.classList.contains('cinema-pending') && !root.classList.contains('cinema-running')) showLangNotice();
+  const langNoticeWatch = window.setInterval(() => {
+    showLangNotice();
+    if (langNoticeShown) window.clearInterval(langNoticeWatch);
+  }, 250);
+  window.setTimeout(() => window.clearInterval(langNoticeWatch), 30000);
 
   intro?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
