@@ -28,7 +28,7 @@
   <!-- Notas -->
   <url>
     <loc>https://xlfr4n.github.io/writeups/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -46,9 +46,51 @@
   </url>
   <url>
     <loc>https://xlfr4n.github.io/writeups/template/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/alfred/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/habbo-furni-radar/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/habbo-portfolio/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/desencryp/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/devsai/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/sitio/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xlfr4n.github.io/writeups/perfil/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
   </url>
   <!-- Señales -->
   <url>

@@ -5,11 +5,7 @@
     "category": "engineering-notes",
     "status": "published",
     "url": "/writeups/osint-provenance/",
-    "tags": [
-      "OSINT",
-      "Arquitectura",
-      "Evidencia"
-    ],
+    "tags": ["OSINT", "Arquitectura", "Evidencia"],
     "verified_at": "2026-11-28"
   },
   {
@@ -18,12 +14,70 @@
     "category": "engineering-notes",
     "status": "published",
     "url": "/writeups/xlfr4n-entorno/",
-    "tags": [
-      "Linux",
-      "BSPWM",
-      "Arch Linux",
-      "ALFRED"
-    ],
+    "tags": ["Linux", "BSPWM", "Arch Linux", "ALFRED"],
     "verified_at": "2026-12-18"
+  },
+  {
+    "slug": "alfred",
+    "title": "Un asistente que no toca los mandos",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/alfred/",
+    "tags": ["ALFRED", "Asistente", "Privado"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "habbo-furni-radar",
+    "title": "Avisar solo cuando hay algo nuevo",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/habbo-furni-radar/",
+    "tags": ["Habbo", "Python", "Automatización"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "habbo-portfolio",
+    "title": "Una dirección pública, ninguna llave",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/habbo-portfolio/",
+    "tags": ["Habbo", "Tauri", "Privado"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "desencryp",
+    "title": "Upstream se queda upstream",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/desencryp/",
+    "tags": ["Laboratorio", "T-Pot", "Privado"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "devsai",
+    "title": "La web pública, el código en casa",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/devsai/",
+    "tags": ["FMCP Labs", "Next.js", "Privado"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "sitio",
+    "title": "El sitio, dicho sin adorno",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/sitio/",
+    "tags": ["Portfolio", "GitHub Pages"],
+    "verified_at": "2026-12-26"
+  },
+  {
+    "slug": "perfil",
+    "title": "El perfil no es el laboratorio",
+    "category": "engineering-notes",
+    "status": "published",
+    "url": "/writeups/perfil/",
+    "tags": ["GitHub", "Perfil"],
+    "verified_at": "2026-12-26"
   }
 ]

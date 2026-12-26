@@ -6,14 +6,14 @@
   
   <meta name="description" content="De dónde sale cada dato en xLFr4n-OSINT: el recibo de la fuente, la fecha y lo que no se puede afirmar.">
   <link rel="canonical" href="https://xlfr4n.github.io/writeups/osint-provenance/"><meta property="og:type" content="article"><meta property="og:title" content="De dónde sale cada dato — xLFr4n"><meta property="og:description" content="Cómo no perder el origen de un dato."><meta property="og:url" content="https://xlfr4n.github.io/writeups/osint-provenance/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"De dónde sale cada dato","datePublished":"2026-11-28","dateModified":"2026-11-28","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/osint-provenance/"}</script>
-  <script src="../../assets/theme-init.js"></script><link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02">
+  <script src="../../assets/theme-init.js"></script><link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../../assets/css/notes.css?v=20261226-notes-01">
   <title>De dónde sale cada dato — xLFr4n</title>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
 </head>
-<body class="writeups-page">
+<body class="writeups-page notes-article">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="site-shell">
     <header class="site-header">
@@ -32,52 +32,57 @@
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
 </header>
     <main id="contenido">
-      <section class="article-head section-wrap"><div class="article-kicker">NOTE_001 <span>/</span> MISMA PLANTILLA</div><h1>De dónde sale <span class="text-gradient">cada dato.</span></h1><p class="article-deck">Una búsqueda sin origen envejece como un pósit: parece importante hasta que alguien pregunta de dónde salió. Esta nota cuenta cómo no perder ese hilo.</p><div class="article-meta"><span>NOTA</span><span>PROYECTO: xLFr4n-OSINT</span><span data-reading-time>Lectura corta</span><span>PÚBLICA</span></div></section>
-      <figure class="section-wrap" style="margin-top:0;margin-bottom:34px">
-        <img src="../../assets/projects/IMG_2723.jpeg" alt="Ilustración conceptual de una interfaz OSINT con mapa y datos de ejemplo." width="1280" height="720" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(130,192,201,.18);border-radius:12px">
-        <figcaption style="margin-top:9px;color:var(--muted);font-size:11px;line-height:1.6">Dibujo de ejemplo, no una persona real ni una captura de la herramienta. El expediente de la imagen es inventado. El texto de abajo, no.</figcaption>
-      </figure>
-      <div class="article-layout section-wrap">
-        <nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
-        <article class="article-body">
-          <div class="article-callout">Sigue la <a href="../template/">plantilla de informe</a>. Aquí no hay un hallazgo que celebrar: hay una forma de no perder el origen de las cosas.</div>
-          <h2 id="summary">01 / Resumen</h2>
-          <p>xLFr4n-OSINT ayuda a consultar fuentes públicas y a guardar de dónde salió cada resultado. No decide si ese resultado es verdad. Eso sigue siendo trabajo de quien lee.</p>
-          <h2 id="scope">02 / Alcance</h2>
-          <p>El Scope de esta nota es el propio proyecto y su documentación pública. No se investigó a nadie. No se publicó un objetivo ajeno. La imagen de arriba es un dibujo.</p>
-          <h2 id="method">03 / Cómo se hizo</h2>
-          <p>La idea es sencilla, aunque la palabra suene de laboratorio: separar la consulta, el resultado y la opinión.</p>
-          <div class="pipeline" aria-label="Pasos del trabajo"><div><span>01</span><b>Fuente</b><small>Quién contestó</small></div><div><span>02</span><b>Dato</b><small>Qué devolvió</small></div><div><span>03</span><b>Fecha</b><small>Cuándo se vio</small></div><div><span>04</span><b>Lectura</b><small>Qué se interpreta</small></div></div>
-          <p>Cada fuente devuelve los resultados con la misma forma, para no tener un cajón distinto por herramienta. Si un campo no viene, se deja vacío. Inventarlo para que la ficha quede bonita es exactamente el error que se quiere evitar.</p>
-          <h2 id="findings">04 / Qué se vio</h2>
-          <p>Lo útil no es acumular nombres y direcciones. Es poder volver atrás y decir: esto salió de aquí, ese día, por este medio. Una captura suelta no hace eso. Parece una prueba y, a las dos semanas, ya no se sabe ni de qué.</p>
-          <p>La documentación pública llama a eso procedencia. En cristiano: el recibo del dato.</p>
-          <h2 id="evidence">05 / Evidencia saneada</h2>
-          <p>El archivo <a href="https://github.com/xlfr4n/xLFr4n-OSINT/blob/main/docs/PROVENANCE.md" target="_blank" rel="noopener noreferrer">PROVENANCE.md</a> lista lo que conviene guardar cuando la fuente lo permite. Los nombres son los del proyecto, para que el recibo se pueda leer en el código y aquí:</p>
-          <ul>
-            <li><code>source</code>: quién produjo el resultado.</li>
-            <li><code>provenance.source_url</code>: qué página o servicio se consultó.</li>
-            <li><code>provenance.retrieval_method</code>: cómo se obtuvo.</li>
-            <li><code>observed_at</code>: cuándo se vio.</li>
-            <li><code>confidence</code>: lo que dice la fuente, no una garantía.</li>
-            <li><code>data</code>: el dato, ya ordenado. Si un campo no viene, se deja vacío.</li>
-          </ul>
-          <p>También se puede guardar una huella del texto registrado, para notar si cambia. Esa huella no demuestra que la fuente tuviera razón. Solo demuestra que el apunte no se reescribió en silencio.</p>
-          <h2 id="limits">06 / Limitaciones</h2>
-          <p>Guardar el origen no convierte una fuente floja en una fuente buena. Tampoco decide si dos pistas hablan de la misma persona. Eso hay que mirarlo. Y los datos públicos se equivocan, caducan o simplemente no están.</p>
-          <div class="article-callout">Una buena herramienta no quita la duda. La deja a la vista, que es más incómodo y bastante más útil.</div>
-          <h2 id="remediation">07 / Mitigación</h2>
-          <p>No hay un fallo que parchear en esta nota. El cuidado está en no publicar datos de otras personas y en no tratar una hipótesis como un hecho. Si más adelante hay un caso de laboratorio que se pueda contar, usará esta misma plantilla: alcance, pasos, evidencia saneada, límites y qué se recomienda.</p>
-          <h2 id="references">08 / Referencias</h2>
-          <ul>
-            <li><a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Repositorio xLFr4n-OSINT</a></li>
-            <li><a href="../template/">Plantilla usada en esta nota</a></li>
-            <li><a href="/timeline/">Fecha en la cronología</a></li>
-          </ul>
-          <div class="article-footer"><a href="../">← Volver a las notas</a><a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Ver el código ↗</a></div>
-        </article>
-      </div>
-    </main>
+<header class="note-hero section-wrap">
+<p class="notes-kicker">NOTE_001 / FUENTES PÚBLICAS</p>
+<h1>De dónde sale <span class="text-gradient">cada dato.</span></h1>
+<p class="notes-lead">Una búsqueda sin origen envejece como un pósit. Esta nota cuenta cómo el proyecto guarda de dónde salió cada dato, y qué no se atreve a afirmar.</p>
+<dl class="note-ficha"><div><dt>Repositorio</dt><dd>xLFr4n-OSINT</dd></div><div><dt>Visibilidad</dt><dd>Pública</dd></div><div><dt>Nota</dt><dd>28/11/2026</dd></div><div><dt>Stack</dt><dd>Python</dd></div></dl>
+<p class="article-meta"><span data-reading-time>Lectura corta</span><span>NOTE_001</span></p>
+</header>
+<figure class="note-figure section-wrap"><img src="../../assets/projects/IMG_2723.jpeg" alt="Ilustración conceptual de una interfaz OSINT con mapa y datos de ejemplo." width="1280" height="720" loading="lazy" decoding="async"><figcaption>Dibujo de ejemplo, no una persona real ni una captura de la herramienta. El expediente de la imagen es inventado. El texto de abajo, no.</figcaption></figure>
+<div class="article-layout section-wrap">
+<nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
+<article class="article-body">
+<div class="article-callout">Sigue la <a href="../template/">plantilla de informe</a>. Aquí no hay un hallazgo que celebrar: hay una forma de no perder el origen de las cosas.</div>
+<h2 id="summary">01 / Resumen</h2>
+<p>xLFr4n-OSINT consulta fuentes públicas y guarda de dónde salió cada resultado. No decide si ese resultado es verdad. Eso sigue siendo trabajo de quien lee. El propio README lo resume así: fuente, observación, evidencia, interpretación. Esta nota no añade un caso real ni un objetivo ajeno.</p>
+<h2 id="scope">02 / Alcance</h2>
+<p>El Scope de esta nota es el proyecto y su documentación pública. No se investigó a nadie para escribirla. No se publicó un objetivo ajeno. La imagen de arriba es un dibujo: el expediente que se ve ahí es inventado. El texto de abajo, no.</p>
+<p>La herramienta, cuando se usa, contempla consultas sobre usuario, dominio, correo o teléfono, URL, persona, IP o ASN, hash y lotes acotados. La cobertura depende de los proveedores que estén configurados. Activar todas las fuentes a la vez no hace la respuesta más cierta.</p>
+<h2 id="method">03 / Cómo se hizo</h2>
+<p>La idea es sencilla, aunque la palabra suene de laboratorio: separar la consulta, el resultado y la opinión.</p>
+<div class="pipeline" aria-label="Pasos del trabajo"><div><span>01</span><b>Fuente</b><small>Quién contestó</small></div><div><span>02</span><b>Dato</b><small>Qué devolvió</small></div><div><span>03</span><b>Fecha</b><small>Cuándo se vio</small></div><div><span>04</span><b>Lectura</b><small>Qué se interpreta</small></div></div>
+<p>Cada fuente devuelve los resultados con la misma forma, para no tener un cajón distinto por herramienta. Si un campo no viene, se deja vacío. Inventarlo para que la ficha quede bonita es exactamente el error que se quiere evitar.</p>
+<h2 id="findings">04 / Qué se vio</h2>
+<p>Lo útil no es acumular nombres y direcciones. Es poder volver atrás y decir: esto salió de aquí, ese día, por este medio. Una captura suelta no hace eso. Parece una prueba y, a las dos semanas, ya no se sabe ni de qué.</p>
+<p>La documentación pública llama a eso procedencia. En cristiano: el recibo del dato. Que un dato sea público no lo vuelve correcto, completo ni reciente.</p>
+<h2 id="evidence">05 / Evidencia saneada</h2>
+<p>El archivo <a href="https://github.com/xlfr4n/xLFr4n-OSINT/blob/main/docs/PROVENANCE.md" target="_blank" rel="noopener noreferrer">PROVENANCE.md</a> lista lo que conviene guardar cuando la fuente lo permite. Los nombres son los del proyecto, para que el recibo se pueda leer en el código y aquí:</p>
+<ul>
+<li><code>source</code>: quién produjo el resultado.</li>
+<li><code>provenance.source_url</code>: qué página o servicio se consultó.</li>
+<li><code>provenance.retrieval_method</code>: cómo se obtuvo.</li>
+<li><code>observed_at</code>: cuándo se vio.</li>
+<li><code>confidence</code>: lo que dice la fuente, no una garantía.</li>
+<li><code>data</code>: el dato, ya ordenado. Si un campo no viene, se deja vacío.</li>
+</ul>
+<p>También se puede guardar una huella del texto registrado, para notar si cambia. Esa huella no demuestra que la fuente tuviera razón. Solo demuestra que el apunte no se reescribió en silencio.</p>
+<h2 id="impact">06 / Qué importa</h2>
+<p>Sin ese recibo, una nota de reconocimiento no se puede revisar. Con él, tampoco se vuelve verdadera sola: solo se puede discutir. El efecto que esta nota puede afirmar es de método, no de un hallazgo contra un tercero.</p>
+<h2 id="limits">07 / Limitaciones</h2>
+<p>Guardar el origen no convierte una fuente floja en una fuente buena. Tampoco decide si dos pistas hablan de la misma persona. Los datos públicos se equivocan, caducan o simplemente no están. Esta página no ejecuta la herramienta ni enseña una consulta reciente.</p>
+<div class="article-callout">Una buena herramienta no quita la duda. La deja a la vista, que es más incómodo y bastante más útil.</div>
+<h2 id="remediation">08 / Mitigación</h2>
+<p>No hay un fallo que parchear en esta nota. El cuidado está en no publicar datos de otras personas y en no tratar una hipótesis como un hecho. Si más adelante hay un caso de laboratorio que se pueda contar, usará esta misma plantilla: alcance, pasos, evidencia saneada, límites y qué se recomienda.</p>
+<h2 id="references">09 / Referencias</h2>
+<ul>
+<li><a href="https://github.com/xlfr4n/xLFr4n-OSINT" target="_blank" rel="noopener noreferrer">Repositorio xLFr4n-OSINT</a></li>
+<li><a href="../template/">Plantilla usada en esta nota</a></li>
+<li><a href="/timeline/">Fecha en la cronología</a></li>
+</ul>
+<nav class="note-pager" aria-label="Notas contiguas"><a href="../"><small>Índice</small><b>Todas las notas</b></a><a class="is-next" href="../xlfr4n-entorno/"><small>Siguiente · NOTE_002</small><b>Un escritorio que no pide atención</b></a></nav></article>
+</div>
+</main>
     <footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
@@ -88,7 +93,6 @@
     <a href="/proyectos/">Proyectos</a>
     <a href="/timeline/">Cronología</a>
     <a href="/writeups/">Notas</a>
-    <a href="/writeups/template/">Plantilla</a>
     <a href="/evidencia/">Evidencias</a>
     <a href="/pgp/">PGP</a>
     <a href="/feed/">Publicaciones</a>
@@ -104,6 +108,6 @@
   </p>
 </footer>
   </div>
-  <script src="../../assets/xlfr4n.js?v=20261224-menu-12" defer></script>
+  <script src="../../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
 </body>
 </html>

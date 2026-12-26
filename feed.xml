@@ -1,15 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>xLFr4n — Publicaciones</title>
-  <subtitle>Notas de xLFr4n: escritorio, fuentes y lo que se publique después.</subtitle>
+  <subtitle>Una nota por repositorio. Lo público se abre. Lo privado se cuenta sin soltar el código.</subtitle>
   <id>https://xlfr4n.github.io/writeups/</id>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author>
     <name>xLFr4n</name>
     <uri>https://github.com/xlfr4n</uri>
   </author>
   <link href="https://xlfr4n.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://xlfr4n.github.io/feed/" rel="alternate" type="text/html"/>
+  <entry>
+    <title>El perfil no es el laboratorio</title>
+    <id>https://xlfr4n.github.io/writeups/perfil/</id>
+    <link href="https://xlfr4n.github.io/writeups/perfil/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">El README del perfil nombra nueve repos. No abre los privados.</summary>
+    <category term="Perfil"/>
+  </entry>
+  <entry>
+    <title>El sitio, dicho sin adorno</title>
+    <id>https://xlfr4n.github.io/writeups/sitio/</id>
+    <link href="https://xlfr4n.github.io/writeups/sitio/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">Qué es esta web estática y qué no ejecuta.</summary>
+    <category term="Sitio"/>
+  </entry>
+  <entry>
+    <title>La web pública, el código en casa</title>
+    <id>https://xlfr4n.github.io/writeups/devsai/</id>
+    <link href="https://xlfr4n.github.io/writeups/devsai/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">FMCP Labs se visita. El repositorio DevsAI no se publica.</summary>
+    <category term="Producto"/>
+  </entry>
+  <entry>
+    <title>Upstream se queda upstream</title>
+    <id>https://xlfr4n.github.io/writeups/desencryp/</id>
+    <link href="https://xlfr4n.github.io/writeups/desencryp/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">AegisPot rodea T-Pot CE sin hacerlo pasar por código propio.</summary>
+    <category term="Laboratorio"/>
+  </entry>
+  <entry>
+    <title>Una dirección pública, ninguna llave</title>
+    <id>https://xlfr4n.github.io/writeups/habbo-portfolio/</id>
+    <link href="https://xlfr4n.github.io/writeups/habbo-portfolio/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">Escritorio para una dirección EVM pública. Sin seed phrase.</summary>
+    <category term="Habbo"/>
+  </entry>
+  <entry>
+    <title>Avisar solo cuando hay algo nuevo</title>
+    <id>https://xlfr4n.github.io/writeups/habbo-furni-radar/</id>
+    <link href="https://xlfr4n.github.io/writeups/habbo-furni-radar/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">El radar de Habbo Collectibles avisa solo si el productCode es nuevo.</summary>
+    <category term="Habbo"/>
+  </entry>
+  <entry>
+    <title>Un asistente que no toca los mandos</title>
+    <id>https://xlfr4n.github.io/writeups/alfred/</id>
+    <link href="https://xlfr4n.github.io/writeups/alfred/" rel="alternate" type="text/html"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">ALFRED conversa. No ejecuta el escritorio ni lanza comandos.</summary>
+    <category term="ALFRED"/>
+  </entry>
   <entry>
     <title>Un escritorio que no pide atención</title>
     <id>https://xlfr4n.github.io/writeups/xlfr4n-entorno/</id>

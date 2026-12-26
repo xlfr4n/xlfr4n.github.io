@@ -4,17 +4,17 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta name="theme-color" content="#080a0f"><meta name="color-scheme" content="dark light">
   
-  <meta name="description" content="Notas públicas de xLFr4n. Pocas, leíbles y con el mismo molde: qué se miró, qué se vio y qué no se afirma.">
+  <meta name="description" content="Nueve notas, una por repositorio. La misma plantilla, visibilidad a la vista y sin hallazgos de adorno.">
   <link rel="canonical" href="https://xlfr4n.github.io/writeups/">
-  <link rel="alternate" type="application/atom+xml" title="xLFr4n — Notas" href="../feed.xml"><meta property="og:type" content="website"><meta property="og:title" content="Notas — xLFr4n"><meta property="og:description" content="Dos notas, el mismo molde, y ninguna con hallazgos de adorno."><meta property="og:url" content="https://xlfr4n.github.io/writeups/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
-  <script src="../assets/theme-init.js"></script><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261224-fit-02">
+  <link rel="alternate" type="application/atom+xml" title="xLFr4n — Notas" href="../feed.xml"><meta property="og:type" content="website"><meta property="og:title" content="Notas — xLFr4n"><meta property="og:description" content="Nueve notas, una por repositorio. Sin hallazgos de adorno."><meta property="og:url" content="https://xlfr4n.github.io/writeups/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script src="../assets/theme-init.js"></script><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../assets/css/notes.css?v=20261226-notes-01">
   <title>Notas — xLFr4n</title>
 <!-- xlfr4n-identity-3d -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
 </head>
-<body class="writeups-page">
+<body class="writeups-page notes-index">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="site-shell">
     <header class="site-header">
@@ -33,23 +33,31 @@
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
 </header>
     <main id="contenido">
-      <section class="section-wrap" style="padding-top:32px;padding-bottom:48px">
-        <div class="writeups-command"><span>xlfr4n@lab:~$</span> cat ./writeups/README.md</div><p class="feed-subscribe"><a href="../feed/">Seguir las publicaciones · RSS / Atom ↗</a></p>
-        <div class="eyebrow">NOTAS <span class="eyebrow-sep">/</span> EL MISMO MOLDE</div>
-        <h1 style="max-width:820px;margin:18px 0;font-size:clamp(43px,6vw,72px);line-height:1.04;letter-spacing:-.07em">Notas</h1>
-        <p style="max-width:660px;color:var(--muted);font-size:13px;line-height:1.9">Lo que se ha construido y lo que se ha mirado, escrito para poder leerlo otra vez. Todas usan la <a href="./template/">misma plantilla</a>.</p>
-        <div class="kicker" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><span class="pill"><span class="dot ok"></span> Se puede revisar</span><span class="pill">Sin datos ajenos</span></div>
-      </section>
-      <section class="section-wrap" style="padding-bottom:110px" aria-labelledby="notes-title">
-        <div class="section-heading"><div><div class="eyebrow">PUBLICACIONES</div><h2 id="notes-title">Lo que ya <span class="text-gradient">se puede leer.</span></h2></div><p>Misma estructura que la plantilla. Distinto tema.</p></div>
-        <p class="template-link"><a href="./template/">Abrir la plantilla →</a></p>
-        <div class="writeup-toolbar"><label class="sr-only" for="writeup-search">Buscar notas</label><input id="writeup-search" class="project-search" type="search" placeholder="Buscar por título o etiqueta…" autocomplete="off"><div class="filter-list" role="group" aria-label="Filtrar notas"><button class="filter-chip is-active" type="button" data-writeup-filter="all" aria-pressed="true">Todos</button><button class="filter-chip" type="button" data-writeup-filter="engineering-notes" aria-pressed="false">Notas de ingeniería</button><button class="filter-chip" type="button" data-writeup-filter="lab-reports" aria-pressed="false">Informes de laboratorio</button><button class="filter-chip" type="button" data-writeup-filter="vulnerability-research" aria-pressed="false">Investigación de vulnerabilidades</button></div></div>
-        <a class="research-card" data-writeup data-category="engineering-notes" data-search="osint procedencia fuentes datos origen" href="./osint-provenance/"><div class="research-card-number">NOTE_001</div><div class="research-card-main"><span class="research-category">FUENTES PÚBLICAS</span><h3>De dónde sale cada dato</h3><p>Una búsqueda sin origen envejece mal. Esta nota explica cómo guardar de dónde salió cada resultado y no confundir una pista con una certeza.</p><div class="research-meta"><span>Nota</span><i></i><span data-reading-time>3 min de lectura</span><i></i><span>Proyecto xLFr4n-OSINT</span></div></div><span class="research-arrow" aria-hidden="true">↗</span></a>
-<a class="research-card entorno-listing-card" data-writeup data-category="engineering-notes" data-search="linux bspwm entorno escritorio shell arch alfred" href="./xlfr4n-entorno/"><div class="research-card-number">NOTE_002</div><div class="research-card-main"><span class="research-category">ESCRITORIO</span><h3>Un escritorio que no pide atención</h3><p>Ventanas en orden, terminal a mano y un asistente que, de momento, mira pero no toca. El escritorio sigue siendo de quien se sienta delante.</p><div class="research-meta"><span>Nota</span><i></i><span>6 min de lectura</span><i></i><span>Proyecto xLFr4n-Entorno</span><i></i><span>Repositorio privado</span></div></div><span class="research-arrow" aria-hidden="true">↗</span></a>
-<p class="empty-state" id="writeup-empty" hidden>No se encontraron publicaciones con este filtro.</p>
-        <div class="research-footer"><span>Misma plantilla · pruebas a la vista · nada de hallazgos de adorno</span><a href="../">Volver al inicio <span>↗</span></a></div>
-      </section>
-    </main>
+<section class="section-wrap notes-hero">
+<p class="notes-kicker">NOTAS / UN REPOSITORIO, UNA NOTA</p>
+<h1>Nueve repos.<br><em>Nueve notas.</em></h1>
+<p class="notes-lead">Lo que se puede decir de cada proyecto, con la <a href="./template/">misma plantilla</a>. Cuatro repos se abren en GitHub. Cinco se cuentan aquí y el código se queda en casa. No hay hallazgos de adorno.</p>
+<div class="notes-stats" aria-label="Recuento"><div><b>9</b><span>Notas</span></div><div><b>4</b><span>Repos públicos</span></div><div><b>5</b><span>Repos privados</span></div><div><b>1</b><span>Plantilla</span></div></div>
+<p class="feed-subscribe"><a href="../feed/">Seguir las publicaciones · RSS / Atom ↗</a></p>
+</section>
+<section class="section-wrap" style="padding-bottom:110px" aria-labelledby="notes-title">
+<h2 id="notes-title" class="sr-only">Listado de notas</h2>
+<div class="notes-toolbar"><label class="sr-only" for="writeup-search">Buscar notas</label><input id="writeup-search" class="project-search" type="search" placeholder="Buscar por proyecto, nota o etiqueta…" autocomplete="off"><p class="notes-count" id="writeup-count" aria-live="polite">9 publicaciones</p><div class="filter-list notes-filters" role="group" aria-label="Filtrar notas"><button class="filter-chip is-active" type="button" data-writeup-filter="all" aria-pressed="true">Todas</button><button class="filter-chip" type="button" data-writeup-filter="public" aria-pressed="false">Públicas</button><button class="filter-chip" type="button" data-writeup-filter="private" aria-pressed="false">Privadas</button><button class="filter-chip" type="button" data-writeup-filter="security" aria-pressed="false">Seguridad</button><button class="filter-chip" type="button" data-writeup-filter="desktop" aria-pressed="false">Escritorio</button><button class="filter-chip" type="button" data-writeup-filter="product" aria-pressed="false">Producto</button><button class="filter-chip" type="button" data-writeup-filter="lab" aria-pressed="false">Perfil</button></div></div>
+<div class="note-grid">
+<a class="note-card note-card--lead" data-writeup data-visibility="public" data-topic="security" data-category="engineering-notes" data-search="osint procedencia fuentes datos origen python reconnaissance evidencia" href="./osint-provenance/"><span class="note-card-top"><span class="note-card-index">NOTE_001</span><span class="note-card-vis">Público</span></span><span class="note-card-repo">xLFr4n-OSINT</span><h3>De dónde sale cada dato</h3><p>Cómo guardar el origen de un dato para no confundir una pista con una certeza.</p><span class="note-card-meta">Fuentes públicas · 28/11/2026 · Python</span></a>
+<a class="note-card note-card--lead" data-writeup data-visibility="private" data-topic="desktop" data-category="engineering-notes" data-search="linux bspwm entorno escritorio shell arch kali alfred" href="./xlfr4n-entorno/"><span class="note-card-top"><span class="note-card-index">NOTE_002</span><span class="note-card-vis is-private">Privado</span></span><span class="note-card-repo">xLFr4n-Kali-BSPWM</span><h3>Un escritorio que no pide atención</h3><p>El escritorio BSPWM y el límite de ALFRED: acompaña, no conduce.</p><span class="note-card-meta">Escritorio · 18/12/2026 · Shell</span></a>
+<a class="note-card" data-writeup data-visibility="private" data-topic="desktop" data-category="engineering-notes" data-search="alfred asistente groq voz pwa politica local-first privado" href="./alfred/"><span class="note-card-top"><span class="note-card-index">NOTE_003</span><span class="note-card-vis is-private">Privado</span></span><span class="note-card-repo">Alfred</span><h3>Un asistente que no toca los mandos</h3><p>Conversación, voz e historial local. Sin ejecutor y sin control del ordenador.</p><span class="note-card-meta">Asistente · 26/12/2026 · Python · JavaScript</span></a>
+<a class="note-card" data-writeup data-visibility="public" data-topic="product" data-category="engineering-notes" data-search="habbo furni radar discord python productcode catalogo collectibles" href="./habbo-furni-radar/"><span class="note-card-top"><span class="note-card-index">NOTE_004</span><span class="note-card-vis">Público</span></span><span class="note-card-repo">xLFr4n-Habbo-Furni-Radar</span><h3>Avisar solo cuando hay algo nuevo</h3><p>La primera pasada memoriza el catálogo. Las siguientes solo hablan si hay un código nuevo.</p><span class="note-card-meta">Automatización · 26/12/2026 · Python</span></a>
+<a class="note-card" data-writeup data-visibility="private" data-topic="product" data-category="engineering-notes" data-search="habbo portfolio tauri evm wallet nft contabilidad privado" href="./habbo-portfolio/"><span class="note-card-top"><span class="note-card-index">NOTE_005</span><span class="note-card-vis is-private">Privado</span></span><span class="note-card-repo">xLFr4n-Habbo-Portfolio</span><h3>Una dirección pública, ninguna llave</h3><p>Dirección pública, cifras con contexto y ni una seed phrase a la vista.</p><span class="note-card-meta">Escritorio · 26/12/2026 · Python · Tauri</span></a>
+<a class="note-card" data-writeup data-visibility="private" data-topic="security" data-category="engineering-notes" data-search="desencryp aegispot t-pot honeypot laboratorio submodule gpl privado" href="./desencryp/"><span class="note-card-top"><span class="note-card-index">NOTE_006</span><span class="note-card-vis is-private">Privado</span></span><span class="note-card-repo">xLFr4n-Desencryp</span><h3>Upstream se queda upstream</h3><p>Un honeypot de laboratorio, no un fork oficial y no un panel publicado.</p><span class="note-card-meta">Laboratorio · 26/12/2026 · Shell · T-Pot CE</span></a>
+<a class="note-card" data-writeup data-visibility="private" data-topic="product" data-category="engineering-notes" data-search="devsai fmcp labs nextjs supabase vercel ia producto privado" href="./devsai/"><span class="note-card-top"><span class="note-card-index">NOTE_007</span><span class="note-card-vis is-private">Privado</span></span><span class="note-card-repo">xLFr4n-DevsAI</span><h3>La web pública, el código en casa</h3><p>La cara pública es fmcplabs.com. El código, la sesión y las claves se quedan fuera de esta nota.</p><span class="note-card-meta">Producto · 26/12/2026 · TypeScript · Next.js</span></a>
+<a class="note-card" data-writeup data-visibility="public" data-topic="product" data-category="engineering-notes" data-search="portfolio sitio github pages microdoom terminal reto notas" href="./sitio/"><span class="note-card-top"><span class="note-card-index">NOTE_008</span><span class="note-card-vis">Público</span></span><span class="note-card-repo">xlfr4n.github.io</span><h3>El sitio, dicho sin adorno</h3><p>GitHub Pages, sin porcentaje de carga falso y sin secretos en el HTML.</p><span class="note-card-meta">Sitio · 26/12/2026 · HTML · CSS · JavaScript</span></a>
+<a class="note-card" data-writeup data-visibility="public" data-topic="lab" data-category="engineering-notes" data-search="perfil github readme identidad nueve repositorios" href="./perfil/"><span class="note-card-top"><span class="note-card-index">NOTE_009</span><span class="note-card-vis">Público</span></span><span class="note-card-repo">xLFr4n</span><h3>El perfil no es el laboratorio</h3><p>Cuatro repos públicos, cinco privados, y un lema que cabe en una línea.</p><span class="note-card-meta">Perfil · 26/12/2026 · Markdown</span></a>
+</div>
+<p class="empty-state" id="writeup-empty" hidden>No hay ninguna nota con ese filtro. Prueba con otro término.</p>
+<div class="notes-aside"><span>NOTE_001 y NOTE_002 siguen en su sitio. El resto cubre los repos que no tenían nota.</span><a href="./template/">Abrir la plantilla ↗</a></div>
+</section>
+</main>
     <footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
     <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
@@ -75,6 +83,6 @@
   </p>
 </footer>
   </div>
-  <script src="../assets/xlfr4n.js?v=20261224-menu-12" defer></script>
+  <script src="../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
 </body>
 </html>

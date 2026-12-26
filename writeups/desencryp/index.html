@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070B10"><meta name="color-scheme" content="dark light">
+  <meta name="description" content="AegisPot es la capa de laboratorio alrededor de T-Pot CE. El upstream sigue siendo de quien lo escribió, con su licencia y su commit fijado.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://xlfr4n.github.io/writeups/desencryp/">
+  <meta property="og:type" content="article"><meta property="og:title" content="Upstream se queda upstream — xLFr4n"><meta property="og:description" content="AegisPot es la capa de laboratorio alrededor de T-Pot CE. El upstream sigue siendo de quien lo escribió, con su licencia y su commit fijado."><meta property="og:url" content="https://xlfr4n.github.io/writeups/desencryp/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Upstream se queda upstream","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/desencryp/"}</script>
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n">
+  <script src="../../assets/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../../assets/css/notes.css?v=20261226-notes-01">
+  <link rel="stylesheet" href="../../assets/css/xlfr4n-identity.css?v=3d6">
+  <title>Upstream se queda upstream — xLFr4n</title>
+  <script src="../../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
+  <script src="../../assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
+</head>
+<body class="writeups-page notes-article">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell">
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+    <span class="brand-lockup">
+      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+    </span>
+  </a>
+  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+    <span></span><span></span>
+  </button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+    <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
+  </nav>
+  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+</header>
+<main id="contenido">
+<header class="note-hero section-wrap">
+<p class="notes-kicker">NOTE_006 / LABORATORIO</p>
+<h1>Upstream se queda upstream</h1>
+<p class="notes-lead">AegisPot es la capa de laboratorio alrededor de T-Pot CE. El upstream sigue siendo de quien lo escribió, con su licencia y su commit fijado.</p>
+<p class="note-private">El código de este repositorio no se publica en esta web. La nota describe el propósito y los límites. Si hace falta ver el código, se pide por <a href="/#contacto">contacto</a>.</p>
+<dl class="note-ficha">
+<div><dt>Repositorio</dt><dd>xLFr4n-Desencryp</dd></div>
+<div><dt>Visibilidad</dt><dd>Privada</dd></div>
+<div><dt>Nota</dt><dd>26/12/2026</dd></div>
+<div><dt>Stack</dt><dd>Shell · T-Pot CE</dd></div>
+</dl>
+<p class="note-links"><a href="../">Todas las notas</a><a href="../template/">Plantilla</a></p>
+</header>
+<div class="article-layout section-wrap">
+<nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
+<article class="article-body">
+
+<div class="article-callout">Laboratorio privado. No se publican paneles, visitas, credenciales ni la forma de entrar. Upstream se cita porque es público y no es código de esta casa.</div>
+<h2 id="summary">01 / Resumen</h2>
+<p>AegisPot es la capa de xLFr4n alrededor de T-Pot CE. El repositorio guarda el upstream como submodule, con licencia, versión y commit fijados, y deja la automatización propia al lado. No es un producto oficial de T-Pot ni un fork oficial de Deutsche Telekom.</p>
+<h2 id="scope">02 / Alcance</h2>
+<p>El Scope de la nota es esa separación. No es una guía de despliegue, no lista servicios expuestos y no reproduce <code>panel.html</code> ni páginas de visitantes. Esas piezas se quedan en el repositorio privado.</p>
+<h2 id="method">03 / Cómo se hizo</h2>
+<p>El README documenta el upstream <a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener noreferrer">telekom-security/tpotce</a>, rama <code>master</code>, commit fijado <code>5d95017d3ce7e8a0ecea8655cb8ac69c0d7b800f</code>, licencia GPL-3.0. Un script de verificación comprueba que el submodule sigue siendo ese repositorio y ese commit. Otro script propone la actualización, que hay que mirar con <code>git diff --submodule</code> antes de darla por buena.</p>
+<h2 id="findings">04 / Qué se vio</h2>
+<p>Lo que se puede afirmar en público es de procedencia, no de capturas. El código de T-Pot sigue siendo de su autor y conserva su licencia. La capa de xLFr4n no reescribe ese upstream para hacerlo pasar por propio. El clon público no existe: el repositorio es privado.</p>
+<h2 id="evidence">05 / Evidencia saneada</h2>
+<ul>
+<li><strong>Qué es:</strong> nombre del upstream, commit fijado y licencia, copiados del README.</li>
+<li><strong>Qué se quitó:</strong> topología, puertos, credenciales, registros de visitantes y cualquier dato que un honeypot haya podido ver.</li>
+</ul>
+<h2 id="impact">06 / Qué importa</h2>
+<p>Mezclar upstream y capa propia hace imposible decir qué se puede modificar y bajo qué licencia. Dejar el commit escrito permite saber qué versión se estudió. No demuestra que el laboratorio esté encendido, ni que haya visto tráfico.</p>
+<h2 id="limits">07 / Limitaciones</h2>
+<p>Un commit fijado envejece. Esta nota no dice que ese sea el HEAD de T-Pot hoy, solo que el README lo dejaba clavado ahí. No se ejecutó el script de verificación para publicar esta página. No se describen hallazgos de nadie que haya tocado el laboratorio.</p>
+<h2 id="remediation">08 / Mitigación</h2>
+<p>No publicar el panel. No presentar T-Pot como obra propia. Si el pin cambia, se anota el commit nuevo y se vuelve a verificar. La GPL del upstream no se tapa con la licencia del resto del repositorio.</p>
+<h2 id="references">09 / Referencias</h2>
+<ul>
+<li><a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener noreferrer">T-Pot CE, upstream público</a></li>
+<li><a href="../template/">Plantilla</a></li>
+<li>Repositorio xLFr4n-Desencryp, privado.</li>
+</ul>
+
+<nav class="note-pager" aria-label="Notas contiguas"><a href="../habbo-portfolio/"><small>Anterior · NOTE_005</small><b>Una dirección pública, ninguna llave</b></a><a class="is-next" href="../devsai/"><small>Siguiente · NOTE_007</small><b>La web pública, el código en casa</b></a></nav>
+</article>
+</div>
+</main>
+<footer class="home-footer">
+  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
+    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+  </a>
+  <div class="footer-links">
+    <a href="/">Inicio</a>
+    <a href="/biografia/">Biografía</a>
+    <a href="/proyectos/">Proyectos</a>
+    <a href="/timeline/">Cronología</a>
+    <a href="/writeups/">Notas</a>
+    <a href="/evidencia/">Evidencias</a>
+    <a href="/pgp/">PGP</a>
+    <a href="/feed/">Publicaciones</a>
+    <a href="/reto/">Reto</a>
+    <a href="/terminal/">Terminal</a>
+    <a href="/play/">MICRODOOM</a>
+    <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
+    <a href="/#contacto">Contacto</a>
+  </div>
+    <p class="footer-legal">
+    <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
+    <span class="footer-rights">Todos los derechos reservados</span>
+  </p>
+</footer>
+</div>
+<script src="../../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
+</body>
+</html>

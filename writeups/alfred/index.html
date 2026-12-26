@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070B10"><meta name="color-scheme" content="dark light">
+  <meta name="description" content="ALFRED conversa. No ejecuta el escritorio, no lanza comandos y no decide solo. El permiso, si algún día existe, tiene que verse antes de usarse.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://xlfr4n.github.io/writeups/alfred/">
+  <meta property="og:type" content="article"><meta property="og:title" content="Un asistente que no toca los mandos — xLFr4n"><meta property="og:description" content="ALFRED conversa. No ejecuta el escritorio, no lanza comandos y no decide solo. El permiso, si algún día existe, tiene que verse antes de usarse."><meta property="og:url" content="https://xlfr4n.github.io/writeups/alfred/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Un asistente que no toca los mandos","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/alfred/"}</script>
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n">
+  <script src="../../assets/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../../assets/css/notes.css?v=20261226-notes-01">
+  <link rel="stylesheet" href="../../assets/css/xlfr4n-identity.css?v=3d6">
+  <title>Un asistente que no toca los mandos — xLFr4n</title>
+  <script src="../../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
+  <script src="../../assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
+</head>
+<body class="writeups-page notes-article">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell">
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+    <span class="brand-lockup">
+      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+    </span>
+  </a>
+  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+    <span></span><span></span>
+  </button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+    <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
+  </nav>
+  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+</header>
+<main id="contenido">
+<header class="note-hero section-wrap">
+<p class="notes-kicker">NOTE_003 / ASISTENTE</p>
+<h1>Un asistente que no toca los mandos</h1>
+<p class="notes-lead">ALFRED conversa. No ejecuta el escritorio, no lanza comandos y no decide solo. El permiso, si algún día existe, tiene que verse antes de usarse.</p>
+<p class="note-private">El código de este repositorio no se publica en esta web. La nota describe el propósito y los límites. Si hace falta ver el código, se pide por <a href="/#contacto">contacto</a>.</p>
+<dl class="note-ficha">
+<div><dt>Repositorio</dt><dd>Alfred</dd></div>
+<div><dt>Visibilidad</dt><dd>Privada</dd></div>
+<div><dt>Nota</dt><dd>26/12/2026</dd></div>
+<div><dt>Stack</dt><dd>Python · JavaScript</dd></div>
+</dl>
+<p class="note-links"><a href="../">Todas las notas</a><a href="../template/">Plantilla</a></p>
+</header>
+<div class="article-layout section-wrap">
+<nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
+<article class="article-body">
+
+<div class="article-callout">Nota de proyecto, no informe de vulnerabilidad. Lo que sigue sale del README del repositorio privado a 18/11/2026 y de la nota del escritorio. No se ha vuelto a ejecutar aquí la CI ni se publica configuración.</div>
+<h2 id="summary">01 / Resumen</h2>
+<p>ALFRED quiere ser un asistente local-first: coordinar tareas y, más adelante, agentes con permisos mínimos, resultados revisables y aprobación humana. Hoy conversa por texto y por voz cuando el servidor tiene clave de Groq. No hay agente operativo, no hay herramientas conectadas al modelo y no hay control del ordenador.</p>
+<h2 id="scope">02 / Alcance</h2>
+<p>El Scope es el estado declarado del repositorio <strong>Alfred</strong>, que es privado. Esta nota no pega código, no lista variables de entorno y no describe cómo saltarse la sesión. El escritorio donde podría vivir está contado aparte, en <a href="../xlfr4n-entorno/">la nota del entorno</a>.</p>
+<h2 id="method">03 / Cómo se hizo</h2>
+<p>Se leyó el README y se separó lo que el propio texto marca como implementado, probado o pendiente. Una prueba escrita no se ha convertido aquí en una prueba recién ejecutada.</p>
+<div class="pipeline" aria-label="Límites de ALFRED"><div><span>01</span><b>Habla</b><small>Texto y voz</small></div><div><span>02</span><b>Recuerda</b><small>En el navegador</small></div><div><span>03</span><b>Niega</b><small>Shell y secretos</small></div><div><span>04</span><b>No actúa</b><small>Sin ejecutor real</small></div></div>
+<h2 id="findings">04 / Qué se vio</h2>
+<p>La conversación libre usa un puente de servidor. La clave no viaja al navegador. Al modelo se le manda el mensaje actual y un contexto corto, no la memoria local ni los adjuntos. El historial se guarda en el navegador. La memoria explícita es opt-in, local, no la cifra ALFRED y no entra sola en el prompt.</p>
+<p>Hay un motor de política con denegación por defecto. Shell, lectura de secretos, borrado, cambios de permisos, merge y despliegue quedan denegados. Las decisiones salen con la ejecución apagada. El ciclo que existe es un contrato simulado: valida, pide aprobación y no toca shell, red ni archivos.</p>
+<p>La API local de lectura, si se usa, se ata a la máquina y exige un token. No es un mando a distancia. La PWA muestra un orbe, voz en español y un modo aparte. Ese orbe, en la nota del escritorio, es una muestra: no representa actividad real.</p>
+<h2 id="evidence">05 / Evidencia saneada</h2>
+<ul>
+<li><strong>Qué es:</strong> el README del repositorio y la nota pública del escritorio.</li>
+<li><strong>De dónde sale:</strong> documentación del propio proyecto, no una captura de una sesión ajena.</li>
+<li><strong>Qué se quitó:</strong> nombres de variables con valor, cookies, hashes de sesión y cualquier adjunto.</li>
+</ul>
+<p>El README cita una CI verde con 184 pruebas de Python y un smoke de Chromium. Esta página no vuelve a lanzar esa CI. También dice que Safari en un iPhone real seguía pendiente y que no se había iniciado un despliegue de producción. Eso se deja como estaba: pendiente no es lo mismo que roto, ni que terminado.</p>
+<h2 id="impact">06 / Qué importa</h2>
+<p>Un asistente que ya habla puede parecer un asistente que ya manda. No es el caso. Confundir las dos cosas es el fallo de lectura que esta nota quiere evitar. El efecto real, hoy, es una conversación acotada y un cuaderno local.</p>
+<h2 id="limits">07 / Limitaciones</h2>
+<p>No se probó el panel en este sitio. No se afirma que el PC de casa esté disponible: el README deja el equipo inicial pendiente de reparación. Vercel, si aparece, es un puente provisional, no el sitio donde deben vivir la política ni los datos. No hay passkeys activas y no se simula una biometría en el frontend.</p>
+<h2 id="remediation">08 / Mitigación</h2>
+<p>La mitigación ya escrita en el proyecto es no ejecutar. Si algún día se conecta al escritorio, el camino que la otra nota deja dibujado sigue vigente: consultar, proponer, esperar un sí y registrar el resultado. Hasta entonces, quitar la clave del servidor apaga la conversación generativa. No hay un parche que publicar aquí.</p>
+<h2 id="references">09 / Referencias</h2>
+<ul>
+<li><a href="../xlfr4n-entorno/">Nota del escritorio, con el orbe de muestra</a></li>
+<li><a href="../template/">Plantilla de esta nota</a></li>
+<li>Repositorio Alfred, privado. No hay enlace público.</li>
+</ul>
+
+<nav class="note-pager" aria-label="Notas contiguas"><a href="../xlfr4n-entorno/"><small>Anterior · NOTE_002</small><b>Un escritorio que no pide atención</b></a><a class="is-next" href="../habbo-furni-radar/"><small>Siguiente · NOTE_004</small><b>Avisar solo cuando hay algo nuevo</b></a></nav>
+</article>
+</div>
+</main>
+<footer class="home-footer">
+  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
+    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+  </a>
+  <div class="footer-links">
+    <a href="/">Inicio</a>
+    <a href="/biografia/">Biografía</a>
+    <a href="/proyectos/">Proyectos</a>
+    <a href="/timeline/">Cronología</a>
+    <a href="/writeups/">Notas</a>
+    <a href="/evidencia/">Evidencias</a>
+    <a href="/pgp/">PGP</a>
+    <a href="/feed/">Publicaciones</a>
+    <a href="/reto/">Reto</a>
+    <a href="/terminal/">Terminal</a>
+    <a href="/play/">MICRODOOM</a>
+    <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
+    <a href="/#contacto">Contacto</a>
+  </div>
+    <p class="footer-legal">
+    <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
+    <span class="footer-rights">Todos los derechos reservados</span>
+  </p>
+</footer>
+</div>
+<script src="../../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
+</body>
+</html>

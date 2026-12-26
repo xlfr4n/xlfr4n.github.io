@@ -140,14 +140,14 @@ assert.ok(!home.includes('id="investigacion"') && !home.includes('home-timeline'
 assert.ok(home.includes('href="/timeline/"') && home.includes('Cronología'), 'homepage footer must provide a direct route to the dedicated timeline');
 assert.ok(!home.includes('Reproducir intro') && !home.includes('footer-replay'), 'the cinematic replay control must not remain in the footer');
 assert.ok(home.includes('Todos los proyectos') && home.includes('./proyectos/'), 'the full project register must remain one click away');
-assert.ok(home.includes('id="directorio"') && home.includes('id="directory-title"'), 'homepage must include its standalone directory section');
-for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/writeups/osint-provenance/','/writeups/xlfr4n-entorno/','/writeups/template/','/feed/']) {
-  assert.ok(home.includes('href="' + route + '"'), 'site directory must include ' + route);
+assert.ok(home.includes('id="bug-bounty"') && home.includes('id="bug-bounty-title"'), 'homepage must include the bug bounty section in place of the old site map');
+for (const route of ['/proyectos/','/writeups/','/evidencia/','/timeline/','/reto/','/terminal/','/play/','/feed/','./writeups/osint-provenance/','./writeups/xlfr4n-entorno/']) {
+  assert.ok(home.includes('href="' + route + '"'), 'homepage must include ' + route);
 }
 assert.ok(home.includes('data-copy-email') && home.includes('data-email="xlfr4n@proton.me"'), 'copy-email control must be restored');
 assert.ok(home.includes('https://profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'public Hack The Box profile link must remain');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'profile structured data must remain');
-assert.ok(!home.includes('HackerOne') && !home.includes('Bugcrowd'), 'unconfigured security profiles must stay out of the public homepage');
+assert.ok(home.includes('https://hackerone.com/xlfr4n?type=user') && home.includes('https://bugcrowd.com/h/xlfr4n'), 'configured bug bounty profiles stay linked from the homepage');
 assert.ok(!home.includes('evidencia reproducible') && !home.includes('No son conceptos en una diapositiva.'), 'the homepage must not reintroduce the previous explanatory copy');
 assert.ok(!home.includes('Aprender construyendo: Linux, automatización, OSINT y seguridad aplicada.'), 'the homepage must not duplicate the old profile section');
 assert.ok(!home.includes('class="home-footer-motto"') && !home.includes('footer-module-nav'), 'homepage footer must not repeat the motto and must avoid a second grouped module directory');
@@ -242,7 +242,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Todas las notas') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261224-stack-02') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-12') && home.includes('xlfr4n-identity.js?v=identity-hero-03'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261224-stack-02') && home.includes('cinema.js?v=20261224-space-11') && home.includes('xlfr4n.js?v=20261224-menu-13') && home.includes('xlfr4n-identity.js?v=identity-hero-03'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — Quiet authority'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');

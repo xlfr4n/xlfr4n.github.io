@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070B10"><meta name="color-scheme" content="dark light">
+  <meta name="description" content="Esta web es un sitio estático. Enseña proyectos, notas y un juego pequeño. No ejecuta órdenes en el ordenador de quien la visita.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://xlfr4n.github.io/writeups/sitio/">
+  <meta property="og:type" content="article"><meta property="og:title" content="El sitio, dicho sin adorno — xLFr4n"><meta property="og:description" content="Esta web es un sitio estático. Enseña proyectos, notas y un juego pequeño. No ejecuta órdenes en el ordenador de quien la visita."><meta property="og:url" content="https://xlfr4n.github.io/writeups/sitio/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"El sitio, dicho sin adorno","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/sitio/"}</script>
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n">
+  <script src="../../assets/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../../assets/css/notes.css?v=20261226-notes-01">
+  <link rel="stylesheet" href="../../assets/css/xlfr4n-identity.css?v=3d6">
+  <title>El sitio, dicho sin adorno — xLFr4n</title>
+  <script src="../../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
+  <script src="../../assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
+</head>
+<body class="writeups-page notes-article">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell">
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+    <span class="brand-lockup">
+      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+    </span>
+  </a>
+  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+    <span></span><span></span>
+  </button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+    <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
+  </nav>
+  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+</header>
+<main id="contenido">
+<header class="note-hero section-wrap">
+<p class="notes-kicker">NOTE_008 / SITIO</p>
+<h1>El sitio, dicho sin adorno</h1>
+<p class="notes-lead">Esta web es un sitio estático. Enseña proyectos, notas y un juego pequeño. No ejecuta órdenes en el ordenador de quien la visita.</p>
+
+<dl class="note-ficha">
+<div><dt>Repositorio</dt><dd>xlfr4n.github.io</dd></div>
+<div><dt>Visibilidad</dt><dd>Pública</dd></div>
+<div><dt>Nota</dt><dd>26/12/2026</dd></div>
+<div><dt>Stack</dt><dd>HTML · CSS · JavaScript</dd></div>
+</dl>
+<p class="note-links"><a href="../">Todas las notas</a><a href="https://github.com/xlfr4n/xlfr4n.github.io" target="_blank" rel="noopener noreferrer">Ver el código ↗</a><a href="../template/">Plantilla</a></p>
+</header>
+<div class="article-layout section-wrap">
+<nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
+<article class="article-body">
+
+<div class="article-callout">Esta nota habla del contenedor. Cada repositorio tiene la suya. MICRODOOM se juega aquí; no es un repositorio aparte.</div>
+<h2 id="summary">01 / Resumen</h2>
+<p>xlfr4n.github.io es el portfolio: HTML, CSS y JavaScript estáticos, servidos por GitHub Pages. No hay un paso de compilación para leerlo. La entrada cinematográfica se puede saltar, dura unos segundos y no finge un porcentaje de carga. Con menos movimiento, se queda en una apertura quieta.</p>
+<h2 id="scope">02 / Alcance</h2>
+<p>El Scope es el sitio público. Entran el inicio, los proyectos, estas notas, el feed Atom, las evidencias, la cronología, el reto, la terminal de navegación y MICRODOOM. No entra el contenido de los repositorios privados, aunque el menú sepa que existen.</p>
+<h2 id="method">03 / Cómo se hizo</h2>
+<p>Cada página lleva su propio HTML. El menú, el pie y parte del comportamiento viven en un script compartido. Los datos que la terminal enseña salen de JSON del propio sitio: proyectos, evidencias, cronología y notas. La terminal no ejecuta órdenes en el servidor ni en el dispositivo de quien escribe.</p>
+<div class="pipeline" aria-label="Qué hay en el sitio"><div><span>01</span><b>Notas</b><small>Una por repo</small></div><div><span>02</span><b>Reto</b><small>Cerrado</small></div><div><span>03</span><b>Terminal</b><small>Solo navega</small></div><div><span>04</span><b>Juego</b><small>MICRODOOM</small></div></div>
+<h2 id="findings">04 / Qué se vio</h2>
+<p>El reto criptográfico está en preparación: la página lo dice y el canje no está abierto. MICRODOOM es un experimento jugable en el navegador, dentro de este mismo repositorio. Las evidencias distinguen una fuente que se puede abrir de un logo que solo nombra una herramienta. El perfil de Hack The Box se enlaza; el rango no se inventa.</p>
+<h2 id="evidence">05 / Evidencia saneada</h2>
+<ul>
+<li><strong>Qué es:</strong> este sitio y su <a href="https://github.com/xlfr4n/xlfr4n.github.io" target="_blank" rel="noopener noreferrer">repositorio público</a>.</li>
+<li><strong>Qué se quitó:</strong> nada de esta página es un secreto, precisamente porque el criterio es no subirlos.</li>
+</ul>
+<h2 id="impact">06 / Qué importa</h2>
+<p>El sitio es la cara que cualquiera puede leer. Si una frase de aquí no se sostiene en un repo, en un commit o en una página, sobra. El efecto buscado es que se pueda revisar el trabajo sin registrar una cuenta y sin recibir un dato de más.</p>
+<h2 id="limits">07 / Limitaciones</h2>
+<p>GitHub Pages no convierte una nota en una auditoría. La intro no se ha certificado en un iPhone físico desde esta página. El feed lista las notas; no demuestra que un lector concreto las haya recibido. Los derechos del material original no son una licencia abierta: para reutilizarlo fuera de lo que GitHub ya permite, hay que escribir a xlfr4n@proton.me.</p>
+<h2 id="remediation">08 / Mitigación</h2>
+<p>No publicar credenciales, datos de otras personas ni investigaciones fuera de un entorno propio o de un programa autorizado. Marcar qué está público, qué es privado y qué es un experimento. Si una prueba falta, la frase correcta es que falta.</p>
+<h2 id="references">09 / Referencias</h2>
+<ul>
+<li><a href="/">Inicio</a></li>
+<li><a href="/play/">MICRODOOM</a></li>
+<li><a href="/reto/">Reto, todavía cerrado</a></li>
+<li><a href="../template/">Plantilla</a></li>
+</ul>
+
+<nav class="note-pager" aria-label="Notas contiguas"><a href="../devsai/"><small>Anterior · NOTE_007</small><b>La web pública, el código en casa</b></a><a class="is-next" href="../perfil/"><small>Siguiente · NOTE_009</small><b>El perfil no es el laboratorio</b></a></nav>
+</article>
+</div>
+</main>
+<footer class="home-footer">
+  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
+    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+  </a>
+  <div class="footer-links">
+    <a href="/">Inicio</a>
+    <a href="/biografia/">Biografía</a>
+    <a href="/proyectos/">Proyectos</a>
+    <a href="/timeline/">Cronología</a>
+    <a href="/writeups/">Notas</a>
+    <a href="/evidencia/">Evidencias</a>
+    <a href="/pgp/">PGP</a>
+    <a href="/feed/">Publicaciones</a>
+    <a href="/reto/">Reto</a>
+    <a href="/terminal/">Terminal</a>
+    <a href="/play/">MICRODOOM</a>
+    <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
+    <a href="/#contacto">Contacto</a>
+  </div>
+    <p class="footer-legal">
+    <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
+    <span class="footer-rights">Todos los derechos reservados</span>
+  </p>
+</footer>
+</div>
+<script src="../../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
+</body>
+</html>

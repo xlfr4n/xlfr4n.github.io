@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070B10"><meta name="color-scheme" content="dark light">
+  <meta name="description" content="FMCP Labs se visita en la web. El repositorio que la construye no se publica. Un despliegue verde no es una auditoría.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://xlfr4n.github.io/writeups/devsai/">
+  <meta property="og:type" content="article"><meta property="og:title" content="La web pública, el código en casa — xLFr4n"><meta property="og:description" content="FMCP Labs se visita en la web. El repositorio que la construye no se publica. Un despliegue verde no es una auditoría."><meta property="og:url" content="https://xlfr4n.github.io/writeups/devsai/"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"La web pública, el código en casa","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Person","name":"xLFr4n"},"mainEntityOfPage":"https://xlfr4n.github.io/writeups/devsai/"}</script>
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n">
+  <script src="../../assets/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/portfolio.css?v=20261224-type-01"><link rel="stylesheet" href="../../assets/css/site-chrome.css?v=20261224-fit-02"><link rel="stylesheet" href="../../assets/css/notes.css?v=20261226-notes-01">
+  <link rel="stylesheet" href="../../assets/css/xlfr4n-identity.css?v=3d6">
+  <title>La web pública, el código en casa — xLFr4n</title>
+  <script src="../../assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
+  <script src="../../assets/3d/xlfr4n-identity.js?v=3d5" defer></script>
+</head>
+<body class="writeups-page notes-article">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell">
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Portfolio xLFr4n, inicio">
+    <span class="brand-lockup">
+      <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+      <span class="brand-sub">SEGURIDAD · DESARROLLO</span>
+    </span>
+  </a>
+  <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir navegación">
+    <span></span><span></span>
+  </button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+    <a href="/">Inicio</a><a href="/biografia/">Biografía</a><a href="/proyectos/">Proyectos</a><a href="/#stack">Stack</a><a href="/#contacto">Contacto</a>
+  </nav>
+  <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
+</header>
+<main id="contenido">
+<header class="note-hero section-wrap">
+<p class="notes-kicker">NOTE_007 / PRODUCTO</p>
+<h1>La web pública, el código en casa</h1>
+<p class="notes-lead">FMCP Labs se visita en la web. El repositorio que la construye no se publica. Un despliegue verde no es una auditoría.</p>
+<p class="note-private">El código de este repositorio no se publica en esta web. La nota describe el propósito y los límites. Si hace falta ver el código, se pide por <a href="/#contacto">contacto</a>.</p>
+<dl class="note-ficha">
+<div><dt>Repositorio</dt><dd>xLFr4n-DevsAI</dd></div>
+<div><dt>Visibilidad</dt><dd>Privada</dd></div>
+<div><dt>Nota</dt><dd>26/12/2026</dd></div>
+<div><dt>Stack</dt><dd>TypeScript · Next.js</dd></div>
+</dl>
+<p class="note-links"><a href="../">Todas las notas</a><a href="https://www.fmcplabs.com/" target="_blank" rel="noopener noreferrer">Visitar la web ↗</a><a href="../template/">Plantilla</a></p>
+</header>
+<div class="article-layout section-wrap">
+<nav class="article-toc" aria-label="En esta nota"><strong>EN ESTA NOTA</strong><a href="#summary">Resumen</a><a href="#scope">Alcance</a><a href="#method">Cómo se hizo</a><a href="#findings">Qué se vio</a><a href="#evidence">Evidencia</a><a href="#impact">Qué importa</a><a href="#limits">Limitaciones</a><a href="#remediation">Mitigación</a><a href="#references">Referencias</a></nav>
+<article class="article-body">
+
+<div class="article-callout">El sitio se puede visitar. El repositorio, no. Esta nota no lista variables, tablas ni rutas privadas.</div>
+<h2 id="summary">01 / Resumen</h2>
+<p>xLFr4n-DevsAI es la aplicación de FMCP Labs: páginas públicas, demostraciones, herramientas que llaman a modelos de lenguaje, sesión, reservas, facturación interna, un blog en español e inglés, analítica y un panel. La web visible es <a href="https://www.fmcplabs.com/" target="_blank" rel="noopener noreferrer">fmcplabs.com</a>. El código está en un repositorio privado.</p>
+<h2 id="scope">02 / Alcance</h2>
+<p>El Scope es lo que el README acepta contar. No es una revisión de cada flujo. El propio texto avisa de que la descripción no sustituye a una comprobación de cada pieza, porque varias dependen de permisos y de servicios externos.</p>
+<h2 id="method">03 / Cómo se hizo</h2>
+<div class="pipeline" aria-label="Piezas declaradas"><div><span>01</span><b>App</b><small>Next.js y TypeScript</small></div><div><span>02</span><b>Datos</b><small>Supabase</small></div><div><span>03</span><b>Acceso</b><small>Auth.js y Turnstile</small></div><div><span>04</span><b>Modelos</b><small>Vercel AI SDK</small></div></div>
+<p>La interfaz usa Tailwind. El despliegue declarado es Vercel y la automatización, GitHub Actions. En local, el README pide <code>npm ci</code> y <code>npm run dev</code>. Antes de publicar, lint, build y un audit de npm. Un build correcto no aprueba solo la seguridad.</p>
+<h2 id="findings">04 / Qué se vio</h2>
+<p>Lo que se vio es una frontera, no un fallo. Las claves de servicio no deben llegar al navegador. Esconder un botón no protege una ruta: la autorización se comprueba en el servidor. Las políticas de la base se revisan antes de desplegar. Los secretos viven fuera de Git.</p>
+<h2 id="evidence">05 / Evidencia saneada</h2>
+<ul>
+<li><strong>Qué es:</strong> el README del repositorio y la web pública.</li>
+<li><strong>Qué se quitó:</strong> nombres de variables, valores, esquemas y cualquier identificador de proyecto de terceros.</li>
+</ul>
+<h2 id="impact">06 / Qué importa</h2>
+<p>Quien entra en fmcplabs.com ve un producto. Quien busca el código no lo va a encontrar en GitHub. Las dos frases pueden ser verdad a la vez. Tratar el despliegue como si fuera una auditoría sería la frase que sobra.</p>
+<h2 id="limits">07 / Limitaciones</h2>
+<p>No se recorrió cada formulario para escribir esto. No se afirma que todas las demos estén abiertas, ni que cada integración de modelo esté activa. La analítica y la facturación se nombran porque el README las nombra, no porque esta nota las haya auditado.</p>
+<h2 id="remediation">08 / Mitigación</h2>
+<p>Secretos fuera del repositorio. Comprobación de permisos en el servidor. Revisar las políticas de datos antes de dar por bueno un despliegue. Si falta una prueba de un flujo, se dice que falta. No hay un incidente concreto que cerrar en esta página.</p>
+<h2 id="references">09 / Referencias</h2>
+<ul>
+<li><a href="https://www.fmcplabs.com/" target="_blank" rel="noopener noreferrer">FMCP Labs</a></li>
+<li><a href="../sitio/">Nota de esta web</a></li>
+<li><a href="../template/">Plantilla</a></li>
+</ul>
+
+<nav class="note-pager" aria-label="Notas contiguas"><a href="../desencryp/"><small>Anterior · NOTE_006</small><b>Upstream se queda upstream</b></a><a class="is-next" href="../sitio/"><small>Siguiente · NOTE_008</small><b>El sitio, dicho sin adorno</b></a></nav>
+</article>
+</div>
+</main>
+<footer class="home-footer">
+  <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
+    <span class="identity-anchor identity-anchor--full"><span class="identity-fallback">xLFr<span class="identity-four">4</span>n</span></span>
+  </a>
+  <div class="footer-links">
+    <a href="/">Inicio</a>
+    <a href="/biografia/">Biografía</a>
+    <a href="/proyectos/">Proyectos</a>
+    <a href="/timeline/">Cronología</a>
+    <a href="/writeups/">Notas</a>
+    <a href="/evidencia/">Evidencias</a>
+    <a href="/pgp/">PGP</a>
+    <a href="/feed/">Publicaciones</a>
+    <a href="/reto/">Reto</a>
+    <a href="/terminal/">Terminal</a>
+    <a href="/play/">MICRODOOM</a>
+    <a href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Repos</a>
+    <a href="/#contacto">Contacto</a>
+  </div>
+    <p class="footer-legal">
+    <span class="footer-copy">© <span data-year>2026</span> xLFr4n</span>
+    <span class="footer-rights">Todos los derechos reservados</span>
+  </p>
+</footer>
+</div>
+<script src="../../assets/xlfr4n.js?v=20261224-menu-13" defer></script>
+</body>
+</html>
