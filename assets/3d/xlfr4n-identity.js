@@ -16,6 +16,7 @@
     { mode: 'footer', host: '.home-footer .footer-brand', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'error', host: '.error-identity', imgs: '.identity-anchor--full', aspect: 3.3 },
     { mode: 'hero', host: '.profile-hero--identity .hero-wordmark', imgs: '.identity-anchor--letters', aspect: 3.05 },
+    { mode: 'notice', host: '.intro-lang-logo', imgs: '.identity-anchor--full', aspect: 3.3 },
   ];
   const FRAME = {
     full: { cx: 4.6, cy: .15, halfW: 6.7, halfH: 2.05, fov: .38 },
@@ -49,6 +50,7 @@
   };
   const isActive = (i) => {
     if (i.mode === 'intro') { const el = document.getElementById('cinematic-intro'); return !!el && !el.hidden && el.classList.contains('is-running'); }
+    if (i.mode === 'notice') { const el = document.getElementById('intro-lang-notice'); return !!el && !el.hidden && !root.classList.contains('cinema-running'); }
     return !root.classList.contains('cinema-running');
   };
   const pose = (i, now) => {
@@ -56,7 +58,7 @@
     if (!reduced) {
       const el = (now - i.t0) / 1000;
       if (i.mode === 'intro') { clip = C.intro; t = el; if (el >= clip.duration) { t = clip.duration; if (!i.done) { i.done = true; root.dataset.identityIntro = 'done'; window.dispatchEvent(new CustomEvent('xlfr4n:intro-complete')); } } }
-      else if (i.mode === 'header' || i.mode === 'footer' || i.mode === 'error') { clip = C.cycle; t = el % clip.duration; }
+      else if (i.mode === 'header' || i.mode === 'footer' || i.mode === 'error' || i.mode === 'notice') { clip = C.cycle; t = el % clip.duration; }
       else if (el < C.letters_in.duration) { clip = C.letters_in; t = el; } else { clip = C.letters; t = (el - C.letters_in.duration) % clip.duration; }
     }
     model.pose(clip, t);
@@ -96,7 +98,7 @@
       if (!reduced && now - i.last < (i.mode === 'intro' ? 15 : 33)) continue; i.last = now; // intro a pleno ritmo; cabecera y wordmark a ~30 fps para ahorrar GPU
       pose(i, now);
       const s = reduced ? 0 : now / 1000;
-      const stableBrand = i.mode === 'header' || i.mode === 'footer' || i.mode === 'error';
+      const stableBrand = i.mode === 'header' || i.mode === 'footer' || i.mode === 'error' || i.mode === 'notice';
       const lettersOnly = i.mode === 'hero';
       const cam = Object.assign({
         swayX: stableBrand || reduced ? 0 : Math.sin(s * (lettersOnly ? .28 : .45)) * (lettersOnly ? .012 : .035),

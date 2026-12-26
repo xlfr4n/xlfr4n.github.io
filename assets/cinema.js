@@ -1500,25 +1500,117 @@
     ctx.fillStyle = '#f1bf00';
     ctx.fillRect(0, band, width, band * 2);
     ctx.fillStyle = '#aa151b';
-    ctx.fillRect(0, band * 3, width, band);
-    const shieldW = height * 0.34;
-    const shieldH = height * 0.46;
-    const left = width * 0.22;
-    const top = (height - shieldH) / 2;
+    ctx.fillRect(0, band * 3, width, height - band * 3);
+
+    const armsH = height * 0.92;
+    const armsW = armsH * 0.78;
+    const ax = (width - armsW) / 2;
+    const ay = (height - armsH) / 2;
+    const pillarW = Math.max(2, armsW * 0.075);
+
+    ctx.fillStyle = '#e6ebf0';
+    ctx.fillRect(ax, ay + armsH * 0.22, pillarW, armsH * 0.58);
+    ctx.fillRect(ax + armsW - pillarW, ay + armsH * 0.22, pillarW, armsH * 0.58);
+    ctx.fillStyle = '#e4c17a';
+    ctx.fillRect(ax - pillarW * 0.25, ay + armsH * 0.16, pillarW * 1.5, armsH * 0.055);
+    ctx.fillRect(ax + armsW - pillarW * 1.25, ay + armsH * 0.16, pillarW * 1.5, armsH * 0.055);
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(ax - pillarW * 0.15, ay + armsH * 0.34, pillarW * 1.35, armsH * 0.045);
+    ctx.fillRect(ax + armsW - pillarW * 1.2, ay + armsH * 0.42, pillarW * 1.35, armsH * 0.045);
+
+    const sw = armsW * 0.5;
+    const sh = armsH * 0.62;
+    const sx = ax + (armsW - sw) / 2;
+    const sy = ay + armsH * 0.22;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + sw, sy);
+    ctx.lineTo(sx + sw, sy + sh * 0.62);
+    ctx.quadraticCurveTo(sx + sw / 2, sy + sh * 1.08, sx, sy + sh * 0.62);
+    ctx.closePath();
+    ctx.clip();
+
+    const midX = sx + sw / 2;
+    const midY = sy + sh * 0.46;
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(sx, sy, sw / 2, midY - sy);
+    ctx.fillStyle = '#f4e7c1';
+    ctx.fillRect(midX, sy, sw / 2, midY - sy);
+    ctx.fillStyle = '#f1bf00';
+    ctx.fillRect(sx, midY, sw / 2, sy + sh - midY);
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(midX, midY, sw / 2, sy + sh - midY);
+
+    ctx.fillStyle = '#f4e7c1';
+    const castleX = sx + sw * 0.25;
+    const castleY = sy + (midY - sy) * 0.58;
+    ctx.fillRect(castleX - sw * 0.11, castleY, sw * 0.22, (midY - sy) * 0.3);
+    ctx.fillRect(castleX - sw * 0.13, castleY - sh * 0.07, sw * 0.05, sh * 0.08);
+    ctx.fillRect(castleX - sw * 0.025, castleY - sh * 0.09, sw * 0.05, sh * 0.1);
+    ctx.fillRect(castleX + sw * 0.08, castleY - sh * 0.07, sw * 0.05, sh * 0.08);
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(castleX - sw * 0.025, castleY + sh * 0.08, sw * 0.05, (midY - castleY) * 0.55);
+
+    ctx.fillStyle = '#7a3e86';
+    ctx.beginPath();
+    ctx.ellipse(midX + sw * 0.25, sy + (midY - sy) * 0.58, sw * 0.07, sh * 0.11, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#aa151b';
+    ctx.lineWidth = Math.max(1, sw * 0.035);
+    for (let stripe = 0; stripe < 4; stripe += 1) {
+      const x = sx + sw * (0.08 + stripe * 0.1);
+      ctx.beginPath();
+      ctx.moveTo(x, midY + sh * 0.06);
+      ctx.lineTo(x, sy + sh * 0.9);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#f1bf00';
+    ctx.lineWidth = Math.max(1, sw * 0.02);
+    ctx.strokeRect(midX + sw * 0.08, midY + sh * 0.08, sw * 0.34, sh * 0.28);
+    ctx.beginPath();
+    ctx.moveTo(midX + sw * 0.08, midY + sh * 0.08);
+    ctx.lineTo(midX + sw * 0.42, midY + sh * 0.36);
+    ctx.moveTo(midX + sw * 0.42, midY + sh * 0.08);
+    ctx.lineTo(midX + sw * 0.08, midY + sh * 0.36);
+    ctx.stroke();
+
     ctx.fillStyle = '#f4e7c1';
     ctx.beginPath();
-    ctx.moveTo(left, top);
-    ctx.lineTo(left + shieldW, top);
-    ctx.lineTo(left + shieldW, top + shieldH * 0.62);
-    ctx.quadraticCurveTo(left + shieldW / 2, top + shieldH, left, top + shieldH * 0.62);
+    ctx.arc(sx + sw / 2, sy + sh * 0.9, sw * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#aa151b';
+    ctx.beginPath();
+    ctx.arc(sx + sw / 2, sy + sh * 0.9, sw * 0.028, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0b3d91';
+    ctx.beginPath();
+    ctx.ellipse(sx + sw / 2, midY, sw * 0.11, sh * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f1bf00';
+    for (let fleur = -1; fleur <= 1; fleur += 1) {
+      ctx.beginPath();
+      ctx.arc(sx + sw / 2 + fleur * sw * 0.045, midY + (fleur === 0 ? -sh * 0.03 : sh * 0.035), sw * 0.018, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = '#e4c17a';
+    ctx.beginPath();
+    ctx.moveTo(sx + sw * 0.18, sy + sh * 0.02);
+    ctx.lineTo(sx + sw * 0.32, sy - sh * 0.1);
+    ctx.lineTo(sx + sw * 0.5, sy + sh * 0.02);
+    ctx.lineTo(sx + sw * 0.68, sy - sh * 0.1);
+    ctx.lineTo(sx + sw * 0.82, sy + sh * 0.02);
+    ctx.lineTo(sx + sw * 0.86, sy + sh * 0.08);
+    ctx.lineTo(sx + sw * 0.14, sy + sh * 0.08);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#aa151b';
-    ctx.fillRect(left, top, shieldW, shieldH * 0.22);
-    ctx.fillStyle = '#f1bf00';
-    ctx.fillRect(left, top + shieldH * 0.22, shieldW, shieldH * 0.18);
-    ctx.fillStyle = '#c06020';
-    ctx.fillRect(left + shieldW * 0.38, top + shieldH * 0.4, shieldW * 0.24, shieldH * 0.34);
+    ctx.fillRect(sx + sw * 0.42, sy - sh * 0.16, sw * 0.16, sh * 0.07);
   };
 
   const drawUnitedStates = (ctx, width, height) => {

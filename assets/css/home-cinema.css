@@ -1011,25 +1011,12 @@
   position:relative;
   width:min(430px,100%);
   margin:auto;
-  padding-top:48px;
   filter:drop-shadow(0 28px 48px rgba(0,0,0,.5));
-}
-.intro-lang-crest{
-  position:absolute;
-  z-index:4;
-  top:0;
-  left:50%;
-  width:min(214px,64%);
-  height:auto;
-  transform:translateX(-50%);
-  pointer-events:none;
-  filter:drop-shadow(0 0 8px rgba(126,231,234,.35));
 }
 .intro-lang-notice:focus{outline:none}
 .intro-lang-card{
   position:relative;
-  margin-top:-30px;
-  padding:46px 18px 16px;
+  padding:16px 18px 16px;
   border:1px solid rgba(215,181,106,.72);
   border-radius:18px;
   background:#0c1218;
@@ -1067,7 +1054,10 @@
   cursor:pointer;
 }
 .intro-lang-x:hover{border-color:#e4c17a;color:#fff}
-.intro-lang-mark{width:72px;height:72px;margin:4px auto 8px}
+.intro-lang-logo{width:min(220px,74%);margin:2px auto 0}
+.intro-lang-logo .identity-anchor--full{width:100%}
+.intro-lang-logo .identity-fallback{font-size:clamp(20px,5.4vw,28px)}
+.intro-lang-mark{width:54px;height:54px;margin:0 auto 6px}
 .intro-lang-mark svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(228,193,122,.28))}
 .intro-lang-kicker{
   display:inline-flex;
@@ -1107,12 +1097,13 @@
 .intro-lang-panel h3{margin:0;color:#fff;font-size:18px;font-weight:750;letter-spacing:-.03em}
 .lang-flag{
   display:block;
-  width:34px;
-  height:22px;
-  border-radius:2px;
-  box-shadow:0 0 0 1px rgba(255,255,255,.28);
+  width:46px;
+  height:31px;
+  border:0;
+  border-radius:1px;
+  background:transparent;
 }
-.lang-flag[data-flag="us"]{width:40px}
+.lang-flag[data-flag="us"]{width:59px}
 .intro-lang-panel p{margin:0;color:#d5dbe2;font-size:14px;line-height:1.45}
 .intro-lang-badge{
   display:inline-flex;
@@ -1155,7 +1146,7 @@
 .led-pulse{transform-box:fill-box;transform-origin:center;animation:lang-led 2.2s ease-in-out infinite}
 @keyframes lang-led{50%{opacity:.35}}
 @media(max-width:760px){
-  .intro-lang-card{padding:38px 12px 12px}
+  .intro-lang-card{padding:14px 12px 12px}
   .intro-lang-card h2{font-size:26px}
   .intro-lang-panel p{font-size:13.5px}
 }
