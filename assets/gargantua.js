@@ -20,14 +20,14 @@ var GargantuaIntro = (() => {
   // iPhone/iPad: un framebuffer retina completo más el bloom en coma flotante tumba el proceso.
   var XLF_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 
-  // src/intro-mount.ts
+  // procede del módulo intro-mount.ts
   var intro_mount_exports = {};
   __export(intro_mount_exports, {
     look: () => look,
     start: () => start
   });
 
-  // src/physics/color.ts
+  // procede del módulo physics/color.ts
   var BLACKBODY_C = [22.748, 26.473, 33.499];
   var BLACKBODY_W = [33.398, 57.022, 172.22];
   var T_MIN = 0.5;
@@ -39,7 +39,7 @@ var GargantuaIntro = (() => {
     return c.reduce((s, v, i) => s + v * LUMA[i], 0);
   }
 
-  // src/physics/kerr.ts
+  // procede del módulo physics/kerr.ts
   var M = 0.5;
   function rPlus(spin) {
     return M * (1 + Math.sqrt(1 - spin * spin));
@@ -88,7 +88,7 @@ var GargantuaIntro = (() => {
     return { pos, pt: Ul[0], u: spatial(Ul).map((x) => -x), fwd: f, right: r, up: u };
   }
 
-  // src/physics/disk.ts
+  // procede del módulo physics/disk.ts
   var T_UNIT = 2;
   var DISK_BRIGHTNESS = 4.5;
   function pageThorne(spin) {
@@ -139,11 +139,11 @@ var GargantuaIntro = (() => {
       pt: pageThorne(spin),
       fluxPeak: peak.F,
       tPeak,
-      // Exposicion del disco medida en el gas mas brillante posible: el de T maxima visto con el maximo
-      // Doppler de su orbita. Asi diskTemp y el giro cambian el color sin hundir o quemar la imagen (en
+      // Exposición del disco medida en el gas más brillante posible: el de T máxima visto con el máximo
+      // Doppler de su órbita. Así diskTemp y el giro cambian el color sin hundir o quemar la imagen (en
       // el visible el brillo va como exp(-C / T)) y la radiancia cabe en RGBA16F a cualquier temperatura
       unit: DISK_BRIGHTNESS / luminance(blackbody(tPeak * dopplerMax(peak.r, spin))),
-      // Ventana del mapa de flujo: los remolinos MRI viven ~media orbita; se toma la del radio de pico,
+      // Ventana del mapa de flujo: los remolinos MRI viven ~media órbita; se toma la del radio de pico,
       // que domina la imagen. Una ventana unica para todo r mantiene acotada la cizalla de la textura
       flowPeriod: Math.PI / keplerOmega(peak.r, spin),
       iscoE: E,
@@ -151,7 +151,7 @@ var GargantuaIntro = (() => {
     };
   }
 
-  // src/shaders/common.ts
+  // procede del módulo shaders/common.ts
   var header = `#version 300 es
 precision highp float;
 precision highp int;
@@ -206,7 +206,7 @@ const int MAX_STEPS = 1000;
 const float DISK_OUT = 13.0;
 `;
 
-  // src/shaders/post.ts
+  // procede del módulo shaders/post.ts
   var BLOOM_LEVELS = 6;
   var bloomDownFragment = `${header}
 uniform sampler2D uSrc;
@@ -331,7 +331,7 @@ void main(){
 }
 `;
 
-  // src/shaders/color.ts
+  // procede del módulo shaders/color.ts
   var vec3 = (v) => `vec3(${v.join(", ")})`;
   var color = `
 const vec3 LUMA = ${vec3(LUMA)};
@@ -340,7 +340,7 @@ vec3 blackbody(float T){
 }
 `;
 
-  // src/shaders/background.ts
+  // procede del módulo shaders/background.ts
   var skyCubemapFragment = `${header}
 uniform float uFace;
 in vec2 vUv;
@@ -418,7 +418,7 @@ void main(){
   );
   vec3 dw = d + 0.11 * warp;
 
-  // Nubes estelares no resueltas y brazos espirales de alta definicion
+  // Nubes estelares no resueltas y brazos espirales de alta definición
   float clouds = 0.55 + 0.48 * smoothstep(-1.1, 1.2, skyFbm(dw * 11.5 + vec3(0.4, 1.3, 2.1), 7, 0.56));
   float fineStars = 0.76 + 0.36 * smoothstep(-0.9, 1.2, skyFbm(dw * 32.0 + vec3(5.2, 1.9, 3.4), 5, 0.55));
 
@@ -437,7 +437,7 @@ void main(){
   vec3 armBlue = 0.34 * thinDisk * smoothstep(0.08, 1.05, clouds * fineStars - 0.30) * extinction * restTint(12.5);
   vec3 nearLight = 0.14 * (0.70 * thinDisk + thickDisk) * fineStars * nearVeil * restTint(7.4);
 
-  // Regiones H II ionizadas (emision Balmer H-alfa/H-beta + [O III]) y nebulosas de reflexion OB
+  // Regiones H II ionizadas (emisión Balmer H-alfa/H-beta + [O III]) y nebulosas de reflexión OB
   float h2Knots = corePlane * smoothstep(0.38, 0.92, skyFbm(dw * 20.0 + vec3(4.1, 0.8, 2.9), 6, 0.56));
   float o3Mix = smoothstep(-0.3, 0.6, skyFbm(dw * 28.0 + vec3(8.3, 2.4, 6.1), 4, 0.55));
   vec3 hAlpha = mix(vec3(1.0, 0.22, 0.42), vec3(0.20, 0.78, 0.94), 0.38 * o3Mix);
@@ -554,8 +554,8 @@ vec3 starTier(
       float k = core + halo;
       if(k < 1e-4) continue;
 
-      // Distribucion espectral HR realista:
-      // - Nivel 0 (brillantes): bimodal entre gigantes K/M ambar-rojas (3.2-4.8 kK) y OB/A azules (8.5-27 kK)
+      // Distribución espectral HR realista:
+      // - Nivel 0 (brillantes): bimodal entre gigantes K/M ámbar-rojas (3.2-4.8 kK) y OB/A azules (8.5-27 kK)
       // - Nivel 1 (campo): secuencia principal ponderada por IMF de Kroupa (enanas calidas 2.9-10.5 kK)
       float T = tier == 0u
         ? (h.w < 0.34 ? 3.2 + 1.6 * (h.w / 0.34) : 8.2 * pow(3.3, pow((h.w - 0.34) / 0.66, 0.85)))
@@ -606,7 +606,7 @@ vec3 background(vec3 d, vec3 ddx, vec3 ddy, out vec3 starLight){
 }
 `;
 
-  // src/shaders/disk.ts
+  // procede del módulo shaders/disk.ts
   var disk = `
 uniform vec2 uIscoEL;     // E y L especificos de la orbita del ISCO: los conserva el gas que cae
 uniform vec3 uNtRoots;    // Page-Thorne: raices x_i de x^3 - 3x + 2a
@@ -812,7 +812,7 @@ float coronaColumn(float r){
 }
 `;
 
-  // src/shaders/kerr.ts
+  // procede del módulo shaders/kerr.ts
   var kerr = `
 float spinA(){ return 0.5 * uSpin; }
 
@@ -866,7 +866,7 @@ float redshift(vec3 p, vec4 u){
 }
 `;
 
-  // src/shaders/noise.ts
+  // procede del módulo shaders/noise.ts
   var NOISE_SIZE = [64, 128, 32];
   var TURB_SCALE = 0.22;
   var noise = `
@@ -882,7 +882,7 @@ vec4 turbulence(vec3 p, float fp){
 }
 `;
 
-  // src/shaders/raymarch.ts
+  // procede del módulo shaders/raymarch.ts
   var raymarchFragment = `${header}
 ${sceneUniforms}
 ${ign}
@@ -1067,7 +1067,7 @@ void main(){
 }
 `;
 
-  // src/render/gl.ts
+  // procede del módulo render/gl.ts
   function compile(gl, type, src) {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
@@ -1150,7 +1150,7 @@ void main(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  // src/render/bloom.ts
+  // procede del módulo render/bloom.ts
   var Bloom = class {
     constructor(gl) {
       this.gl = gl;
@@ -1204,7 +1204,7 @@ void main(){
     }
   };
 
-  // src/render/camera.ts
+  // procede del módulo render/camera.ts
   var ROLL = 0.06;
   function cameraBasis(cam) {
     const cp = Math.cos(cam.phi), sp = Math.sin(cam.phi);
@@ -1223,7 +1223,7 @@ void main(){
     };
   }
 
-  // src/render/gpuTimer.ts
+  // procede del módulo render/gpuTimer.ts
   var MAX_IN_FLIGHT = 4;
   var GpuTimer = class _GpuTimer {
     constructor(gl, ext) {
@@ -1267,7 +1267,7 @@ void main(){
     }
   };
 
-  // src/render/halton.ts
+  // procede del módulo render/halton.ts
   function halton(index, base) {
     let f = 1;
     let r = 0;
@@ -1283,7 +1283,7 @@ void main(){
     return [halton(i, 2) - 0.5, halton(i, 3) - 0.5];
   }
 
-  // src/render/noiseTexture.ts
+  // procede del módulo render/noiseTexture.ts
   function mulberry32(seed) {
     let a = seed >>> 0;
     return () => {
@@ -1393,7 +1393,7 @@ void main(){
     return tex;
   }
 
-  // src/render/skyCubemap.ts
+  // procede del módulo render/skyCubemap.ts
   var SKY_SIZE = XLF_IOS ? 256 : 512;
   var SKY_MIPS = XLF_IOS ? 9 : 10;
   function createSkyCubemap(gl) {
@@ -1428,23 +1428,23 @@ void main(){
     return cube;
   }
 
-  // src/render/temporal.ts
+  // procede del módulo render/temporal.ts
   var SHUTTER = 1 / 12;
   function blendWeight(samples, dt, moving) {
     const cumulative = 1 / (samples + 1);
     return moving ? Math.max(cumulative, 1 / (1 + SHUTTER / (2 * dt))) : cumulative;
   }
   function historyKey(cam, s, look) {
-    // uLook changes the rendered view independently of the camera pose.
-    // Invalidate temporal samples when the viewport is dragged to avoid ghosting
-    // from pixels accumulated at the previous screen-space offset.
+    // uLook cambia la vista sin mover la pose de la cámara.
+    // Al arrastrar se invalidan las muestras temporales para que no queden
+    // fantasmas de los píxeles acumulados en el encuadre anterior.
     return [cam.phi, cam.dist, look[0], look[1], s.fov, s.spin, s.diskTemp, s.stars, s.accretionDisk ? 1 : 0];
   }
   function sameKey(a, b) {
     return a.length === b.length && a.every((v, i) => v === b[i]);
   }
 
-  // src/render/renderer.ts
+  // procede del módulo render/renderer.ts
   var MAX_DT = 0.25;
   var EPOCHS = 65536;
   var SCATTER_PER_GLOW = 0.05;
@@ -1583,7 +1583,7 @@ void main(){
     }
   };
 
-  // src/render/scaler.ts
+  // procede del módulo render/scaler.ts
   var QUANTUM = 0.05;
   var SMOOTHING = 0.1;
   var SETTLE = 20;
@@ -1638,7 +1638,7 @@ void main(){
     }
   };
 
-  // src/intro-mount.ts
+  // procede del módulo intro-mount.ts
   function look(nx, ny, width, height) {
     const aspect = width / Math.max(1, height);
     return [(nx - 0.5) * aspect, 0.5 - ny];

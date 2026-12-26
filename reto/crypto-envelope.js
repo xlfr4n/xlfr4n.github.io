@@ -1,9 +1,9 @@
 /**
- * xLFr4n challenge envelope v1.
+ * Sobre del reto xLFr4n, versión 1.
  *
- * Browser-compatible Web Crypto implementation:
- * PBKDF2-HMAC-SHA-256 -> AES-256-GCM with authenticated context.
- * No external crypto libraries, network calls, or secret material embedded.
+ * Web Crypto compatible con el navegador:
+ * PBKDF2-HMAC-SHA-256 y después AES-256-GCM con contexto autenticado.
+ * Sin librerías externas, sin red y sin secretos incrustados.
  */
 
 export const CHALLENGE_ENVELOPE_FORMAT = "xLFr4n-crypto-envelope";
@@ -126,8 +126,8 @@ function validateEnvelope(envelope) {
 }
 
 /**
- * Encrypts a UTF-8 message to a portable JSON envelope.
- * Intended for offline preparation; never call with the real passphrase in public UI.
+ * Cifra un mensaje UTF-8 en un sobre JSON portable.
+ * Sirve para prepararlo fuera de línea; no se llama con la frase real en la interfaz pública.
  */
 export async function sealChallengeEnvelope(plaintext, passphrase, options = {}) {
   if (typeof plaintext !== "string" || plaintext.length === 0) {
@@ -170,8 +170,8 @@ export async function sealChallengeEnvelope(plaintext, passphrase, options = {})
 }
 
 /**
- * Opens a v1 envelope locally in the browser.
- * Wrong phrases and modified ciphertext deliberately produce the same error.
+ * Abre un sobre v1 en el propio navegador.
+ * Una frase mala y un cifrado alterado producen el mismo error, a propósito.
  */
 export async function openChallengeEnvelope(envelope, passphrase, options = {}) {
   const cryptoProvider = getCryptoProvider(options.cryptoProvider);

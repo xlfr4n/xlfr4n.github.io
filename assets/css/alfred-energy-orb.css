@@ -1,5 +1,5 @@
-/* ALFRED Energy Orb — refined cinematic context
-   Identity: blue idle aura · warm gold core · controlled crimson response */
+/* Orbe de energía de ALFRED — contexto cinematográfico
+   Identidad: aura azul en reposo · núcleo de oro cálido · respuesta carmesí contenida */
 
 .presence-home-stage {
   position: relative;
@@ -78,7 +78,7 @@
   cursor: pointer;
 }
 
-/* State-specific outer ring / glow tuning */
+/* Ajuste del anillo exterior y del brillo según el estado */
 .presence-home[data-mode="listening"] .presence-home-stage::after {
   border-color: rgba(79, 218, 255, 0.52);
   animation-duration: 12s;
@@ -144,7 +144,7 @@
   animation-duration: 3.4s;
 }
 
-/* Stage (expanded) presence */
+/* Presencia del escenario expandido */
 .voice-stage .alfred-energy-orb {
   filter: drop-shadow(0 0 32px rgba(39, 183, 247, 0.28));
 }
@@ -163,7 +163,7 @@
   filter: drop-shadow(0 0 46px rgba(215, 85, 35, 0.38));
 }
 
-/* CSS fallback — blue idle aura; speaking mode has its own red override. */
+/* Reserva en CSS: aura azul en reposo; al hablar, el rojo manda. */
 .alfred-energy-orb.orb-css-fallback {
   border-radius: 50%;
   background: radial-gradient(
@@ -210,13 +210,13 @@
     transition: none !important;
   }
   .alfred-energy-orb.orb-css-fallback {
-    /* Keep a slow, visible fallback pulse for users requesting reduced motion. */
+    /* Quien pide menos movimiento conserva un pulso lento y visible. */
     animation: orb-fallback-pulse 14s ease-in-out infinite !important;
   }
 }
 
 
-/* xLFr4n-Entorno: embedded ALFRED orb with original blue aura and warm centre. */
+/* xLFr4n-Entorno: el orbe de ALFRED incrustado, con el aura azul original y el centro cálido. */
 .entorno-orb-demo .presence-home-stage{width:min(62vw,286px);max-width:100%;margin:8px auto 10px}
 .entorno-orb-demo .alfred-energy-orb-home{width:100%;height:100%}
 .entorno-orb-demo .alfred-energy-orb-home.orb-css-fallback{border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff2d6 0%,#d99b38 8%,#553c20 27%,#080f18 54%,transparent 71%);box-shadow:inset -16px -20px 40px rgba(6,3,0,.88),inset 8px 7px 22px rgba(255,199,112,.22),0 0 68px rgba(39,145,235,.30)}

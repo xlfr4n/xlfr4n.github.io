@@ -73,9 +73,9 @@
       else if (el < C.letters_in.duration) { clip = C.letters_in; t = el; } else { clip = C.letters; t = (el - C.letters_in.duration) % clip.duration; }
     }
     model.pose(clip, t);
-    // The full brand lockup stays vertically fixed. Keep the robot's gestures,
-    // eyes and lights, but remove the small linear bob that made the whole mark
-    // feel as if it were jumping between positions in the navigation bar.
+    // El conjunto de marca se queda fijo en vertical. Se conservan los gestos,
+    // los ojos y las luces, y se quita el pequeño vaivén que hacía saltar
+    // el logo dentro de la barra.
     if (i.mode === 'header' || i.mode === 'footer' || i.mode === 'error') model.byName.robot.t[1] = 0;
     if (i.mode === 'hero') {
       const robot = model.byName.robot;

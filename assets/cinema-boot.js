@@ -10,13 +10,13 @@
     reducedMotion = false;
   }
 
-  // The intro is deliberately shown on every fresh visit to the homepage.
-  // Reduced motion changes the sequence to a still, readable opening; it does not skip it.
+  // La intro se muestra en cada visita nueva a la portada.
+  // Con menos movimiento pasa a una apertura quieta y legible; no se salta.
   root.dataset.motion = reducedMotion ? 'reduced' : 'full';
   root.classList.add('cinema-pending', 'cinema-booting');
 
-  // Fail open if the deferred controller never claims the first visit.
-  // Once it has bound the intro and replay controls, cancel this one-shot timer.
+  // Si el controlador diferido no toma la primera visita, se abre igual.
+  // Cuando ya ha enganchado la intro y el botón de repetir, se cancela este aviso.
   const watchdogTimer = window.setTimeout(() => {
     if (root.classList.contains('cinema-booting')) {
       root.classList.remove('cinema-booting', 'cinema-pending', 'cinema-running');

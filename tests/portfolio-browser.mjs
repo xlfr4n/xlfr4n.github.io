@@ -160,8 +160,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
 
     try {
-      // Observe the stage transition itself. WebKit can load the page after the
-      // 02 / 04 interval has started, so checking only the current text is racy.
+      // Se observa el propio cambio de etapa. WebKit puede cargar la página cuando
+      // el intervalo 02 / 04 ya empezó, así que mirar solo el texto actual es una carrera.
       await page.waitForFunction(
         () => window.__portfolioIntroStages?.includes('02 / 04'),
         null,
@@ -186,7 +186,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       'sequence must pass through opening and scene preparation stages');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
-    // When WebGL is available, progress must continue moving with the active identity clip.
+    // Si hay WebGL, el avance tiene que seguir el clip de identidad que está activo.
     await page.waitForFunction(() => {
       const state = document.documentElement.dataset.identityIntro;
       return state === 'playing' || state === 'off' || state === 'done';
@@ -264,9 +264,9 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(identityLayout.bioOverflow, 'visible', 'biography content must not be clipped');
 
 
-    // Start a real manual replay after the first sequence has fully closed.
-    // The test probes the original timer callback directly after its cancellation
-    // rather than depending on runner speed or a wall-clock deadline.
+    // Se lanza una repetición manual real cuando la primera secuencia ya se cerró.
+    // El test llama al temporizador original justo después de cancelarlo,
+    // sin depender de la velocidad del runner ni de un reloj de pared.
     await page.evaluate(() => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -297,8 +297,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         && root.classList.contains('cinema-running')
         && shell?.inert === true);
     }, null, { polling: 50, timeout: 1800 });
-    // Invoke the captured callback once more after clearTimeout, simulating a
-    // stale timer delivery. The boot guard must make it a no-op while replay is active.
+    // Se llama otra vez al callback tras clearTimeout, como si el temporizador
+    // llegara tarde. El seguro de arranque tiene que ignorarlo mientras hay una repetición.
     const staleWatchdogProbe = await page.evaluate(() => {
       const state = window.__portfolioWatchdogProbe;
       const intro = document.getElementById('cinematic-intro');
@@ -400,8 +400,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-timeout.png` });
       throw new Error('Replay skip control visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
-    // Confirm the replayed title, stage and lockup remain visible during the longer GLB identity animation.
-    // A longer timeout would inspect only the already-hidden final page.
+    // El título, la etapa y el logo repetidos siguen visibles durante la animación larga del GLB.
+    // Esperar más solo vería la página final, que ya está oculta.
     try {
       await page.waitForFunction(() => {
         const intro = document.getElementById('cinematic-intro');
@@ -491,10 +491,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay-content-timeout.png` });
       throw new Error('Replay content visibility diagnostic: ' + JSON.stringify(diagnostic) + '. ' + error.message);
     }
-    // Wait for compositor paint so the preview records the validated overlay, not a stale frame.
+    // Se espera al pintado del compositor para grabar la capa ya validada, no un fotograma viejo.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-replay.png` });
-    // Trigger skip only after the replayed intro is visibly rendered.
+    // El salto solo se dispara cuando la intro repetida ya se ve.
     await replaySkip.click();
     await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 2500 });
     assert.equal(await page.locator('#site-shell').evaluate((node) => node.inert), false, 'skip/replay must restore interaction');
@@ -663,8 +663,8 @@ async function runReducedMotion(engineName, engine) {
   });
   const page = await context.newPage();
   try {
-    // Capture the static reduced-motion opening immediately; the 1200ms
-    // presentation is deliberately long enough to be perceived, but finite.
+    // La apertura quieta se captura al momento. Los 1200 ms
+    // duran lo bastante para notarse, pero se acaban.
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 1000 });
     await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });

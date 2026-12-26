@@ -1,4 +1,4 @@
-/* Earth raymarch by Julien Sulpis (GPL-3.0). Drawn in the Kerr context, no second canvas. */
+/* Trazado de la Tierra, de Julien Sulpis (GPL-3.0). Se dibuja en el contexto de Kerr, sin un segundo lienzo. */
 (function () {
   const files = [
     ['uEarthColor', './assets/planet/2k_earth_color.jpeg'],

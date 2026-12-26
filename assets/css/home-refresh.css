@@ -1,4 +1,4 @@
-/* Home refresh — concise editorial profile, scoped to the landing page. */
+/* Actualización de la portada: perfil editorial breve, solo en la página de inicio. */
 .home-refresh.home-page:before{
   background:radial-gradient(ellipse at 70% 8%,rgba(231,184,111,.08),transparent 36%),linear-gradient(180deg,#090a0d 0%,#07090d 58%,#050608 100%);
 }
@@ -573,7 +573,7 @@
 .home-refresh .contact-panel .contact-links a{font-size:10px}
 
 
-/* Phase 2 — hierarchy, authentic project captures and denser tool grid. */
+/* Fase 2: jerarquía, capturas reales de proyectos y una rejilla de herramientas más densa. */
 .home-refresh .site-header .brand-sub{display:none}
 .home-refresh .site-header .primary-nav{gap:clamp(15px,2.1vw,27px)}
 
@@ -801,7 +801,7 @@
 }
 
 
-/* Phase 3 — isolate the animated identity and give the biography its own section. */
+/* Fase 3: la identidad animada va aparte y la biografía tiene su propia sección. */
 .home-refresh .profile-hero--identity{
   min-height:min(660px,82svh);
   min-height:min(660px,82dvh);
@@ -1849,7 +1849,7 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 }
 
 
-/* xLFr4n — Quiet authority: restrained hero and editorial biography. */
+/* xLFr4n — autoridad contenida: héroe sobrio y biografía editorial. */
 .home-refresh .profile-hero--identity{
   min-height:min(660px,76svh);
   min-height:min(660px,76dvh);

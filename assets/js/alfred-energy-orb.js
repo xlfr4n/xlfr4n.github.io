@@ -12,20 +12,20 @@
   const vertexSource = "attribute vec2 aPosition;\nvarying vec2 vUv;\nvoid main(){vUv=aPosition*0.5+0.5;gl_Position=vec4(aPosition,0.0,1.0);}";
 
   /*
-   * ALFRED Energy Orb — cinematic refinement
-   * Identity: void black · bronze · old gold · amber · controlled crimson
-   * Modes: 0 ready | 1 listening | 2 speaking | 3 working
-   *         4 unsupported | 5 error | 6 preparing | 7 speech-error
+   * Orbe de energía de ALFRED — ajuste cinematográfico
+   * Identidad: negro vacío · bronce · oro viejo · ámbar · carmesí contenido
+   * Modos: 0 listo | 1 escuchando | 2 hablando | 3 trabajando
+   *         4 no disponible | 5 error | 6 preparando | 7 error de voz
    *
-   * Animation language (intentional, not decorative):
-   * - ready:      slow living breath, drifting filaments, calm orbits
-   * - listening:  core contracts slightly, attention focused, gentle rise in activity
-   * - working:    complex internal turbulence, coordinated but restless orbits
-   * - preparing:  anticipatory build-up, rising energy, filaments stretch
-   * - speaking:   warm controlled crimson pulse (subtle, never aggressive flash)
-   * - error:      amber-red warning accent, tense but stable
-   * - speech-error: softer warning variant
-   * - unsupported: quiet, desaturated, inviting stillness
+   * Lenguaje de la animación (a propósito, no es adorno):
+   * - listo:        aliento lento, filamentos que derivan, órbitas calmas
+   * - escuchando:   el núcleo se contrae un poco y sube la atención
+   * - trabajando:   turbulencia interna compleja y órbitas inquietas
+   * - preparando:   la energía sube y los filamentos se estiran
+   * - hablando:     pulso carmesí cálido y contenido, sin destellos
+   * - error:        acento ámbar-rojo, tenso pero estable
+   * - error de voz: aviso más suave
+   * - no disponible: quietud desaturada, todavía invitadora
    */
   const fragmentSource = `precision mediump float;
 uniform float uTime;
@@ -70,7 +70,7 @@ void main() {
   float radius = length(p);
   float angle = atan(p.y, p.x);
 
-  /* Continuous soft weights — allows interruptible blends */
+  /* Pesos suaves y continuos: las mezclas se pueden interrumpir */
   float ready       = 1.0 - smoothstep(0.04, 0.88, abs(uMode - 0.0));
   float listening   = 1.0 - smoothstep(0.04, 0.88, abs(uMode - 1.0));
   float speaking    = 1.0 - smoothstep(0.04, 0.88, abs(uMode - 2.0));
@@ -80,7 +80,7 @@ void main() {
   float preparing   = 1.0 - smoothstep(0.04, 0.88, abs(uMode - 6.0));
   float speechErr   = 1.0 - smoothstep(0.04, 0.88, abs(uMode - 7.0));
 
-  /* Activity drives speed and internal complexity */
+  /* La actividad marca la velocidad y la complejidad interna */
   float activity = ready * 0.15
                  + listening * 0.70
                  + speaking * 0.55
@@ -93,7 +93,7 @@ void main() {
   float speed = 0.38 + activity * 0.92;
   float time = uTime * speed;
 
-  /* Multi-layered breathing — each state has its own rhythm */
+  /* Respiración en capas: cada estado tiene su ritmo */
   float baseBreath = 0.26 + 0.038 * sin(uTime * 0.82);
   float listenBreath = listening * (0.18 + 0.06 * sin(uTime * 1.6));
   float speakPulse  = speaking * (0.16 + 0.09 * sin(uTime * 2.1));
@@ -102,7 +102,7 @@ void main() {
   float warnTense   = (errorState + speechErr * 0.8) * (0.10 + 0.04 * sin(uTime * 2.4));
   float pulse = baseBreath + listenBreath + speakPulse + workTurb + prepRise + warnTense;
 
-  /* ===== Color identity ===== */
+  /* ===== Identidad de color ===== */
   vec3 voidDeep  = vec3(0.005, 0.003, 0.002);
   vec3 bronze    = vec3(0.30, 0.18, 0.06);
   vec3 oldGold   = vec3(0.70, 0.52, 0.19);
@@ -119,8 +119,8 @@ void main() {
   accent = mix(accent, warnAmber, max(errorState * 0.92, speechErr * 0.78));
   accent = mix(accent, mix(bronze, oldGold, 0.55), unsupported * 0.88);
 
-  /* ===== Segmented orbital rings ===== */
-  /* Different orbital periods create living, non-mechanical motion */
+  /* ===== Anillos orbitales en segmentos ===== */
+  /* Periodos distintos: el movimiento se siente vivo, no mecánico */
   float orbitSpeedA = 0.42 + listening * 0.25 + working * 0.55 + preparing * 0.40;
   float orbitSpeedB = 0.29 + listening * 0.18 + working * 0.38 + preparing * 0.30;
   float orbitA = 0.836 + 0.011 * sin(angle * 2.0 + uTime * orbitSpeedA);
@@ -128,7 +128,7 @@ void main() {
   float lineA = 1.0 - smoothstep(0.0020, 0.0082, abs(radius - orbitA));
   float lineB = 1.0 - smoothstep(0.0018, 0.0072, abs(radius - orbitB));
 
-  /* Segment density changes with attention */
+  /* La densidad de los segmentos cambia con la atención */
   float segDensityA = 0.26 + listening * 0.08 + working * 0.12;
   float segDensityB = 0.40 + preparing * 0.10;
   float segmentA = step(segDensityA, fract((angle + 3.14159) * 0.36 + uTime * 0.026));
@@ -150,14 +150,14 @@ void main() {
   if (radius > 0.772) {
     float ringAlpha = clamp((arcs * 0.40 + (nodeA + nodeB) * 0.74 + corona * 0.20) * ringBoost, 0.0, 0.80);
     vec3 ringColor = accent * (arcs * 0.50 + (nodeA + nodeB) * 1.20 + corona * 0.15);
-    /* Fine gold dust on the rings */
+    /* Polvo de oro fino sobre los anillos */
     float dust = pow(hash31(vec3(angle * 9.0, radius * 42.0, floor(uTime * 2.2))), 20.0);
     ringColor += oldGold * dust * (0.45 + activity * 0.25);
     gl_FragColor = vec4(ringColor, ringAlpha);
     return;
   }
 
-  /* ===== Volumetric sphere ===== */
+  /* ===== Esfera volumétrica ===== */
   vec3 ro = vec3(0.0, 0.0, 2.62);
   vec3 rd = normalize(vec3(p, -2.62));
   float b = dot(ro, rd);
@@ -175,7 +175,7 @@ void main() {
   vec3 pos = ro + rd * (-b - sqrt(h));
   vec3 normal = normalize(pos);
 
-  /* Flow complexity scales with cognitive load */
+  /* La complejidad del flujo crece con la carga */
   float turbScale = 1.0
                   + working * 1.05
                   + preparing * 0.70
@@ -186,71 +186,71 @@ void main() {
   float cloud = fbm(flow);
   float turbulence = fbm(flow * (1.60 * turbScale) + vec3(2.7, -time * 0.10, 5.0));
 
-  /* Energy filaments — living threads */
+  /* Filamentos de energía: hilos vivos */
   float filFreq = 3.4 + working * 0.6 + preparing * 0.4;
   float filamentWave = sin((normal.x * 4.7 + normal.y * 6.5 + normal.z * 3.8
     + turbulence * 2.55) * filFreq + time * (1.1 + activity * 0.3));
   float filaments = pow(max(0.0, 1.0 - abs(filamentWave)), 16.5)
                   * (0.20 + 0.80 * turbulence);
 
-  /* Braided plasma ribbons */
+  /* Cintas de plasma trenzadas */
   float braidSpeed = 0.52 + working * 0.25 + preparing * 0.20;
   float braided = sin(angle * 2.7 + cloud * 6.4 - time * braidSpeed + normal.z * 2.0);
   float ribbons = pow(max(0.0, 1.0 - abs(braided)), 9.2)
                 * smoothstep(0.05, 0.76, cloud);
 
-  /* Eddies / small vortices */
+  /* Remolinos pequeños */
   float eddy = pow(max(0.0, sin(angle * 1.85 - time * 0.34 + turbulence * 4.5)), 6.2)
              * smoothstep(0.07, 0.70, radius);
 
-  /* Micro energy particles */
+  /* Partículas pequeñas de energía */
   float particleField = pow(hash31(normal * 15.0 + vec3(0.0, 0.0, floor(time * 3.8))), 24.0);
   float particles = particleField * smoothstep(0.12, 0.52, cloud) * (0.35 + activity * 0.65);
 
   float rim = pow(1.0 - max(dot(normal, normalize(-rd)), 0.0), 3.15);
 
-  /* Base volumetric colour */
+  /* Color volumétrico de base */
   vec3 color = mix(voidDeep, bronze, smoothstep(0.10, 0.70, cloud));
   color = mix(color, oldGold, smoothstep(0.40, 0.87, cloud) * (0.26 + 0.16 * (1.0 - listening)));
   color = mix(color, amber, smoothstep(0.52, 0.93, turbulence)
             * (0.14 + listening * 0.20 + working * 0.38 + preparing * 0.32));
 
-  /* Energy layers */
+  /* Capas de energía */
   vec3 plasma = mix(oldGold, amber, 0.42 + working * 0.28 + preparing * 0.18);
   color += plasma * filaments * (0.46 + 0.54 * pulse);
   color += mix(oldGold, speakRed, speaking) * ribbons * (0.09 + speaking * 0.24 + preparing * 0.14);
   color += plasma * eddy * (0.055 + listening * 0.11 + working * 0.16);
   color += coreWarm * particles * (0.32 + activity * 0.45);
 
-  /* Rim light */
+  /* Luz de borde */
   color += mix(mix(oldGold, amber, 0.5), speakRed, speaking) * rim * (0.40 + 0.58 * pulse);
 
-  /* Heart / core */
+  /* Corazón / núcleo */
   float heart = exp(-dot(p, p) * 4.2)
               * (0.036 + speaking * 0.075 + working * 0.030 + preparing * 0.050 + listening * 0.022);
   color += mix(coreWarm, speakRed, speaking * 0.72) * heart;
 
-  /* Speaking: controlled crimson wash */
+  /* Al hablar: velo carmesí contenido */
   color = mix(color, color * 0.52 + speakRed * 0.30, speaking * 0.44);
 
-  /* Error / speech-error warning */
+  /* Aviso de error o de error de voz */
   float warn = max(errorState, speechErr * 0.82);
   color = mix(color, color * 0.46 + warnAmber * 0.34, warn * 0.64);
 
-  /* Unsupported: calm, inviting, desaturated */
+  /* No disponible: calmo, invitador y desaturado */
   color = mix(color, mix(voidDeep, bronze, 0.68) + oldGold * 0.22, unsupported * 0.58);
 
-  /* Preparing: anticipatory lift */
+  /* Preparando: la luz sube antes de empezar */
   color += amber * preparing * filaments * 0.20;
   color = mix(color, color * 1.09, preparing * 0.28);
 
-  /* Listening: subtle core concentration (slightly cooler rim, brighter heart) */
+  /* Escuchando: el núcleo se concentra (borde más frío, corazón más claro) */
   color = mix(color, color * 0.96 + coreWarm * 0.08, listening * 0.22);
 
-  /* Living micro-modulation */
+  /* Microvariación viva */
   color *= 0.89 + 0.11 * sin(time * 0.62 + cloud * 3.5);
 
-  /* Soft edge vignette for volumetric depth */
+  /* Viñeta suave en el borde, para dar profundidad */
   float edgeSoft = 1.0 - smoothstep(0.66, 0.91, radius);
   color *= 0.72 + 0.28 * edgeSoft;
 
@@ -259,7 +259,7 @@ void main() {
 
   const coarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches === true;
   const maxDpr = coarsePointer ? 1.15 : 1.5;
-  const frameInterval = 1000 / 30;          /* slightly higher for smoother motion */
+  const frameInterval = 1000 / 30;          /* un poco más alto para que el movimiento se vea fluido */
   const reducedFrameInterval = 1000 / 14;
   const reducedTimeScale = 0.16;
   const instances = [];
@@ -351,7 +351,7 @@ void main() {
       if (canvas === stageCanvas) return stage && !stage.hidden;
       if (canvas === homeCanvas) {
         const dash = document.getElementById("dashboard");
-        /* If no dashboard element exists (standalone demo), treat as visible */
+        /* Sin panel (demo suelta), se trata como visible */
         if (!dash) return !document.hidden;
         return !dash.hidden && (!stage || stage.hidden);
       }
@@ -398,7 +398,7 @@ void main() {
         : 1 / 30;
       state.lastDrawTime = now;
 
-      /* Slightly different easing per state family for more organic feel */
+      /* Cada familia de estados frena distinto, para que se sienta orgánico */
       const easeRate = reducedMotion ? 2.4 : (targetMode === 2 || targetMode === 6 ? 5.2 : 4.2);
       const easing = 1 - Math.exp(-elapsed * easeRate);
       state.mode += (targetMode - state.mode) * easing;
@@ -422,7 +422,7 @@ void main() {
       state.failed = false;
       dispose();
       init();
-      /* A lost context can stop the shared RAF loop; explicitly resume it. */
+      /* Si se pierde el contexto, el bucle compartido puede pararse: se reanuda a propósito. */
       restart();
     });
 

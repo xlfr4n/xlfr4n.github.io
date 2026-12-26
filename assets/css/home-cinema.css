@@ -1,4 +1,4 @@
-/* Home-only cinematic direction: Portfolio xLFr4n */
+/* Dirección cinematográfica solo de la portada: Portfolio xLFr4n */
 :root{--home-bg:#050b10;--home-line:rgba(150,220,224,.16);--home-cyan:#54e4e6;--home-muted:#a5b5bc;--home-ease:cubic-bezier(.2,.72,.18,1)}
 .home-page{background:var(--home-bg);color:#edf5f7;overflow-x:clip}
 .home-page:before{background:radial-gradient(ellipse at 70% 8%,rgba(28,169,184,.13),transparent 36%),linear-gradient(180deg,#071119 0%,#050b10 58%,#04090d 100%)}
@@ -24,7 +24,7 @@
 .home-page .site-header .menu-toggle{display:none}
 .home-page .skip-link{z-index:3000;border-radius:6px;background:#58e5e6;color:#041114}
 
-/* The intro is enabled before first paint by cinema-boot.js. */
+/* cinema-boot.js activa la intro antes del primer pintado. */
 .cinematic-intro{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;overflow:hidden;background:#03090d;color:#f1f8f9;opacity:1;visibility:visible;isolation:isolate}
 .cinema-pending .cinematic-intro,.cinematic-intro.is-leaving{display:flex}
 .cinematic-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .86s var(--home-ease),visibility .86s}
@@ -62,7 +62,7 @@
 .cinematic-intro.is-leaving .intro-content{transform:translateY(-12px);opacity:0;transition:opacity .38s,transform .52s var(--home-ease)}
 .cinematic-intro[hidden]{display:none!important}
 
-/* Main scene: same visual as the intro, revealed underneath it. */
+/* Escena principal: el mismo aspecto que la intro, revelado debajo. */
 .cinema-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:145px 0 118px;background:#050b10}
 .cinema-scene{position:absolute;inset:0;z-index:-3;overflow:hidden;background:#050b10}
 .cinema-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% center;opacity:.94;filter:brightness(.88) saturate(.82) contrast(1.06);transform:translate3d(var(--scene-x,0),var(--scene-y,0),0) scale(1.045);animation:hero-scene-drift 28s ease-in-out infinite alternate;will-change:transform}
@@ -91,7 +91,7 @@
 .cinema-meta{position:absolute;right:max(32px,calc((100% - 1320px)/2));bottom:39px;z-index:2;color:rgba(209,228,231,.35);font:8px var(--mono);letter-spacing:.17em;text-transform:uppercase}
 .cinema-meta span{color:rgba(109,227,229,.74)}
 
-/* Index content */
+/* Contenido de la portada */
 .home-section{position:relative;width:min(1320px,calc(100% - 64px));margin-inline:auto;padding-block:102px}
 .home-section+.home-section{border-top:1px solid rgba(125,207,216,.10)}
 .section-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:30px}
@@ -173,7 +173,7 @@
 .home-footer .footer-brand{color:#e8f3f4;font-weight:700}
 .home-page .empty-state[hidden]{display:none!important}
 
-/* Main content is revealed as the intro fades away. */
+/* El contenido principal aparece mientras la intro se desvanece. */
 .cinema-entered .cinema-copy>*{animation:hero-copy-in .72s var(--home-ease) both}
 .cinema-entered .cinema-copy>*:nth-child(1){animation-delay:.06s}
 .cinema-entered .cinema-copy>*:nth-child(2){animation-delay:.16s}
@@ -197,7 +197,7 @@
   .home-project-card--featured{grid-column:span 7}.home-project-card--secondary{grid-column:span 5}
 }
 @media(max-width:760px){
-  /* Shared responsive header supplied by site-chrome.css. */
+  /* Cabecera adaptable compartida, definida en site-chrome.css. */
   .cinema-hero{min-height:94vh;min-height:94svh;padding:120px 0 100px}
   .cinema-scene img{object-position:94% center;opacity:.88;filter:brightness(1.02) saturate(.88) contrast(1.08)}
   .cinema-scene:before{background:linear-gradient(90deg,rgba(3,9,13,.96) 0%,rgba(3,9,13,.88) 38%,rgba(3,9,13,.36) 72%,rgba(3,9,13,.16) 100%),linear-gradient(0deg,#060b10 0%,transparent 42%)}
@@ -246,7 +246,7 @@
   .hero-scroll:after{display:none}
 }
 
-/* Light theme remains available for the index. The cinematic opening stays dark. */
+/* El tema claro sigue disponible en la portada. La apertura cinematográfica se queda oscura. */
 .cinema-pending,.cinema-pending body{overflow:hidden}
 [data-theme=light].home-page{background:#f3f7f8;color:#182d36}
 [data-theme=light].home-page:before{background:linear-gradient(180deg,#f1f7f8 0%,#e8f0f2 100%)}
@@ -275,8 +275,8 @@
 
 
 /* ─────────────────────────────────────────────────────────────
-   CINEMATIC REBUILD · phase 2
-   Explicit movement, readable stages and restored homepage tools.
+   Reconstrucción cinematográfica · fase 2
+   Movimiento explícito, etapas legibles y herramientas de portada recuperadas.
    ───────────────────────────────────────────────────────────── */
 
 .cinematic-intro[hidden]{display:none!important}
@@ -287,8 +287,8 @@
 .cinematic-intro.is-running .cinematic-intro-backdrop img{animation:intro-camera 5.45s cubic-bezier(.18,.65,.25,1) both}
 .cinematic-intro.is-running .intro-orbit{animation:intro-orbit-in 1.5s var(--home-ease) both}
 .cinematic-intro.is-running .intro-beam{animation:intro-light-sweep 4.8s .2s ease-in-out both}
-/* Animate the content wrapper as one unit. This avoids stale per-child
-   CSS animation fill states when the intro is replayed in WebKit. */
+/* Se anima el bloque entero, no cada hijo. Así WebKit no deja
+   estados de relleno viejos al repetir la intro. */
 .cinematic-intro.is-running .intro-content-inner{animation:intro-element-in .86s .35s var(--home-ease) both}
 .intro-sequence{display:flex;align-items:center;justify-content:space-between;gap:24px;width:min(390px,100%);margin-top:0;color:rgba(207,233,235,.73);font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .intro-sequence span:last-child{color:#8cf3ee;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -296,7 +296,7 @@
 .cinematic-intro.is-leaving .intro-content{opacity:0;transform:translateY(-14px);transition:opacity .42s ease,transform .56s var(--home-ease)}
 .cinematic-intro.is-leaving .cinematic-intro-backdrop img{filter:brightness(.92) saturate(1.05);transform:scale(1.15);transition:filter .7s ease,transform .85s var(--home-ease)}
 
-/* One scene continues from the intro into the hero. */
+/* Una sola escena continúa de la intro al héroe. */
 .cinema-scene img{object-position:68% center;animation:hero-scene-drift 17s cubic-bezier(.42,0,.24,1) infinite alternate;will-change:transform}
 .hero-atmosphere{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;pointer-events:none;opacity:.42}
 .cinema-hero{isolation:isolate}
@@ -307,7 +307,7 @@
 .home-hero-proof a span{color:var(--home-cyan)}
 .home-hero-proof a:hover{color:#fff;transform:translateY(-2px)}
 
-/* Restore the technology filters that existed in the archived index. */
+/* Se recuperan los filtros de tecnología del índice archivado. */
 .home-tech-filters{display:flex;flex:1 1 100%;align-items:flex-start;gap:15px;margin-top:12px;padding-top:13px;border-top:1px solid rgba(152,220,224,.1)}
 .home-project-toolbar .project-search{margin-left:auto}
 .home-tech-label{flex:0 0 auto;padding-top:7px;color:rgba(172,201,205,.5);font:8px var(--mono);letter-spacing:.16em}
@@ -316,7 +316,7 @@
 .home-tech-filters .tag-list button:hover,.home-tech-filters .tag-list button.is-active{border-color:rgba(84,228,230,.58);background:rgba(66,204,211,.1);color:#eaffff}
 .home-tech-filters .tag-list button.is-active{box-shadow:0 0 18px rgba(70,219,225,.08)}
 
-/* Publication and tool sections restore lost entry points without duplicating long pages. */
+/* Publicaciones y herramientas recuperan accesos sin duplicar páginas largas. */
 .home-writeup-strip{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:18px}
 .home-writeup-feature,.home-writeup-side a,.home-stack-card{border:1px solid rgba(125,194,202,.17);background:linear-gradient(145deg,rgba(13,31,39,.84),rgba(4,14,20,.78));}
 .home-writeup-feature{min-height:220px;padding:clamp(22px,3vw,34px);border-radius:13px}
@@ -339,7 +339,7 @@
 .home-footer .footer-links a[data-replay-intro]{color:#8feeed}
 .home-footer .footer-links a[data-replay-intro]:hover{color:#fff}
 
-/* Motion should be visible but calm: no flashing, no aggressive camera shake. */
+/* El movimiento se ve, pero es calmo: sin parpadeos ni sacudidas de cámara. */
 @keyframes intro-camera{0%{transform:scale(1.22) translate3d(2.2%,-1.2%,0);filter:brightness(.38) saturate(.72) contrast(1.08)}38%{filter:brightness(.62) saturate(.9) contrast(1.05)}100%{transform:scale(1.045) translate3d(0,0,0);filter:brightness(.72) saturate(1) contrast(1.04)}}
 @keyframes intro-light-sweep{0%{opacity:0;transform:translateX(-22%) scaleY(.65)}24%{opacity:.82}70%{opacity:.38;transform:translateX(12%) scaleY(1.08)}100%{opacity:.1;transform:translateX(26%) scaleY(.8)}}
 @keyframes intro-element-in{from{opacity:0;transform:translateY(17px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
@@ -376,7 +376,7 @@
   .home-stack-card strong{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){
-  /* Keep the opening as a static cover; only the movement is removed. */
+  /* La apertura sigue como cubierta fija; solo se quita el movimiento. */
   .cinema-pending .cinematic-intro{display:flex!important}
   .cinema-pending .home-page .site-shell{opacity:0!important;visibility:hidden!important}
   .cinematic-intro.is-running .cinematic-intro-backdrop img,.cinematic-intro.is-running .intro-orbit,.cinematic-intro.is-running .intro-orbit:before,.cinematic-intro.is-running .intro-orbit:after,.cinematic-intro.is-running .intro-beam,.cinematic-intro.is-running .intro-content-inner>*{animation:none!important}
@@ -386,7 +386,7 @@
 }
 
 
-/* Project metadata restored from data/projects.json. */
+/* Metadatos de proyecto recuperados de data/projects.json. */
 .home-project-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-project-status{display:inline-flex;align-items:center;flex:0 0 auto;padding:4px 7px;border:1px solid var(--home-line);border-radius:999px;color:var(--home-muted);font:8px var(--mono);letter-spacing:.1em;line-height:1;text-transform:uppercase}
 .home-project-status.is-public{border-color:rgba(84,228,230,.24);color:#83e9e9}
@@ -395,7 +395,7 @@
 .home-project-meta .home-project-type{min-width:0}
 
 
-/* Restored profile context from the previous homepage, kept compact and factual. */
+/* Contexto de perfil de la portada anterior, compacto y factual. */
 .home-profile-panel{display:flex;align-items:center;justify-content:space-between;gap:18px 30px;margin:0 0 16px;padding:20px 22px;border:1px solid var(--home-line);border-radius:11px;background:linear-gradient(115deg,rgba(17,42,51,.88),rgba(6,17,23,.82))}
 .home-profile-copy{flex:1 1 480px;min-width:0}
 .home-profile-kicker{display:block;color:rgba(117,226,229,.78);font:8px var(--mono);letter-spacing:.18em}
@@ -412,7 +412,7 @@
 }
 
 
-/* Research context retained from the previous homepage. */
+/* Contexto de investigación conservado de la portada anterior. */
 .home-methodology{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:14px;padding:18px 20px;border:1px solid var(--home-line);border-radius:11px;background:rgba(7,19,26,.58)}
 .home-methodology-copy{display:grid;gap:7px;min-width:0}
 .home-methodology-copy p{margin:0;color:var(--home-muted);font-size:11px;line-height:1.7}
@@ -438,13 +438,13 @@
 }
 
 
-/* Project-level tags remain interactive and use the shared filter state. */
+/* Las etiquetas de cada proyecto siguen siendo pulsables y usan el filtro compartido. */
 .home-project-content .tag-list button{padding:4px 7px;border:1px solid rgba(130,192,201,.18);border-radius:999px;background:transparent;color:#a9bec5;font:8px var(--mono);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
 .home-project-content .tag-list button:hover,.home-project-content .tag-list button.is-active{border-color:rgba(84,228,230,.58);background:rgba(66,204,211,.1);color:#eaffff}
 .home-project-content .tag-list button:focus-visible{outline:2px solid var(--home-cyan);outline-offset:3px}
 
 
-/* Direction-of-art correction: the architecture leads; the core stays secondary. */
+/* Corrección de dirección de arte: manda la arquitectura; el núcleo queda en segundo plano. */
 .cinematic-intro .intro-orbit{
   width:min(26vw,360px);
   right:12%;
@@ -462,7 +462,7 @@
 }
 
 
-/* Final responsive framing: keep the architecture visible and the signal away from copy. */
+/* Encuadre final adaptable: la arquitectura se ve y la señal no pisa el texto. */
 @media(max-width:760px){
   .cinematic-intro-backdrop img,
   .cinematic-intro .cinematic-intro-backdrop img,
@@ -477,7 +477,7 @@
 @media(max-width:760px){.home-footer-motto{max-width:none}}
 
 
-/* Mascot companion and amber identity accents. The technical cyan remains secondary. */
+/* Mascota de compañía y acentos ámbar. El cian técnico queda en segundo plano. */
 :root{--home-gold:#ffb547}
 .home-page .site-header .brand-name strong{color:var(--home-gold);text-shadow:0 0 20px rgba(255,181,71,.16)}
 .home-page .site-header .brand-mascot{filter:drop-shadow(0 5px 16px rgba(255,181,71,.2))}
@@ -488,7 +488,7 @@
 .home-page .button-primary{background:linear-gradient(115deg,#ffd07a,#ffb547);border-color:#ffbf59;color:#201506;box-shadow:0 9px 28px rgba(255,181,71,.1)}
 .home-page .button-primary:hover{background:#ffdc9a;color:#201506}
 @media(max-width:1050px){.cinema-copy{max-width:min(760px,100%)}}
-/* Wordmark reveal in the cinematic intro; settled vector in the hero. */
+/* El wordmark se revela en la intro; en el héroe queda el vector ya asentado. */
 .home-page .site-header .brand-name{font-size:0!important;color:transparent!important}
 .home-page .site-header .brand-name::before{width:clamp(106px,10.5vw,132px);height:38px}
 .home-page .site-header .brand-name>strong{font-size:0!important;color:transparent!important}
@@ -508,7 +508,7 @@
   .intro-wordmark,.cinema-wordmark{animation:none!important;transition:none!important}
 }
 
-/* Persistent brand motion for Safari/WebKit image elements. */
+/* Movimiento persistente de la marca en las imágenes de Safari/WebKit. */
 .intro-wordmark,.cinema-wordmark{-webkit-animation:xlf-wordmark-live 5.1s ease-in-out infinite;animation:xlf-wordmark-live 5.1s ease-in-out infinite;-webkit-transform-origin:50% 70%;transform-origin:50% 70%;will-change:transform,filter}
 .home-page .site-header .brand-name::before{-webkit-animation:xlf-wordmark-glow 4.2s ease-in-out infinite;animation:xlf-wordmark-glow 4.2s ease-in-out infinite}
 .home-footer .footer-brand-logo{-webkit-animation:xlf-signature-hover 5.4s ease-in-out infinite;animation:xlf-signature-hover 5.4s ease-in-out infinite;will-change:transform,filter}
@@ -523,19 +523,19 @@
 @media(prefers-reduced-motion:reduce){.intro-wordmark,.cinema-wordmark,.home-page .site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;will-change:auto}}
 
 
-/* iOS Safari performance profile: keep the brand alive, reduce competing layers. */
+/* Perfil de rendimiento para Safari en iOS: la marca sigue viva y se quitan capas que compiten. */
 @media(max-width:760px){
-  /* The canvas is desktop-only; mobile keeps its battery and memory for the brand. */
+  /* El lienzo es solo de escritorio; el móvil reserva batería y memoria para la marca. */
   .hero-atmosphere{display:none!important}
 
-  /* Do not animate the hidden hero beneath the full-screen intro. */
+  /* No se anima el héroe oculto debajo de la intro a pantalla completa. */
   .cinema-pending .home-page .site-shell .cinema-scene img,
   .cinema-pending .home-page .site-shell .cinema-wordmark{
     -webkit-animation:none!important;
     animation:none!important;
   }
 
-  /* Static cinematic architecture: no large-image zoom/filter recompositing. */
+  /* Arquitectura cinematográfica quieta: sin zoom ni filtros sobre la imagen grande. */
   .cinema-scene img{
     -webkit-animation:none!important;
     animation:none!important;
@@ -556,7 +556,7 @@
     will-change:auto!important;
   }
 
-  /* The orbit and beam become restrained static set dressing. */
+  /* La órbita y el haz pasan a ser atrezo quieto y contenido. */
   .cinematic-intro .intro-orbit,
   .cinematic-intro .intro-orbit:before,
   .cinematic-intro .intro-orbit:after,
@@ -568,7 +568,7 @@
   }
   .cinematic-intro .intro-orbit{opacity:.1!important}
 
-  /* Keep the two signature animations, using cheap transform/opacity only. */
+  /* Se conservan las dos animaciones de firma, solo con transform y opacidad. */
   .intro-wordmark,.cinema-wordmark{
     -webkit-animation:xlf-mobile-wordmark 5.4s ease-in-out infinite!important;
     animation:xlf-mobile-wordmark 5.4s ease-in-out infinite!important;
@@ -591,7 +591,7 @@
     will-change:auto!important;
   }
 
-  /* Keep project content; remove decorative motion below the fold on phones. */
+  /* El contenido de los proyectos se queda; en el teléfono se quita el adorno bajo el pliegue. */
   .home-project-visual *{
     -webkit-animation:none!important;
     animation:none!important;
@@ -616,7 +616,7 @@
 }
 
 
-/* xLFr4n home polish: centered, editorial mobile hero and clear profile links. */
+/* Pulido de la portada: héroe editorial centrado en el móvil y enlaces de perfil claros. */
 .cinema-copy{max-width:760px}
 .home-hero-proof{max-width:620px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(164,205,211,.16)}
 .home-hero-proof a{min-height:34px;color:rgba(224,237,239,.76);font-size:10px;font-weight:650;letter-spacing:.025em}
@@ -640,7 +640,7 @@
 @media(max-width:370px){.home-hero-proof{grid-template-columns:1fr}.home-hero-proof a{min-height:42px}}
 
 
-/* ── xLFr4n intro / terminal initialization ───────────────────────────── */
+/* ── Intro de xLFr4n / arranque de la terminal ────────────────────────── */
 .cinematic-intro{align-items:stretch;justify-content:center;background:#03090d}
 .cinematic-intro-backdrop img{object-position:72% center;opacity:.56;filter:brightness(.48) saturate(.72) contrast(1.12);transform:scale(1.035)}
 .cinematic-intro:before{
@@ -774,7 +774,7 @@
 }
 
 
-/* ── Intro refinement / quieter motion, clearer feedback ─────────────── */
+/* ── Ajuste de la intro: menos ruido y una respuesta más clara ───────── */
 .cinematic-intro .intro-beam,
 .cinematic-intro .intro-grid,
 .cinematic-intro .intro-orbit{display:none!important}
@@ -870,7 +870,7 @@
 }
 
 
-/* OSINT Provenance artwork: preserve the complete cinematic composition. */
+/* Obra de OSINT Provenance: se conserva la composición cinematográfica completa. */
 .home-project-card--featured{
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -906,7 +906,7 @@
 }
 
 
-/* xLFr4n-Entorno artwork — full landscape card, no cropped terminal placeholder. */
+/* Obra de xLFr4n-Entorno: tarjeta apaisada completa, sin un recorte de terminal. */
 .home-project-card--artwork{
   display:grid;
   grid-template-columns:minmax(0,1fr);

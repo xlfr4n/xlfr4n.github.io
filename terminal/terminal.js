@@ -55,7 +55,7 @@
 
   const bildu8State = { secretUnlocked: false, secondReview: false };
 
-  // ---------------------------------------------------------------- salida
+  // Salida que se pinta en la terminal
 
   function appendNode(node) {
     out.appendChild(node);
@@ -683,7 +683,7 @@
     }
   }
 
-  // ----------------------------------------------------------------- datos
+  // Datos de la sesión
 
   const cache = new Map();
   function normalizeProjectKey(value) {
@@ -749,7 +749,7 @@
       });
   }
 
-  // ------------------------------------------------------------- historial
+  // Historial de comandos
 
   let history = [];
   try {
@@ -766,7 +766,7 @@
     try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (error) { /* noop */ }
   }
 
-  // -------------------------------------------------------------- Bildu8
+  // Comité Bildu8
 
   function bildu8(rest) {
     const action = rest.trim().toLowerCase();
@@ -873,7 +873,7 @@
     ], 'line-bildu8-verdict');
   }
 
-  // ------------------------------------------------------------- comandos
+  // Comandos
 
   // Abre una pestaña de forma síncrona (dentro del gesto del usuario, que es
   // lo que exige Safari) y devuelve además un enlace pulsable de respaldo.
@@ -1112,7 +1112,7 @@
 
   const visibleNames = Object.keys(commands).filter((name) => !HIDDEN.has(name)).sort();
 
-  // ------------------------------------------------- sugerencias y TAB
+  // Sugerencias y tabulador
 
   function distance(a, b) {
     let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
@@ -1244,7 +1244,7 @@
       });
   }
 
-  // --------------------------------------------------------------- eventos
+  // Eventos de teclado y ratón
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();

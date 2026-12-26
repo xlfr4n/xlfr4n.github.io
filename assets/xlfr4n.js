@@ -5,7 +5,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   doc.documentElement.classList.add('js');
 
-  // Keep the footer year current without requiring a build step.
+  // El año del pie se actualiza solo, sin un paso de compilación.
   const year = String(new Date().getFullYear());
   doc.querySelectorAll('[data-year]').forEach((node) => { node.textContent = year; });
   const ensureInk = (count, once) => {
@@ -56,7 +56,7 @@
   });
   doc.querySelectorAll('.footer-rights').forEach((node) => { node.hidden = true; });
 
-  // Mark the current section/page where a conventional nav is present.
+  // Marca la sección o la página actual cuando hay un menú clásico.
   const currentPath = window.location.pathname.replace(/\/+$/, '/') || '/';
   doc.querySelectorAll('.navlinks a, .primary-nav a').forEach((link) => {
     try {
@@ -102,7 +102,7 @@
     window.requestAnimationFrame(syncSectionNav);
   }
 
-  // Compact local clock replaces the former theme switch and mobile menu control.
+  // El reloj local compacto ocupa el sitio del antiguo cambio de tema.
   const header = doc.querySelector('.site-header, .nav');
   if (header && !header.querySelector('.header-clock')) {
     const clock = doc.createElement('time');
@@ -159,7 +159,7 @@
   }
 
  
-  // The hamburger drawer hosts the full site directory.
+  // El cajón de la hamburguesa contiene el directorio completo del sitio.
   const menuToggle = header?.querySelector('.menu-toggle');
   const primaryNav = header?.querySelector('.primary-nav');
   if (menuToggle && primaryNav) {
@@ -221,7 +221,7 @@
     setMenuOpen(false);
   }
 
-  // Reveal motion is progressive enhancement; content remains visible without JS/Observer.
+  // El revelado al hacer scroll es una mejora: sin JS el contenido sigue visible.
   const revealItems = [...doc.querySelectorAll('.reveal')];
   if (!reducedMotion && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries, currentObserver) => {
@@ -237,7 +237,7 @@
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
 
-  // Project filtering works for category chips and technology chips.
+  // El filtro de proyectos vale para categorías y para tecnologías.
   const projectGrid = doc.querySelector('#project-grid');
   const count = doc.querySelector('#project-count');
   const empty = doc.querySelector('#empty-projects');
@@ -287,7 +287,7 @@
     tagFilters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.tag || '', 'tag')));
   }
 
-  // Add a small, friendly acknowledgement to the Bildu8 easter egg from the terminal.
+  // Añade un aviso breve y amable al huevo de Bildu8 desde la terminal.
   const terminalOutput = doc.querySelector('#out');
   if (terminalOutput && !terminalOutput.dataset.bilduHint) {
     terminalOutput.dataset.bilduHint = 'ready';
@@ -323,7 +323,7 @@
   }));
 
 
-  // Client-side writeup search and category filters.
+  // Búsqueda y filtros de notas, todo en el navegador.
   const writeupCards = [...doc.querySelectorAll('[data-writeup]')];
   const writeupSearch = doc.querySelector('#writeup-search');
   const writeupFilters = [...doc.querySelectorAll('[data-writeup-filter]')];
@@ -365,7 +365,7 @@
   }
 
 
-  // Complete site directory, rendered inside the existing hamburger drawer.
+  // Directorio completo del sitio, pintado dentro del cajón que ya existe.
   const siteHeader = doc.querySelector('.site-header');
   if (siteHeader && primaryNav) {
     const quickLinks = [...primaryNav.querySelectorAll(':scope > a[href]')];
@@ -689,7 +689,7 @@
     });
     renderDirectory();
   }
-  // Hidden Bildu8 portal: typing the committee name on a page (outside inputs) reveals a discreet entry.
+  // Portal oculto de Bildu8: escribir el nombre del comité fuera de un campo abre una entrada discreta.
   const bildu8Sequence = 'bildu8';
   let bildu8Typed = '';
   const revealBildu8Portal = () => {

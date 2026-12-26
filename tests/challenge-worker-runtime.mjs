@@ -61,7 +61,7 @@ async function waitForWorker(url) {
       });
       if (response.status === 204) return;
     } catch {
-      // The local workerd server is still starting.
+      // El servidor local de workerd todavía está arrancando.
     }
 
     await delay(250);
@@ -73,8 +73,8 @@ async function waitForWorker(url) {
 async function stopWorker() {
   if (!serverProcess) return;
 
-  // Wrangler starts workerd as a child. Kill the detached process group so no
-  // runtime process can keep Node or the Actions runner alive after the test.
+  // Wrangler lanza workerd como hijo. Se mata el grupo para que ningún
+  // proceso deje vivo a Node o al runner de Actions después del test.
   const processGroupId = -serverProcess.pid;
   try {
     process.kill(processGroupId, "SIGTERM");

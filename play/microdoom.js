@@ -1,4 +1,4 @@
-/* ⚡ xLFr4n // MICRODOOM // original browser engine */
+/* xLFr4n · MICRODOOM · motor original para el navegador */
 (() => {
   "use strict";
 
@@ -771,7 +771,7 @@
     if (!player.owned[name] || !weaponHasAmmo(name)) return;
     if (player.ready === name && player.weaponState === "ready") return;
 
-    // Queue the latest request so fast weapon presses remain deterministic.
+    // Se guarda la última petición para que los cambios rápidos de arma sean deterministas.
     player.pending = name;
     if (player.weaponState === "ready") {
       player.weaponState = "lowering";
@@ -1117,7 +1117,7 @@
       const trail = p.type === "baronball" ? "90,220,130" : p.type === "plasma" ? "90,220,255" : p.type === "bfg" ? "170,255,190" : "255,120,40";
       particles.push({ x: p.x, y: p.y, vx: rand(-0.4, 0.4), vy: rand(-0.4, 0.4), life: 0.16, max: 0.16, rgb: trail });
 
-      // Substep fast projectiles so they cannot tunnel through thin enemies.
+      // Los proyectiles rápidos se parten en pasos para que no atraviesen enemigos finos.
       const travel = p.speed * dt;
       const substeps = Math.max(1, Math.ceil(travel / 0.09));
       const step = travel / substeps;
@@ -1888,7 +1888,7 @@
   }
   function paintActor(g, o) {
     const pal = actorPal(o.type);
-    // Dither the cloth so the uniform is not a flat block.
+    // Se tramó la tela para que el uniforme no sea un bloque plano.
     pal.u = LOOKS[o.type].cloth2;
     let art = DEAD;
     if (!o.dead) {
@@ -1940,7 +1940,7 @@
       P:"#bffff6", g:"#6a9a72", G:"#d8ffe4", T:"#d8d4c8",
       K:"#14110e"
     };
-    // Aliases reused above cover the glyphs. Extra explicit:
+    // Los alias de arriba ya cubren los glifos. Estos quedan explícitos:
     pal.k = type === "keyblue" ? "#9ec0ff" : pal.k;
     if (type === "soulsphere") pal.k = "#16324a";
     const rows = items[type] || items.clipbox;

@@ -215,8 +215,8 @@
 
     progressFrame = window.requestAnimationFrame(tick);
 
-    // Failsafe is based on the real clip length plus a grace period.
-    // If the tab is backgrounded, defer the failsafe until it is visible again.
+    // El seguro usa la duración real del clip más un margen.
+    // Si la pestaña está detrás, se espera a que vuelva a verse.
     const checkClipFailsafe = () => {
       if (token !== runToken || !root.classList.contains('cinema-running')
         || root.dataset.identityIntro === 'done') return;
@@ -615,8 +615,8 @@
     return canvas;
   };
 
-  // Schwarzschild, M = 1. Orbit equation u'' = 3u² − u, u = 1/r.
-  // Disk crossings use the plane of the ray. Brightness is the Luminet g-factor, g³.
+  // Schwarzschild, M = 1. Ecuación de órbita u'' = 3u² − u, con u = 1/r.
+  // Los cruces del disco usan el plano del rayo. El brillo es el factor g de Luminet, g³.
   const diskHit = { r: 0, g: 0, b: 0, a: 0, cap: false };
   const traceDisk = (alpha, beta, inc, spin) => {
     diskHit.r = 0;
@@ -1041,7 +1041,7 @@
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       if (!gargBake.done) {
-        /* The disk is still tracing. A placeholder circle would read as fake. */
+        /* El disco aún se está trazando. Un círculo de relleno se vería falso. */
       } else {
         context.drawImage(gargBake.canvas, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       }
@@ -1383,9 +1383,9 @@
     if (introMascot) introMascot.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
-    // The CSS class boundary below restarts the single content-wrapper animation.
-    // Avoid cancelling child animations individually: WebKit can leave their
-    // fill state at opacity zero when replaying a previously hidden subtree.
+    // El cambio de clase de abajo reinicia la animación del bloque entero.
+    // No se cancelan los hijos uno a uno: WebKit puede dejarlos
+    // con opacidad cero al repetir un bloque que estaba oculto.
     intro.style.removeProperty('opacity');
     intro.style.removeProperty('visibility');
     intro.style.removeProperty('pointer-events');
@@ -1400,7 +1400,7 @@
     root.classList.add('cinema-pending', 'cinema-running');
     if (shell) shell.inert = true;
 
-    // Force a style boundary so the entrance keyframes restart after the reset.
+    // Se fuerza un límite de estilo para que la entrada vuelva a empezar tras el reinicio.
     void intro.offsetWidth;
     intro.classList.add('is-running');
     resetIntroFeedback();
@@ -1435,8 +1435,8 @@
 
     // El avance lo marcan el documento, la escena y la identidad 3D.
     if (document.readyState === 'complete') markSceneReady();
-    // If WebGL never starts, release the fallback intro. Once the GLB clip starts,
-    // its own duration + completion event controls both progress and the hand-off.
+    // Si WebGL no arranca, se suelta la intro de reserva. Cuando empieza el clip GLB,
+    // su duración y su aviso de fin mandan el avance y el paso a la página.
     timers.push(window.setTimeout(() => {
       if (token !== runToken || !root.classList.contains('cinema-running')) return;
       const identity = root.dataset.identityIntro;
@@ -1778,15 +1778,15 @@
     playIntro();
   });
 
-  // The controller now owns the initial sequence and every later replay.
-  // Dispatching this event cancels the first-visit fail-open watchdog.
+  // El controlador ya lleva la secuencia inicial y cada repetición.
+  // Este aviso cancela el seguro de la primera visita.
   document.dispatchEvent(new Event('cinema:controller-ready'));
 
-  // Lightweight animated atmosphere: no external libraries, tracking or network calls.
+  // Atmósfera ligera: sin librerías, sin rastreo y sin red.
   const canvas = document.querySelector('#hero-atmosphere');
   const hero = document.querySelector('.cinema-hero');
-  // Touch-first phones and tablets use the lightweight CSS brand motion instead
-  // of a continuously redrawn particle canvas.
+  // En móvil y tableta la marca se mueve con CSS, no con un lienzo
+  // de partículas que se redibuja sin parar.
   const lowPowerViewport = window.matchMedia('(max-width: 760px)').matches
     || window.matchMedia('(pointer: coarse)').matches;
 
@@ -1932,7 +1932,7 @@
     }
   }
 
-  // Desktop pointer parallax, throttled to one update per animation frame.
+  // Paralaje del puntero en escritorio: como mucho un cambio por fotograma.
   if (hero && !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let frame = 0;
     hero.addEventListener('pointermove', (event) => {

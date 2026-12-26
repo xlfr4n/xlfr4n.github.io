@@ -1,6 +1,6 @@
-/* SpaceShip by JazOone, CC-BY-4.0, via BradPerbs/Helios.
-   Drawn in the Kerr WebGL2 context after the relativistic pass.
-   The hull is not raymarched through the metric: a mesh cannot share that null geodesic. */
+/* Nave de JazOone, CC-BY-4.0, vía BradPerbs/Helios.
+   Se dibuja en el contexto WebGL2 de Kerr, después del pase relativista.
+   El casco no se traza por la métrica: una malla no puede compartir esa geodésica nula. */
 (function () {
   // Recorta texturas grandes en móvil para que el casco siga igual sin llenar la GPU.
   function fitTexture(image, max) {
@@ -223,7 +223,7 @@ void main() {
         tmp[i * 3 + 1] = world[1] * x + world[4 + 1] * y + world[9] * z + world[13];
         tmp[i * 3 + 2] = world[2] * x + world[6] * z + world[8 + 2] * y + world[14];
       }
-      // The line above mixed columns. Recompute with a straight multiply.
+      // La línea de arriba mezclaba columnas. Se recalcula con una multiplicación directa.
       let cx = 0; let cy = 0; let cz = 0;
       for (let i = 0; i < 27335; i += 1) {
         const x = srcP[i * 3];

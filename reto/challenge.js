@@ -28,7 +28,7 @@
     return;
   }
 
-  // This gate stays false until the physical challenge is finalized.
+  // Esta puerta sigue cerrada hasta que el reto físico esté cerrado.
   if (form.dataset.enabled !== "true") {
     setClosed("La participación se abrirá junto con el enunciado y las reglas oficiales.");
     return;

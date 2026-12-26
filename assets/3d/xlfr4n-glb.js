@@ -32,7 +32,7 @@ void main(){
   c+=env(reflect(-V,N))*Fe*(1.-uMR.y*.55)+diff*mix(vec3(.03),vec3(.16,.18,.22),N.y*.5+.5)+uEmis*1.15;
   c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); o=vec4(pow(c,vec3(1./2.2)),1.); }`;
 
-  // ---- matrices (column-major) ----
+  // Matrices en orden por columnas.
   const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
   const compose = (t, q, s) => { const [x, y, z, w] = q, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
     return new Float32Array([(1 - (yy + zz)) * s[0], (xy + wz) * s[0], (xz - wy) * s[0], 0, (xy - wz) * s[1], (1 - (xx + zz)) * s[1], (yz + wx) * s[1], 0, (xz + wy) * s[2], (yz - wx) * s[2], (1 - (xx + yy)) * s[2], 0, t[0], t[1], t[2], 1]); };
@@ -44,8 +44,8 @@ void main(){
   G.load = async (url) => {
     const res = await fetch(url, { credentials: 'same-origin' }); if (!res.ok) throw new Error('GLB ' + res.status);
     let buf = await res.arrayBuffer();
-    // GitHub Pages serves the precompressed model as a static .gz file. Browsers
-    // that transparently decode Content-Encoding already return a GLB here.
+    // GitHub Pages sirve el modelo ya comprimido como .gz. Si el navegador
+    // descodifica Content-Encoding, aquí llega el GLB en claro.
     const sig = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
     if (sig[0] === 0x1f && sig[1] === 0x8b) {
       if (typeof DecompressionStream !== 'function') throw new Error('el navegador no admite descompresión gzip');

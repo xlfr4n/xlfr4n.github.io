@@ -66,8 +66,8 @@ try {
     localStorage.setItem('xlfr4n-microdoom-save-v2', JSON.stringify(save));
   });
   await page.keyboard.press('F3');
-  // Allow the fixed 35 Hz simulation to finish both lowering and raising the weapon.
-  // CI can miss a frame while Chromium is starting up, so do not sample the save too early.
+  // Se deja que la simulación fija a 35 Hz baje y suba el arma.
+  // El CI puede perder un fotograma al arrancar Chromium: no se lee el guardado demasiado pronto.
   await page.waitForTimeout(650);
   await page.keyboard.press('F2');
   const weaponPickupState = await page.evaluate(() => JSON.parse(localStorage.getItem('xlfr4n-microdoom-save-v2')));

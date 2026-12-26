@@ -8,7 +8,7 @@
   let activeWindow = 'welcome';
   let plantClicks = 0;
 
-  // The start menu is positioned from its bottom-left corner, not centered like app windows.
+  // El menú de inicio se ancla a su esquina inferior izquierda, no al centro como las ventanas.
   if (startMenu) startMenu.style.animation = 'none';
 
   const closeWindows = () => {
@@ -122,6 +122,6 @@
   updateClock();
   window.setInterval(updateClock, 1000);
 
-  // The welcome pane is the initial desktop window.
+  // El panel de bienvenida es la ventana inicial del escritorio.
   openWindow('welcome');
 })();

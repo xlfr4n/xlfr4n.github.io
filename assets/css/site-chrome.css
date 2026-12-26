@@ -1,4 +1,4 @@
-/* Shared xLFr4n chrome: one identity lockup and signature across every route. */
+/* Cromo compartido de xLFr4n: la misma marca y la misma firma en todas las rutas. */
 .site-header .brand{gap:12px}
 .site-header .brand-mascot-wrap{width:44px;height:52px}
 .site-header .brand-mascot{display:block;width:44px;height:52px;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(255,181,71,.2))}
@@ -17,13 +17,13 @@
 @keyframes xlf-signature-hover{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
 @media(max-width:760px){.site-header .brand{gap:9px}.site-header .brand-mascot-wrap{width:38px;height:46px}.site-header .brand-mascot{width:38px;height:46px}.site-header .brand-name::before{width:clamp(92px,24vw,112px);height:32px}.home-footer{width:calc(100% - 34px);justify-content:center;gap:16px;padding:24px 0 30px}.home-footer .footer-brand{flex-basis:100%}.home-footer .footer-brand-logo{width:142px;max-width:60vw;margin-inline:auto}.home-footer .footer-links{justify-content:center;gap:12px 15px}.home-footer-motto{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){.site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;transform:none!important;filter:none!important;will-change:auto}}
-/* Bildu8 — terminal-only quality committee responses. */
+/* Bildu8: respuestas del comité de calidad, solo en la terminal. */
 #out .line-bildu8-title{color:#ffd18a;font-weight:800;letter-spacing:.045em;text-shadow:0 0 16px rgba(255,181,71,.12)}
 #out .line-bildu8{color:#d2dae4}
 #out .line-bildu8-verdict{color:#ffbf69;font-weight:700}
 #out .line-bildu8-muted{color:#8492a2;font-size:11px}
 
-/* Hidden Bildu8 portal entry: created only after the visitor types its name. */
+/* Entrada oculta al portal Bildu8: solo aparece cuando el visitante escribe el nombre. */
 .bildu8-access-toast{position:fixed;z-index:5000;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;width:min(410px,calc(100vw - 36px));padding:13px 14px;border:1px solid rgba(255,181,71,.42);background:rgba(5,13,21,.97);box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 30px rgba(255,181,71,.07);color:#e2ebef;animation:bildu8-toast-in .28s ease-out both}
 .bildu8-access-toast strong{display:block;color:#ffd18a;font:800 9px var(--mono);letter-spacing:.11em}
 .bildu8-access-toast p{margin:4px 0 0;color:#9eafba;font-size:10px;line-height:1.55}
@@ -35,7 +35,7 @@
 @media(max-width:560px){.bildu8-access-toast{right:10px;bottom:10px;width:calc(100vw - 20px);gap:8px;padding:11px}.bildu8-access-toast a{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.bildu8-access-toast{animation:none}}
 
-/* Canonical responsive chrome: one measured header and footer on every route. */
+/* Cromo adaptable de referencia: una sola cabecera y un solo pie medidos en todas las rutas. */
 .site-header{
   box-sizing:border-box;position:sticky;top:0;z-index:1100;display:flex;align-items:center;justify-content:space-between;
   gap:clamp(10px,1.3vw,20px);width:100%;max-width:none;height:76px;min-height:76px;margin:0;
@@ -84,7 +84,7 @@
 .site-header .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(3.25px) rotate(45deg)}
 .site-header .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-3.25px) rotate(-45deg)}
 
-/* The four footer items use the same grid on all pages. */
+/* Las cuatro piezas del pie usan la misma rejilla en todas las páginas. */
 .home-footer,.home-page .home-footer{
   box-sizing:border-box;display:grid;grid-template-columns:minmax(128px,164px) minmax(0,1fr) minmax(180px,250px) auto;
   align-items:center;justify-content:initial;gap:18px 22px;width:min(1280px,calc(100% - 48px));margin:0 auto;
@@ -106,7 +106,7 @@
   justify-self:end;color:var(--muted-2);font-size:9px;line-height:1.5;text-align:right;white-space:nowrap
 }
 
-/* Tablet and phone: logo + clock + real menu button; no tiny horizontal nav. */
+/* Tableta y teléfono: logo, reloj y botón de menú real; sin una barra horizontal minúscula. */
 @media(max-width:980px){
   .site-header,.home-page .site-header{
     box-sizing:border-box;position:sticky;top:0;z-index:1100;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;
@@ -114,7 +114,7 @@
     min-height:calc(68px + env(safe-area-inset-top,0px));margin:0;
     padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));
     background:rgba(5,12,17,.98);border-bottom:1px solid rgba(255,181,71,.18);
-    /* A filtered ancestor becomes the containing block for fixed descendants in Safari. */
+    /* En Safari, un antepasado con filtro se convierte en el bloque de los hijos fijos. */
     -webkit-backdrop-filter:none;backdrop-filter:none
   }
   .home-page .site-header{position:absolute;top:0;left:0;right:0}
@@ -309,7 +309,7 @@
 
 
 /* ─────────────────────────────────────────────────────────────
-   xLFr4n signature refresh · cinematic intro + global footer
+   Firma de xLFr4n: intro cinematográfica y pie global
    ───────────────────────────────────────────────────────────── */
 .intro-brand-lockup{
   display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,22px);
@@ -410,7 +410,7 @@
 }
 
 
-/* Same approved wordmark fade as the footer, reused only above the page. */
+/* El mismo fundido de wordmark ya aprobado en el pie, reutilizado solo arriba. */
 @media(prefers-reduced-motion:no-preference){
   .site-header .brand-name::before,
   .home-page .site-header .brand-name::before{
@@ -442,7 +442,7 @@
 }
 
 
-/* Same approved footer mascot + wordmark elements reused in header and home. */
+/* La mascota y el wordmark ya aprobados del pie, reutilizados en la cabecera y la portada. */
 .site-header .footer-mascot-wrap{
   display:grid;flex:0 0 48px;place-items:center;width:48px;height:52px;overflow:visible
 }
@@ -520,13 +520,13 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   xLFr4n · animation unification from the approved footer
-   The footer markup, assets and keyframes above remain untouched.
-   The mascot SVG supplies its own complete 14s facial/arm choreography.
-   Only the three wordmark instances reuse the footer's 7.2s outer loop.
+   xLFr4n · las animaciones salen del pie ya aprobado
+   El marcado, los archivos y los keyframes del pie no se tocan.
+   El SVG de la mascota trae su coreografía de 14 s de cara y brazos.
+   Solo las tres copias del wordmark reutilizan el bucle exterior de 7,2 s.
    ───────────────────────────────────────────────────────────── */
 
-/* Header: use the same SVG image asset and a correctly matched wrapper. */
+/* Cabecera: el mismo SVG y una caja que encaja con él. */
 .site-header .footer-mascot-wrap{
   display:grid;
   flex:0 0 48px;
@@ -571,14 +571,14 @@
   white-space:nowrap;
 }
 
-/* The robot's internal SVG keyframes are authoritative: no extra float. */
+/* Mandan los keyframes internos del robot: no se añade otro flotado. */
 .intro-brand-lockup .intro-mascot{
   -webkit-animation:none!important;
   animation:none!important;
   will-change:auto;
 }
 
-/* Reuse the exact footer wordmark fade loop (7.2s), not alternate 4.8/5.1/5.6s loops. */
+/* Se reutiliza el fundido exacto del pie (7,2 s), no los bucles de 4,8 / 5,1 / 5,6 s. */
 @media(prefers-reduced-motion:no-preference){
   .site-header .brand-lockup .footer-brand-wordmark,
   .intro-brand-lockup .footer-brand-wordmark,
@@ -641,8 +641,8 @@
 
 
 
-/* xLFr4n wordmark visibility fix — stable sizing for Safari/WebKit.
-   Intentionally scoped to header, intro and hero; footer rules remain untouched. */
+/* Wordmark visible y de tamaño estable en Safari/WebKit.
+   Solo afecta a cabecera, intro y héroe; las reglas del pie no se tocan. */
 .site-header .brand-lockup{
   display:flex!important;
   flex:0 1 auto!important;
@@ -667,8 +667,8 @@
   white-space:nowrap;
 }
 
-/* The previous flex item used width:0 and a 100%-wide child.
-   Grid gives the mascot and wordmark two measurable columns on iOS Safari. */
+/* Antes el flex tenía ancho 0 y un hijo al 100 %.
+   La rejilla da a la mascota y al wordmark dos columnas medibles en Safari de iOS. */
 .intro-brand-lockup{
   display:grid!important;
   grid-template-columns:minmax(56px,clamp(66px,15vw,108px)) minmax(0,1fr)!important;
@@ -706,7 +706,7 @@
   object-fit:contain;
 }
 
-/* The central hero uses the same SVG art, without the robot. */
+/* El héroe central usa el mismo SVG, sin el robot. */
 .home-page .cinema-title--wordmark{
   display:block!important;
   width:min(470px,100%)!important;
@@ -723,7 +723,7 @@
   object-fit:contain;
 }
 
-/* Reuse the footer's proven 7.2s outer wordmark breathing loop. */
+/* Se reutiliza el bucle de respiración de 7,2 s del wordmark del pie. */
 @media(prefers-reduced-motion:no-preference){
   .site-header .brand-lockup .site-header-wordmark,
   .intro-brand-lockup .footer-brand-wordmark,
@@ -765,9 +765,9 @@
 }
 
 
-/* xLFr4n mascot motion fix for iOS Safari.
-   The header and intro use the Safari-safe SVG variant. Keep the mascot's
-   internal 14s choreography and add a restrained external idle motion. */
+/* Movimiento de la mascota corregido para Safari en iOS.
+   Cabecera e intro usan la variante de SVG que Safari aguanta. Se conserva
+   la coreografía interna de 14 s y se añade un reposo exterior contenido. */
 .site-header .footer-mascot-wrap{
   -webkit-animation:xlf-mascot-idle 5.2s ease-in-out infinite!important;
   animation:xlf-mascot-idle 5.2s ease-in-out infinite!important;
@@ -791,7 +791,7 @@
 }
 
 
-/* Mount the existing footer-proven mascot SVG inline for reliable WebKit motion. */
+/* La mascota del pie, ya probada, se monta en línea para que WebKit la anime bien. */
 .site-header .footer-mascot-wrap xlf-mascot.footer-mascot,
 .intro-brand-lockup xlf-mascot.intro-mascot{
   display:block!important;
@@ -802,9 +802,9 @@
 }
 
 
-/* xLFr4n final mascot layout: one visible instance per scene.
-   During the intro, the intro mascot is the only one shown. Once the intro
-   finishes, cinema.js hides that instance and reveals the header mascot. */
+/* Una sola mascota visible por escena.
+   Durante la intro solo se ve la de la intro. Al terminar, cinema.js
+   la oculta y muestra la de la cabecera. */
 html.cinema-pending .site-header .footer-mascot-wrap,
 html.cinema-running .site-header .footer-mascot-wrap{
   visibility:hidden!important;
@@ -813,8 +813,8 @@ html.cinema-running .site-header .footer-mascot-wrap{
   display:none!important;
 }
 
-/* Lock the mobile/desktop header brand into two columns:
-   mascot on the left, wordmark + subtitle on the right. */
+/* La marca de la cabecera queda en dos columnas, en móvil y en escritorio:
+   mascota a la izquierda, wordmark y subtítulo a la derecha. */
 .site-header .brand{
   display:grid!important;
   grid-template-columns:42px minmax(0,1fr);

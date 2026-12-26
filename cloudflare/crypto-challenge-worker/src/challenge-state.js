@@ -318,7 +318,7 @@ export class ChallengeState extends DurableObject {
         if (!deleted) {
           return jsonResponse({ ok: false, message: "Participación no encontrada." }, 404);
         }
-        // Keep used_codes: a previously consumed card must never become reusable.
+        // Se conservan used_codes: una tarjeta ya usada no puede volver a valer.
         return jsonResponse({ ok: true, status: "deleted" }, 200);
       } catch {
         return jsonResponse({ ok: false, message: "No se pudo eliminar la participación." }, 503);

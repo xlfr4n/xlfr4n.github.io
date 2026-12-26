@@ -1,7 +1,7 @@
-/* xLFr4n mascot renderer.
- * The SVG geometry stays identical to the approved footer mascot.
- * Motion is driven directly from one JavaScript timeline, not from CSS
- * animations embedded in an SVG image/document.
+/* Render de la mascota de xLFr4n.
+ * La geometría del SVG sigue igual que la mascota aprobada del pie.
+ * El movimiento sale de una sola línea de tiempo en JavaScript, no de
+ * animaciones CSS metidas dentro de la imagen SVG.
  */
 (() => {
   'use strict';
