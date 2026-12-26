@@ -1,7 +1,7 @@
 # THIRD-PARTY NOTICES
 ## Inventario de componentes externos — xLFr4n / Portfolio
 
-**Fecha de revisión:** 24 de diciembre de 2026  
+**Fecha de revisión:** 26 de diciembre de 2026  
 **Rama revisada:** `main`  
 **Sitio principal:** HTML, CSS, JavaScript y recursos locales; el README indica que la experiencia principal no necesita bibliotecas o fuentes externas.  
 **Subproyecto Worker:** `cloudflare/crypto-challenge-worker/package.json`.
@@ -59,13 +59,82 @@ Estas herramientas de desarrollo y despliegue no se convierten en propiedad de x
 
 El Worker se ejecuta y despliega mediante servicios y APIs de Cloudflare Workers. El runtime, la plataforma, los servicios de despliegue y sus marcas pertenecen a Cloudflare y se rigen por sus condiciones. La inclusión de referencias a Cloudflare no supone afiliación ni transferencia de derechos.
 
-## 5. Recursos y marcas externas
+## 5. Recursos gráficos, marcas y modelos
 
-Los nombres, marcas, APIs, modelos, imágenes, fuentes, servicios y contenidos externos utilizados en el sitio o en el reto conservan sus propios derechos y licencias. Los elementos locales de identidad xLFr4n solo se consideran originales del titular en la medida en que su autoría y titularidad le correspondan.
+Los nombres, marcas, APIs, modelos, imágenes, fuentes, servicios y contenidos externos utilizados en el sitio o en el reto conservan sus propios derechos y licencias. Los elementos locales de identidad xLFr4n solo se consideran originales del titular en la medida en que su autoría y titularidad le correspondan. Esta sección concreta tres grupos que la revisión del 24 de diciembre de 2026 no nombraba.
+
+### 5.1 Sprite de herramientas (`assets/stack-icons.svg`)
+
+El sprite tiene 40 símbolos (`<symbol id>`), en este orden. La cuadrícula visible de la portada usa 36 iconos distintos. Fuera de esa cuadrícula, pero dentro del sprite, quedan `githubpages`, `svg`, `json` y `yaml`. `playwright` no está en el sprite ni en la cuadrícula.
+
+El 26 de diciembre de 2026 se pidió `https://cdn.simpleicons.org/{slug}` para cada id. Treinta y tres respondieron HTTP 200 y siete respondieron HTTP 404. Simple Icons publica los iconos de su colección bajo CC0-1.0 (https://github.com/simple-icons/simple-icons). CC0 no concede derechos de marca. Este inventario no compara el path SVG local con el path upstream byte a byte: solo registra que el slug existía en el CDN. No se afirma que cada trazo sea un archivo sin modificar de Simple Icons.
+
+| Orden | id | En la cuadrícula visible | CDN Simple Icons el 26-12-2026 | Tratamiento |
+|---:|---|---|---|---|
+| 1 | `html5` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 2 | `css` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 3 | `javascript` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 4 | `python` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 5 | `nodedotjs` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 6 | `gnubash` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 7 | `linux` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 8 | `archlinux` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 9 | `blackarch` | sí | 404 | No es Simple Icons. Marca trazada a partir del logotipo oficial de BlackArch. El color usado en el sitio es `#95ADED`. La marca sigue siendo de sus titulares. |
+| 10 | `kalilinux` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 11 | `git` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 12 | `github` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 13 | `githubactions` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 14 | `githubpages` | no | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. Está en el sprite y no en la cuadrícula de 36. |
+| 15 | `vercel` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 16 | `cloudflare` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 17 | `tailscale` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 18 | `burpsuite` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 19 | `wireshark` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 20 | `hackthebox` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 21 | `owasp` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 22 | `pytest` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 23 | `npm` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 24 | `threedotjs` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 25 | `sqlite` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 26 | `apple` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 27 | `openssl` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 28 | `svg` | no | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. Está en el sprite y no en la cuadrícula de 36. |
+| 29 | `webgl` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 30 | `markdown` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 31 | `json` | no | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. Está en el sprite y no en la cuadrícula de 36. |
+| 32 | `yaml` | no | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. Está en el sprite y no en la cuadrícula de 36. |
+| 33 | `bspwm` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+| 34 | `groq` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. |
+| 35 | `nmap` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. |
+| 36 | `vscode` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. |
+| 37 | `scriptable` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. |
+| 38 | `openpgp` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. No es la biblioteca OpenPGP.js de la sección 1. |
+| 39 | `age` | sí | 404 | No es Simple Icons. Marca de identificación dibujada en el sprite. El nombre y el logotipo oficial siguen siendo de su titular. |
+| 40 | `canvas` | sí | 200 | El slug existe en Simple Icons. Si el trazo local procede de esa colección, CC0-1.0 cubre el dibujo y no la marca. |
+
+### 5.2 Nave (`assets/ship.js`)
+
+La primera línea del archivo dice: «SpaceShip by JazOone, CC-BY-4.0, via BradPerbs/Helios.» Esa atribución coincide con el modelo Sketchfab «SpaceShip» de JazOone, https://sketchfab.com/3d-models/spaceship-6164a883f57f4f13938c3c5999bc0e1f, publicado como CC Attribution, y con `src/models/spaceship/license.txt` de https://github.com/BradPerbs/Helios, que lo identifica como CC-BY-4.0 y pide este crédito:
+
+> This work is based on "SpaceShip" (https://sketchfab.com/3d-models/spaceship-6164a883f57f4f13938c3c5999bc0e1f) by JazOone (https://sketchfab.com/JazOone) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+`assets/ship.js` no vende el glTF original: declara una malla dibujada en el contexto WebGL de la página. La reserva propietaria de xLFr4n no relicencia el modelo de JazOone. Hay que mantener la atribución. El texto CC-BY-4.0 completo no está copiado en el repositorio; la atribución que sí está es el comentario de `assets/ship.js` y esta entrada.
+
+### 5.3 Texturas de la Tierra (`assets/planet/`)
+
+Estos archivos están en el repositorio y **su procedencia no consta en el repositorio**. No se reclaman como originales de xLFr4n y no se les asigna una licencia de terceros que el árbol no documente:
+
+- `assets/planet/2k_earth_color.jpeg`
+- `assets/planet/2k_earth_night.jpeg`
+- `assets/planet/2k_earth_clouds.jpeg`
+- `assets/planet/2k_earth_specular.jpeg`
+- `assets/planet/2k_earth_bump.jpg`
+
+Los sombreadores `assets/planet/earth.frag.glsl` y `assets/planet/earth.vert.glsl` no traen un aviso de licencia de terceros. Hasta que la procedencia de las texturas quede anotada en el propio repositorio, no deben tratarse como material propio libre de cargas ajenas.
 
 ## 6. Mantenimiento
 
-Al actualizar `openpgp`, Outfit, Wrangler, Playwright, acciones de GitHub, recursos de fuentes o servicios Cloudflare, actualiza este inventario y los textos de licencia correspondientes. No cambies la licencia upstream de OpenPGP.js ni la OFL de Outfit.
+Al actualizar `openpgp`, Outfit, Wrangler, Playwright, acciones de GitHub, el sprite `assets/stack-icons.svg`, `assets/ship.js`, las texturas `assets/planet/2k_earth_*`, otras fuentes o servicios Cloudflare, actualiza este inventario y los textos de licencia correspondientes. No cambies la licencia upstream de OpenPGP.js, la OFL de Outfit ni la CC-BY-4.0 del modelo de JazOone. No des por propia una textura cuya procedencia no conste.
 
 ---
 
@@ -120,10 +189,79 @@ These development and deployment tools do not become xLFr4n property. Their noti
 
 The Worker runs and is deployed through Cloudflare Workers services and APIs. The runtime, platform, deployment services and trademarks belong to Cloudflare and are subject to its terms. References to Cloudflare do not imply affiliation or transfer of rights.
 
-## 5. External assets and trademarks
+## 5. Graphical assets, trademarks and models
 
-Names, trademarks, APIs, models, images, fonts, services and external content used by the site or challenge retain their own rights and licenses. Local xLFr4n identity assets are treated as rights-holder originals only to the extent their authorship and ownership belong to the rights holder.
+Names, trademarks, APIs, models, images, fonts, services and external content used by the site or the challenge retain their own rights and licenses. Local xLFr4n identity assets are treated as rights-holder originals only to the extent their authorship and ownership belong to the rights holder. This section names three groups that the 24 December 2026 review did not.
+
+### 5.1 Tool sprite (`assets/stack-icons.svg`)
+
+The sprite contains 40 symbols (`<symbol id>`), in this order. The visible homepage grid uses 36 distinct icons. Still in the sprite, but not on that grid, are `githubpages`, `svg`, `json` and `yaml`. `playwright` is in neither the sprite nor the grid.
+
+On 26 December 2026 `https://cdn.simpleicons.org/{slug}` was requested for each id. Thirty-three returned HTTP 200 and seven returned HTTP 404. Simple Icons publishes the icons in its collection under CC0-1.0 (https://github.com/simple-icons/simple-icons). CC0 does not grant trademark rights. This inventory does not compare the local SVG path with the upstream path byte for byte: it only records that the slug existed on the CDN. It does not claim that every local path is an unmodified Simple Icons file.
+
+| Order | id | On the visible grid | Simple Icons CDN on 2026-12-26 | Treatment |
+|---:|---|---|---|---|
+| 1 | `html5` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 2 | `css` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 3 | `javascript` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 4 | `python` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 5 | `nodedotjs` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 6 | `gnubash` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 7 | `linux` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 8 | `archlinux` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 9 | `blackarch` | yes | 404 | Not a Simple Icons glyph. Mark traced from the official BlackArch logo. The color used on the site is `#95ADED`. The trademark stays with its owners. |
+| 10 | `kalilinux` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 11 | `git` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 12 | `github` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 13 | `githubactions` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 14 | `githubpages` | no | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. It is in the sprite and not on the 36-icon grid. |
+| 15 | `vercel` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 16 | `cloudflare` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 17 | `tailscale` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 18 | `burpsuite` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 19 | `wireshark` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 20 | `hackthebox` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 21 | `owasp` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 22 | `pytest` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 23 | `npm` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 24 | `threedotjs` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 25 | `sqlite` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 26 | `apple` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 27 | `openssl` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 28 | `svg` | no | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. It is in the sprite and not on the 36-icon grid. |
+| 29 | `webgl` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 30 | `markdown` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 31 | `json` | no | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. It is in the sprite and not on the 36-icon grid. |
+| 32 | `yaml` | no | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. It is in the sprite and not on the 36-icon grid. |
+| 33 | `bspwm` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+| 34 | `groq` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. |
+| 35 | `nmap` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. |
+| 36 | `vscode` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. |
+| 37 | `scriptable` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. |
+| 38 | `openpgp` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. This is not the OpenPGP.js library in section 1. |
+| 39 | `age` | yes | 404 | Not a Simple Icons glyph. Identification mark drawn in the sprite. The name and official logo stay with their owner. |
+| 40 | `canvas` | yes | 200 | The slug exists on Simple Icons. If the local path comes from that collection, CC0-1.0 covers the drawing and not the trademark. |
+
+### 5.2 Ship (`assets/ship.js`)
+
+The first line of the file says: "SpaceShip by JazOone, CC-BY-4.0, via BradPerbs/Helios." That attribution matches the Sketchfab model "SpaceShip" by JazOone, https://sketchfab.com/3d-models/spaceship-6164a883f57f4f13938c3c5999bc0e1f, published as CC Attribution, and `src/models/spaceship/license.txt` in https://github.com/BradPerbs/Helios, which identifies it as CC-BY-4.0 and asks for this credit:
+
+> This work is based on "SpaceShip" (https://sketchfab.com/3d-models/spaceship-6164a883f57f4f13938c3c5999bc0e1f) by JazOone (https://sketchfab.com/JazOone) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+`assets/ship.js` does not vendor the original glTF: it declares a mesh drawn in the page's WebGL context. xLFr4n's proprietary reservation does not relicense JazOone's model. The attribution has to stay. The full CC-BY-4.0 text is not copied into the repository; the attribution that is present is the comment in `assets/ship.js` and this entry.
+
+### 5.3 Earth textures (`assets/planet/`)
+
+These files are in the repository and **their provenance is not recorded in the repository**. They are not claimed as xLFr4n originals and they are not assigned a third-party license that the tree does not document:
+
+- `assets/planet/2k_earth_color.jpeg`
+- `assets/planet/2k_earth_night.jpeg`
+- `assets/planet/2k_earth_clouds.jpeg`
+- `assets/planet/2k_earth_specular.jpeg`
+- `assets/planet/2k_earth_bump.jpg`
+
+The shaders `assets/planet/earth.frag.glsl` and `assets/planet/earth.vert.glsl` carry no third-party license notice. Until the provenance of the textures is recorded in the repository itself, they must not be treated as original material free of someone else's rights.
 
 ## 6. Maintenance
 
-When updating `openpgp`, Outfit, Wrangler, Playwright, GitHub Actions, font assets or Cloudflare services, update this inventory and the relevant license texts. Do not change the upstream license of OpenPGP.js or the OFL license of Outfit.
+When updating `openpgp`, Outfit, Wrangler, Playwright, GitHub Actions, the `assets/stack-icons.svg` sprite, `assets/ship.js`, the `assets/planet/2k_earth_*` textures, other fonts or Cloudflare services, update this inventory and the relevant license texts. Do not change the upstream license of OpenPGP.js, the OFL license of Outfit, or the CC-BY-4.0 license of JazOone's model. Do not treat a texture as original when its provenance is not recorded.
