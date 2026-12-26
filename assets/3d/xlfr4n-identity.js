@@ -36,7 +36,17 @@
     if (hasIntro) root.dataset.identityIntro = 'off';
     window.dispatchEvent(new CustomEvent('xlfr4n:identity-off', { detail: api.error }));
   };
-  const supported = () => { try { return !!(window.XLFGLB && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch (e) { return false; } };
+  const supported = () => {
+    try {
+      if (!(window.XLFGLB && window.WebGL2RenderingContext)) return false;
+      // El lienzo de prueba hay que soltarlo: en iOS cada contexto cuenta y no se libera solo.
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2');
+      const ok = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return ok;
+    } catch (e) { return false; }
+  };
   const off = /[?&]xlf3d=off\b/.test(location.search) || window.XLFR4N_IDENTITY_OFF === true || !!(navigator.connection && navigator.connection.saveData); // interruptor manual y modo ahorro de datos
   if (off || !supported()) { api.state = 'off'; api.error = off ? 'desactivado (xlf3d=off, ahorro de datos o interruptor)' : 'WebGL2 no disponible'; if (hasIntro) root.dataset.identityIntro = 'off'; window.dispatchEvent(new CustomEvent('xlfr4n:identity-off', { detail: api.error })); return; }
 
@@ -44,7 +54,8 @@
     const hr = i.host.getBoundingClientRect(); let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
     i.imgs.forEach(m => { const q = m.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); } });
     if (r < l) return false; let w = r - l, h = b - t; if (i.aspect) { const nh = w / i.aspect; if (nh > h) { t -= (nh - h) / 2; h = nh; } } // la intro crece en altura para dar más presencia
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * quality, pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), c = i.canvas;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2) * quality, pw = Math.max(2, Math.round(w * dpr)), ph = Math.max(2, Math.round(h * dpr)), c = i.canvas;
     if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; i.dirty = true; }
     const s = c.style; s.left = (l - hr.left - (parseFloat(getComputedStyle(i.host).borderLeftWidth) || 0)) + 'px'; s.top = (t - hr.top - (parseFloat(getComputedStyle(i.host).borderTopWidth) || 0)) + 'px'; s.width = w + 'px'; s.height = h + 'px'; return true;
   };

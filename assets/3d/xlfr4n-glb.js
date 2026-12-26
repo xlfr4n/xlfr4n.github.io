@@ -80,7 +80,9 @@ void main(){
   G.Renderer = class {
     constructor(model) {
       const c = this.canvas = document.createElement('canvas');
-      const gl = this.gl = c.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) throw new Error('sin WebGL2');
+      // Sin antialias en táctil: el MSAA duplica memoria y en iOS cierra la pestaña. El modelo se ve igual.
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      const gl = this.gl = c.getContext('webgl2', { alpha: true, antialias: !touch, premultipliedAlpha: true, powerPreference: touch ? 'default' : 'low-power' }); if (!gl) throw new Error('sin WebGL2');
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       const p = this.prog = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
       this.u = {}; ['uVP', 'uW', 'uBase', 'uEmis', 'uCam', 'uMR', 'uLP', 'uLC'].forEach(n => this.u[n] = gl.getUniformLocation(p, n));

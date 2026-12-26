@@ -7,7 +7,8 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-bolt-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: !touch, powerPreference: touch ? 'default' : 'low-power' });
   if (!gl) return;
   const compile = (type, source) => {
     const shader = gl.createShader(type);
@@ -67,7 +68,7 @@ void main(){
     if (document.hidden || document.documentElement.classList.contains('cinema-running')) return;
     const rect = host.getBoundingClientRect();
     if (rect.width < 2) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
     const w = Math.max(2, Math.round(rect.width * dpr));
     const h = Math.max(2, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }

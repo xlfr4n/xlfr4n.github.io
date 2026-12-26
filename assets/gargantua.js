@@ -17,6 +17,8 @@ var GargantuaIntro = (() => {
     return to;
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+  // iPhone/iPad: un framebuffer retina completo más el bloom en coma flotante tumba el proceso.
+  var XLF_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 
   // src/intro-mount.ts
   var intro_mount_exports = {};
@@ -1483,7 +1485,8 @@ void main(){
         antialias: false,
         depth: true,
         stencil: false,
-        powerPreference: "high-performance"
+        // high-performance cierra Safari en iOS; en escritorio se mantiene.
+        powerPreference: XLF_IOS ? "default" : "high-performance"
       });
       if (!gl?.getExtension("EXT_color_buffer_float")) return null;
       try {
@@ -1514,7 +1517,7 @@ void main(){
       gl.disable(gl.BLEND);
       gl.colorMask(true, true, true, true);
       const canvas = gl.canvas;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, XLF_IOS ? 1.15 : 2);
       const cw = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const ch = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -1575,6 +1578,8 @@ void main(){
       gl.deleteTexture(this.noise);
       gl.deleteTexture(this.skyCube);
       gl.deleteVertexArray(this.vao);
+      // Liberar el contexto: iOS no lo recupera solo y el siguiente WebGL revienta la pestaña.
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     }
   };
 
@@ -1643,10 +1648,10 @@ void main(){
     if (!renderer) return null;
     const scaler = new AdaptiveScaler({
       targetMs: renderer.hasGpuTimer ? 14 : 1e3 / 50,
-      minScale: options.narrow ? 0.34 : 0.45,
-      maxScale: options.narrow ? 0.62 : 0.85
+      minScale: options.narrow || XLF_IOS ? 0.28 : 0.45,
+      maxScale: XLF_IOS ? 0.46 : options.narrow ? 0.62 : 0.85
     });
-    scaler.scale = options.narrow ? 0.4 : 0.55;
+    scaler.scale = XLF_IOS ? 0.32 : options.narrow ? 0.4 : 0.55;
     const camera = { theta: 1.2, phi: 0.08, dist: options.narrow ? 46 : 28 };
     const settings = {
       intensity: 0.86,
@@ -1664,6 +1669,8 @@ void main(){
     let dead = false;
     const frame = (now) => {
       if (dead) return;
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) return;
       const dt = Math.min(0.05, (now - last) / 1e3);
       last = now;
       if (!options.still) camera.theta += dt * 0.025;
@@ -1671,7 +1678,6 @@ void main(){
       if (ms !== null) scaler.update(ms);
       renderer.render({ camera, settings, dt, scale: scaler.scale, look: options.look });
       options.onFrame?.(renderer.context, dt);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return {

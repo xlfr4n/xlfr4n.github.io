@@ -974,7 +974,7 @@
     if (!visit) rollVisit();
     const context = introBinary.getContext('2d', { alpha: true });
     if (!context) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
     binaryWidth = window.innerWidth;
     binaryHeight = window.innerHeight;
     introBinary.width = Math.max(1, Math.floor(binaryWidth * dpr));
@@ -1638,7 +1638,8 @@
   const waveFlag = (canvas, kind, reduced) => {
     const cssW = canvas.clientWidth || (kind === 'us' ? 40 : 34);
     const cssH = canvas.clientHeight || 22;
-    const scale = 4;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const scale = touch ? 2 : 3;
     canvas.width = Math.round(cssW * scale);
     canvas.height = Math.round(cssH * scale);
     const source = document.createElement('canvas');
@@ -1650,17 +1651,22 @@
     const ctx = canvas.getContext('2d');
     let frame = 0;
     let time = 0;
+    const step = 2;
     const paint = () => {
+      if (document.hidden) {
+        frame = window.requestAnimationFrame(paint);
+        return;
+      }
       time += 0.055;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const columns = canvas.width;
-      for (let x = 0; x < columns; x += 1) {
+      for (let x = 0; x < columns; x += step) {
         const along = x / columns;
         const amplitude = reduced ? 0 : canvas.height * (0.012 + along * 0.055);
         const offset = Math.sin(x * 0.045 - time) * amplitude
           + Math.sin(x * 0.02 + time * 1.35) * amplitude * 0.4;
         ctx.globalAlpha = 0.86 + (reduced ? 0.14 : 0.14 * Math.sin(x * 0.05 - time));
-        ctx.drawImage(source, x, 0, 1, source.height, x, offset, 1, source.height);
+        ctx.drawImage(source, x, 0, step, source.height, x, offset, step, source.height);
       }
       ctx.globalAlpha = 1;
       if (!reduced) frame = window.requestAnimationFrame(paint);
