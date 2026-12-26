@@ -1472,11 +1472,133 @@
   const langNotice = document.querySelector('#intro-lang-notice');
   let langNoticeShown = false;
   let langNoticeOpenedAt = 0;
+  let langNoticeReturn = null;
+  let flagStops = [];
+  let flagToken = 0;
+
+  const stopLangFlags = () => {
+    flagToken += 1;
+    flagStops.forEach((stop) => stop());
+    flagStops = [];
+  };
+
+  const traceStar = (ctx, x, y, radius) => {
+    ctx.beginPath();
+    for (let point = 0; point < 5; point += 1) {
+      const outer = -Math.PI / 2 + point * (Math.PI * 2 / 5);
+      const inner = outer + Math.PI / 5;
+      ctx.lineTo(x + Math.cos(outer) * radius, y + Math.sin(outer) * radius);
+      ctx.lineTo(x + Math.cos(inner) * radius * 0.4, y + Math.sin(inner) * radius * 0.4);
+    }
+    ctx.closePath();
+  };
+
+  const drawSpain = (ctx, width, height) => {
+    const band = height / 4;
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(0, 0, width, band);
+    ctx.fillStyle = '#f1bf00';
+    ctx.fillRect(0, band, width, band * 2);
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(0, band * 3, width, band);
+    const shieldW = height * 0.34;
+    const shieldH = height * 0.46;
+    const left = width * 0.22;
+    const top = (height - shieldH) / 2;
+    ctx.fillStyle = '#f4e7c1';
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left + shieldW, top);
+    ctx.lineTo(left + shieldW, top + shieldH * 0.62);
+    ctx.quadraticCurveTo(left + shieldW / 2, top + shieldH, left, top + shieldH * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#aa151b';
+    ctx.fillRect(left, top, shieldW, shieldH * 0.22);
+    ctx.fillStyle = '#f1bf00';
+    ctx.fillRect(left, top + shieldH * 0.22, shieldW, shieldH * 0.18);
+    ctx.fillStyle = '#c06020';
+    ctx.fillRect(left + shieldW * 0.38, top + shieldH * 0.4, shieldW * 0.24, shieldH * 0.34);
+  };
+
+  const drawUnitedStates = (ctx, width, height) => {
+    const stripe = height / 13;
+    for (let row = 0; row < 13; row += 1) {
+      ctx.fillStyle = row % 2 === 0 ? '#b22234' : '#ffffff';
+      ctx.fillRect(0, row * stripe, width, stripe + 0.6);
+    }
+    const unionH = stripe * 7;
+    const unionW = width * 0.4;
+    ctx.fillStyle = '#3c3b6e';
+    ctx.fillRect(0, 0, unionW, unionH);
+    ctx.fillStyle = '#ffffff';
+    for (let row = 0; row < 9; row += 1) {
+      const count = row % 2 === 0 ? 6 : 5;
+      const y = unionH * ((row + 0.5) / 9);
+      for (let col = 0; col < count; col += 1) {
+        const x = unionW * ((col + 1) / (count + 1));
+        traceStar(ctx, x, y, unionH * 0.028);
+        ctx.fill();
+      }
+    }
+  };
+
+  const waveFlag = (canvas, kind, reduced) => {
+    const cssW = canvas.clientWidth || (kind === 'us' ? 40 : 34);
+    const cssH = canvas.clientHeight || 22;
+    const scale = 4;
+    canvas.width = Math.round(cssW * scale);
+    canvas.height = Math.round(cssH * scale);
+    const source = document.createElement('canvas');
+    source.width = canvas.width;
+    source.height = canvas.height;
+    const sourceCtx = source.getContext('2d');
+    if (kind === 'us') drawUnitedStates(sourceCtx, source.width, source.height);
+    else drawSpain(sourceCtx, source.width, source.height);
+    const ctx = canvas.getContext('2d');
+    let frame = 0;
+    let time = 0;
+    const paint = () => {
+      time += 0.055;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const columns = canvas.width;
+      for (let x = 0; x < columns; x += 1) {
+        const along = x / columns;
+        const amplitude = reduced ? 0 : canvas.height * (0.012 + along * 0.055);
+        const offset = Math.sin(x * 0.045 - time) * amplitude
+          + Math.sin(x * 0.02 + time * 1.35) * amplitude * 0.4;
+        ctx.globalAlpha = 0.86 + (reduced ? 0.14 : 0.14 * Math.sin(x * 0.05 - time));
+        ctx.drawImage(source, x, 0, 1, source.height, x, offset, 1, source.height);
+      }
+      ctx.globalAlpha = 1;
+      if (!reduced) frame = window.requestAnimationFrame(paint);
+    };
+    paint();
+    return () => window.cancelAnimationFrame(frame);
+  };
+
+  const startLangFlags = () => {
+    stopLangFlags();
+    const token = flagToken;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      if (token !== flagToken || !langNotice || langNotice.hidden) return;
+      langNotice.querySelectorAll('canvas[data-flag]').forEach((canvas) => {
+        flagStops.push(waveFlag(canvas, canvas.dataset.flag, reduced));
+      });
+    });
+  };
+
   const closeLangNotice = () => {
     if (!langNotice) return;
+    stopLangFlags();
     langNotice.classList.remove('is-open');
     langNotice.hidden = true;
+    const back = langNoticeReturn;
+    langNoticeReturn = null;
+    if (back && back.isConnected) back.focus({ preventScroll: true });
   };
+
   function showLangNotice() {
     if (!langNotice || langNoticeShown) return;
     const introOpen = intro && !intro.hidden && (
@@ -1488,19 +1610,39 @@
     if (introOpen) return;
     langNoticeShown = true;
     langNoticeOpenedAt = performance.now();
+    langNoticeReturn = document.activeElement;
     document.body.append(langNotice);
     langNotice.hidden = false;
     langNotice.classList.add('is-open');
+    startLangFlags();
+    langNotice.focus({ preventScroll: true });
   }
-  langNotice?.querySelector('[data-close-lang-notice]')?.addEventListener('click', closeLangNotice);
+
+  langNotice?.querySelectorAll('[data-close-lang-notice]').forEach((button) => {
+    button.addEventListener('click', closeLangNotice);
+  });
   langNotice?.addEventListener('click', (event) => {
     if (performance.now() - langNoticeOpenedAt < 700) return;
     if (event.target === langNotice) closeLangNotice();
   });
   langNotice?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    closeLangNotice();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeLangNotice();
+      return;
+    }
+    if (event.key !== 'Tab' || !langNotice) return;
+    const items = [...langNotice.querySelectorAll('button:not([disabled])')];
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === langNotice)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
   document.addEventListener('cinema:intro-finished', showLangNotice);
   const langNoticeWatch = window.setInterval(() => {
