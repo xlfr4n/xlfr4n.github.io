@@ -1,6 +1,40 @@
 (() => {
   'use strict';
 
+  const fold = (value) => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const entries = [...document.querySelectorAll('[data-feed-item]')];
+  const search = document.querySelector('#feed-search');
+  const chips = [...document.querySelectorAll('[data-feed-filter]')];
+  const empty = document.querySelector('#feed-empty');
+  const count = document.querySelector('#feed-count');
+  let feedFilter = 'all';
+  const applyFeedFilter = () => {
+    const query = fold(search?.value || '').trim();
+    let visible = 0;
+    entries.forEach((entry) => {
+      let categoryOk = true;
+      if (feedFilter === 'public' || feedFilter === 'private') categoryOk = entry.dataset.visibility === feedFilter;
+      else if (feedFilter !== 'all') categoryOk = entry.dataset.topic === feedFilter;
+      const textOk = !query || fold((entry.dataset.search || '') + ' ' + entry.textContent).includes(query);
+      const show = categoryOk && textOk;
+      entry.classList.toggle('is-filtered-out', !show);
+      entry.hidden = !show;
+      if (show) visible += 1;
+    });
+    chips.forEach((chip) => {
+      const active = chip.dataset.feedFilter === feedFilter;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+    if (count) count.textContent = String(visible) + (visible === 1 ? ' publicación' : ' publicaciones');
+    if (empty) empty.hidden = visible > 0;
+  };
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    feedFilter = chip.dataset.feedFilter || 'all';
+    applyFeedFilter();
+  }));
+  search?.addEventListener('input', applyFeedFilter);
+
   const button = document.querySelector('[data-copy-feed]');
   const source = document.querySelector('#feed-url');
   const status = document.querySelector('#feed-copy-status');

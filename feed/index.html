@@ -19,13 +19,13 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n">
   <script src="/assets/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/css/portfolio.css?v=20261224-type-01">
-  <link rel="stylesheet" href="/assets/css/site-chrome.css?v=20261224-fit-02">
+  <link rel="stylesheet" href="/assets/css/site-chrome.css?v=20261226-fit-03">
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
-  <link rel="stylesheet" href="/assets/css/feed.css?v=20261224-feed-02">
+  <link rel="stylesheet" href="/assets/css/feed.css?v=20261226-feed-03">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d1" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=identity-hero-02" defer></script>
-  <script src="/assets/xlfr4n.js?v=20261224-menu-13" defer></script>
-  <script src="/assets/js/feed.js?v=20261223-publications-feed-01" defer></script>
+  <script src="/assets/xlfr4n.js?v=20261224-menu-14" defer></script>
+  <script src="/assets/js/feed.js?v=20261226-feed-02" defer></script>
   <title>Publicaciones — xLFr4n | RSS / Atom</title>
 </head>
 <body class="feed-page">
@@ -51,29 +51,15 @@
       <section class="feed-hero" aria-labelledby="feed-title">
         <div class="feed-hero-copy">
           <p class="feed-eyebrow"><span class="feed-live-dot" aria-hidden="true"></span> PUBLICACIONES</p>
-          <h1 id="feed-title">El hilo,<br><em>en un lector.</em></h1>
-          <p class="feed-hero-lead">Cada nota también sale por Atom. Copia la dirección y el lector avisa cuando haya otra.</p>
+          <h1 id="feed-title">El feed Atom</h1>
+          <p class="feed-hero-lead">La misma lista de notas, lista para un lector. Copia la dirección y pégala como fuente RSS / Atom. Esta página no se suscribe sola.</p>
           <div class="feed-hero-meta">
             <span>ATOM · XML</span>
             <i aria-hidden="true"></i>
             <span>feed.xml</span>
+            <i aria-hidden="true"></i>
+            <span>Público y privado, a la vista</span>
           </div>
-        </div>
-        <div class="feed-visual" aria-hidden="true">
-          <span class="feed-orbit feed-orbit--outer"></span>
-          <span class="feed-orbit feed-orbit--middle"></span>
-          <span class="feed-orbit feed-orbit--inner"></span>
-          <span class="feed-orbit-axis"></span>
-          <span class="feed-orbit-node feed-orbit-node--one"></span>
-          <span class="feed-orbit-node feed-orbit-node--two"></span>
-          <span class="feed-signal-icon">
-            <svg viewBox="0 0 48 48" fill="none">
-              <circle cx="10" cy="38" r="3" fill="currentColor"/>
-              <path d="M8 25a15 15 0 0 1 15 15M8 13a27 27 0 0 1 27 27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M8 3a37 37 0 0 1 37 37" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".48"/>
-            </svg>
-          </span>
-          <span class="feed-visual-label">ATOM / 01</span>
         </div>
       </section>
 
@@ -101,41 +87,91 @@
         <div class="feed-content-heading">
           <div>
             <p class="feed-section-kicker">02 / LO PUBLICADO</p>
-            <h2 id="feed-posts-title">Publicaciones recientes<span>.</span></h2>
+            <h2 id="feed-posts-title">Lo publicado</h2>
           </div>
           <a href="/writeups/">Ver todas las notas <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="feed-toolbar">
+          <label class="sr-only" for="feed-search">Buscar publicaciones</label>
+          <input id="feed-search" class="project-search" type="search" placeholder="Buscar en el feed…" autocomplete="off">
+          <p class="feed-count" id="feed-count" aria-live="polite">9 publicaciones</p>
+          <div class="filter-list" role="group" aria-label="Filtrar publicaciones">
+            <button class="filter-chip is-active" type="button" data-feed-filter="all" aria-pressed="true">Todas</button>
+            <button class="filter-chip" type="button" data-feed-filter="public" aria-pressed="false">Públicas</button>
+            <button class="filter-chip" type="button" data-feed-filter="private" aria-pressed="false">Privadas</button>
+            <button class="filter-chip" type="button" data-feed-filter="security" aria-pressed="false">Seguridad</button>
+            <button class="filter-chip" type="button" data-feed-filter="desktop" aria-pressed="false">Escritorio</button>
+            <button class="filter-chip" type="button" data-feed-filter="product" aria-pressed="false">Producto</button>
+            <button class="filter-chip" type="button" data-feed-filter="profile" aria-pressed="false">Perfil</button>
+          </div>
         </div>
 
         <div class="feed-content-grid">
           <div class="feed-entry-list">
-            <article class="feed-entry">
-              <div class="feed-entry-index">NOTE_003–009 <span>·</span> REPOS</div>
-              <div class="feed-entry-body">
-                <div class="feed-entry-meta"><span>CATÁLOGO</span><time datetime="2026-12-26">26 DIC 2026</time></div>
-                <h3><a href="/writeups/">Siete notas nuevas, una por repositorio</a></h3>
-                <p>ALFRED, el radar, la cartera de Habbo, AegisPot, DevsAI, este sitio y el perfil. Lo privado se cuenta sin publicar el código.</p>
-                <a class="feed-entry-link" href="/writeups/">Ver las nueve notas <span aria-hidden="true">↗</span></a>
-              </div>
+            <article class="feed-entry" data-feed-item data-visibility="public" data-topic="profile" data-search="perfil github readme">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_009</span><span class="feed-entry-vis">Público</span></div>
+              <p class="feed-entry-kicker">Perfil · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/perfil/">El perfil no es el laboratorio</a></h3>
+              <p>El README nombra los nueve repos. No abre los privados.</p>
+              <a class="feed-entry-link" href="/writeups/perfil/">Leer nota <span aria-hidden="true">↗</span></a>
             </article>
-            <article class="feed-entry">
-              <div class="feed-entry-index">NOTE_002 <span>·</span> ESCRITORIO</div>
-              <div class="feed-entry-body">
-                <div class="feed-entry-meta"><span>ESCRITORIO</span><time datetime="2026-12-18">18 DIC 2026</time></div>
-                <h3><a href="/writeups/xlfr4n-entorno/">Un escritorio que no pide atención</a></h3>
-                <p>Ventanas en orden y un asistente que, de momento, mira pero no toca.</p>
-                <a class="feed-entry-link" href="/writeups/xlfr4n-entorno/">Leer nota <span aria-hidden="true">↗</span></a>
-              </div>
+            <article class="feed-entry" data-feed-item data-visibility="public" data-topic="product" data-search="sitio portfolio github pages">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_008</span><span class="feed-entry-vis">Público</span></div>
+              <p class="feed-entry-kicker">Sitio · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/sitio/">El sitio, dicho sin adorno</a></h3>
+              <p>Qué es esta web estática y qué no ejecuta.</p>
+              <a class="feed-entry-link" href="/writeups/sitio/">Leer nota <span aria-hidden="true">↗</span></a>
             </article>
-
-            <article class="feed-entry">
-              <div class="feed-entry-index">NOTE_001 <span>·</span> OSINT</div>
-              <div class="feed-entry-body">
-                <div class="feed-entry-meta"><span>FUENTES PÚBLICAS</span><time datetime="2026-11-28">28 NOV 2026</time></div>
-                <h3><a href="/writeups/osint-provenance/">De dónde sale cada dato</a></h3>
-                <p>Cómo guardar de dónde salió un dato, para no confundir una pista con una certeza.</p>
-                <a class="feed-entry-link" href="/writeups/osint-provenance/">Leer nota <span aria-hidden="true">↗</span></a>
-              </div>
+            <article class="feed-entry" data-feed-item data-visibility="private" data-topic="product" data-search="devsai fmcp labs">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_007</span><span class="feed-entry-vis is-private">Privado</span></div>
+              <p class="feed-entry-kicker">Producto · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/devsai/">La web pública, el código en casa</a></h3>
+              <p>FMCP Labs se visita. El repositorio no se publica.</p>
+              <a class="feed-entry-link" href="/writeups/devsai/">Leer nota <span aria-hidden="true">↗</span></a>
             </article>
+            <article class="feed-entry" data-feed-item data-visibility="private" data-topic="security" data-search="aegispot t-pot desencryp">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_006</span><span class="feed-entry-vis is-private">Privado</span></div>
+              <p class="feed-entry-kicker">Laboratorio · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/desencryp/">Upstream se queda upstream</a></h3>
+              <p>AegisPot rodea T-Pot CE sin hacerlo pasar por código propio.</p>
+              <a class="feed-entry-link" href="/writeups/desencryp/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feed-entry" data-feed-item data-visibility="private" data-topic="product" data-search="habbo portfolio evm">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_005</span><span class="feed-entry-vis is-private">Privado</span></div>
+              <p class="feed-entry-kicker">Habbo · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/habbo-portfolio/">Una dirección pública, ninguna llave</a></h3>
+              <p>Escritorio para una dirección EVM pública. Sin seed phrase.</p>
+              <a class="feed-entry-link" href="/writeups/habbo-portfolio/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feed-entry" data-feed-item data-visibility="public" data-topic="product" data-search="habbo furni radar discord">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_004</span><span class="feed-entry-vis">Público</span></div>
+              <p class="feed-entry-kicker">Habbo · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/habbo-furni-radar/">Avisar solo cuando hay algo nuevo</a></h3>
+              <p>El radar avisa solo si el productCode es nuevo.</p>
+              <a class="feed-entry-link" href="/writeups/habbo-furni-radar/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feed-entry" data-feed-item data-visibility="private" data-topic="desktop" data-search="alfred asistente">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_003</span><span class="feed-entry-vis is-private">Privado</span></div>
+              <p class="feed-entry-kicker">Alfred · <time datetime="2026-12-26">26 DIC 2026</time></p>
+              <h3><a href="/writeups/alfred/">Un asistente que no toca los mandos</a></h3>
+              <p>ALFRED conversa. No ejecuta el escritorio ni lanza comandos.</p>
+              <a class="feed-entry-link" href="/writeups/alfred/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feed-entry" data-feed-item data-visibility="private" data-topic="desktop" data-search="escritorio bspwm entorno">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_002</span><span class="feed-entry-vis is-private">Privado</span></div>
+              <p class="feed-entry-kicker">Escritorio · <time datetime="2026-12-18">18 DIC 2026</time></p>
+              <h3><a href="/writeups/xlfr4n-entorno/">Un escritorio que no pide atención</a></h3>
+              <p>Ventanas en orden y un asistente que, de momento, mira pero no toca.</p>
+              <a class="feed-entry-link" href="/writeups/xlfr4n-entorno/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feed-entry" data-feed-item data-visibility="public" data-topic="security" data-search="osint procedencia fuentes">
+              <div class="feed-entry-top"><span class="feed-entry-index">NOTE_001</span><span class="feed-entry-vis">Público</span></div>
+              <p class="feed-entry-kicker">OSINT · <time datetime="2026-11-28">28 NOV 2026</time></p>
+              <h3><a href="/writeups/osint-provenance/">De dónde sale cada dato</a></h3>
+              <p>Cómo guardar de dónde salió un dato, para no confundir una pista con una certeza.</p>
+              <a class="feed-entry-link" href="/writeups/osint-provenance/">Leer nota <span aria-hidden="true">↗</span></a>
+            </article>
+            <p class="empty-state" id="feed-empty" hidden>No hay publicaciones con ese filtro.</p>
           </div>
 
           <aside class="feed-reader-guide" aria-labelledby="feed-guide-title">

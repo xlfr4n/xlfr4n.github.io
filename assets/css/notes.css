@@ -16,6 +16,7 @@
 .notes-index .filter-chip.is-active{border-color:#e4c17a;color:#1a1408;background:#e4c17a}
 .note-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note-card{display:flex;flex-direction:column;gap:10px;min-height:220px;padding:18px 18px 16px;border:1px solid rgba(228,193,122,.22);background:linear-gradient(165deg,rgba(28,22,14,.9),rgba(8,10,14,.94));color:inherit;text-decoration:none;transition:border-color .2s ease,transform .2s ease}
+.note-card.is-filtered-out,.note-card[hidden]{display:none!important}
 .note-card--lead{grid-column:1/-1;min-height:0}
 .note-card:hover,.note-card:focus-visible{border-color:#e4c17a;transform:translateY(-2px)}
 .note-card-top{display:flex;justify-content:space-between;gap:12px;align-items:center}

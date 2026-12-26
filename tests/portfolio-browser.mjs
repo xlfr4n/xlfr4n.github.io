@@ -590,7 +590,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(await page.locator('[data-copy-email]').isVisible(), true, 'the email copy action must be available');
 
     await page.goto(new URL('/feed/', baseUrl).href, { waitUntil: 'networkidle' });
-    assert.equal(await page.locator('.feed-entry').count(), 2, 'publications page must show the two Atom entries');
+    assert.equal(await page.locator('.feed-entry').count(), 9, 'publications page must show one Atom entry per note');
     assert.equal(await page.locator('#feed-url').textContent(), 'https://xlfr4n.github.io/feed.xml', 'publications page must show the canonical subscription address');
     const feedPageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(feedPageWidth <= viewport.width + 1, 'publications page must not overflow horizontally');
