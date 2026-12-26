@@ -2608,6 +2608,11 @@
   }
 
   function loop(now){
+    if (document.hidden) {
+      last = now;
+      requestAnimationFrame(loop);
+      return;
+    }
     const dt=Math.min(MAX_DT,Math.max(.001,(now-last)/1000));
     last=now;
     accumulator=Math.min(accumulator+dt,.2);

@@ -1394,8 +1394,8 @@ void main(){
   }
 
   // src/render/skyCubemap.ts
-  var SKY_SIZE = 512;
-  var SKY_MIPS = 10;
+  var SKY_SIZE = XLF_IOS ? 256 : 512;
+  var SKY_MIPS = XLF_IOS ? 9 : 10;
   function createSkyCubemap(gl) {
     const cube = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, cube);

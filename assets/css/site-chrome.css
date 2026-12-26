@@ -1417,3 +1417,12 @@ html{overflow-x:clip}
 .feed-page .home-footer .home-footer-motto{
   display:none!important;
 }
+
+/* Listas largas: no se pinta lo que queda lejos. El alto reservado evita saltos. */
+.project-card,
+.note-card,
+.feed-entry,
+.home-project-card{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 260px;
+}

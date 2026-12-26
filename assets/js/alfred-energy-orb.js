@@ -288,6 +288,7 @@ void main() {
       if (gl) {
         if (state.buffer) { gl.deleteBuffer(state.buffer); }
         if (state.program) { gl.deleteProgram(state.program); }
+        if (!state.contextLost) gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
       state.gl = null;
       state.program = null;
@@ -300,11 +301,11 @@ void main() {
       if (state.failed || state.contextLost) return false;
       const gl = canvas.getContext("webgl", {
         alpha: true,
-        antialias: true,
-        powerPreference: "low-power",
+        antialias: !coarsePointer,
+        powerPreference: coarsePointer ? "default" : "low-power",
         premultipliedAlpha: true,
         preserveDrawingBuffer: false
-      }) || canvas.getContext("experimental-webgl", { alpha: true, antialias: true });
+      }) || canvas.getContext("experimental-webgl", { alpha: true, antialias: false });
       if (!gl) {
         state.failed = true;
         canvas.classList.add("orb-css-fallback");

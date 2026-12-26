@@ -139,6 +139,12 @@
             raf = requestAnimationFrame(frame);
     } catch (e) { fail(e); }
   };
-  const timeout = setTimeout(() => { if (api.state === 'loading') fail('tiempo de carga agotado'); }, 7000);
-  XLFGLB.load(MODEL).then(m => { clearTimeout(timeout); if (api.state === 'off') return; model = m; start(); }).catch(e => { clearTimeout(timeout); fail(e); });
+  const bootIdentity = () => {
+    const timeout = setTimeout(() => { if (api.state === 'loading') fail('tiempo de carga agotado'); }, hasIntro ? 7000 : 12000);
+    XLFGLB.load(MODEL).then(m => { clearTimeout(timeout); if (api.state === 'off') return; model = m; start(); }).catch(e => { clearTimeout(timeout); fail(e); });
+  };
+  // La portada lo necesita ya para la cinemática. El resto espera al hueco del navegador y pinta antes el HTML.
+  if (hasIntro) bootIdentity();
+  else if ('requestIdleCallback' in window) requestIdleCallback(bootIdentity, { timeout: 900 });
+  else setTimeout(bootIdentity, 160);
 })();

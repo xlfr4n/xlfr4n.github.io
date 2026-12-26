@@ -740,4 +740,12 @@
     }
   });
 
+  // Imágenes que no están en la cabecera ni en la intro: se descodifican tarde y no compiten con el primer pintado.
+  const eagerRoot = 'header, .cinematic-intro, .cinema-hero, .profile-hero, .intro-lang-notice';
+  doc.querySelectorAll('img').forEach((image) => {
+    if (!image.hasAttribute('decoding')) image.decoding = 'async';
+    if (image.closest(eagerRoot) || image.dataset.eager === '1') return;
+    if (!image.hasAttribute('loading')) image.loading = 'lazy';
+  });
+
 })();
