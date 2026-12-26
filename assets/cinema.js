@@ -1379,6 +1379,8 @@
     finishing = false;
 
     intro.hidden = false;
+    const langNotice = intro.querySelector('#intro-lang-notice');
+    if (langNotice) langNotice.hidden = false;
     if (introMascot) introMascot.hidden = false;
     intro.classList.remove('is-leaving', 'is-running');
 
@@ -1468,8 +1470,20 @@
 
   skip?.addEventListener('click', () => finishIntro(true, true));
 
+  const langNotice = intro?.querySelector('#intro-lang-notice');
+  const closeLangNotice = () => {
+    if (langNotice) langNotice.hidden = true;
+  };
+  langNotice?.querySelector('[data-close-lang-notice]')?.addEventListener('click', closeLangNotice);
+
   intro?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (langNotice && !langNotice.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeLangNotice();
+        return;
+      }
       event.preventDefault();
       finishIntro(true, true);
       return;
