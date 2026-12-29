@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { sealChallengeEnvelope } from "../../../reto/crypto-envelope.js";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -86,7 +86,10 @@ async function main() {
   process.stdout.write(JSON.stringify(envelope, null, 2) + "\n");
 }
 
-main().catch((error) => {
-  process.stderr.write("No se pudo generar el sobre criptográfico: " + error.message + "\n");
-  process.exitCode = 1;
-});
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    process.stderr.write("No se pudo generar el sobre criptográfico: " + error.message + "\n");
+    process.exitCode = 1;
+  });
+}
