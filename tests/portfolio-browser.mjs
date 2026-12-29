@@ -195,7 +195,17 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
-    assert.equal(await page.locator('#skip-intro').isVisible(), true, 'skip control must be visible');
+    // intro-element-in empieza en opacity 0 (0.12s + 0.75s). Un isVisible()
+    // inmediato falla si las hojas ya estaban en caché. El plazo cubre esa
+    // entrada, no alarga el resto de la secuencia.
+    const skipShownDeadline = Date.now() + 1200;
+    let skipShown = false;
+    while (Date.now() < skipShownDeadline) {
+      skipShown = await page.locator('#skip-intro').isVisible();
+      if (skipShown) break;
+      await wait(50);
+    }
+    assert.equal(skipShown, true, 'skip control must be visible');
 
     try {
       // Se observa el propio cambio de etapa. WebKit puede cargar la página cuando
