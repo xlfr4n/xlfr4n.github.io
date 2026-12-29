@@ -67,7 +67,8 @@
     const line = document.createElement('div');
     line.className = kind;
     // Una línea vacía colapsa a 0 px; el espacio duro conserva la separación.
-    line.textContent = value === '' ? '\u00a0' : value;
+    const translated = window.XLFR4N_I18N ? window.XLFR4N_I18N.t(value) : value;
+    line.textContent = value === '' ? '\u00a0' : translated;
     appendNode(line);
     return line;
   }
@@ -1039,7 +1040,7 @@
     date: () => {
       const now = new Date();
       try {
-        return [now.toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' })];
+        return [now.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'full', timeStyle: 'medium' })];
       } catch (error) {
         return [now.toString()];
       }

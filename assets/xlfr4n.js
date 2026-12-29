@@ -50,10 +50,14 @@
       node.append(glyph);
     });
   };
-  const legalLine = '© ' + year + ' xLFr4n · Todos los derechos reservados';
-  doc.querySelectorAll('.footer-copy').forEach((node) => {
-    paintInk(node, legalLine);
-  });
+  const legalLine = () => (doc.documentElement.lang === 'en'
+    ? '© ' + year + ' xLFr4n · All rights reserved'
+    : '© ' + year + ' xLFr4n · Todos los derechos reservados');
+  const paintLegal = () => {
+    doc.querySelectorAll('.footer-copy, .nav-directory-mark').forEach((node) => paintInk(node, legalLine()));
+  };
+  paintLegal();
+  doc.addEventListener('xlfr4n:locale', paintLegal);
   doc.querySelectorAll('.footer-rights').forEach((node) => { node.hidden = true; });
 
   // Marca la sección o la página actual cuando hay un menú clásico.
@@ -109,11 +113,12 @@
     clock.className = 'header-clock';
     clock.setAttribute('aria-label', 'Hora local');
     clock.title = 'Hora local';
-    const formatter = new Intl.DateTimeFormat('es-ES', {
+    const formatterFor = () => new Intl.DateTimeFormat(doc.documentElement.lang === 'en' ? 'en-GB' : 'es-ES', {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23'
     });
+    let formatter = formatterFor();
     let clockTimer = 0;
     const updateClock = () => {
       const now = new Date();
@@ -141,12 +146,17 @@
     let locale = stored === 'en' || stored === 'es' ? stored : (doc.documentElement.lang || 'es').slice(0, 2);
     if (locale !== 'en' && locale !== 'es') locale = 'es';
     const applyLocale = (next) => {
-      locale = next;
-      doc.documentElement.lang = next;
-      doc.documentElement.dataset.locale = next;
-      select.value = next;
-      try { localStorage.setItem('xlfr4n-lang', next); }
-      catch { /* El almacén puede estar bloqueado. La elección sigue en esta visita. */ }
+      locale = next === 'en' ? 'en' : 'es';
+      if (window.XLFR4N_I18N) window.XLFR4N_I18N.apply(locale);
+      else {
+        doc.documentElement.lang = locale;
+        doc.documentElement.dataset.locale = locale;
+        try { localStorage.setItem('xlfr4n-lang', locale); }
+        catch { /* El almacén puede estar bloqueado. La elección sigue en esta visita. */ }
+      }
+      select.value = locale;
+      formatter = formatterFor();
+      updateClock();
     };
     select.addEventListener('change', () => applyLocale(select.value));
     lang.append(select);
@@ -275,7 +285,7 @@
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
-      if (count) count.textContent = `${visible} ${visible === 1 ? 'proyecto' : 'proyectos'}`;
+      if (count) count.textContent = visible + ' ' + (visible === 1 ? 'proyecto' : 'proyectos');
       if (empty) empty.hidden = visible !== 0;
       if (updateHash) history.replaceState(null, '', '#filter=' + encodeURIComponent(mode + ':' + normalizedFilter));
     };
@@ -359,9 +369,12 @@
 
   const articleBody=doc.querySelector('.article-body');
   if(articleBody){
-    const words=articleBody.textContent.trim().split(/\s+/).filter(Boolean).length;
-    const minutes=Math.max(1,Math.ceil(words/220));
-    doc.querySelectorAll('[data-reading-time]').forEach((node)=>{node.textContent=minutes+' min de lectura';});
+    const paintReadingTime = () => {
+      const words=articleBody.textContent.trim().split(/\s+/).filter(Boolean).length;
+      const minutes=Math.max(1,Math.ceil(words/220));
+      doc.querySelectorAll('[data-reading-time]').forEach((node)=>{node.textContent=minutes+' min de lectura';});
+    };
+    paintReadingTime();
   }
 
 
@@ -399,7 +412,7 @@
     const mark = doc.createElement('p');
     mark.className = 'nav-directory-mark';
     mark.setAttribute('aria-hidden', 'true');
-    paintInk(mark, legalLine);
+    paintInk(mark, legalLine());
     search.append(input, send);
     directory.append(search, results, mark);
     primaryNav.append(directory);
@@ -577,7 +590,11 @@
     }
 
     // typeMotto: el mismo lema, en el mismo compás. Se escribe, espera y se borra.
-    const phrase = 'Investigar → Construir → Comprobar → Documentar';
+    const phrases = {
+      es: 'Investigar → Construir → Comprobar → Documentar',
+      en: 'Investigate → Build → Verify → Document'
+    };
+    let phrase = phrases[doc.documentElement.lang === 'en' ? 'en' : 'es'];
     const mottoNodes = [...doc.querySelectorAll('.hero-wordmark-subtitle, .intro-subtitle')];
     const typedNodes = mottoNodes.map((node) => {
       const typed = doc.createElement('span');
@@ -590,15 +607,22 @@
       return typed;
     });
     if (typedNodes.length) {
+      let index = 0;
+      let deleting = false;
       const paint = (count) => {
         const text = phrase.slice(0, count);
         typedNodes.forEach((typed) => { typed.textContent = text; });
       };
+      const applyPhrase = (next) => {
+        phrase = phrases[next] || phrases.es;
+        mottoNodes.forEach((node) => node.setAttribute('aria-label', phrase));
+        index = Math.min(index, phrase.length);
+        if (reducedMotion) paint(phrase.length);
+      };
+      doc.addEventListener('xlfr4n:locale', (event) => applyPhrase(event.detail && event.detail.lang));
       if (reducedMotion) {
         paint(phrase.length);
       } else {
-        let index = 0;
-        let deleting = false;
         const step = () => {
           paint(index);
           let delay = deleting ? 34 : 68;

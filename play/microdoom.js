@@ -2175,7 +2175,7 @@
     }
   }
   function rect(a,b,c,d,color){ctx.fillStyle=color;ctx.fillRect(Math.floor(a),Math.floor(b),Math.ceil(c),Math.ceil(d));}
-  function label(t,x,y,size,color,align){ctx.font="700 "+size+"px monospace";ctx.textAlign=align||"left";ctx.textBaseline="top";ctx.fillStyle=color;ctx.fillText(t,Math.floor(x),Math.floor(y));}
+  function label(t,x,y,size,color,align){const text=window.XLFR4N_I18N?window.XLFR4N_I18N.t(t):t;ctx.font="700 "+size+"px monospace";ctx.textAlign=align||"left";ctx.textBaseline="top";ctx.fillStyle=color;ctx.fillText(text,Math.floor(x),Math.floor(y));}
 
   function drawFace(){
     const cx=158, cy=180;

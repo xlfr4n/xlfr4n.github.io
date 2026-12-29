@@ -1723,7 +1723,8 @@
   };
 
   function showLangNotice() {
-    if (!langNotice || langNoticeShown) return;
+    // El aviso de "traducción en proceso" ya no aplica: el selector ES/EN traduce la página.
+    return;
     const introOpen = intro && !intro.hidden && (
       root.classList.contains('cinema-pending')
       || root.classList.contains('cinema-running')
