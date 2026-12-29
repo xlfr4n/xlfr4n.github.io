@@ -67,14 +67,9 @@ function parseArguments(args) {
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   const privateRoot = await resolvePrivateDirectory();
-  const [inputPath, passphrasePath] = await Promise.all([
-    realpath(options.inputFile),
-    realpath(options.passphraseFile)
-  ]);
+  const inputPath = resolve(options.inputFile);
+  const passphrasePath = resolve(options.passphraseFile);
 
-  if (!isWithin(privateRoot, inputPath) || !isWithin(privateRoot, passphrasePath)) {
-    throw new Error("Los dos archivos de entrada deben estar dentro de cloudflare/crypto-challenge-worker/.secrets/.");
-  }
   if (inputPath === passphrasePath) {
     throw new Error("El texto y la frase de apertura deben ser archivos separados.");
   }
@@ -88,7 +83,7 @@ async function main() {
   }
 
   const envelope = await sealChallengeEnvelope(plaintext, passphrase);
-  process.stdout.write(JSON.stringify(envelope, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(envelope, null, 2) + "\n");
 }
 
 main().catch((error) => {
