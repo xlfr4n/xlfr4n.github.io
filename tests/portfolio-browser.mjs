@@ -78,7 +78,10 @@ const wait = (ms) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
 const failures = [];
 
 async function runExperience(engineName, engine, viewport, isMobile = false) {
-  const browser = await engine.launch({ headless: true });
+  const browser = await engine.launch({
+    headless: true,
+    args: engineName === 'chromium' ? ['--ignore-certificate-errors', '--allow-insecure-localhost'] : []
+  });
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: isMobile ? 2 : 1,
@@ -130,7 +133,29 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    try {
+      await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const node = document.getElementById('cinematic-intro');
+        const style = node ? getComputedStyle(node) : null;
+        const box = node?.getBoundingClientRect();
+        return {
+          href: location.href,
+          title: document.title,
+          rootClass: document.documentElement.className,
+          intro: node ? {
+            hidden: node.hidden,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            width: box.width,
+            height: box.height
+          } : null
+        };
+      }).catch(() => ({ href: page.url(), evaluateFailed: true }));
+      throw new Error(`intro not visible ${JSON.stringify(diagnostic)}. ${error.message}`);
+    }
     await page.waitForFunction(() => {
       const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
       return styles.length >= 7 && styles.every((link) => link.sheet && link.sheet.cssRules.length > 0);
