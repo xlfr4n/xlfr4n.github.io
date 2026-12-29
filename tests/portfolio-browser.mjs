@@ -133,9 +133,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    try {
-      // WebKit can report a painted, full-viewport dialog as not visible to the locator.
-      await page.waitForFunction(() => {
+    const introDeadline = Date.now() + 8000;
+    let introReady = false;
+    while (Date.now() < introDeadline) {
+      introReady = await page.evaluate(() => {
         const node = document.getElementById('cinematic-intro');
         if (!node || node.hidden) return false;
         const style = getComputedStyle(node);
@@ -145,8 +146,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           && Number.parseFloat(style.opacity) > 0
           && box.width > 100
           && box.height > 100;
-      }, null, { timeout: 8000 });
-    } catch (error) {
+      });
+      if (introReady) break;
+      await wait(100);
+    }
+    if (!introReady) {
       const diagnostic = await page.evaluate(() => {
         const node = document.getElementById('cinematic-intro');
         const style = node ? getComputedStyle(node) : null;
@@ -165,7 +169,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
           } : null
         };
       }).catch(() => ({ href: page.url(), evaluateFailed: true }));
-      throw new Error(`intro not visible ${JSON.stringify(diagnostic)}. ${error.message}`);
+      throw new Error(`intro not visible ${JSON.stringify(diagnostic)}`);
     }
     await page.waitForFunction(() => {
       const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
