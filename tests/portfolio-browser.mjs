@@ -567,18 +567,36 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     const revealSection = (selector) => page.locator(selector).evaluate((node) => {
       const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 68;
-      const marker = headerBottom + Math.min(180, window.innerHeight * 0.32);
       const top = window.scrollY + node.getBoundingClientRect().top;
-      window.scrollTo(0, Math.max(0, top - marker + 24));
+      // El espía ignora la sección mientras el héroe sigue más de 72 px bajo la cabecera.
+      window.scrollTo({ top: Math.max(0, top - headerBottom - 36), behavior: 'auto' });
     });
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
     if (isMobile) await revealSection('#biografia');
     else await bioNav.click();
-    await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location',
-      null,
-      { timeout: 4000 }
-    );
+    try {
+      await page.waitForFunction(() =>
+        document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location',
+        null,
+        { timeout: 4000 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+        const hero = document.getElementById('inicio')?.getBoundingClientRect();
+        const bio = document.getElementById('biografia')?.getBoundingClientRect();
+        return {
+          scrollY: window.scrollY,
+          headerBottom,
+          heroBottom: hero?.bottom,
+          bioTop: bio?.top,
+          bioBottom: bio?.bottom,
+          current: document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') || null,
+          innerHeight: window.innerHeight
+        };
+      });
+      throw new Error(`biography nav spy ${JSON.stringify(diagnostic)}. ${error.message}`);
+    }
     assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
 
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
