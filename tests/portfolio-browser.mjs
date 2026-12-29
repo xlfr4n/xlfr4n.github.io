@@ -195,17 +195,43 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     const reduceMotionActive = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(reduceMotionActive, false, 'full-motion browser run must emulate no-preference');
 
-    // intro-element-in empieza en opacity 0 (0.12s + 0.75s). Un isVisible()
-    // inmediato falla si las hojas ya estaban en caché. El plazo cubre esa
-    // entrada, no alarga el resto de la secuencia.
-    const skipShownDeadline = Date.now() + 1200;
-    let skipShown = false;
+    // El salto vive dentro de intro-element-in, que arranca en opacity 0.
+    // WebKit trata ese ancestro como no visible para isVisible() durante el fundido.
+    // Se mide la opacidad real del bloque; el plazo es el de la animación (.87s),
+    // y un evaluate ya lanzado sigue valiendo si el hilo responde tarde.
+    const skipShownDeadline = Date.now() + 1500;
+    let skipShown = null;
     while (Date.now() < skipShownDeadline) {
-      skipShown = await page.locator('#skip-intro').isVisible();
-      if (skipShown) break;
+      skipShown = await page.evaluate(() => {
+        const button = document.getElementById('skip-intro');
+        const inner = document.querySelector('.intro-content-inner');
+        if (!button || !inner) return { ok: false, reason: 'missing' };
+        const style = getComputedStyle(button);
+        const innerStyle = getComputedStyle(inner);
+        const box = button.getBoundingClientRect();
+        const opacity = Number.parseFloat(style.opacity);
+        const innerOpacity = Number.parseFloat(innerStyle.opacity);
+        return {
+          ok: style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && box.width > 0
+            && box.height > 0
+            && opacity > 0
+            && innerOpacity > 0.5,
+          display: style.display,
+          visibility: style.visibility,
+          opacity,
+          innerOpacity,
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+          top: Math.round(box.top),
+          running: document.documentElement.classList.contains('cinema-running')
+        };
+      });
+      if (skipShown.ok) break;
       await wait(50);
     }
-    assert.equal(skipShown, true, 'skip control must be visible');
+    assert.equal(skipShown?.ok, true, `skip control must be visible ${JSON.stringify(skipShown)}`);
 
     try {
       // Se observa el propio cambio de etapa. WebKit puede cargar la página cuando
