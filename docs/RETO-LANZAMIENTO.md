@@ -100,6 +100,15 @@ En el teléfono, con una clave de prueba que no sea la tuya de organizador:
 
 GnuPG y OpenPGP.js ya se cruzan en la prueba local. Eso no sustituye el ensayo en PGPony.
 
+## Lo que este CI no ha probado
+
+El workflow pasó WebKit y Chromium de Playwright, y GnuPG con OpenPGP.js. No se ha ejecutado, y esta rama no lo da por hecho:
+
+- PGPony en un iPhone. Nadie ha firmado ni cifrado con esa aplicación.
+- Safari en iOS. El WebKit de Playwright no es el Safari del iPhone. Falta medir PBKDF2 de 600.000 iteraciones en el teléfono.
+- Firefox. No está en el workflow y no se ha lanzado.
+- El ensayo completo. Falta copiar el texto del sobre a `.secrets`, sellarlo con la frase que ya existe, abrirlo en el iPhone, crear `COMPLETION_ADMIN_TOKEN`, emitir un lote de prueba y destruirlo. Solo después, y con otra orden, se abrirían las compuertas. Siguen cerradas.
+
 ## Apertura, solo con una orden distinta de esta
 
 1. Privacidad confirmada: responsable, base, plazo, encargados.
