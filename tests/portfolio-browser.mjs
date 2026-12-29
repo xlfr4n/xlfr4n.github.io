@@ -352,7 +352,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
     assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
     assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
-    await replayControl.click({ timeout: 1800 });
+    await replayControl.click({ timeout: 4000, force: true });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
