@@ -9,7 +9,7 @@ Este documento no abre el reto. `CHALLENGE_ENABLED`, `REGISTRATION_ENABLED` y `C
 | Página `/reto/` con compuertas cerradas | sí | sí | sí, GitHub Pages al fusionar | no abrir `data-enabled` |
 | Reglas y privacidad | borrador | revisión de texto | al fusionar | confirmar base jurídica, plazo, forma del responsable y encargo |
 | Clave pública `97DB EF58…A40B 18A1` | publicada | huella y cifrado de prueba | el archivo ya está en `main` | confirmar que la privada sigue en tu poder |
-| Texto del primer sobre | sí, en el generador | sellado con frase desechable | no | sellar con la frase real |
+| Texto del primer sobre | no en el árbol; quedó en el historial de `5b2466a` | no con la frase real | no | copiarlo en local a `.secrets` y sellar |
 | `edition-v1.envelope.json` | no | no con la frase real | no | sí, después del sellado |
 | Registro OpenPGP | sí | openpgp y GnuPG en local | código no redeployado | abrir `REGISTRATION_ENABLED` y el formulario |
 | Tarjetas HMAC | sí | lote efímero en memoria | secreto de firma ya presente, según tu captura | emitir el lote real y destruir el de ensayo |
@@ -50,6 +50,10 @@ Archivos que no se suben, todos bajo `cloudflare/crypto-challenge-worker/.secret
 ## Bloqueo
 
 La frase de apertura no está en esta máquina. Sin ella no se genera el JSON real. No se inventa otra.
+
+## Historial público del primer sobre
+
+El commit `5b2466a` metió el texto del primer sobre en `scripts/edition-v1-message.mjs`. No metió la frase de apertura ni la respuesta final: el archivo lo declara en el comentario, y la respuesta del participante queda como el marcador de veinticuatro letras, no como solución. El commit `296429c` quitó ese texto del árbol actual. Sigue pudiéndose leer con el historial de git, porque no se reescribió. Este documento no lo copia.
 
 ## Cuando autorices el sellado, y todavía sin abrir
 
