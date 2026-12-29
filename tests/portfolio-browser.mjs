@@ -148,7 +148,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         const seen = window.__portfolioSkipSamples || [];
         if (seen.length < 6) seen.push(sample);
         window.__portfolioSkipSamples = seen;
-        if (style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0 && opacity > 0 && innerOpacity > 0.5) {
+        if (style.display !== 'none'
+          && style.visibility !== 'hidden'
+          && opacity > 0
+          && box.width > 0
+          && box.height > 0
+          && box.top < window.innerHeight
+          && box.bottom > 0) {
           window.__portfolioSkipSeen = sample;
         }
       };
