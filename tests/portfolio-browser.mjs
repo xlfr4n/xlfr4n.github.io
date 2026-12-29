@@ -129,8 +129,12 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForFunction(() => {
+      const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
+      return styles.length >= 7 && styles.every((link) => link.sheet && link.sheet.cssRules.length > 0);
+    }, null, { timeout: 8000 });
 
     const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
       loaded: Boolean(link.sheet),
