@@ -17,7 +17,7 @@ Este documento no abre el reto. `CHALLENGE_ENABLED`, `REGISTRATION_ENABLED` y `C
 | PGPony en un iPhone | instrucciones | no hay terminal PGPony aquí | no | ensayo manual |
 | Safari y los 600.000 de PBKDF2 | motor igual | tiempo medido en este entorno, no en un iPhone | no | medir en tu iPhone antes de abrir el sobre |
 
-El despliegue `9707494b` lo mostraste tú. Desde aquí no se ha descargado el paquete ni se ha publicado otro.
+El despliegue `9707494b` lo mostraste tú. No se ha descargado el paquete ni se ha publicado otro desde esta revisión; no se puede afirmar que su código coincida con esta rama.
 
 ## Nombres, sin valores
 
@@ -102,11 +102,11 @@ GnuPG y OpenPGP.js ya se cruzan en la prueba local. Eso no sustituye el ensayo e
 
 ## Lo que este CI no ha probado
 
-El workflow pasó WebKit y Chromium de Playwright, y GnuPG con OpenPGP.js. No se ha ejecutado, y esta rama no lo da por hecho:
+El workflow anterior pasó WebKit y Chromium de Playwright, y GnuPG con OpenPGP.js. En esta revisión se ha añadido Firefox de escritorio; el resultado del nuevo CI aún está pendiente. No se ha ejecutado, y esta rama no lo da por hecho:
 
 - PGPony en un iPhone. Nadie ha firmado ni cifrado con esa aplicación.
 - Safari en iOS. El WebKit de Playwright no es el Safari del iPhone. Falta medir PBKDF2 de 600.000 iteraciones en el teléfono.
-- Firefox. No está en el workflow y no se ha lanzado.
+- Firefox de escritorio: se ha añadido al workflow de Playwright en esta rama; falta confirmar el resultado del CI actual. No cubre Firefox móvil.
 - El ensayo completo. Falta copiar el texto del sobre a `.secrets`, sellarlo con la frase que ya existe, abrirlo en el iPhone, crear `COMPLETION_ADMIN_TOKEN`, emitir un lote de prueba y destruirlo. Solo después, y con otra orden, se abrirían las compuertas. Siguen cerradas.
 
 ## Apertura, solo con una orden distinta de esta
