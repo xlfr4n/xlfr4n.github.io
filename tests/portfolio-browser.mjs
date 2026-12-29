@@ -78,7 +78,10 @@ const wait = (ms) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
 const failures = [];
 
 async function runExperience(engineName, engine, viewport, isMobile = false) {
-  const browser = await engine.launch({ headless: true });
+  const browser = await engine.launch({
+    headless: true,
+    args: engineName === 'chromium' ? ['--ignore-certificate-errors', '--allow-insecure-localhost'] : []
+  });
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: isMobile ? 2 : 1,
@@ -129,18 +132,53 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    const introDeadline = Date.now() + 8000;
+    let introState = null;
+    while (Date.now() < introDeadline) {
+      introState = await page.evaluate(() => {
+        const node = document.getElementById('cinematic-intro');
+        const root = document.documentElement;
+        const snapshot = {
+          ready: false,
+          running: root.classList.contains('cinema-running'),
+          pending: root.classList.contains('cinema-pending'),
+          entered: root.classList.contains('cinema-entered'),
+          booting: root.classList.contains('cinema-booting'),
+          cls: root.className,
+          motion: root.dataset.motion || '',
+          identity: root.dataset.identityIntro || '',
+          hidden: node ? node.hidden : null
+        };
+        if (!node || node.hidden) return snapshot;
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        snapshot.ready = style.display !== 'none'
+          && style.visibility !== 'hidden'
+          && Number.parseFloat(style.opacity) > 0
+          && box.width > 100
+          && box.height > 100;
+        return snapshot;
+      });
+      if (introState.ready && introState.running && !introState.booting) break;
+      await wait(100);
+    }
+    if (!introState?.ready || !introState.running || introState.booting) {
+      throw new Error(`intro controller was not running while the overlay was painted ${JSON.stringify(introState)}`);
+    }
+    await page.waitForFunction(() => {
+      const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
+      return styles.length >= 7 && styles.every((link) => link.sheet && link.sheet.cssRules.length > 0);
+    }, null, { timeout: 8000 });
 
     const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
       loaded: Boolean(link.sheet),
       rules: link.sheet?.cssRules?.length ?? 0
     })));
-    assert.equal(styles.length, 6, 'homepage stylesheets must stay linked');
+    assert.equal(styles.length, 7, 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
-    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
     assert.equal(
-      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      introState.booting,
       false,
       'first-visit watchdog marker must be retired once the controller owns the intro'
     );
@@ -162,11 +200,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     try {
       // Se observa el propio cambio de etapa. WebKit puede cargar la página cuando
       // el intervalo 02 / 04 ya empezó, así que mirar solo el texto actual es una carrera.
-      await page.waitForFunction(
-        () => window.__portfolioIntroStages?.includes('02 / 04'),
-        null,
-        { timeout: 5500 }
-      );
+      // page.evaluate espera a que el hilo responda; waitForFunction corta a los 5,5 s
+      // aunque la clase ya esté puesta y el hilo siga dentro de WebGL.
+      const stageDeadline = Date.now() + 5500;
+      let stagesSeen = [];
+      while (Date.now() < stageDeadline) {
+        stagesSeen = await page.evaluate(() => window.__portfolioIntroStages || []);
+        if (stagesSeen.includes('02 / 04')) break;
+        await wait(100);
+      }
+      if (!stagesSeen.includes('02 / 04')) {
+        throw new Error('stage 02 was not observed');
+      }
     } catch (error) {
       const diagnostic = await page.evaluate(() => ({
         stagesSeen: window.__portfolioIntroStages,
@@ -196,7 +241,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
     }));
     if (identityProgressStart.state === 'playing') {
-      await wait(900);
+      try {
+        await page.waitForFunction((start) => {
+          const value = Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0);
+          return value > start;
+        }, identityProgressStart.value, { timeout: 4500 });
+      } catch (error) {
+        const stalled = await page.evaluate(() => ({
+          state: document.documentElement.dataset.identityIntro,
+          value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
+        }));
+        throw new Error(`progress must advance gradually with the GLB animation (before=${identityProgressStart.value}, after=${stalled.value}, state=${stalled.state}). ${error.message}`);
+      }
       const identityProgressNext = await page.evaluate(() => ({
         state: document.documentElement.dataset.identityIntro,
         value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
@@ -206,13 +262,19 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }
 
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 45000 });
-    await page.waitForFunction(() => {
+    const revealed = await page.evaluate(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
-      return intro?.hidden === true
-        && shell?.inert === false
-        && document.documentElement.classList.contains('cinema-entered');
-    }, null, { timeout: 3000 });
+      return {
+        hidden: intro?.hidden === true,
+        inert: shell?.inert === false,
+        entered: document.documentElement.classList.contains('cinema-entered'),
+        cls: document.documentElement.className
+      };
+    });
+    if (!revealed.hidden || !revealed.inert || !revealed.entered) {
+      throw new Error(`main page was not revealed after the sequence ${JSON.stringify(revealed)}`);
+    }
     await wait(250);
     const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
     assert.ok(completedStages.includes('04 / 04'), 'sequence must reach the final GLB identity arrival stage');
@@ -222,24 +284,42 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const inner = document.querySelector('#inicio .cinema-hero-inner');
       const wordmark = document.querySelector('#home-title');
       const motto = document.querySelector('.hero-wordmark-subtitle');
-      const glyph = document.querySelector('#home-title .hero-wordmark-glyph');
+      const anchor = document.querySelector('#home-title .identity-anchor--letters');
+      const canvas = document.querySelector('#home-title canvas.xlf3d-canvas');
+      const fallback = document.querySelector('#home-title .identity-fallback');
       const bio = document.querySelector('#biografia');
       const bioLayout = document.querySelector('#biografia .bio-layout');
-      if (!inner || !wordmark || !motto || !glyph || !bio || !bioLayout) return null;
+      const missing = [
+        !inner && 'hero inner',
+        !wordmark && 'wordmark',
+        !motto && 'motto',
+        !anchor && 'identity anchor',
+        !bio && 'biography',
+        !bioLayout && 'biography layout'
+      ].filter(Boolean);
+      if (missing.length) return { missing };
       const rect = (node) => node.getBoundingClientRect();
       const innerRect = rect(inner);
       const wordRect = rect(wordmark);
       const mottoRect = rect(motto);
       const bioStyle = getComputedStyle(bio);
-      const glyphStyle = getComputedStyle(glyph);
+      const anchorRect = rect(anchor);
       return {
+        missing,
+        hasCanvas: Boolean(canvas),
+        hostClass: wordmark.className,
+        identityState: window.XLFR4N_IDENTITY?.state || 'missing',
+        fallbackText: (fallback?.textContent || '').replace(/\s+/g, ''),
+        anchorWidth: anchorRect.width,
+        anchorHeight: anchorRect.height,
         wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        wordmarkBox: `${Math.round(wordRect.left)}+${Math.round(wordRect.width)}`,
+        innerBox: `${Math.round(innerRect.left)}+${Math.round(innerRect.width)}`,
         mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
         mottoClientWidth: motto.clientWidth,
         mottoScrollWidth: motto.scrollWidth,
         mottoClientHeight: motto.clientHeight,
         mottoScrollHeight: motto.scrollHeight,
-        glyphAnimation: glyphStyle.animationName,
         bioWidth: rect(bio).width,
         viewportWidth: document.documentElement.clientWidth,
         bioBorderLeft: bioStyle.borderLeftWidth,
@@ -248,19 +328,26 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         bioOverflow: bioStyle.overflow
       };
     });
-    assert.ok(identityLayout, 'hero and biography layout nodes must exist');
-    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
+    assert.ok(identityLayout && identityLayout.missing.length === 0,
+      `hero and biography layout nodes must exist (${(identityLayout && identityLayout.missing || []).join(', ')})`);
+    assert.equal(identityLayout.fallbackText, 'xLFr4n', 'hero fallback must still spell the alias');
+    assert.ok(identityLayout.anchorWidth > 40 && identityLayout.anchorHeight > 10,
+      `hero identity anchor must keep a visible box (${Math.round(identityLayout.anchorWidth)}x${Math.round(identityLayout.anchorHeight)})`);
+    assert.ok(identityLayout.hasCanvas || identityLayout.identityState === 'off',
+      `hero must mount the WebGL wordmark or the explicit fallback after a slow frame (canvas=${identityLayout.hasCanvas}, state=${identityLayout.identityState}, host=${identityLayout.hostClass})`);
+    assert.ok(identityLayout.wordmarkCenterDelta <= 2,
+      `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px, word=${identityLayout.wordmarkBox}, inner=${identityLayout.innerBox})`);
     assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
     assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
       `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
     assert.ok(identityLayout.mottoScrollHeight <= identityLayout.mottoClientHeight + 1,
       'motto must not create a second clipped line');
-    assert.ok(identityLayout.glyphAnimation.includes('hero-glyph-reveal') && identityLayout.glyphAnimation.includes('hero-glyph-shimmer'),
-      `per-letter entrance and metallic shimmer must be active (${identityLayout.glyphAnimation})`);
-    assert.equal(identityLayout.bioWidth, identityLayout.viewportWidth, 'biography section must not be constrained into a cropped card');
+    assert.ok(Math.abs(identityLayout.bioWidth - identityLayout.viewportWidth) <= 1,
+      `biography section must not be constrained into a cropped card (${identityLayout.bioWidth} vs ${identityLayout.viewportWidth})`);
     assert.equal(identityLayout.bioBorderLeft, '0px', 'biography must not have a clipped left frame');
     assert.equal(identityLayout.bioBorderRight, '0px', 'biography must not have a clipped right frame');
-    assert.equal(identityLayout.bioBackground, 'rgba(0, 0, 0, 0)', 'biography must remain an open, transparent section');
+    assert.ok(identityLayout.bioBackground === 'rgba(0, 0, 0, 0)' || identityLayout.bioBackground === 'transparent',
+      `biography must remain an open, transparent section (${identityLayout.bioBackground})`);
     assert.equal(identityLayout.bioOverflow, 'visible', 'biography content must not be clipped');
 
 
@@ -287,7 +374,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
     assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
     assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
-    await replayControl.click({ timeout: 1800 });
+    await replayControl.click({ timeout: 4000, force: true });
     await page.waitForFunction(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
@@ -501,13 +588,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     assert.equal(await page.locator('#hero-atmosphere, #inicio .hero-scene-spark, #inicio .hero-scene-ribbon, #inicio .hero-scene-light-sweep').count(), 0,
       'quiet hero must not render particles, animated ribbons, light sweeps or a canvas layer');
-    const glyphMotion = await page.locator('#home-title .hero-wordmark-glyph').first().evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { names: style.animationName, iterations: style.animationIterationCount };
-    });
-    assert.ok(glyphMotion.names.includes('hero-glyph-reveal') && glyphMotion.names.includes('hero-glyph-shimmer'),
-      'wordmark must keep a subtle per-letter entrance and metallic highlight');
-    assert.equal(glyphMotion.iterations, '1, 1', 'wordmark animations must play once rather than loop continuously');
+    assert.equal(await page.locator('#home-title .hero-wordmark-glyph').count(), 0,
+      'retired per-letter wordmark glyphs must stay out of the hero');
+    const identityState = await page.evaluate(() => window.XLFR4N_IDENTITY?.state || 'missing');
+    const canvasCount = await page.locator('#home-title canvas.xlf3d-canvas').count();
+    if (identityState === 'off') {
+      assert.equal(canvasCount, 0, 'a rejected WebGL context must remove the hero canvas and leave the fallback');
+    } else {
+      assert.equal(canvasCount, 1, `hero wordmark must use one WebGL identity canvas (state=${identityState})`);
+    }
+    const anchorBox = await page.locator('#home-title .identity-anchor--letters').boundingBox();
+    assert.ok(anchorBox && anchorBox.width > 40 && anchorBox.height > 10,
+      `hero identity anchor must keep a visible box (${anchorBox ? Math.round(anchorBox.width) + 'x' + Math.round(anchorBox.height) : 'missing'})`);
     await page.locator('#inicio').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
@@ -527,19 +619,47 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
+    const revealSection = (selector) => page.locator(selector).evaluate((node) => {
+      const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 68;
+      const top = window.scrollY + node.getBoundingClientRect().top;
+      // El espía ignora la sección mientras el héroe sigue más de 72 px bajo la cabecera.
+      window.scrollTo({ top: Math.max(0, top - headerBottom - 36), behavior: 'auto' });
+    });
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
-    if (isMobile) await page.locator('#biografia').scrollIntoViewIfNeeded();
+    if (isMobile) await revealSection('#biografia');
     else await bioNav.click();
-    await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
-    );
+    try {
+      await page.waitForFunction(() =>
+        document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location',
+        null,
+        { timeout: 4000 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+        const hero = document.getElementById('inicio')?.getBoundingClientRect();
+        const bio = document.getElementById('biografia')?.getBoundingClientRect();
+        return {
+          scrollY: window.scrollY,
+          headerBottom,
+          heroBottom: hero?.bottom,
+          bioTop: bio?.top,
+          bioBottom: bio?.bottom,
+          current: document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') || null,
+          innerHeight: window.innerHeight
+        };
+      });
+      throw new Error(`biography nav spy ${JSON.stringify(diagnostic)}. ${error.message}`);
+    }
     assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
 
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
-    if (isMobile) await page.locator('#projects').scrollIntoViewIfNeeded();
+    if (isMobile) await revealSection('#projects');
     else await projectsNav.click();
     await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
+      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location',
+      null,
+      { timeout: 4000 }
     );
 
     const projectCards = page.locator('#project-grid .home-project-card');

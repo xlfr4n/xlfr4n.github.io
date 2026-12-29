@@ -533,7 +533,8 @@ html.cinema-entered body.home-refresh .profile-hero--identity .hero-wordmark-gly
 
 .home-refresh .profile-hero--identity .hero-wordmark{
   display:block;
-  width:min(980px,calc(100vw - 36px));
+  width:100%;
+  max-width:980px;
   margin-inline:auto;
   font-size:0;
   line-height:0;
