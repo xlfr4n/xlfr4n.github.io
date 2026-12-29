@@ -26,7 +26,7 @@ const workerIgnore = await read("cloudflare/crypto-challenge-worker/.gitignore")
 
 assert.equal((html.match(/data-enabled="false"/g) || []).length, 4);
 assert.match(launchDoc, /data-enabled.*cuatro compuertas.*preludio, sobre, registro y canje/);
-assert.match(workerIgnore, /^\\.secrets\\/$/m);
+assert.match(workerIgnore, /^\.secrets\/$/m);
 assert.match(html, /EN PREPARACIÓN/);
 assert.doesNotMatch(html, /data-enabled="true"/);
 assert.match(html, /reto\/reglas\/|href="\.\/reglas\/"/);
