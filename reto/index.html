@@ -4,7 +4,7 @@
 <meta name="description" content="Reto criptográfico de xLFr4n."><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://xlfr4n-crypto-challenge.xlfr4n.workers.dev; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://xlfr4n.github.io/reto/"><meta property="og:type" content="website"><meta property="og:title" content="Reto criptográfico — Portfolio xLFr4n"><meta property="og:description" content="Reto criptográfico de xLFr4n."><meta property="og:url" content="https://xlfr4n.github.io/reto/"><meta name="twitter:card" content="summary">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261227-es-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261229-private-01"><script src="../assets/i18n.js?v=20261229-i18n-03" defer></script><script src="../assets/xlfr4n.js?v=20261227-es-01" defer></script><script src="./prelude.js" defer></script><script src="./registration.js" defer></script><script src="./challenge.js" defer></script><script type="module" src="./open-envelope.js"></script><title>Reto criptográfico — Portfolio xLFr4n</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="xLFr4n"><script src="../assets/theme-init.js"></script><link rel="stylesheet" href="../assets/css/portfolio.css?v=20261229-reto-01"><link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261229-private-01"><script src="../assets/i18n.js?v=20261229-i18n-04" defer></script><script src="../assets/xlfr4n.js?v=20261227-es-01" defer></script><script src="./prelude.js" defer></script><script src="./registration.js" defer></script><script src="./challenge.js" defer></script><script type="module" src="./open-envelope.js"></script><title>Reto criptográfico — Portfolio xLFr4n</title>
 <!-- identidad 3D de xLFr4n -->
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d3" defer></script>
@@ -30,8 +30,9 @@
 <section class="challenge-design-note" aria-labelledby="challenge-design-title">
   <div class="challenge-design-eyebrow">EN PREPARACIÓN <span>/</span> DISEÑO POR CAPAS</div>
   <h2 id="challenge-design-title">No todo se resuelve desde la pantalla</h2>
-  <p>El planteamiento combinará pistas digitales con observación y comprobación fuera de la web. La respuesta esperada no se incluirá en HTML, CSS, JavaScript y la información decisiva no se publicará íntegra en el HTML, CSS o JavaScript. No es posible garantizar que una IA no ayude; el objetivo es que el reto no pueda resolverse únicamente leyendo el contenido visible y que exija verificación contextual.</p>
+  <p>La respuesta no está en el HTML, el CSS ni el JavaScript. Hace falta una comprobación fuera de la pantalla. Una IA puede ayudar a leer lo publicado; no sustituye esa comprobación.</p>
 </section></section>
+<p class="challenge-links"><a href="./reglas/">Reglas, borrador no vigente</a><a href="./privacidad/">Privacidad, borrador no vigente</a><a href="./challenge-public-key.asc">Clave pública del organizador</a><a href="./tarjeta/">Espécimen de tarjeta</a></p>
 <section class="challenge-panel"><div class="challenge-status"><span class="challenge-status-dot"></span> EN PREPARACIÓN</div><h2>Adivinanza criptográfica</h2></section>
 <section class="challenge-panel challenge-prelude" data-challenge-prelude data-enabled="false" hidden aria-labelledby="prelude-title">
 <div class="challenge-status"><span class="challenge-status-dot" aria-hidden="true"></span> FASE 01 · ESTACIÓN DE CAMPO</div>
@@ -59,11 +60,11 @@
 </section>
 <section class="challenge-panel" aria-labelledby="challenge-stats-title">
 <div class="eyebrow">PARTICIPACIÓN</div><h2 id="challenge-stats-title">Actividad</h2>
-<div class="challenge-details">
+<div class="challenge-details challenge-details--pair">
 <div><span>En progreso</span><strong data-stat-in-progress>—</strong></div>
 <div><span>Completados</span><strong data-stat-completed>—</strong></div>
 </div>
-<p class="challenge-feedback sr-only" data-stats-status role="status" aria-live="polite">Estado de las estadísticas</p>
+<p class="challenge-feedback" data-stats-status role="status" aria-live="polite">Consultando contadores…</p>
 </section>
 <section class="challenge-panel" aria-labelledby="registration-title" hidden>
 <div class="challenge-status"><span class="challenge-status-dot" aria-hidden="true"></span> REGISTRO PRIVADO · CERRADO</div>
@@ -78,7 +79,7 @@
 <div data-registration-step-two hidden>
 <label for="registration-challenge">Desafío que debes firmar</label>
 <textarea id="registration-challenge" data-registration-challenge rows="7" readonly spellcheck="false" aria-describedby="registration-help"></textarea>
-<p id="registration-help" class="challenge-feedback">Copia el texto completo y fírmalo en PGPony como firma separada. No lo modifiques.</p>
+<p id="registration-help" class="challenge-feedback">Copia el texto completo y fírmalo en PGPony como firma separada en ASCII. El bloque empieza por -----BEGIN PGP SIGNATURE-----. No lo modifiques ni uses una firma en claro.</p>
 <div class="challenge-form-controls">
 <button class="button button-quiet" type="button" data-copy-registration-challenge>Copiar desafío</button>
 </div>

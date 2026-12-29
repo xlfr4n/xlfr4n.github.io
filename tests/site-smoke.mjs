@@ -135,18 +135,18 @@ assert.ok(feedPage.includes('NOTE_001') && feedPage.includes('NOTE_002') && feed
 assert.ok(feedJs.includes('navigator.clipboard') && feedCss.includes('.feed-copy-button'), 'feed URL copy action must be wired and styled');
 assert.ok(feedPage.includes('RSS / Atom') && feedPage.includes('lector') && feedPage.includes('/feed.xml'), 'feed page must explain reader-based subscription instead of pretending the page subscribes the visitor');
 assert.ok(article.includes('provenance.source_url') && article.includes('observed_at'), 'OSINT note must document provenance');
-assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('private-repo-dialog'), 'Entorno note must have its own identity and private-repository notice');
+assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('data-private-note') && entornoNote.includes('private-access.js'), 'Entorno note must have its own identity and private-repository notice');
 assert.ok(entornoNote.includes('id="alfred-energy-orb-home"') && entornoNote.includes('data-orb-mode="working"') && entornoNote.includes('Vista de demostración'), 'Entorno note must embed ALFRED orb and disclose manual preview states');
 assert.ok(entornoNote.includes('no controla BSPWM') && entornoNote.includes('no ejecuta comandos') && entornoNote.includes('integración con el escritorio todavía no está activa'), 'ALFRED integration must state current limits accurately');
 assert.ok(entornoNoteCss.includes('#entorno-matrix') && entornoNoteCss.includes('prefers-reduced-motion') && entornoNoteCss.includes('.entorno-private-dialog'), 'Entorno note CSS must include Matrix, reduced motion and private dialog styling');
-assert.ok(entornoNoteJs.includes('IntersectionObserver') && entornoNoteJs.includes('sessionStorage') && entornoNoteJs.includes('data-orb-mode') && entornoNoteJs.includes('visibilitychange'), 'Entorno note JS must include reveal, notice, orb preview and page-visibility handling');
+assert.ok(entornoNoteJs.includes('IntersectionObserver') && entornoNoteJs.includes('data-orb-mode') && entornoNoteJs.includes('visibilitychange'), 'Entorno note JS must include reveal, orb preview and page-visibility handling');
+assert.ok(read('assets/js/private-access.js').includes('sessionStorage'), 'private repository notice must remember that the tab already showed it');
 assert.ok(alfredOrbJs.includes('Orbe de energía de ALFRED') && alfredOrbJs.includes('webglcontextlost') && alfredOrbJs.includes('__alfredOrbDispose'), 'Embedded orb must retain ALFRED WebGL lifecycle');
 assert.ok(alfredOrbCss.includes('.presence-home-glow') && alfredOrbCss.includes('aura azul en reposo') && alfredOrbCss.includes('núcleo de oro cálido'), 'Embedded orb must preserve ALFRED blue aura and warm core identity');
 assert.ok(reportTemplate.includes('Scope') && reportTemplate.includes('Evidencia saneada') && reportTemplate.includes('Limitaciones') && reportTemplate.includes('Mitigación'), 'report template must cover scope, evidence, limitations and remediation');
 
-assert.ok(challenge.includes('EN PREPARACIÓN') && challenge.includes('No es posible garantizar que una IA no ayude'), 'challenge page must be honest about AI limitations');
-assert.ok(challenge.includes('observación y comprobación fuera de la web') && challenge.includes('no se publicará íntegra en el HTML, CSS o JavaScript'), 'challenge design must remain layered and must not expose decisive material to the client');
-assert.ok(challenge.includes('respuesta esperada no se incluirá en HTML, CSS, JavaScript'), 'challenge must not expose answer material to the client');
+assert.ok(challenge.includes('EN PREPARACIÓN') && challenge.includes('no sustituye esa comprobación'), 'challenge page must be honest about AI limitations');
+assert.ok(challenge.includes('La respuesta no está en el HTML, el CSS ni el JavaScript.'), 'challenge design must remain layered and must not expose decisive material to the client');
 assert.ok(challenge.includes('data-enabled="false"') && challenge.includes('Canje cerrado'), 'challenge validator must remain disabled until the physical challenge is finalized');
 assert.ok(challenge.includes('src="./challenge.js"') && challenge.includes('https://xlfr4n-crypto-challenge.xlfr4n.workers.dev'), 'challenge page must load the client and allow its exact Worker endpoint in CSP');
 assert.ok(challengeJs.includes('form.dataset.enabled !== "true"'), 'challenge client must fail closed while participation is disabled');

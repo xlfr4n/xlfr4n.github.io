@@ -55,6 +55,7 @@ jobs:
           node --check cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs
           node tests/crypto-envelope.mjs
           node tests/crypto-envelope-ui.mjs
+          node tests/reto-cierre.mjs
           node tests/crypto-envelope-cli.mjs
           node --check cloudflare/crypto-challenge-worker/src/index.js
           node --check cloudflare/crypto-challenge-worker/src/handler.js
@@ -67,6 +68,9 @@ jobs:
           node --check cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs
           node --check cloudflare/crypto-challenge-worker/scripts/admin.mjs
           node --check cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs
+          node --check cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs
+          node --check cloudflare/crypto-challenge-worker/scripts/render-cards.mjs
+          node --check tests/reto-cierre.mjs
           npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/xlfr4n-challenge-worker-dist --config cloudflare/crypto-challenge-worker/wrangler.jsonc
           node tests/site-smoke.mjs
           node tests/home-cinema-static.mjs
@@ -107,11 +111,11 @@ jobs:
               "assets/archive/identity-past/xlfr4n-mascot.svg", "assets/archive/identity-past/xlfr4n-mascot-animated.svg", "assets/archive/identity-past/xlfr4n-mascot-front.svg", "assets/archive/identity-past/xlfr4n-mascot-side.svg", "assets/archive/identity-past/xlfr4n-mascot-expressions.svg",
               "assets/archive/identity-past/xlfr4n-favicon.png", "assets/archive/identity-past/xlfr4n-logo.png", "assets/archive/identity-past/xlfr4n-mascot.png", "assets/archive/identity-past/xlfr4n-mascot-front.png",
               "assets/archive/identity-past/xlfr4n-mascot-side.png", "assets/archive/identity-past/xlfr4n-mascot-expressions.png", "assets/xlfr4n-banner.svg", "status/index.html", "proyectos/index.html", "evidencia/index.html", "timeline/index.html", "assets/github-public.js", "data/security-platforms.json", "data/timeline.json", "data/projects.json", "data/evidence.json", "data/writeups.json", "data/htb.json", "feed.xml",
-              "terminal/index.html", "play/index.html", "writeups/index.html", "feed/index.html", "reto/index.html", "reto/crypto-envelope.js", "reto/open-envelope.js", "reto/prelude.js", "tests/crypto-envelope.mjs", "tests/crypto-envelope-ui.mjs", "tests/crypto-envelope-cli.mjs", "docs/CRYPTO-CHALLENGE.md", "docs/CRYPTO-CHALLENGE-REGISTRATION.md", "docs/CRYPTO-CHALLENGE-ENCRYPTION.md",
+              "terminal/index.html", "play/index.html", "writeups/index.html", "feed/index.html", "reto/index.html", "reto/crypto-envelope.js", "reto/open-envelope.js", "reto/prelude.js", "reto/reglas/index.html", "reto/privacidad/index.html", "reto/tarjeta/index.html", "tests/crypto-envelope.mjs", "tests/crypto-envelope-ui.mjs", "tests/crypto-envelope-cli.mjs", "tests/reto-cierre.mjs", "docs/CRYPTO-CHALLENGE.md", "docs/CRYPTO-CHALLENGE-REGISTRATION.md", "docs/CRYPTO-CHALLENGE-ENCRYPTION.md", "docs/RETO-LANZAMIENTO.md",
               "writeups/osint-provenance/index.html", "writeups/xlfr4n-entorno/index.html", "writeups/template/index.html", "assets/css/entorno-note.css", "assets/js/entorno-note.js", "assets/css/alfred-energy-orb.css", "assets/js/alfred-energy-orb.js", "reto/registration.js", "tests/portfolio-browser.mjs", "tests/challenge-worker-security.mjs", "tests/challenge-worker-runtime.mjs", ".github/workflows/pages.yml",
               "cloudflare/crypto-challenge-worker/README.md", "cloudflare/crypto-challenge-worker/package.json", "cloudflare/crypto-challenge-worker/wrangler.jsonc",
               "cloudflare/crypto-challenge-worker/src/index.js", "cloudflare/crypto-challenge-worker/src/handler.js", "cloudflare/crypto-challenge-worker/src/challenge-state.js", "cloudflare/crypto-challenge-worker/src/security.js", "cloudflare/crypto-challenge-worker/src/submission-verifier.js",
-              "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs", "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs", "cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs", "cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs", "cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs", "cloudflare/crypto-challenge-worker/tests/admin-review-evidence.mjs", "cloudflare/crypto-challenge-worker/tests/organizer-keygen.mjs",
+              "cloudflare/crypto-challenge-worker/scripts/generate-codes.mjs", "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs", "cloudflare/crypto-challenge-worker/scripts/verify-submission.mjs", "cloudflare/crypto-challenge-worker/scripts/generate-organizer-key.mjs", "cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs", "cloudflare/crypto-challenge-worker/scripts/render-cards.mjs", "cloudflare/crypto-challenge-worker/tests/submission-verifier.mjs", "cloudflare/crypto-challenge-worker/tests/admin-review-evidence.mjs", "cloudflare/crypto-challenge-worker/tests/organizer-keygen.mjs",
           ]
           missing = [path for path in required if not (root / path).is_file()]
           if missing:

@@ -56,7 +56,7 @@ Estas pruebas no sustituyen una comprobación real en Safari/iPhone ni una revis
 
 La página incorpora `reto/open-envelope.js` y una interfaz oculta por defecto. El formulario solo se muestra si su compuerta local se cambia expresamente a `data-enabled="true"`; además, exige HTTPS, descarga el JSON cifrado desde la misma ruta oficial y realiza el descifrado en el dispositivo mediante `openChallengeEnvelope`. La frase se borra del campo al terminar y no se almacena en `localStorage`, `sessionStorage` ni se envía al Worker.
 
-El archivo `reto/edition-v1.envelope.json` todavía no existe en la publicación. La estación ya está instalada; no ejecutar de nuevo el generador físico. No habilites el formulario ni publiques el ciphertext hasta redactar el mensaje definitivo, sellarlo con la frase existente y probarlo en Safari/iPhone y escritorio.
+El archivo `reto/edition-v1.envelope.json` sigue sin publicarse. El texto del sobre está en `cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs` y no incluye la frase. La estación ya está instalada; no ejecutar de nuevo el generador físico. No habilites el formulario ni publiques el ciphertext hasta sellarlo con la frase existente, fuera de este chat y fuera de git, y probarlo en Safari en un iPhone y en escritorio.
 
 ## Pendiente antes de publicar
 
