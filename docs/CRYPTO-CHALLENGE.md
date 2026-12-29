@@ -58,7 +58,7 @@ Comprobado en el repositorio el 29 de diciembre de 2026. Las compuertas no se ha
 - Página pública: `/reto/`, muestra `EN PREPARACIÓN`. Sobre, registro y canje siguen con `data-enabled="false"`.
 - Reglas y privacidad: borradores públicos en `/reto/reglas/` y `/reto/privacidad/`. No están en vigor. Faltan la base jurídica, el plazo adoptado, la forma jurídica del responsable y el encargo con Cloudflare.
 - Clave pública: publicada en `reto/challenge-public-key.asc`. Huella `97DB EF58 B57F 3ECE A132 DB52 F843 18E6 A40B 18A1`, UID `xLFr4n Crypto Challenge`. La clave privada no está en el repositorio. El propietario tiene que confirmar que conserva el archivo cifrado.
-- Sobre: el texto está en `scripts/edition-v1-message.mjs` y no incluye la frase. `reto/edition-v1.envelope.json` no se publica hasta sellarlo con la frase existente, fuera de git. No regenerar la estación.
+- Sobre: el texto no está en el repositorio. Vive solo en `.secrets/edition-v1-message.txt`, que no se sube. `reto/edition-v1.envelope.json` no se publica hasta sellarlo con la frase existente. No regenerar la estación.
 - Worker en producción, según la configuración que mostró el propietario: script `xlfr4n-crypto-challenge`, despliegue `9707494b`, compuertas en `false`, `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` presentes, `COMPLETION_ADMIN_TOKEN` ausente, Durable Object `xlfr4n-crypto-challenge_ChallengeState`, logs apagados. No está demostrado que ese paquete sea el blob actual de `main`. GitHub Actions solo ejecuta `wrangler deploy --dry-run`.
 - No rotar `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`.
 - Tarjetas definitivas: no emitidas. El espécimen de `/reto/tarjeta/` no es canjeable.

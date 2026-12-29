@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openChallengeEnvelope, sealChallengeEnvelope } from "../reto/crypto-envelope.js";
-import { EDITION_V1_MESSAGE } from "../cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs";
+import { readEditionMessage } from "../cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs";
 import { parseCardFile, renderCardSheet } from "../cloudflare/crypto-challenge-worker/scripts/render-cards.mjs";
 import { verifyRegistrationProof } from "../cloudflare/crypto-challenge-worker/src/pgp-registration.js";
 import { createCardCodes, verifyCardCode } from "../cloudflare/crypto-challenge-worker/src/security.js";
@@ -34,9 +34,11 @@ assert.doesNotMatch(rules + privacy + specimen + html, /edition-v1-passphrase|BE
 assert.match(sitemap, /https:\/\/xlfr4n\.github\.io\/reto\/reglas\//);
 assert.match(sitemap, /https:\/\/xlfr4n\.github\.io\/reto\/privacidad\//);
 assert.match(specimen, /v1\.especimen\.no-valido/);
-assert.doesNotMatch(EDITION_V1_MESSAGE, /Final-answer: [A-Z]{24}/);
-assert.doesNotMatch(EDITION_V1_MESSAGE, /edition-v1-passphrase/);
-assert.match(EDITION_V1_MESSAGE, /XLFR4N-CRYPTO-001/);
+const messageScript = await read("cloudflare/crypto-challenge-worker/scripts/edition-v1-message.mjs");
+assert.doesNotMatch(messageScript, /export const EDITION_V1_MESSAGE|FINAL SUBMISSION/);
+assert.ok(messageScript.length < 4000, "the public reader must not carry the envelope text");
+const trialPlaintext = "Texto de ensayo local. No es el sobre del reto.";
+assert.doesNotMatch(trialPlaintext, /Final-answer: [A-Z]{24}/);
 assert.equal(await verifyCardCode("v1.especimen.no-valido", "x".repeat(40)), null);
 assert.throws(() => parseCardFile("CARD-000: v1.especimen.no-valido\n"), /formato privado/);
 
@@ -48,16 +50,27 @@ assert.equal(await verifyCardCode(trialCards[0].code, trialKey), trialCards[0].c
 assert.equal(await verifyCardCode(trialCards[0].code, "y".repeat(40)), null);
 
 const started = Date.now();
-const envelope = await sealChallengeEnvelope(EDITION_V1_MESSAGE, "auditoria-local-desechable-xxxx");
+const envelope = await sealChallengeEnvelope(trialPlaintext, "auditoria-local-desechable-xxxx");
 const opened = await openChallengeEnvelope(envelope, "auditoria-local-desechable-xxxx");
-assert.equal(opened, EDITION_V1_MESSAGE);
-assert.doesNotMatch(JSON.stringify(envelope), /Has abierto el primer sobre/);
+assert.equal(opened, trialPlaintext);
+assert.doesNotMatch(JSON.stringify(envelope), /Texto de ensayo local/);
 await assert.rejects(() => openChallengeEnvelope(envelope, "auditoria-local-desechable-yyyy"));
 const chars = envelope.ciphertext.split("");
 chars[8] = chars[8] === "A" ? "B" : "A";
 const tampered = { ...envelope, ciphertext: chars.join("") };
 await assert.rejects(() => openChallengeEnvelope(tampered, "auditoria-local-desechable-xxxx"));
 console.log("Sobre de ensayo, milisegundos locales:", Date.now() - started);
+
+const privateRoot = await mkdtemp(join(tmpdir(), "xlfr4n-message-"));
+await chmod(privateRoot, 0o700);
+const privateMessage = join(privateRoot, "edition-v1-message.txt");
+await writeFile(privateMessage, trialPlaintext, { mode: 0o600 });
+await chmod(privateMessage, 0o600);
+const accepted = await readEditionMessage({ root: privateRoot });
+assert.equal(accepted.message, trialPlaintext);
+await chmod(privateMessage, 0o644);
+await assert.rejects(() => readEditionMessage({ root: privateRoot }), /permisos 600/);
+await rm(privateRoot, { recursive: true, force: true });
 
 const organizerKey = await openpgp.readKey({ armoredKey: publicKeyArmored });
 assert.equal(organizerKey.getFingerprint().toUpperCase(), "97DBEF58B57F3ECEA132DB52F84318E6A40B18A1");
@@ -127,7 +140,7 @@ try {
     }),
     /firma separada en ASCII/
   );
-  console.log("PGPony-equivalente GnuPG: firma separada aceptada, firma en claro rechazada.");
+  console.log("GnuPG: firma separada aceptada, firma en claro rechazada. PGPony no se ha ejecutado.");
 } finally {
   await rm(home, { recursive: true, force: true });
 }

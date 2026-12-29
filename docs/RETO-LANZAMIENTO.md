@@ -42,7 +42,7 @@ Binding:
 Archivos que no se suben, todos bajo `cloudflare/crypto-challenge-worker/.secrets/`:
 
 - `edition-v1-passphrase.txt`, la frase que ya existe. La escribes tú. No la pegues en el chat ni en git.
-- `edition-v1-message.txt`, lo escribe el generador.
+- `edition-v1-message.txt`, lo escribes tú. No lo subas. El script solo comprueba que el archivo privado es legible y no imprime el texto.
 - `organizer-private.asc` y su contraseña, aparte.
 - `completion-admin-token.txt`
 - `cards/edition-v1-cards-*.txt` y el HTML imprimible derivado.
@@ -57,6 +57,8 @@ Desde `cloudflare/crypto-challenge-worker/`:
 
 ```sh
 install -m 700 -d .secrets
+install -m 600 /dev/null .secrets/edition-v1-message.txt
+# escribe ahí el texto del sobre, en local; no lo copies a git ni al chat
 install -m 600 /dev/null .secrets/edition-v1-passphrase.txt
 # edita ese archivo en local con la frase ya existente; no la copies a git
 node scripts/edition-v1-message.mjs
