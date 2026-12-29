@@ -6,7 +6,7 @@
   if (!button || !status || !results) return;
   const formatDate = (value) => {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? 'Fecha no disponible' : new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+    return Number.isNaN(date.getTime()) ? 'Fecha no disponible' : new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-GB' : 'es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
   };
   button.addEventListener('click', async () => {
     button.disabled = true;
