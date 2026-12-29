@@ -53,7 +53,7 @@ La frase de apertura no está en esta máquina. Sin ella no se genera el JSON re
 
 ## Historial público del primer sobre
 
-El commit `5b2466a` metió el texto del primer sobre en `scripts/edition-v1-message.mjs`. No metió la frase de apertura ni la respuesta final: el archivo lo declara en el comentario, y la respuesta del participante queda como el marcador de veinticuatro letras, no como solución. El commit `296429c` quitó ese texto del árbol actual. Sigue pudiéndose leer con el historial de git, porque no se reescribió. Este documento no lo copia.
+El commit `5b2466a` publicó el texto completo del primer sobre en `scripts/edition-v1-message.mjs`, incluidas las instrucciones operativas y la plantilla de entrega. No publicó la frase de apertura, el sello, la matriz, la ubicación física ni la respuesta final. El texto sigue siendo legible desde el historial público de GitHub aunque el commit `296429c` lo quitara del árbol actual. Por tanto, ese contenido no puede tratarse como secreto ni como recompensa exclusiva por abrir el sobre. Solo se puede reutilizar si se acepta que son instrucciones ya públicas; si el sobre debe revelar contenido reservado, hay que redactar un mensaje nuevo antes de sellarlo.
 
 ## Cuando autorices el sellado, y todavía sin abrir
 
@@ -115,5 +115,5 @@ El workflow pasó WebKit y Chromium de Playwright, y GnuPG con OpenPGP.js. No se
 2. Sobre sellado, probado en el iPhone, formulario todavía cerrado hasta ese momento.
 3. Canal de entrega decidido. Hoy no hay dirección publicada.
 4. Lote real custodiado.
-5. Entonces, y solo entonces: `data-enabled="true"` en las tres compuertas de la página y `REGISTRATION_ENABLED` junto con `CHALLENGE_ENABLED` en el Worker. `COMPLETION_ADMIN_ENABLED` solo mientras operes, si no quieres dejarla abierta.
+5. Entonces, y solo entonces: `data-enabled="true"` en las cuatro compuertas de la página (preludio, sobre, registro y canje) y `REGISTRATION_ENABLED` junto con `CHALLENGE_ENABLED` en el Worker. `COMPLETION_ADMIN_ENABLED` solo mientras operes, si no quieres dejarla abierta.
 6. Despliegue consciente. No forma parte de esta rama.
