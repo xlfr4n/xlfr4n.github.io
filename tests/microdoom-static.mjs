@@ -5,8 +5,8 @@ const html = fs.readFileSync('play/index.html', 'utf8');
 const js = fs.readFileSync('play/microdoom.js', 'utf8');
 
 assert.match(html, /<canvas[^>]+id="game"[^>]+width="320"[^>]+height="200"/);
-assert.match(html, /<script[^>]+src="\.\/microdoom\.js"/);
-assert.doesNotMatch(html, /<script[^>]+src="\.\/microdoom\.js"><\/script><script>/);
+assert.match(html, /<script[^>]+src="\.\/microdoom\.js(?:\?[^"]*)?"/);
+assert.doesNotMatch(html, /<script[^>]+src="\.\/microdoom\.js(?:\?[^"]*)?"><\/script><script>/);
 
 const mapBlock = js.match(/const MAP = \[(.*?)\n  \];/s)?.[1] ?? '';
 const rows = [...mapBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
