@@ -94,6 +94,7 @@ jobs:
           path: artifacts/portfolio-preview/
           if-no-files-found: warn
       - name: Validate required files and local links
+        if: success() || failure()
         shell: python
         run: |
           from pathlib import Path
