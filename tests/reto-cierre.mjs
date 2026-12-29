@@ -21,8 +21,12 @@ const specimen = await read("reto/tarjeta/index.html");
 const wrangler = await read("cloudflare/crypto-challenge-worker/wrangler.jsonc");
 const publicKeyArmored = await read("reto/challenge-public-key.asc");
 const sitemap = await read("sitemap.xml");
+const launchDoc = await read("docs/RETO-LANZAMIENTO.md");
+const workerIgnore = await read("cloudflare/crypto-challenge-worker/.gitignore");
 
 assert.equal((html.match(/data-enabled="false"/g) || []).length, 4);
+assert.match(launchDoc, /data-enabled.*cuatro compuertas.*preludio, sobre, registro y canje/);
+assert.match(workerIgnore, /^\\.secrets\\/$/m);
 assert.match(html, /EN PREPARACIÓN/);
 assert.doesNotMatch(html, /data-enabled="true"/);
 assert.match(html, /reto\/reglas\/|href="\.\/reglas\/"/);
