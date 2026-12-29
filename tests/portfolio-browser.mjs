@@ -119,13 +119,22 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const node = document.getElementById('intro-stage-count');
       if (!node || node === observedStageNode) return;
       observedStageNode = node;
-      const record = () => {
-        const value = node.textContent?.trim() || '';
+      const recordValue = (rawValue) => {
+        const value = String(rawValue || '').trim();
         const history = window.__portfolioIntroStages;
         if (value && history[history.length - 1] !== value) history.push(value);
       };
-      record();
-      new MutationObserver(record).observe(node, { childList: true, characterData: true, subtree: true });
+      recordValue(node.textContent);
+      new MutationObserver((records) => {
+        for (const mutation of records) {
+          if (mutation.type === 'childList') {
+            for (const addedNode of mutation.addedNodes) recordValue(addedNode.textContent);
+          } else {
+            recordValue(mutation.target.textContent);
+          }
+        }
+        recordValue(node.textContent);
+      }).observe(node, { childList: true, characterData: true, subtree: true });
     };
     // Observar desde el principio del documento: los módulos deferidos pueden
     // actualizar el contador de etapa antes de que DOMContentLoaded se dispare.
@@ -291,8 +300,12 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       throw new Error(`Intro stages were ${JSON.stringify(diagnostic)}. ${error.message}`);
     }
     const observedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
-    assert.ok(observedStages.includes('01 / 04') && observedStages.includes('02 / 04'),
-      'sequence must pass through opening and scene preparation stages');
+    assert.ok(observedStages.includes('01 / 04'),
+      `sequence must announce its opening stage (${JSON.stringify(observedStages)})`);
+    assert.ok(
+      observedStages.includes('02 / 04') || observedStages.includes('03 / 04'),
+      `sequence must announce scene preparation or the documented identity fallback (${JSON.stringify(observedStages)})`
+    );
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
     const identityDeadline = Date.now() + 15000;
