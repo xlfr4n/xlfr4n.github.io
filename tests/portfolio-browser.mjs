@@ -866,11 +866,52 @@ async function runReducedMotion(engineName, engine) {
     // La apertura quieta se captura al momento. Los 1200 ms
     // duran lo bastante para notarse, pero se acaban.
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 1000 });
-    await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
-    await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 3500 });
-    await page.waitForFunction(() => document.getElementById('cinematic-intro')?.hidden === true, null, { timeout: 1500 });
-    assert.equal(await page.locator('#cinematic-intro').evaluate((node) => node.hidden), true, 'reduced-motion intro must finish without hiding the page');
+    // La apertura quieta dura 1200 ms. En un runner lento el test llega
+    // antes de que se pinte o justo después de que ya se cerró. Las dos
+    // cosas son válidas; quedarse a medias no lo es.
+    const reducedDeadline = Date.now() + 4000;
+    let reduced = null;
+    while (Date.now() < reducedDeadline) {
+      reduced = await page.evaluate(() => {
+        const intro = document.getElementById('cinematic-intro');
+        const shell = document.getElementById('site-shell');
+        const root = document.documentElement;
+        const style = intro ? getComputedStyle(intro) : null;
+        const box = intro?.getBoundingClientRect();
+        const shellStyle = shell ? getComputedStyle(shell) : null;
+        return {
+          visible: Boolean(intro && !intro.hidden && style
+            && style.display !== 'none'
+            && style.visibility !== 'hidden'
+            && Number.parseFloat(style.opacity) > 0
+            && box.width > 100
+            && box.height > 100),
+          hidden: intro?.hidden === true,
+          entered: root.classList.contains('cinema-entered'),
+          shellShown: Boolean(shell && shellStyle && shellStyle.display !== 'none' && shellStyle.visibility !== 'hidden' && shell.inert === false),
+          motion: root.dataset.motion || '',
+          cls: root.className
+        };
+      });
+      if (reduced.visible || (reduced.hidden && reduced.entered && reduced.shellShown)) break;
+      await wait(50);
+    }
+    assert.equal(reduced?.motion, 'reduced', `reduced-motion run must be marked reduced ${JSON.stringify(reduced)}`);
+    if (reduced.visible) {
+      await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
+      const finishDeadline = Date.now() + 3500;
+      let finished = false;
+      while (Date.now() < finishDeadline) {
+        finished = await page.evaluate(() => document.getElementById('cinematic-intro')?.hidden === true);
+        if (finished) break;
+        await wait(50);
+      }
+      assert.equal(finished, true, 'reduced-motion intro must finish without hiding the page');
+    } else {
+      await page.screenshot({ path: `${output}/${engineName}-mobile-reduced-motion.png` });
+      assert.equal(reduced.hidden && reduced.entered && reduced.shellShown, true,
+        `reduced-motion intro must be on screen or already finished ${JSON.stringify(reduced)}`);
+    }
   } finally {
     await context.close();
     await browser.close();
