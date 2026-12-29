@@ -363,7 +363,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       button.style.cssText = 'position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:0;z-index:10000';
       document.body.append(button);
     });
-    const replayControl = page.locator('#replay-probe');
     const replayPrecondition = await page.evaluate(() => ({
       shellInert: document.getElementById('site-shell')?.inert,
       introHidden: document.getElementById('cinematic-intro')?.hidden,
@@ -374,16 +373,46 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
     assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
     assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
-    await replayControl.click({ timeout: 4000, force: true });
-    await page.waitForFunction(() => {
+    // El botón sonda mide 12px y puede quedar bajo otra capa en WebKit táctil.
+    // El click del DOM dispara el mismo listener, y el estado se lee en ese turno:
+    // playIntro pone cinema-pending, cinema-running e inert antes del frame WebGL.
+    // waitForFunction cortaba a los 1800 ms con el hilo ocupado y sin ver esas clases.
+    const replayOpened = await page.evaluate(() => {
+      document.getElementById('replay-probe')?.click();
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
       const root = document.documentElement;
-      return Boolean(intro && !intro.hidden
-        && root.classList.contains('cinema-pending')
-        && root.classList.contains('cinema-running')
-        && shell?.inert === true);
-    }, null, { polling: 50, timeout: 1800 });
+      const style = intro ? getComputedStyle(intro) : null;
+      const rect = intro?.getBoundingClientRect();
+      return {
+        hidden: intro ? intro.hidden : null,
+        pending: root.classList.contains('cinema-pending'),
+        running: root.classList.contains('cinema-running'),
+        entered: root.classList.contains('cinema-entered'),
+        booting: root.classList.contains('cinema-booting'),
+        inert: shell?.inert === true,
+        display: style?.display || '',
+        visibility: style?.visibility || '',
+        position: style?.position || '',
+        width: rect?.width || 0,
+        height: rect?.height || 0,
+        innerWidth,
+        innerHeight,
+        cls: root.className
+      };
+    });
+    assert.equal(replayOpened.hidden, false, `replay overlay must be open ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.pending, true, `replay must be pending ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.running, true, `replay must be running ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.inert, true, `replay must lock the page ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.booting, false, `replay must not re-arm the first-visit watchdog ${JSON.stringify(replayOpened)}`);
+    assert.notEqual(replayOpened.display, 'none', `replay overlay must be displayed ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.visibility, 'visible', `replay overlay must be visible ${JSON.stringify(replayOpened)}`);
+    assert.equal(replayOpened.position, 'fixed', `replay overlay must cover as a fixed layer ${JSON.stringify(replayOpened)}`);
+    assert.ok(
+      replayOpened.width >= replayOpened.innerWidth - 2 && replayOpened.height >= replayOpened.innerHeight - 2,
+      `replay overlay must cover the viewport ${JSON.stringify(replayOpened)}`
+    );
     // Se llama otra vez al callback tras clearTimeout, como si el temporizador
     // llegara tarde. El seguro de arranque tiene que ignorarlo mientras hay una repetición.
     const staleWatchdogProbe = await page.evaluate(() => {
@@ -415,22 +444,6 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(staleWatchdogProbe.afterRunning, true, 'stale watchdog callback must not end the replay');
     assert.equal(staleWatchdogProbe.afterHidden, false, 'stale watchdog callback must not hide the intro');
     assert.equal(staleWatchdogProbe.afterShellInert, true, 'stale watchdog callback must not unlock the background');
-    await page.waitForFunction(() => {
-      const intro = document.getElementById('cinematic-intro');
-      const shell = document.getElementById('site-shell');
-      const root = document.documentElement;
-      const style = intro ? getComputedStyle(intro) : null;
-      const rect = intro?.getBoundingClientRect();
-      return Boolean(intro && !intro.hidden
-        && root.classList.contains('cinema-pending')
-        && root.classList.contains('cinema-running')
-        && shell?.inert === true
-        && style?.display !== 'none'
-        && style?.visibility === 'visible'
-        && style?.position === 'fixed'
-        && rect?.width >= innerWidth - 2
-        && rect?.height >= innerHeight - 2);
-    }, null, { polling: 50, timeout: 1200 });
 
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
@@ -439,8 +452,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     );
     const replaySkip = page.locator('#skip-intro');
     try {
-      await page.waitForFunction(
-        () => {
+      const skipDeadline = Date.now() + 1800;
+      let skipVisible = false;
+      while (Date.now() < skipDeadline) {
+        skipVisible = await page.evaluate(() => {
           const intro = document.getElementById('cinematic-intro');
           const button = document.getElementById('skip-intro');
           const style = button && getComputedStyle(button);
@@ -450,10 +465,11 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
             && style.visibility !== 'hidden'
             && box?.width > 0
             && box?.height > 0);
-        },
-        null,
-        { timeout: 1800 }
-      );
+        });
+        if (skipVisible) break;
+        await wait(50);
+      }
+      if (!skipVisible) throw new Error('skip control was not visible during replay');
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const intro = document.getElementById('cinematic-intro');
@@ -490,42 +506,49 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     // El título, la etapa y el logo repetidos siguen visibles durante la animación larga del GLB.
     // Esperar más solo vería la página final, que ya está oculta.
     try {
-      await page.waitForFunction(() => {
-        const intro = document.getElementById('cinematic-intro');
-        const title = document.getElementById('intro-title');
-        const sequence = document.querySelector('.intro-sequence');
-        const content = document.querySelector('.intro-content');
-        const animatedContent = document.querySelector('.intro-content-inner');
-        const visible = (node, minimumOpacity = 0.5) => {
-          if (!node) return false;
-          const style = getComputedStyle(node);
-          const box = node.getBoundingClientRect();
-          return style.display !== 'none'
-            && style.visibility !== 'hidden'
-            && Number.parseFloat(style.opacity) > minimumOpacity
-            && box.width > 0
-            && box.height > 0;
-        };
-        const rect = intro?.getBoundingClientRect();
-        const centerElement = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-        const overlayCoversViewport = Boolean(rect
-          && rect.left <= 1 && rect.top <= 1
-          && rect.right >= innerWidth - 1 && rect.bottom >= innerHeight - 1);
-        const overlayOwnsTopLayer = Boolean(intro && centerElement && intro.contains(centerElement));
-        const introStyle = intro ? getComputedStyle(intro) : null;
-        return Boolean(intro && !intro.hidden
-          && document.documentElement.classList.contains('cinema-running')
-          && document.getElementById('site-shell')?.inert === true
-          && introStyle?.position === 'fixed'
-          && Number.parseInt(introStyle.zIndex, 10) >= 2500
-          && overlayCoversViewport
-          && overlayOwnsTopLayer
-          && visible(intro, 0.9)
-          && visible(content, 0.85)
-          && visible(animatedContent, 0.85)
-          && visible(title, 0.5)
-          && visible(sequence, 0.5));
-      }, null, { polling: 50, timeout: 3200 });
+      const contentDeadline = Date.now() + 3200;
+      let replayContentVisible = false;
+      while (Date.now() < contentDeadline) {
+        replayContentVisible = await page.evaluate(() => {
+          const intro = document.getElementById('cinematic-intro');
+          const title = document.getElementById('intro-title');
+          const sequence = document.querySelector('.intro-sequence');
+          const content = document.querySelector('.intro-content');
+          const animatedContent = document.querySelector('.intro-content-inner');
+          const visible = (node, minimumOpacity = 0.5) => {
+            if (!node) return false;
+            const style = getComputedStyle(node);
+            const box = node.getBoundingClientRect();
+            return style.display !== 'none'
+              && style.visibility !== 'hidden'
+              && Number.parseFloat(style.opacity) > minimumOpacity
+              && box.width > 0
+              && box.height > 0;
+          };
+          const rect = intro?.getBoundingClientRect();
+          const centerElement = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+          const overlayCoversViewport = Boolean(rect
+            && rect.left <= 1 && rect.top <= 1
+            && rect.right >= innerWidth - 1 && rect.bottom >= innerHeight - 1);
+          const overlayOwnsTopLayer = Boolean(intro && centerElement && intro.contains(centerElement));
+          const introStyle = intro ? getComputedStyle(intro) : null;
+          return Boolean(intro && !intro.hidden
+            && document.documentElement.classList.contains('cinema-running')
+            && document.getElementById('site-shell')?.inert === true
+            && introStyle?.position === 'fixed'
+            && Number.parseInt(introStyle.zIndex, 10) >= 2500
+            && overlayCoversViewport
+            && overlayOwnsTopLayer
+            && visible(intro, 0.9)
+            && visible(content, 0.85)
+            && visible(animatedContent, 0.85)
+            && visible(title, 0.5)
+            && visible(sequence, 0.5));
+        });
+        if (replayContentVisible) break;
+        await wait(50);
+      }
+      if (!replayContentVisible) throw new Error('replay content was not visible');
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const inspect = (node) => {
