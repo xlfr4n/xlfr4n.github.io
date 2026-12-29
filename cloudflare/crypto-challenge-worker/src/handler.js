@@ -409,8 +409,12 @@ export async function handleRequest(request, env) {
         participantToken,
         status: "in_progress"
       }, 201, cors);
-    } catch {
-      return jsonResponse({ ok: false, message: "No se pudo verificar la prueba PGP." }, 400, cors);
+    } catch (error) {
+      const detachedHint = "La firma tiene que ser una firma separada en ASCII, no un mensaje firmado en claro.";
+      const message = error instanceof TypeError && error.message === detachedHint
+        ? detachedHint
+        : "No se pudo verificar la prueba PGP.";
+      return jsonResponse({ ok: false, message }, 400, cors);
     }
   }
 

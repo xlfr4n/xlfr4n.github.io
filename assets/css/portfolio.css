@@ -325,6 +325,22 @@ body:before{background:radial-gradient(ellipse at 74% -5%,rgba(29,206,214,.12),t
 .brand-terminal-name{display:flex;flex-direction:column;gap:2px;line-height:1.1}
 .brand-terminal-name strong{font-size:13px;letter-spacing:.04em}
 .brand-terminal-name small{color:var(--muted);font:8px var(--mono);letter-spacing:.18em}
+
+.challenge-links{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px 16px;margin:18px 0 8px}
+.challenge-links a{color:#e2b45a;font:11px var(--mono);letter-spacing:.04em}
+.challenge-copy{position:relative;z-index:1;max-width:720px;margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.75}
+.challenge-copy li+li{margin-top:8px}
+.challenge-details--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card-sheet{position:relative;z-index:1;max-width:440px;margin-top:18px;padding:22px 22px 18px;border:1px solid rgba(226,180,90,.45);border-radius:12px;background:#071016}
+.card-sheet h2{margin:8px 0 6px;font-size:22px}
+.card-watermark,.card-label{color:#e2b45a;font:10px var(--mono);letter-spacing:.14em}
+.card-code{margin:8px 0 0;color:#f3f7f8;font:12px var(--mono);word-break:break-all}
+@media(max-width:720px){.challenge-details--pair{grid-template-columns:1fr}}
+@media print{
+  .site-header,.home-footer,.skip-link,.challenge-links,.challenge-page-head{display:none!important}
+  .card-sheet{border-color:#111;background:#fff;color:#111}
+  .card-code{color:#111}
+}
 .challenge-design-note{max-width:850px;margin:26px 0 42px;padding:22px 24px;border:1px solid rgba(255,181,71,.22);border-radius:9px;background:linear-gradient(135deg,rgba(255,181,71,.075),rgba(255,255,255,.015));box-shadow:inset 0 1px rgba(255,255,255,.025)}
 .challenge-design-eyebrow{color:#ffbf59;font:9px var(--mono);letter-spacing:.16em;text-transform:uppercase}
 .challenge-design-eyebrow span{padding-inline:6px;color:var(--muted-2)}

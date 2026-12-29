@@ -1,8 +1,6 @@
 # Protocolo de entrega final PGP — xLFr4n
 
-**Fase:** 1 — diseño del protocolo  
-**Estado:** especificación y verificador local implementados; aún no está activado ni desplegado en Cloudflare.  
-**Objetivo:** cerrar el recorrido criptográfico del participante sin enviar claves privadas ni soluciones en claro al navegador o al Worker.
+**Estado:** verificador local implementado. La clave pública ya está en `reto/challenge-public-key.asc`. La privada no está en el repositorio. El canal de entrega sigue sin publicar. El reto no está activado.
 
 ## 1. Decisión de arquitectura
 
@@ -127,7 +125,7 @@ La clave pública del reto podrá publicarse para que los participantes cifren s
 ## 8. Dependencias que aún requieren intervención del organizador
 
 Antes de abrir la participación habrá que confirmar:
-1. Una clave OpenPGP específica del reto, generada con `npm run generate-organizer-key`; conservar la clave privada cifrada fuera del repositorio y publicar solo `reto/challenge-public-key.asc`.
+1. La clave pública del reto ya está publicada en `reto/challenge-public-key.asc`. No generes otra. Conserva la privada cifrada fuera del repositorio y confirma que sigue en tu poder. Si se perdió, detente: hace falta una decisión tuya, no una clave nueva automática.
 2. El canal y la dirección privada definitiva para recibir las entregas.
 3. La credencial administrativa independiente para autorizar el cambio de estado en producción.
 4. Los criterios exactos de aceptación: respuesta igual a la frase de 24 letras y razonamiento que demuestre la extracción.

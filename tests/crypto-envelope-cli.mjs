@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, realpath, rm, rmdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, realpath, rm, rmdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webcrypto } from "node:crypto";
@@ -10,7 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const privateRoot = join(root, "cloudflare/crypto-challenge-worker/.secrets");
 const script = join(root, "cloudflare/crypto-challenge-worker/scripts/seal-challenge-envelope.mjs");
 const existedBefore = await realpath(privateRoot).then(() => true).catch(() => false);
-await mkdir(privateRoot, { recursive: true });
+await mkdir(privateRoot, { recursive: true, mode: 0o700 });
+await chmod(privateRoot, 0o700);
 
 const temporaryDirectory = await mkdtemp(join(privateRoot, "envelope-test-"));
 const plaintext = "TEXTO FICTICIO DE PRUEBA — no contiene ninguna pista real.";

@@ -30,6 +30,14 @@ export async function verifyRegistrationProof({ alias, challenge, publicKeyArmor
     throw new TypeError("Invalid detached OpenPGP signature.");
   }
 
+  const trimmedSignature = signatureArmored.trim();
+  if (!trimmedSignature.startsWith("-----BEGIN PGP SIGNATURE-----") ||
+      trimmedSignature.includes("-----BEGIN PGP SIGNED MESSAGE-----") ||
+      trimmedSignature.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----") ||
+      trimmedSignature.includes("-----BEGIN PGP MESSAGE-----")) {
+    throw new TypeError("La firma tiene que ser una firma separada en ASCII, no un mensaje firmado en claro.");
+  }
+
   const publicKey = await openpgp.readKey({ armoredKey: publicKeyArmored });
   const signature = await openpgp.readSignature({ armoredSignature: signatureArmored });
   const message = await openpgp.createMessage({ text: challenge });

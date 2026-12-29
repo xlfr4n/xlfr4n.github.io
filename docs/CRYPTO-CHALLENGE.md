@@ -1,6 +1,6 @@
 # Reto criptográfico — diseño y validación
 
-**Estado (10 de diciembre de 2026):** base AES v1, preludio, registro PGP, estadísticas agregadas, verificación de tarjetas, emisión administrativa, roster/borrado privado y verificador PGP local están implementados en `main`. El último CI de validación y GitHub Pages pasó para `92dd01a645e797bd4d538229f4d8e93e07ba454c`. El Worker actualizado todavía no está desplegado en Cloudflare. Todas las compuertas siguen cerradas. El organizador confirma que la estación física ya está instalada; no regenerar matriz ni frase. Faltan el sobre cifrado real, la clave PGP oficial, el canal privado de entrega, las tarjetas definitivas, el aviso de privacidad aprobado y el ensayo integral.
+**Estado (29 de diciembre de 2026):** el código de registro, sobre, tarjetas y revisión local está en la rama de preparación. Las compuertas siguen cerradas. El propietario mostró un Worker ya desplegado, versión `9707494b`, sin `COMPLETION_ADMIN_TOKEN` y sin logs. No se despliega ni se abre nada desde este cambio. La estación física no se regenera. Falta sellar el sobre con la frase existente, que no está en el repositorio.
 
 ## Objetivo
 
@@ -53,24 +53,20 @@ El workflow de `main` ejecuta la compilación real con Wrangler 4.171.1, pruebas
 
 ## Estado de publicación
 
-- Página pública: `/reto/`, muestra `EN PREPARACIÓN`; sobre, registro y canje permanecen desactivados con `data-enabled="false"`.
-- Worker: hay una versión anterior en `workers.dev`; la versión actual de `main` todavía debe desplegarse.
-- Secretos: `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` ya están en Cloudflare; no deben regenerarse ni volver a cargarse.
-- Bloqueos del servidor: `CHALLENGE_ENABLED=false`, `REGISTRATION_ENABLED=false`, `COMPLETION_ADMIN_ENABLED=false`; la versión actual de esta configuración sigue pendiente de despliegue.
-- Cliente web: `reto/challenge.js` integrado; CSP permite únicamente el endpoint exacto del Worker. El cliente falla cerrado mientras `data-enabled` no sea `true`.
-- Preflight CORS: comprobado con respuesta `204` y origen oficial permitido.
-- Prueba POST sin código: respondió `400`, sin consumir ninguna tarjeta.
-- Tarjetas definitivas: todavía no emitidas; la emisión administrativa protegida ya está implementada y probada en CI.
-- Estación física: el organizador confirma que el panel está instalado y visible. El sello, la matriz, la frase y la ubicación no se copian al repositorio público; no regenerar la estación.
-- Sobre real: no publicado; el preludio está integrado y cerrado; faltan el mensaje real, el ciphertext generado con la frase existente y la prueba en Safari/iPhone.
-- Clave oficial: existe el generador local; falta crear la pareja real y publicar solo la clave pública.
-- Entrega final: verificador local y transición manual implementados; falta confirmar la dirección privada y ensayar el intercambio real con la aplicación PGP que se vaya a admitir.
-- Privacidad: hay un borrador privado. Antes de publicar faltan identidad del responsable, base jurídica revisada, proveedores/transferencias, aceptación de plazos y página pública de privacidad.
-- Activación: pendiente; no abrir hasta ensayo integral y revisión de privacidad.
+Comprobado en el repositorio el 29 de diciembre de 2026. Las compuertas no se han abierto.
+
+- Página pública: `/reto/`, muestra `EN PREPARACIÓN`. Sobre, registro y canje siguen con `data-enabled="false"`.
+- Reglas y privacidad: borradores públicos en `/reto/reglas/` y `/reto/privacidad/`. No están en vigor. Faltan la base jurídica, el plazo adoptado, la forma jurídica del responsable y el encargo con Cloudflare.
+- Clave pública: publicada en `reto/challenge-public-key.asc`. Huella `97DB EF58 B57F 3ECE A132 DB52 F843 18E6 A40B 18A1`, UID `xLFr4n Crypto Challenge`. La clave privada no está en el repositorio. El propietario tiene que confirmar que conserva el archivo cifrado.
+- Sobre: el texto no está en el repositorio. Vive solo en `.secrets/edition-v1-message.txt`, que no se sube. `reto/edition-v1.envelope.json` no se publica hasta sellarlo con la frase existente. No regenerar la estación.
+- Worker en producción, según la configuración que mostró el propietario: script `xlfr4n-crypto-challenge`, despliegue `9707494b`, compuertas en `false`, `CHALLENGE_SIGNING_KEY` y `RATE_LIMIT_SECRET` presentes, `COMPLETION_ADMIN_TOKEN` ausente, Durable Object `xlfr4n-crypto-challenge_ChallengeState`, logs apagados. No está demostrado que ese paquete sea el blob actual de `main`. GitHub Actions solo ejecuta `wrangler deploy --dry-run`.
+- No rotar `CHALLENGE_SIGNING_KEY` ni `RATE_LIMIT_SECRET`.
+- Tarjetas definitivas: no emitidas. El espécimen de `/reto/tarjeta/` no es canjeable.
+- Activación: pendiente de autorización expresa. El procedimiento está en [RETO-LANZAMIENTO.md](./RETO-LANZAMIENTO.md).
 
 No se debe anunciar el reto como «imposible para IA». La formulación correcta es que una parte de la resolución requiere una observación o intervención humana externa, verificada por separado.
 
 
 ## Registro privado y contadores
 
-El registro PGP, las estadísticas agregadas, la consulta privada, el roster, el borrado autenticado, la emisión de tarjetas y la transición a `completed` condicionada a la revisión están implementados en `main` y probados en CI. Su versión actual del Worker aún no está desplegada en Cloudflare. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) para el flujo, las tablas, las rutas, el tratamiento de credenciales y los límites de privacidad. El registro, el canje y la operación administrativa siguen cerrados por defecto.
+El registro PGP, las estadísticas agregadas, la consulta privada, el roster, el borrado autenticado, la emisión de tarjetas y la transición a `completed` condicionada a la revisión están en `main` y se prueban en local. El despliegue de producción que mostró el propietario mantiene las compuertas cerradas. No se ha vuelto a desplegar desde este trabajo. Consulta [CRYPTO-CHALLENGE-REGISTRATION.md](./CRYPTO-CHALLENGE-REGISTRATION.md) y [RETO-LANZAMIENTO.md](./RETO-LANZAMIENTO.md).

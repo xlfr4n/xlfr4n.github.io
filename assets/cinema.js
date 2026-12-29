@@ -147,6 +147,9 @@
     const startedAt = performance.now();
     const startValue = progressNow;
     const earlyTarget = Math.max(startValue, 28);
+    // El tramo del 14 % solo sube hasta 28. Si la barra ya está ahí,
+    // dejarlo activo congela el número unos 2 s de un clip de 14 s.
+    const handoffRatio = startValue + 0.05 < earlyTarget ? 0.14 : 0;
     let lastPhase = '';
 
     const phases = [
@@ -165,9 +168,8 @@
       if (runId !== progressRunId || token !== runToken || !root.classList.contains('cinema-running')) return;
 
       const ratio = Math.min(1, (now - startedAt) / durationMs);
-      const handoffRatio = 0.14;
       let value;
-      if (ratio < handoffRatio) {
+      if (handoffRatio > 0 && ratio < handoffRatio) {
         const local = ratio / handoffRatio;
         const eased = 1 - Math.pow(1 - local, 3);
         value = startValue + (earlyTarget - startValue) * eased;

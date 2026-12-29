@@ -1,6 +1,6 @@
 # Registro PGP privado y estadísticas anónimas
 
-**Estado de esta fase (10 de diciembre de 2026):** registro PGP, estadísticas agregadas, consulta administrativa y completado manual están implementados en `main` y validados por CI. La versión actual del Worker aún debe desplegarse en Cloudflare. Registro, canje y administración permanecen cerrados.
+**Estado de esta fase (29 de diciembre de 2026):** registro PGP, estadísticas agregadas, consulta administrativa y completado manual están en el código y se prueban en local. El Worker que el propietario mostró en producción sigue con `REGISTRATION_ENABLED=false`. No se ha desplegado otra versión.
 
 ## Decisiones de producto
 
