@@ -257,6 +257,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         missing,
         hasCanvas: Boolean(canvas),
         hostClass: wordmark.className,
+        identityState: window.XLFR4N_IDENTITY?.state || 'missing',
         fallbackText: (fallback?.textContent || '').replace(/\s+/g, ''),
         anchorWidth: anchorRect.width,
         anchorHeight: anchorRect.height,
@@ -277,8 +278,10 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.ok(identityLayout && identityLayout.missing.length === 0,
       `hero and biography layout nodes must exist (${(identityLayout && identityLayout.missing || []).join(', ')})`);
     assert.equal(identityLayout.fallbackText, 'xLFr4n', 'hero fallback must still spell the alias');
-    assert.ok(identityLayout.hasCanvas && identityLayout.anchorWidth > 40 && identityLayout.anchorHeight > 10,
-      `hero must mount the WebGL wordmark, not retired per-letter glyphs (canvas=${identityLayout.hasCanvas}, anchor=${Math.round(identityLayout.anchorWidth)}x${Math.round(identityLayout.anchorHeight)}, host=${identityLayout.hostClass})`);
+    assert.ok(identityLayout.anchorWidth > 40 && identityLayout.anchorHeight > 10,
+      `hero identity anchor must keep a visible box (${Math.round(identityLayout.anchorWidth)}x${Math.round(identityLayout.anchorHeight)})`);
+    assert.ok(identityLayout.hasCanvas || identityLayout.identityState === 'off',
+      `hero must mount the WebGL wordmark or the explicit fallback after a slow frame (canvas=${identityLayout.hasCanvas}, state=${identityLayout.identityState}, host=${identityLayout.hostClass})`);
     assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
     assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
     assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
@@ -533,8 +536,13 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       'quiet hero must not render particles, animated ribbons, light sweeps or a canvas layer');
     assert.equal(await page.locator('#home-title .hero-wordmark-glyph').count(), 0,
       'retired per-letter wordmark glyphs must stay out of the hero');
-    const wordmarkCanvas = page.locator('#home-title canvas.xlf3d-canvas');
-    assert.equal(await wordmarkCanvas.count(), 1, 'hero wordmark must use one WebGL identity canvas');
+    const identityState = await page.evaluate(() => window.XLFR4N_IDENTITY?.state || 'missing');
+    const canvasCount = await page.locator('#home-title canvas.xlf3d-canvas').count();
+    if (identityState === 'off') {
+      assert.equal(canvasCount, 0, 'a rejected WebGL context must remove the hero canvas and leave the fallback');
+    } else {
+      assert.equal(canvasCount, 1, `hero wordmark must use one WebGL identity canvas (state=${identityState})`);
+    }
     const anchorBox = await page.locator('#home-title .identity-anchor--letters').boundingBox();
     assert.ok(anchorBox && anchorBox.width > 40 && anchorBox.height > 10,
       `hero identity anchor must keep a visible box (${anchorBox ? Math.round(anchorBox.width) + 'x' + Math.round(anchorBox.height) : 'missing'})`);
