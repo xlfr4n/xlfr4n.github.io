@@ -262,6 +262,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         anchorWidth: anchorRect.width,
         anchorHeight: anchorRect.height,
         wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        wordmarkBox: `${Math.round(wordRect.left)}+${Math.round(wordRect.width)}`,
+        innerBox: `${Math.round(innerRect.left)}+${Math.round(innerRect.width)}`,
         mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
         mottoClientWidth: motto.clientWidth,
         mottoScrollWidth: motto.scrollWidth,
@@ -282,7 +284,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       `hero identity anchor must keep a visible box (${Math.round(identityLayout.anchorWidth)}x${Math.round(identityLayout.anchorHeight)})`);
     assert.ok(identityLayout.hasCanvas || identityLayout.identityState === 'off',
       `hero must mount the WebGL wordmark or the explicit fallback after a slow frame (canvas=${identityLayout.hasCanvas}, state=${identityLayout.identityState}, host=${identityLayout.hostClass})`);
-    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
+    assert.ok(identityLayout.wordmarkCenterDelta <= 2,
+      `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px, word=${identityLayout.wordmarkBox}, inner=${identityLayout.innerBox})`);
     assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
     assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
       `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
