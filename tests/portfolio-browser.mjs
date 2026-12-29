@@ -114,17 +114,26 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       return nativeClearTimeout(id);
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
+    let observedStageNode = null;
+    const attachIntroStageObserver = () => {
       const node = document.getElementById('intro-stage-count');
-      if (node) {
-        const record = () => {
-          const value = node.textContent?.trim() || '';
-          const history = window.__portfolioIntroStages;
-          if (value && history[history.length - 1] !== value) history.push(value);
-        };
-        record();
-        new MutationObserver(record).observe(node, { childList: true, characterData: true, subtree: true });
-      }
+      if (!node || node === observedStageNode) return;
+      observedStageNode = node;
+      const record = () => {
+        const value = node.textContent?.trim() || '';
+        const history = window.__portfolioIntroStages;
+        if (value && history[history.length - 1] !== value) history.push(value);
+      };
+      record();
+      new MutationObserver(record).observe(node, { childList: true, characterData: true, subtree: true });
+    };
+    // Observar desde el principio del documento: los módulos deferidos pueden
+    // actualizar el contador de etapa antes de que DOMContentLoaded se dispare.
+    const stageNodeObserver = new MutationObserver(attachIntroStageObserver);
+    stageNodeObserver.observe(document, { childList: true, subtree: true });
+    attachIntroStageObserver();
+
+    document.addEventListener('DOMContentLoaded', () => {
       // La medición ocurre dentro de la página, entre frames. Un evaluate del
       // test puede quedar encolado hasta que la intro ya se cerró.
       const sampleSkip = () => {
