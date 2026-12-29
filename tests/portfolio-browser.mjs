@@ -134,7 +134,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     try {
-      await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
+      // WebKit can report a painted, full-viewport dialog as not visible to the locator.
+      await page.waitForFunction(() => {
+        const node = document.getElementById('cinematic-intro');
+        if (!node || node.hidden) return false;
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        return style.display !== 'none'
+          && style.visibility !== 'hidden'
+          && Number.parseFloat(style.opacity) > 0
+          && box.width > 100
+          && box.height > 100;
+      }, null, { timeout: 8000 });
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const node = document.getElementById('cinematic-intro');
