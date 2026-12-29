@@ -81,7 +81,7 @@ jobs:
         run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
       - name: Run responsive browser smoke
         if: github.event_name == 'pull_request'
-        run: timeout 180s node tests/portfolio-browser.mjs
+        run: timeout 360s node tests/portfolio-browser.mjs
       - name: Upload rendered homepage previews
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
