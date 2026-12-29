@@ -565,19 +565,29 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         'mobile header must keep a consistent compact height');
     }
 
+    const revealSection = (selector) => page.locator(selector).evaluate((node) => {
+      const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 68;
+      const marker = headerBottom + Math.min(180, window.innerHeight * 0.32);
+      const top = window.scrollY + node.getBoundingClientRect().top;
+      window.scrollTo(0, Math.max(0, top - marker + 24));
+    });
     const bioNav = page.locator('.site-header .primary-nav a[href="#biografia"]');
-    if (isMobile) await page.locator('#biografia').scrollIntoViewIfNeeded();
+    if (isMobile) await revealSection('#biografia');
     else await bioNav.click();
     await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location'
+      document.querySelector('.site-header .primary-nav a[href="#biografia"]')?.getAttribute('aria-current') === 'location',
+      null,
+      { timeout: 4000 }
     );
     assert.equal((await page.locator('#biografia h2').textContent())?.trim(), 'Biografía', 'biography section must be reachable from the homepage navigation');
 
     const projectsNav = page.locator('.site-header .primary-nav a[href="#projects"]');
-    if (isMobile) await page.locator('#projects').scrollIntoViewIfNeeded();
+    if (isMobile) await revealSection('#projects');
     else await projectsNav.click();
     await page.waitForFunction(() =>
-      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location'
+      document.querySelector('.site-header .primary-nav a[href="#projects"]')?.getAttribute('aria-current') === 'location',
+      null,
+      { timeout: 4000 }
     );
 
     const projectCards = page.locator('#project-grid .home-project-card');
