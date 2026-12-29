@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -82,7 +80,7 @@ jobs:
           timeout 120s node tests/challenge-worker-runtime.mjs
       - name: Install browser test dependencies
         if: github.event_name == 'pull_request'
-        run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit firefox
       - name: Run responsive browser smoke
         if: github.event_name == 'pull_request'
         run: timeout 360s node tests/portfolio-browser.mjs
@@ -151,6 +149,10 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: validate
     environment:
