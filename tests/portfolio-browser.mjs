@@ -206,15 +206,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     if (!introState?.ready || !introState.running || introState.booting) {
       throw new Error(`intro controller was not running while the overlay was painted ${JSON.stringify(introState)}`);
     }
-    await page.waitForFunction(() => {
-      const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
-      return styles.length >= 7 && styles.every((link) => link.sheet && link.sheet.cssRules.length > 0);
-    }, null, { timeout: 8000 });
-
-    const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
-      loaded: Boolean(link.sheet),
-      rules: link.sheet?.cssRules?.length ?? 0
-    })));
+    // waitForFunction usa el reloj de Node y expira aunque las hojas ya estén aplicadas
+    // y el hilo siga dentro de WebGL. page.evaluate espera a que la página pueda responder.
+    const styleDeadline = Date.now() + 8000;
+    let styles = [];
+    while (Date.now() < styleDeadline) {
+      styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
+        loaded: Boolean(link.sheet),
+        rules: link.sheet?.cssRules?.length ?? 0
+      })));
+      if (styles.length >= 7 && styles.every((style) => style.loaded && style.rules > 0)) break;
+      await wait(50);
+    }
     assert.equal(styles.length, 7, 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     assert.equal(
@@ -283,32 +286,31 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       'sequence must pass through opening and scene preparation stages');
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-sequence.png` });
 
-    // Si hay WebGL, el avance tiene que seguir el clip de identidad que está activo.
-    await page.waitForFunction(() => {
-      const state = document.documentElement.dataset.identityIntro;
-      return state === 'playing' || state === 'off' || state === 'done';
-    }, null, { timeout: 15000 });
-    const identityProgressStart = await page.evaluate(() => ({
-      state: document.documentElement.dataset.identityIntro,
-      value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
-    }));
-    if (identityProgressStart.state === 'playing') {
-      try {
-        await page.waitForFunction((start) => {
-          const value = Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0);
-          return value > start;
-        }, identityProgressStart.value, { timeout: 4500 });
-      } catch (error) {
-        const stalled = await page.evaluate(() => ({
-          state: document.documentElement.dataset.identityIntro,
-          value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
-        }));
-        throw new Error(`progress must advance gradually with the GLB animation (before=${identityProgressStart.value}, after=${stalled.value}, state=${stalled.state}). ${error.message}`);
-      }
-      const identityProgressNext = await page.evaluate(() => ({
-        state: document.documentElement.dataset.identityIntro,
+    const identityDeadline = Date.now() + 15000;
+    let identityProgressStart = null;
+    while (Date.now() < identityDeadline) {
+      identityProgressStart = await page.evaluate(() => ({
+        state: document.documentElement.dataset.identityIntro || '',
         value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
       }));
+      if (identityProgressStart.state === 'playing' || identityProgressStart.state === 'off' || identityProgressStart.state === 'done') break;
+      await wait(50);
+    }
+    assert.ok(
+      identityProgressStart && ['playing', 'off', 'done'].includes(identityProgressStart.state),
+      `identity intro must be playing, off or done (${JSON.stringify(identityProgressStart)})`
+    );
+    if (identityProgressStart.state === 'playing') {
+      const progressDeadline = Date.now() + 4500;
+      let identityProgressNext = identityProgressStart;
+      while (Date.now() < progressDeadline) {
+        identityProgressNext = await page.evaluate(() => ({
+          state: document.documentElement.dataset.identityIntro || '',
+          value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
+        }));
+        if (identityProgressNext.value > identityProgressStart.value) break;
+        await wait(50);
+      }
       assert.ok(identityProgressNext.value > identityProgressStart.value && identityProgressNext.value < 100,
         `progress must advance gradually with the GLB animation (before=${identityProgressStart.value}, after=${identityProgressNext.value}, state=${identityProgressNext.state})`);
     }
