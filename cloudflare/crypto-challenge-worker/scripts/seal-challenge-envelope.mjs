@@ -87,6 +87,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  process.stderr.write("No se pudo generar el sobre criptográfico: " + error.message + "\\n");
+  process.stderr.write("No se pudo generar el sobre criptográfico: " + error.message + "\n");
   process.exitCode = 1;
 });
