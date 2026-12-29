@@ -948,9 +948,12 @@
       const open = { link: '../proyectos/', label: 'Abrir registro → ../proyectos/' };
       if (!items) return readError('data/projects.json', open);
       if (!items.length) return ['Aún no hay proyectos registrados.', open];
-      return items.map((item) => {
+      return items.flatMap((item) => {
         const href = projectDestination(item);
-        return href ? { link: href, label: joinFields(item.name, item.status) + ' ↗', external: href.startsWith('https://') } : joinFields(item.name, item.status, 'sin destino público');
+        const row = href ? { link: href, label: joinFields(item.name, item.status) + ' ↗', external: href.startsWith('https://') } : joinFields(item.name, item.status, 'sin destino público');
+        return String(item.status || '').toLowerCase() === 'private'
+          ? [row, 'Repositorio privado. El código se pide en Contacto, no se enlaza.']
+          : [row];
       }).concat([open]);
     }),
 
@@ -1072,7 +1075,10 @@
         if (!items) return readError('data/projects.json', 'No se pudo resolver el destino sin el catálogo.');
         if (!project) return ['destino no reconocido: ' + name.slice(0, 40), 'destinos: ' + destinationNames().join(' · ')];
         const href = projectDestination(project);
-        return href ? [{ link: href, label: 'Abrir ' + (project.name || project.id) + ' ↗', external: href.startsWith('https://') }] : ['El proyecto existe, pero no tiene un destino público configurado.'];
+        const link = href ? { link: href, label: 'Abrir ' + (project.name || project.id) + ' ↗', external: href.startsWith('https://') } : 'El proyecto existe, pero no tiene un destino público configurado.';
+        return String(project.status || '').toLowerCase() === 'private'
+          ? ['Repositorio privado. El código se pide en Contacto, no se enlaza.', link]
+          : [link];
       });
     },
 
@@ -1392,28 +1398,24 @@
       context.font = fontSize + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
       context.textAlign = 'center';
       columns.forEach((column, index) => {
+        const travel = height + 220;
+        const y = ((column.y % travel) + travel) % travel - 90;
         const x = index * columnGap + columnGap / 2;
         const head = glyphs[Math.floor((column.seed + now * 0.0007) * glyphs.length) % glyphs.length];
         context.fillStyle = 'rgba(164, 255, 196, ' + Math.min(0.82, column.opacity + 0.28) + ')';
-        context.fillText(head, x, column.y);
+        context.fillText(head, x, y);
         for (let trail = 1; trail <= 7; trail += 1) {
           if (Math.random() > 0.88) continue;
           const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
           const alpha = Math.max(0.045, column.opacity * (1 - trail * 0.105));
           context.fillStyle = 'rgba(70, 207, 142, ' + alpha + ')';
-          context.fillText(glyph, x, column.y - trail * 16);
+          context.fillText(glyph, x, y - trail * 16);
         }
         if (index % 7 === 0) {
           context.fillStyle = 'rgba(97, 171, 235, 0.23)';
-          context.fillRect(x - 1, column.y + 4, 2, 9);
+          context.fillRect(x - 1, y + 4, 2, 9);
         }
         column.y += column.speed * 1.7;
-        if (column.y > height + 135) {
-          column.y = -Math.random() * 240;
-          column.speed = 0.55 + Math.random() * 1.05;
-          column.opacity = 0.24 + Math.random() * 0.24;
-          column.seed = Math.random();
-        }
       });
       frameId = window.requestAnimationFrame(draw);
     }

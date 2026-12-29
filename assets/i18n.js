@@ -1852,7 +1852,19 @@
   "traducción en proceso": "Spanish and English",
   "archivo, captura o nota.": "a file, a screenshot, or a note.",
   "fecha.": "the date.",
-  "y": "and"
+  "y": "and",
+  "REPOSITORIO PRIVADO": "PRIVATE REPOSITORY",
+  "El código no se publica aquí.": "The code is not published here.",
+  "La nota se puede leer. El repositorio, no. Si quieres que te pase el código, escríbeme en Contacto y lo hablamos.": "The note can be read. The repository cannot. If you want me to pass you the code, write to me in Contact and we will talk about it.",
+  "Ir a Contacto": "Go to Contact",
+  "Seguir leyendo": "Keep reading",
+  "Leer la nota": "Read the note",
+  "El código de este repositorio no se publica en esta web. Si quieres que te lo pase, escríbeme en ": "The code of this repository is not published on this site. If you want me to pass it to you, write to me in",
+  " y lo hablamos.": "and we will talk about it.",
+  "Repositorio privado. El código se pide en Contacto, no se enlaza.": "Private repository. The code is requested via Contact, it is not linked.",
+  "Si quieres el código, escríbeme en ": "If you want the code, write to me in",
+  "Pedir el código por contacto": "Ask for the code via contact",
+  "El código se queda en casa.": "The code stays at home."
 };
 
   const dict = Object.create(null);

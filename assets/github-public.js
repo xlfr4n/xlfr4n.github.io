@@ -27,9 +27,13 @@
       publicRepos.forEach((repo) => {
         const card = document.createElement('article');
         card.className = 'github-public-card';
+        const href = typeof repo.html_url === 'string' && /^https:\/\/github\.com\/xlfr4n\/[A-Za-z0-9._-]+\/?$/.test(repo.html_url)
+          ? repo.html_url
+          : '';
+        if (!href) return;
         const title = document.createElement('h3');
         const link = document.createElement('a');
-        link.href = repo.html_url;
+        link.href = href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = repo.name;

@@ -17,6 +17,20 @@
 @keyframes xlf-signature-hover{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 4px 14px rgba(255,181,71,.1))}50%{transform:translate3d(0,-3px,0) scale(1.015);filter:drop-shadow(0 7px 19px rgba(255,181,71,.24))}}
 @media(max-width:760px){.site-header .brand{gap:9px}.site-header .brand-mascot-wrap{width:38px;height:46px}.site-header .brand-mascot{width:38px;height:46px}.site-header .brand-name::before{width:clamp(92px,24vw,112px);height:32px}.home-footer{width:calc(100% - 34px);justify-content:center;gap:16px;padding:24px 0 30px}.home-footer .footer-brand{flex-basis:100%}.home-footer .footer-brand-logo{width:142px;max-width:60vw;margin-inline:auto}.home-footer .footer-links{justify-content:center;gap:12px 15px}.home-footer-motto{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){.site-header .brand-name::before,.home-footer .footer-brand-logo{-webkit-animation:none!important;animation:none!important;transform:none!important;filter:none!important;will-change:auto}}
+
+/* Aviso de repositorio privado: el código se pide en Contacto. */
+.private-access-dialog{width:min(460px,calc(100% - 32px));max-width:none;margin:auto;padding:22px 22px 18px;border:1px solid rgba(228,193,122,.42);border-radius:8px;background:#0c1016;color:#f4efe6;box-shadow:0 28px 80px rgba(0,0,0,.55)}
+.private-access-dialog::backdrop{background:rgba(4,6,10,.78)}
+.private-access-kicker{margin:0;color:#e4c17a;font:700 10px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.16em}
+.private-access-dialog h2{margin:12px 0 8px;color:#f7f3ea;font-size:clamp(26px,4vw,34px);line-height:1.05;letter-spacing:-.04em}
+.private-access-dialog p{margin:0;color:#cbbfaa;font-size:14px;line-height:1.65}
+.private-access-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.private-access-primary,.private-access-quiet{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:4px;font:700 12px/1 var(--mono,ui-monospace,monospace);text-decoration:none;cursor:pointer}
+.private-access-primary{border:1px solid #e4c17a;background:#e4c17a;color:#1a1408}
+.private-access-quiet{border:1px solid rgba(228,193,122,.35);background:transparent;color:#f3e6c8}
+.private-access-quiet[hidden]{display:none}
+.private-access-dialog.is-fallback{position:fixed;z-index:80;inset:0;margin:auto;height:max-content}
+
 /* Bildu8: respuestas del comité de calidad, solo en la terminal. */
 #out .line-bildu8-title{color:#ffd18a;font-weight:800;letter-spacing:.045em;text-shadow:0 0 16px rgba(255,181,71,.12)}
 #out .line-bildu8{color:#d2dae4}

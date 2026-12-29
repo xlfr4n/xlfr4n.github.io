@@ -68,24 +68,22 @@
   .terminal-keyboard-open .terminal-main{padding-top:8px}
   .terminal-keyboard-open .terminal-intro{display:none}
   .terminal-keyboard-open .terminal-workbench{height:max(220px,calc(var(--terminal-visual-height, 100dvh) - 150px));min-height:220px;max-height:none}
-  .terminal-keyboard-open .terminal-tools-row,.terminal-keyboard-open 
+  .terminal-keyboard-open .terminal-tools-row{display:none}
 }
-
-
 /* Atmósfera: glifos de matriz en movimiento y una rejilla de red discreta. */
-.terminal-page{position:relative;isolation:isolate;background-color:#050a10;background-image:radial-gradient(ellipse at 18% 18%,rgba(29,111,92,.16),transparent 42%),radial-gradient(ellipse at 84% 68%,rgba(33,88,131,.13),transparent 38%),linear-gradient(180deg,#050a10 0%,#071019 48%,#050a10 100%)}
-.terminal-page::before{content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 32% 38%,rgba(40,153,116,.11),transparent 33%),radial-gradient(ellipse at 70% 66%,rgba(46,114,169,.11),transparent 34%),radial-gradient(ellipse at 48% 12%,rgba(226,173,90,.035),transparent 24%);background-size:125% 125%;animation:terminal-ambient 30s ease-in-out infinite alternate}
-.terminal-page::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(99,159,153,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(99,159,153,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 80%,transparent 100%);opacity:.35;animation:terminal-grid 52s linear infinite}
+.terminal-page{--term-grid:38px;--term-scan:25px;position:relative;isolation:isolate;background-color:#050a10;background-image:radial-gradient(ellipse at 18% 18%,rgba(29,111,92,.16),transparent 42%),radial-gradient(ellipse at 84% 68%,rgba(33,88,131,.13),transparent 38%),linear-gradient(180deg,#050a10 0%,#071019 48%,#050a10 100%)}
+.terminal-page::before{content:"";position:fixed;inset:-28%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 32% 38%,rgba(40,153,116,.11),transparent 33%),radial-gradient(ellipse at 70% 66%,rgba(46,114,169,.11),transparent 34%),radial-gradient(ellipse at 48% 12%,rgba(226,173,90,.035),transparent 24%);background-size:125% 125%;animation:terminal-ambient 96s linear infinite}
+.terminal-page::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(99,159,153,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(99,159,153,.035) 1px,transparent 1px);background-size:var(--term-grid) var(--term-grid);mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 80%,transparent 100%);opacity:.35;animation:terminal-grid 46s linear infinite}
 .terminal-matrix{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;pointer-events:none;opacity:.34;mix-blend-mode:screen}
 .terminal-matrix[hidden]{display:none}
 .terminal-page .shell{position:relative;z-index:2}
 .terminal-workbench{position:relative;background:rgba(8,13,20,.66);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.terminal-core{background:linear-gradient(155deg,rgba(8,17,25,.86),rgba(6,12,19,.78)),repeating-linear-gradient(0deg,rgba(85,163,144,.025) 0,rgba(85,163,144,.025) 1px,transparent 1px,transparent 28px);background-size:100% 100%,100% 28px;animation:terminal-inner-drift 34s linear infinite}
+.terminal-core{background:linear-gradient(155deg,rgba(8,17,25,.86),rgba(6,12,19,.78)),repeating-linear-gradient(0deg,rgba(85,163,144,.025) 0,rgba(85,163,144,.025) 1px,transparent 1px,transparent var(--term-scan));background-size:100% 100%,100% var(--term-scan);animation:terminal-inner-drift 32s linear infinite}
 .termbar{background:rgba(10,19,29,.84)}
 .terminal-output#out{background:rgba(5,10,16,.72)}
 .termform{background:rgba(8,15,23,.88)}
 .neofetch-card{position:relative;display:block;max-width:760px;margin:9px 0 13px;padding:15px 16px 12px;overflow:hidden;border:1px solid rgba(105,185,151,.23);border-left:2px solid rgba(105,198,154,.72);border-radius:5px;background:linear-gradient(125deg,rgba(14,32,31,.94),rgba(8,18,26,.94) 56%,rgba(9,20,31,.94));box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);color:#e0e9e9}
-.neofetch-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 0%,rgba(89,187,141,.06) 42%,transparent 64%);background-size:220% 100%;animation:neofetch-sheen 12s linear infinite}
+.neofetch-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 0%,rgba(89,187,141,.06) 42%,transparent 64%);background-size:220% 100%;animation:neofetch-sheen 12s ease-in-out infinite alternate}
 .neofetch-header{position:relative;display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:15px}
 .neofetch-identity{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-width:0}
 .neofetch-mark{grid-row:1/3;margin:0;color:#83cda5;font:700 10px/1.05 var(--mono);white-space:pre}
@@ -102,9 +100,9 @@
 .neofetch-key{flex:0 0 auto;color:#719b89;font:700 8px/1.4 var(--mono);letter-spacing:.07em}
 .neofetch-value{min-width:0;overflow-wrap:anywhere;color:#dce8e7;font:600 9px/1.4 var(--mono);text-align:right}
 .neofetch-footer{position:relative;display:flex;justify-content:space-between;gap:10px;margin-top:11px;color:#637c79;font:7px/1.4 var(--mono);letter-spacing:.07em}
-@keyframes terminal-ambient{0%{transform:translate3d(-1.5%,0,0) scale(1)}100%{transform:translate3d(1.5%,1%,0) scale(1.04)}}
-@keyframes terminal-grid{0%{background-position:0 0,0 0}100%{background-position:0 46px,46px 0}}
-@keyframes terminal-inner-drift{0%{background-position:0 0,0 0}100%{background-position:0 0,0 56px}}
+@keyframes terminal-ambient{from{transform:rotate(0deg) scale(1.16)}to{transform:rotate(360deg) scale(1.16)}}
+@keyframes terminal-grid{from{background-position:0 0,0 0}to{background-position:0 38px,38px 0}}
+@keyframes terminal-inner-drift{from{background-position:0 0,0 0}to{background-position:0 0,0 25px}}
 @keyframes neofetch-sheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
 @media(max-width:680px){
   .terminal-matrix{opacity:.26}
@@ -132,10 +130,10 @@
 
 /* Capa de lluvia digital más presente: alrededor de la interfaz, nunca encima del texto. */
 .terminal-matrix{opacity:.62;mix-blend-mode:screen;filter:saturate(1.12)}
-.terminal-page::before{background:radial-gradient(ellipse at 18% 24%,rgba(38,179,117,.2),transparent 38%),radial-gradient(ellipse at 82% 61%,rgba(43,133,197,.18),transparent 36%),radial-gradient(ellipse at 54% 92%,rgba(39,112,86,.12),transparent 30%),radial-gradient(ellipse at 51% 12%,rgba(226,173,90,.06),transparent 28%);background-size:140% 140%;animation:terminal-ambient 23s ease-in-out infinite alternate}
-.terminal-page::after{opacity:.48;background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 90%,transparent 100%)}
+.terminal-page::before{background:radial-gradient(ellipse at 18% 24%,rgba(38,179,117,.2),transparent 38%),radial-gradient(ellipse at 82% 61%,rgba(43,133,197,.18),transparent 36%),radial-gradient(ellipse at 54% 92%,rgba(39,112,86,.12),transparent 30%),radial-gradient(ellipse at 51% 12%,rgba(226,173,90,.06),transparent 28%);background-size:140% 140%;animation:terminal-ambient 96s linear infinite}
+.terminal-page::after{opacity:.48;background-size:var(--term-grid) var(--term-grid);mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 90%,transparent 100%)}
 .terminal-workbench{background:rgba(5,11,17,.74);border-color:rgba(103,173,145,.28);box-shadow:0 28px 100px rgba(0,0,0,.42),0 0 42px rgba(36,139,104,.09)}
-.terminal-core{background:linear-gradient(155deg,rgba(6,16,22,.86),rgba(4,10,17,.83)),repeating-linear-gradient(0deg,rgba(66,184,134,.045) 0,rgba(66,184,134,.045) 1px,transparent 1px,transparent 25px);background-size:100% 100%,100% 25px}
+.terminal-core{background:linear-gradient(155deg,rgba(6,16,22,.86),rgba(4,10,17,.83)),repeating-linear-gradient(0deg,rgba(66,184,134,.045) 0,rgba(66,184,134,.045) 1px,transparent 1px,transparent var(--term-scan));background-size:100% 100%,100% var(--term-scan);animation:terminal-inner-drift 32s linear infinite}
 .nf-card{position:relative;display:block;width:min(100%,980px);max-width:980px;margin:12px 0 16px;padding:13px;overflow:hidden;border:1px solid rgba(115,206,157,.34);border-left:3px solid #65c58e;border-radius:6px;background:linear-gradient(130deg,rgba(8,24,27,.97),rgba(5,15,23,.97) 53%,rgba(7,18,29,.97));box-shadow:0 18px 48px rgba(0,0,0,.36),inset 0 1px 0 rgba(230,255,242,.045);color:#e8f0ed}
 .nf-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 8% 0%,rgba(73,186,128,.15),transparent 42%),linear-gradient(110deg,transparent 24%,rgba(100,195,152,.055) 50%,transparent 76%);background-size:100% 100%,220% 100%;animation:nf-card-glow 14s ease-in-out infinite alternate}
 .nf-head,.nf-facts,.nf-details,.nf-tools,.nf-note{position:relative}
