@@ -134,42 +134,37 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     const introDeadline = Date.now() + 8000;
-    let introReady = false;
+    let introState = null;
     while (Date.now() < introDeadline) {
-      introReady = await page.evaluate(() => {
+      introState = await page.evaluate(() => {
         const node = document.getElementById('cinematic-intro');
-        if (!node || node.hidden) return false;
+        const root = document.documentElement;
+        const snapshot = {
+          ready: false,
+          running: root.classList.contains('cinema-running'),
+          pending: root.classList.contains('cinema-pending'),
+          entered: root.classList.contains('cinema-entered'),
+          booting: root.classList.contains('cinema-booting'),
+          cls: root.className,
+          motion: root.dataset.motion || '',
+          identity: root.dataset.identityIntro || '',
+          hidden: node ? node.hidden : null
+        };
+        if (!node || node.hidden) return snapshot;
         const style = getComputedStyle(node);
         const box = node.getBoundingClientRect();
-        return style.display !== 'none'
+        snapshot.ready = style.display !== 'none'
           && style.visibility !== 'hidden'
           && Number.parseFloat(style.opacity) > 0
           && box.width > 100
           && box.height > 100;
+        return snapshot;
       });
-      if (introReady) break;
+      if (introState.ready && introState.running && !introState.booting) break;
       await wait(100);
     }
-    if (!introReady) {
-      const diagnostic = await page.evaluate(() => {
-        const node = document.getElementById('cinematic-intro');
-        const style = node ? getComputedStyle(node) : null;
-        const box = node?.getBoundingClientRect();
-        return {
-          href: location.href,
-          title: document.title,
-          rootClass: document.documentElement.className,
-          intro: node ? {
-            hidden: node.hidden,
-            display: style.display,
-            visibility: style.visibility,
-            opacity: style.opacity,
-            width: box.width,
-            height: box.height
-          } : null
-        };
-      }).catch(() => ({ href: page.url(), evaluateFailed: true }));
-      throw new Error(`intro not visible ${JSON.stringify(diagnostic)}`);
+    if (!introState?.ready || !introState.running || introState.booting) {
+      throw new Error(`intro controller was not running while the overlay was painted ${JSON.stringify(introState)}`);
     }
     await page.waitForFunction(() => {
       const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
@@ -182,9 +177,8 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     })));
     assert.equal(styles.length, 7, 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
-    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
     assert.equal(
-      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      introState.booting,
       false,
       'first-visit watchdog marker must be retired once the controller owns the intro'
     );
@@ -206,11 +200,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     try {
       // Se observa el propio cambio de etapa. WebKit puede cargar la página cuando
       // el intervalo 02 / 04 ya empezó, así que mirar solo el texto actual es una carrera.
-      await page.waitForFunction(
-        () => window.__portfolioIntroStages?.includes('02 / 04'),
-        null,
-        { timeout: 5500 }
-      );
+      // page.evaluate espera a que el hilo responda; waitForFunction corta a los 5,5 s
+      // aunque la clase ya esté puesta y el hilo siga dentro de WebGL.
+      const stageDeadline = Date.now() + 5500;
+      let stagesSeen = [];
+      while (Date.now() < stageDeadline) {
+        stagesSeen = await page.evaluate(() => window.__portfolioIntroStages || []);
+        if (stagesSeen.includes('02 / 04')) break;
+        await wait(100);
+      }
+      if (!stagesSeen.includes('02 / 04')) {
+        throw new Error('stage 02 was not observed');
+      }
     } catch (error) {
       const diagnostic = await page.evaluate(() => ({
         stagesSeen: window.__portfolioIntroStages,
@@ -261,13 +262,19 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     }
 
     await page.locator('#site-shell').waitFor({ state: 'visible', timeout: 45000 });
-    await page.waitForFunction(() => {
+    const revealed = await page.evaluate(() => {
       const intro = document.getElementById('cinematic-intro');
       const shell = document.getElementById('site-shell');
-      return intro?.hidden === true
-        && shell?.inert === false
-        && document.documentElement.classList.contains('cinema-entered');
-    }, null, { timeout: 3000 });
+      return {
+        hidden: intro?.hidden === true,
+        inert: shell?.inert === false,
+        entered: document.documentElement.classList.contains('cinema-entered'),
+        cls: document.documentElement.className
+      };
+    });
+    if (!revealed.hidden || !revealed.inert || !revealed.entered) {
+      throw new Error(`main page was not revealed after the sequence ${JSON.stringify(revealed)}`);
+    }
     await wait(250);
     const completedStages = await page.evaluate(() => window.__portfolioIntroStages || []);
     assert.ok(completedStages.includes('04 / 04'), 'sequence must reach the final GLB identity arrival stage');
