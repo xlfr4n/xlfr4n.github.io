@@ -927,7 +927,7 @@ try {
   await runExperience('firefox', firefox, { width: 1440, height: 960 }, false);
   if (failures.length) throw new Error(failures.join('\n'));
   console.log('Portfolio browser smoke: PASS');
-  console.log('WebKit + Chromium + Firefox (desktop): intro, mid-sequence, home, mobile menu, tag filter, search, replay/skip and reduced-motion.');
+  console.log('WebKit + Chromium: mobile and desktop; Firefox: desktop; reduced-motion: WebKit.');
   console.log('Screenshots saved to artifacts/portfolio-preview/');
 } finally {
   await new Promise((resolveClose) => server.close(resolveClose));
