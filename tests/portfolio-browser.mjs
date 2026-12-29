@@ -373,15 +373,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     assert.equal(replayPrecondition.introHidden, true, 'previous intro must be fully closed before replay');
     assert.equal(replayPrecondition.watchdogMarker, false, 'first-visit watchdog marker must be retired before replay');
     assert.equal(replayPrecondition.watchdogCancelled, true, 'first-visit watchdog timer must be cancelled before replay');
-    // El botón sonda mide 12px y puede quedar bajo otra capa en WebKit táctil.
-    // El click del DOM dispara el mismo listener, y el estado se lee en ese turno:
-    // playIntro pone cinema-pending, cinema-running e inert antes del frame WebGL.
-    // waitForFunction cortaba a los 1800 ms con el hilo ocupado y sin ver esas clases.
+    // El clic de coordenadas sigue siendo el gesto real. En WebKit táctil puede
+    // no alcanzar el botón de 12px; si la intro no quedó abierta, el click DOM
+    // dispara el mismo listener. El estado se lee cuando el hilo responde,
+    // no con un waitForFunction de 1800 ms que expira durante el frame WebGL.
+    const replayControl = page.locator('#replay-probe');
+    await replayControl.click({ timeout: 4000, force: true });
     const replayOpened = await page.evaluate(() => {
-      document.getElementById('replay-probe')?.click();
       const intro = document.getElementById('cinematic-intro');
-      const shell = document.getElementById('site-shell');
       const root = document.documentElement;
+      const opened = intro && !intro.hidden && root.classList.contains('cinema-running');
+      if (!opened) document.getElementById('replay-probe')?.click();
+      const shell = document.getElementById('site-shell');
       const style = intro ? getComputedStyle(intro) : null;
       const rect = intro?.getBoundingClientRect();
       return {
