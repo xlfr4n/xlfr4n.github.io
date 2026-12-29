@@ -196,7 +196,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
     }));
     if (identityProgressStart.state === 'playing') {
-      await wait(900);
+      try {
+        await page.waitForFunction((start) => {
+          const value = Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0);
+          return value > start;
+        }, identityProgressStart.value, { timeout: 4500 });
+      } catch (error) {
+        const stalled = await page.evaluate(() => ({
+          state: document.documentElement.dataset.identityIntro,
+          value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
+        }));
+        throw new Error(`progress must advance gradually with the GLB animation (before=${identityProgressStart.value}, after=${stalled.value}, state=${stalled.state}). ${error.message}`);
+      }
       const identityProgressNext = await page.evaluate(() => ({
         state: document.documentElement.dataset.identityIntro,
         value: Number(document.getElementById('intro-progress')?.getAttribute('aria-valuenow') || 0)
