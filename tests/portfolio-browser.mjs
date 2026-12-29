@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:https';
 import { extname, join, resolve, sep } from 'node:path';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 const port = 4173;
 const baseUrl = `https://127.0.0.1:${port}/`;
@@ -924,9 +924,10 @@ try {
   await runReducedMotion('webkit', webkit);
   await runExperience('chromium', chromium, { width: 390, height: 844 }, true);
   await runExperience('chromium', chromium, { width: 1440, height: 960 }, false);
+  await runExperience('firefox', firefox, { width: 1440, height: 960 }, false);
   if (failures.length) throw new Error(failures.join('\n'));
   console.log('Portfolio browser smoke: PASS');
-  console.log('WebKit + Chromium: intro, mid-sequence, home, mobile menu, tag filter, search, replay/skip and reduced-motion.');
+  console.log('WebKit + Chromium + Firefox (desktop): intro, mid-sequence, home, mobile menu, tag filter, search, replay/skip and reduced-motion.');
   console.log('Screenshots saved to artifacts/portfolio-preview/');
 } finally {
   await new Promise((resolveClose) => server.close(resolveClose));
