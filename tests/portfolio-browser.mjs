@@ -129,15 +129,38 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
   });
 
   try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
-    await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
-
-    const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
-      href: link.getAttribute('href'),
-      loaded: Boolean(link.sheet),
-      rules: link.sheet?.cssRules?.length ?? 0
-    })));
-    assert.deepEqual(styles.map((style) => style.href), [
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    const introDeadline = Date.now() + 8000;
+    let introState = null;
+    while (Date.now() < introDeadline) {
+      introState = await page.evaluate(() => {
+        const node = document.getElementById('cinematic-intro');
+        const root = document.documentElement;
+        const snapshot = {
+          ready: false,
+          running: root.classList.contains('cinema-running'),
+          pending: root.classList.contains('cinema-pending'),
+          entered: root.classList.contains('cinema-entered'),
+          booting: root.classList.contains('cinema-booting'),
+          hidden: node ? node.hidden : null
+        };
+        if (!node || node.hidden) return snapshot;
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        snapshot.ready = style.display !== 'none'
+          && style.visibility !== 'hidden'
+          && Number.parseFloat(style.opacity) > 0
+          && box.width > 100
+          && box.height > 100;
+        return snapshot;
+      });
+      if (introState.ready && introState.running && !introState.booting) break;
+      await wait(100);
+    }
+    if (!introState?.ready || !introState.running || introState.booting) {
+      throw new Error(`intro controller was not running while the overlay was painted ${JSON.stringify(introState)}`);
+    }
+    const expectedStyles = [
       './assets/css/portfolio.css?v=20261227-es-01',
       './assets/css/home-cinema.css?v=20261227-es-02',
       './assets/css/site-chrome.css?v=20261229-private-01',
@@ -146,18 +169,22 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       './assets/css/bug-bounty.css?v=20261225-01',
       './assets/css/credenciales.css?v=20261230-03',
       './assets/css/hero-professional.css?v=20261230-wordmark-01'
-    ], 'homepage stylesheets must stay linked');
-    assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
-    const runningDeadline = Date.now() + 8000;
-    let cinemaRunning = false;
-    while (Date.now() < runningDeadline) {
-      cinemaRunning = await page.evaluate(() => document.documentElement.classList.contains('cinema-running'));
-      if (cinemaRunning) break;
-      await wait(80);
+    ];
+    const styleDeadline = Date.now() + 8000;
+    let styles = [];
+    while (Date.now() < styleDeadline) {
+      styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
+        href: link.getAttribute('href'),
+        loaded: Boolean(link.sheet),
+        rules: link.sheet?.cssRules?.length ?? 0
+      })));
+      if (styles.length === expectedStyles.length && styles.every((style) => style.loaded && style.rules > 0)) break;
+      await wait(50);
     }
-    assert.equal(cinemaRunning, true, 'intro controller must mark the page as cinema-running');
+    assert.deepEqual(styles.map((style) => style.href), expectedStyles, 'homepage stylesheets must stay linked');
+    assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     assert.equal(
-      await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
+      introState.booting,
       false,
       'first-visit watchdog marker must be retired once the controller owns the intro'
     );
