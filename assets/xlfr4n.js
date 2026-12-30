@@ -430,6 +430,7 @@
     };
 
     const modules = [
+      { label: 'Introduction to Cybersecurity', short: 'Cisco · Cybersecurity', icon: 'medal', href: '/credenciales/', group: 'CREDENCIALES', keywords: 'credenciales credentials cisco networking academy cybersecurity ciberseguridad badge insignia credly formación formacion curso certificado' },
       { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'herramientas stack informes bug bounty pruebas documentación' },
@@ -457,8 +458,9 @@
       { label: 'Todos los proyectos', short: 'Todos los proyectos', icon: 'grid', href: '/proyectos/', group: 'PROYECTOS', keywords: 'registro lista repositorios' },
       { label: 'Correo · xlfr4n@proton.me', short: 'Correo', icon: 'mail', href: 'mailto:xlfr4n@proton.me', group: 'PERFILES', keywords: 'contacto email proton' }
     );
-    const groupOrder = ['REGISTROS', 'INFORMES', 'LABORATORIO', 'PROYECTOS', 'PERFILES'];
+    const groupOrder = ['CREDENCIALES', 'REGISTROS', 'INFORMES', 'LABORATORIO', 'PROYECTOS', 'PERFILES'];
     const groupNames = {
+      CREDENCIALES: 'Credenciales',
       REGISTROS: 'Páginas',
       INFORMES: 'Notas',
       LABORATORIO: 'Laboratorio',
@@ -506,6 +508,7 @@
       grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
       code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 5l-4 14',
       cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9',
+      medal: 'M12 3a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM9 12l-1 9l4-2l4 2l-1-9M12 6l1.1 2.1l2.3.3l-1.7 1.6l.4 2.3l-2.1-1.1l-2.1 1.1l.4-2.3l-1.7-1.6l2.3-.3z',
       mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
       key: 'M15 8a4 4 0 1 0-3.46 3.96L8 15.5 6.5 14 5 15.5 6.5 17 5 18.5h3.2l3.3-3.3A4 4 0 0 0 15 8z',
       send: 'M4 12L20 4l-7 16-2.2-6.8z',
@@ -538,6 +541,7 @@
         ['/', 'Inicio', 'home'],
         ['/biografia/', 'Biografía', 'user'],
         ['/proyectos/', 'Proyectos', 'grid'],
+        ['/credenciales/', 'Credenciales', 'medal'],
         ['/timeline/', 'Cronología', 'clock'],
         ['/writeups/', 'Notas', 'note'],
         ['/evidencia/', 'Evidencias', 'shield'],
