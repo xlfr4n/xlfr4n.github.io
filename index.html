@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="Francisco Calderón, xLFr4n. Ciberseguridad, desarrollo y proyectos personales.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.credly.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src https://www.credly.com; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <link rel="canonical" href="https://xlfr4n.github.io/">
   <link rel="alternate" type="application/atom+xml" title="xLFr4n — Publicaciones" href="https://xlfr4n.github.io/feed.xml">
   <link rel="manifest" href="./manifest.json">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="/assets/css/xlfr4n-identity.css?v=3d6">
   <link rel="stylesheet" href="./assets/css/home-refresh.css?v=20261227-es-01">
   <link rel="stylesheet" href="./assets/css/bug-bounty.css?v=20261225-01">
-  <link rel="stylesheet" href="./assets/css/certifications.css?v=20261230-04">
+  <link rel="stylesheet" href="./assets/css/credenciales.css?v=20261230-01">
   <link rel="stylesheet" href="./assets/css/hero-professional.css?v=20261226-letters-08">
   <script src="/assets/3d/xlfr4n-glb.js?v=3d3" defer></script>
   <script src="/assets/3d/xlfr4n-identity.js?v=identity-hero-07" defer></script>
@@ -177,7 +177,7 @@
     <span></span><span></span>
   </button>
   <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
-    <a href="/">Inicio</a><a href="#biografia">Biografía</a><a href="#projects">Proyectos</a><a href="#stack">Stack</a><a href="#certificaciones">Certificaciones</a><a href="#contacto">Contacto</a>
+    <a href="/">Inicio</a><a href="#biografia">Biografía</a><a href="#projects">Proyectos</a><a href="#stack">Stack</a><a href="#contacto">Contacto</a>
   </nav>
   <a class="header-cta" href="https://github.com/xlfr4n" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </header>
@@ -353,42 +353,27 @@
 
       
 
-      <section class="home-section certification-section" id="certificaciones" aria-labelledby="certifications-title">
+      <section class="home-section credential-teaser-section" id="credenciales-preview" aria-labelledby="credentials-preview-title">
         <div class="section-heading">
           <div>
-            <div class="section-kicker">FORMACIÓN · CREDENCIAL DIGITAL</div>
-            <h2 id="certifications-title">Certificaciones</h2>
+            <div class="section-kicker">FORMACIÓN Y ACREDITACIONES</div>
+            <h2 id="credentials-preview-title">Credenciales</h2>
           </div>
         </div>
-
-        <article class="certification-card" aria-labelledby="intro-cybersecurity-title">
-          <div class="certification-copy">
-            <div class="certification-meta">
-              <span class="certification-issuer">CISCO NETWORKING ACADEMY</span>
-              <span class="certification-date">Completado en diciembre de 2026</span>
-            </div>
-            <h3 id="intro-cybersecurity-title">Introduction to Cybersecurity</h3>
-            <p class="certification-description">Introducción a los fundamentos de ciberseguridad: amenazas, vulnerabilidades, detección y defensa, privacidad y protección de datos.</p>
-            <div class="certification-skills" aria-label="Competencias principales">
-              <span>Ciberseguridad</span>
-              <span>Detección de amenazas</span>
-              <span>Privacidad y protección de datos</span>
-            </div>
-            <a class="certification-link" href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer" aria-label="Ver credencial verificada de Cisco en Credly">
-              Ver credencial verificada <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <div class="certification-badge-panel">
-            <span class="certification-badge-caption">INSIGNIA DIGITAL · CREDLY</span>
-            <div class="certification-badge-embed">
-              <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943" data-share-badge-host="https://www.credly.com"></div>
-              <noscript><a href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer">Ver insignia en Credly</a></noscript>
-            </div>
-            <p class="certification-badge-note">La insignia digital se puede abrir y verificar en Credly.</p>
-          </div>
-        </article>
-        <script type="text/javascript" async src="https://cdn.credly.com/assets/utilities/embed.js"></script>
+        <a class="credential-teaser" href="/credenciales/" aria-label="Ver credenciales y competencias">
+          <span class="credential-teaser-medal" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <path d="M24 5a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM20 24l-2 17l6-3l6 3l-2-17" />
+              <path d="m24 10 1.8 3.2l3.7.6l-2.7 2.6l.6 3.6l-3.4-1.7l-3.4 1.7l.6-3.6l-2.7-2.6l3.7-.6z"/>
+            </svg>
+          </span>
+          <span class="credential-teaser-copy">
+            <span class="credential-teaser-issuer">CISCO NETWORKING ACADEMY</span>
+            <strong>Introduction to Cybersecurity</strong>
+            <span class="credential-teaser-description">Insignia digital verificada · Diciembre de 2026</span>
+          </span>
+          <span class="credential-teaser-action">Ver credencial y competencias <span aria-hidden="true">↗</span></span>
+        </a>
       </section>
 
             <section class="home-section bug-bounty-section" id="bug-bounty" aria-labelledby="bug-bounty-title">
