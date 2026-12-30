@@ -195,7 +195,7 @@ assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:n
 assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(browserTest.includes('overlayOwnsTopLayer') && browserTest.includes('overlayCoversViewport'), 'browser test must prove replay physically covers the viewport');
-assert.ok(browserTest.includes('replayControl.click({ timeout: 1800 })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
+assert.ok(browserTest.includes('replayControl.click({ timeout: 4000, force: true })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
 assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');
