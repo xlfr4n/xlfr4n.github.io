@@ -367,6 +367,36 @@
   writeupSearch?.addEventListener('input', filterWriteups);
   if (writeupCards.length) filterWriteups();
 
+  const credentialBoard = doc.querySelector('[data-credential-board]');
+  if (credentialBoard) {
+    const credentialButtons = [...credentialBoard.querySelectorAll('[data-credential-filter]')];
+    const credentialPieces = [...doc.querySelectorAll('[data-issuer]')];
+    const credentialEmpty = doc.querySelector('[data-credential-empty]');
+    const showCredentials = (issuer, scroll) => {
+      const wanted = issuer || 'todas';
+      let visible = 0;
+      credentialPieces.forEach((piece) => {
+        const show = wanted === 'todas' || piece.dataset.issuer === wanted;
+        piece.hidden = !show;
+        if (show) visible += 1;
+      });
+      credentialButtons.forEach((button) => {
+        const active = button.dataset.credentialFilter === wanted;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (credentialEmpty) credentialEmpty.hidden = visible !== 0;
+      if (scroll) {
+        const target = credentialPieces.find((piece) => !piece.hidden) || credentialBoard;
+        target.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+    };
+    credentialButtons.forEach((button) => {
+      button.addEventListener('click', () => showCredentials(button.dataset.credentialFilter, true));
+    });
+    showCredentials('todas');
+  }
+
   const articleBody=doc.querySelector('.article-body');
   if(articleBody){
     const paintReadingTime = () => {
@@ -430,11 +460,11 @@
     };
 
     const modules = [
-      { label: 'Introduction to Cybersecurity', short: 'Cisco · Ciberseguridad', icon: 'medal', href: '/credenciales/', group: 'CREDENCIALES', keywords: 'credenciales credentials cisco networking academy cybersecurity ciberseguridad badge insignia credly formación formacion curso certificado' },
       { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'herramientas stack informes bug bounty pruebas documentación' },
       { label: 'Publicaciones · RSS/Atom', short: 'Publicaciones', icon: 'rss', href: '/feed/', group: 'REGISTROS', keywords: 'rss atom suscripción publicaciones feed notas lector reader' },
+      { label: 'Credenciales', short: 'Credenciales', icon: 'medal', href: '/credenciales/', group: 'REGISTROS', keywords: 'credenciales credentials cisco mastermind networking academy cybersecurity ciberseguridad linux certificado badge insignia credly formación formacion curso' },
 
       { label: 'De dónde sale cada dato', short: 'Nota OSINT', icon: 'doc', href: '/writeups/osint-provenance/', group: 'INFORMES', keywords: 'osint provenance trazabilidad fuentes procedencia evidencia note_001' },
       { label: 'Un escritorio que no pide atención', short: 'Nota Entorno', icon: 'doc', href: '/writeups/xlfr4n-entorno/', group: 'INFORMES', keywords: 'linux bspwm escritorio entorno alfred arch kali note_002' },
@@ -458,9 +488,8 @@
       { label: 'Todos los proyectos', short: 'Todos los proyectos', icon: 'grid', href: '/proyectos/', group: 'PROYECTOS', keywords: 'registro lista repositorios' },
       { label: 'Correo · xlfr4n@proton.me', short: 'Correo', icon: 'mail', href: 'mailto:xlfr4n@proton.me', group: 'PERFILES', keywords: 'contacto email proton' }
     );
-    const groupOrder = ['CREDENCIALES', 'REGISTROS', 'INFORMES', 'LABORATORIO', 'PROYECTOS', 'PERFILES'];
+    const groupOrder = ['REGISTROS', 'INFORMES', 'LABORATORIO', 'PROYECTOS', 'PERFILES'];
     const groupNames = {
-      CREDENCIALES: 'Credenciales',
       REGISTROS: 'Páginas',
       INFORMES: 'Notas',
       LABORATORIO: 'Laboratorio',
@@ -508,7 +537,7 @@
       grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
       code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 5l-4 14',
       cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9',
-      medal: 'M12 3a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM9 12l-1 9l4-2l4 2l-1-9M12 6l1.1 2.1l2.3.3l-1.7 1.6l.4 2.3l-2.1-1.1l-2.1 1.1l.4-2.3l-1.7-1.6l2.3-.3z',
+      medal: 'M12 3.2a4.4 4.4 0 1 1 0 8.8a4.4 4.4 0 0 1 0-8.8zM9.15 11.5 7.3 21 12 18.15l4.7 2.85-1.85-9.5M12 5.2l.66 1.34 1.48.22-1.07 1.04.25 1.46L12 8.57l-1.32.69.25-1.46-1.07-1.04 1.48-.22z',
       mail: 'M3 6h18v12H3zM3 7l9 7l9-7',
       key: 'M15 8a4 4 0 1 0-3.46 3.96L8 15.5 6.5 14 5 15.5 6.5 17 5 18.5h3.2l3.3-3.3A4 4 0 0 0 15 8z',
       send: 'M4 12L20 4l-7 16-2.2-6.8z',
@@ -541,12 +570,12 @@
         ['/', 'Inicio', 'home'],
         ['/biografia/', 'Biografía', 'user'],
         ['/proyectos/', 'Proyectos', 'grid'],
-        ['/credenciales/', 'Credenciales', 'medal'],
         ['/timeline/', 'Cronología', 'clock'],
         ['/writeups/', 'Notas', 'note'],
         ['/evidencia/', 'Evidencias', 'shield'],
         ['/pgp/', 'PGP', 'key'],
         ['/feed/', 'Publicaciones', 'rss'],
+        ['/credenciales/', 'Credenciales', 'medal'],
         ['/reto/', 'Reto', 'lock'],
         ['/terminal/', 'Terminal', 'terminal'],
         ['/play/', 'MICRODOOM', 'game'],
