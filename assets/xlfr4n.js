@@ -430,7 +430,7 @@
     };
 
     const modules = [
-      { label: 'Introduction to Cybersecurity', short: 'Cisco · Cybersecurity', icon: 'medal', href: '/credenciales/', group: 'CREDENCIALES', keywords: 'credenciales credentials cisco networking academy cybersecurity ciberseguridad badge insignia credly formación formacion curso certificado' },
+      { label: 'Introduction to Cybersecurity', short: 'Cisco · Ciberseguridad', icon: 'medal', href: '/credenciales/', group: 'CREDENCIALES', keywords: 'credenciales credentials cisco networking academy cybersecurity ciberseguridad badge insignia credly formación formacion curso certificado' },
       { label: 'Biografía', short: 'Biografía', icon: 'note', href: '/biografia/', group: 'REGISTROS', keywords: 'sobre mi perfil francisco calderon biografia ciberseguridad' },
       { label: 'Cronología', short: 'Cronología', icon: 'clock', href: '/timeline/', group: 'REGISTROS', keywords: 'timeline historia historial fechas actividad trayectoria evolución' },
       { label: 'Evidencias', short: 'Evidencias', icon: 'shield', href: '/evidencia/', group: 'REGISTROS', keywords: 'herramientas stack informes bug bounty pruebas documentación' },
