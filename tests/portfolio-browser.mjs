@@ -145,7 +145,7 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       './assets/css/home-refresh.css?v=20261227-es-01',
       './assets/css/bug-bounty.css?v=20261225-01',
       './assets/css/credenciales.css?v=20261230-03',
-      './assets/css/hero-professional.css?v=20261226-letters-08'
+      './assets/css/hero-professional.css?v=20261230-wordmark-01'
     ], 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
     const runningDeadline = Date.now() + 8000;
@@ -239,24 +239,42 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
       const inner = document.querySelector('#inicio .cinema-hero-inner');
       const wordmark = document.querySelector('#home-title');
       const motto = document.querySelector('.hero-wordmark-subtitle');
-      const glyph = document.querySelector('#home-title .hero-wordmark-glyph');
+      const anchor = document.querySelector('#home-title .identity-anchor--letters');
+      const canvas = document.querySelector('#home-title canvas.xlf3d-canvas');
+      const fallback = document.querySelector('#home-title .identity-fallback');
       const bio = document.querySelector('#biografia');
       const bioLayout = document.querySelector('#biografia .bio-layout');
-      if (!inner || !wordmark || !motto || !glyph || !bio || !bioLayout) return null;
+      const missing = [
+        !inner && 'hero inner',
+        !wordmark && 'wordmark',
+        !motto && 'motto',
+        !anchor && 'identity anchor',
+        !bio && 'biography',
+        !bioLayout && 'biography layout'
+      ].filter(Boolean);
+      if (missing.length) return { missing };
       const rect = (node) => node.getBoundingClientRect();
       const innerRect = rect(inner);
       const wordRect = rect(wordmark);
       const mottoRect = rect(motto);
       const bioStyle = getComputedStyle(bio);
-      const glyphStyle = getComputedStyle(glyph);
+      const anchorRect = rect(anchor);
       return {
+        missing,
+        hasCanvas: Boolean(canvas),
+        hostClass: wordmark.className,
+        identityState: window.XLFR4N_IDENTITY?.state || 'missing',
+        fallbackText: (fallback?.textContent || '').replace(/\s+/g, ''),
+        anchorWidth: anchorRect.width,
+        anchorHeight: anchorRect.height,
         wordmarkCenterDelta: Math.abs((wordRect.left + wordRect.width / 2) - (innerRect.left + innerRect.width / 2)),
+        wordmarkBox: `${Math.round(wordRect.left)}+${Math.round(wordRect.width)}`,
+        innerBox: `${Math.round(innerRect.left)}+${Math.round(innerRect.width)}`,
         mottoCenterDelta: Math.abs((mottoRect.left + mottoRect.width / 2) - (wordRect.left + wordRect.width / 2)),
         mottoClientWidth: motto.clientWidth,
         mottoScrollWidth: motto.scrollWidth,
         mottoClientHeight: motto.clientHeight,
         mottoScrollHeight: motto.scrollHeight,
-        glyphAnimation: glyphStyle.animationName,
         bioWidth: rect(bio).width,
         viewportWidth: document.documentElement.clientWidth,
         bioBorderLeft: bioStyle.borderLeftWidth,
@@ -265,21 +283,27 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
         bioOverflow: bioStyle.overflow
       };
     });
-    assert.ok(identityLayout, 'hero and biography layout nodes must exist');
-    assert.ok(identityLayout.wordmarkCenterDelta <= 2, `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px)`);
+    assert.ok(identityLayout && identityLayout.missing.length === 0,
+      `hero and biography layout nodes must exist (${(identityLayout && identityLayout.missing || []).join(', ')})`);
+    assert.equal(identityLayout.fallbackText, 'xLFr4n', 'hero fallback must still spell the alias');
+    assert.ok(identityLayout.anchorWidth > 40 && identityLayout.anchorHeight > 10,
+      `hero identity anchor must keep a visible box (${Math.round(identityLayout.anchorWidth)}x${Math.round(identityLayout.anchorHeight)})`);
+    assert.ok(identityLayout.hasCanvas || identityLayout.identityState === 'off',
+      `hero must mount the WebGL wordmark or the explicit fallback after a slow frame (canvas=${identityLayout.hasCanvas}, state=${identityLayout.identityState}, host=${identityLayout.hostClass})`);
+    assert.ok(identityLayout.wordmarkCenterDelta <= 2,
+      `wordmark must be centred in the hero (delta=${identityLayout.wordmarkCenterDelta}px, word=${identityLayout.wordmarkBox}, inner=${identityLayout.innerBox})`);
     assert.ok(identityLayout.mottoCenterDelta <= 2, `motto must be centred under the wordmark (delta=${identityLayout.mottoCenterDelta}px)`);
     assert.ok(identityLayout.mottoClientWidth > 0 && identityLayout.mottoScrollWidth <= identityLayout.mottoClientWidth + 1,
       `motto must remain on one unclipped line (client=${identityLayout.mottoClientWidth}px, scroll=${identityLayout.mottoScrollWidth}px)`);
     assert.ok(identityLayout.mottoScrollHeight <= identityLayout.mottoClientHeight + 1,
       'motto must not create a second clipped line');
-    assert.ok(identityLayout.glyphAnimation.includes('hero-glyph-reveal') && identityLayout.glyphAnimation.includes('hero-glyph-shimmer'),
-      `per-letter entrance and metallic shimmer must be active (${identityLayout.glyphAnimation})`);
-    assert.equal(identityLayout.bioWidth, identityLayout.viewportWidth, 'biography section must not be constrained into a cropped card');
+    assert.ok(Math.abs(identityLayout.bioWidth - identityLayout.viewportWidth) <= 1,
+      `biography section must not be constrained into a cropped card (${identityLayout.bioWidth} vs ${identityLayout.viewportWidth})`);
     assert.equal(identityLayout.bioBorderLeft, '0px', 'biography must not have a clipped left frame');
     assert.equal(identityLayout.bioBorderRight, '0px', 'biography must not have a clipped right frame');
-    assert.equal(identityLayout.bioBackground, 'rgba(0, 0, 0, 0)', 'biography must remain an open, transparent section');
+    assert.ok(identityLayout.bioBackground === 'rgba(0, 0, 0, 0)' || identityLayout.bioBackground === 'transparent',
+      `biography must remain an open, transparent section (${identityLayout.bioBackground})`);
     assert.equal(identityLayout.bioOverflow, 'visible', 'biography content must not be clipped');
-
 
     // Se lanza una repetición manual real cuando la primera secuencia ya se cerró.
     // El test llama al temporizador original justo después de cancelarlo,
@@ -518,13 +542,18 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
 
     assert.equal(await page.locator('#hero-atmosphere, #inicio .hero-scene-spark, #inicio .hero-scene-ribbon, #inicio .hero-scene-light-sweep').count(), 0,
       'quiet hero must not render particles, animated ribbons, light sweeps or a canvas layer');
-    const glyphMotion = await page.locator('#home-title .hero-wordmark-glyph').first().evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { names: style.animationName, iterations: style.animationIterationCount };
-    });
-    assert.ok(glyphMotion.names.includes('hero-glyph-reveal') && glyphMotion.names.includes('hero-glyph-shimmer'),
-      'wordmark must keep a subtle per-letter entrance and metallic highlight');
-    assert.equal(glyphMotion.iterations, '1, 1', 'wordmark animations must play once rather than loop continuously');
+    assert.equal(await page.locator('#home-title .hero-wordmark-glyph').count(), 0,
+      'retired per-letter wordmark glyphs must stay out of the hero');
+    const identityState = await page.evaluate(() => window.XLFR4N_IDENTITY?.state || 'missing');
+    const canvasCount = await page.locator('#home-title canvas.xlf3d-canvas').count();
+    if (identityState === 'off') {
+      assert.equal(canvasCount, 0, 'a rejected WebGL context must remove the hero canvas and leave the fallback');
+    } else {
+      assert.equal(canvasCount, 1, `hero wordmark must use one WebGL identity canvas (state=${identityState})`);
+    }
+    const anchorBox = await page.locator('#home-title .identity-anchor--letters').boundingBox();
+    assert.ok(anchorBox && anchorBox.width > 40 && anchorBox.height > 10,
+      `hero identity anchor must keep a visible box (${anchorBox ? Math.round(anchorBox.width) + 'x' + Math.round(anchorBox.height) : 'missing'})`);
     await page.locator('#inicio').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/${engineName}-${isMobile ? 'mobile' : 'desktop'}-home.png` });
 
