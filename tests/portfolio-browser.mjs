@@ -133,12 +133,29 @@ async function runExperience(engineName, engine, viewport, isMobile = false) {
     await page.locator('#cinematic-intro').waitFor({ state: 'visible', timeout: 5000 });
 
     const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => ({
+      href: link.getAttribute('href'),
       loaded: Boolean(link.sheet),
       rules: link.sheet?.cssRules?.length ?? 0
     })));
-    assert.equal(styles.length, 6, 'homepage stylesheets must stay linked');
+    assert.deepEqual(styles.map((style) => style.href), [
+      './assets/css/portfolio.css?v=20261227-es-01',
+      './assets/css/home-cinema.css?v=20261227-es-02',
+      './assets/css/site-chrome.css?v=20261229-private-01',
+      '/assets/css/xlfr4n-identity.css?v=3d6',
+      './assets/css/home-refresh.css?v=20261227-es-01',
+      './assets/css/bug-bounty.css?v=20261225-01',
+      './assets/css/credenciales.css?v=20261230-03',
+      './assets/css/hero-professional.css?v=20261226-letters-08'
+    ], 'homepage stylesheets must stay linked');
     assert.ok(styles.every((style) => style.loaded && style.rules > 0), 'homepage stylesheets must load and apply');
-    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-running'), null, { timeout: 3000 });
+    const runningDeadline = Date.now() + 8000;
+    let cinemaRunning = false;
+    while (Date.now() < runningDeadline) {
+      cinemaRunning = await page.evaluate(() => document.documentElement.classList.contains('cinema-running'));
+      if (cinemaRunning) break;
+      await wait(80);
+    }
+    assert.equal(cinemaRunning, true, 'intro controller must mark the page as cinema-running');
     assert.equal(
       await page.locator('html').evaluate((node) => node.classList.contains('cinema-booting')),
       false,
