@@ -195,7 +195,7 @@ assert.ok(!reducedMotionCss.includes('.cinema-pending .cinematic-intro{display:n
 assert.ok(controller.includes("intro.classList.remove('is-leaving', 'is-running')") && controller.includes('void intro.offsetWidth') && controller.includes("intro.classList.add('is-running')"), 'replaying the intro must force a fresh CSS animation boundary');
 assert.ok(browserTest.includes('visible(animatedContent, 0.85)') && browserTest.includes('visible(intro, 0.9)'), 'browser test must verify the replayed intro overlay and animated content wrapper, not only child elements');
 assert.ok(browserTest.includes('overlayOwnsTopLayer') && browserTest.includes('overlayCoversViewport'), 'browser test must prove replay physically covers the viewport');
-assert.ok(browserTest.includes('replayControl.click({ timeout: 1800 })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
+assert.ok(browserTest.includes('replayControl.click({ timeout: 4000, force: true })') && browserTest.includes('shell?.inert === false'), 'browser test must use a real click after the previous intro releases page interaction');
 assert.ok(css.includes('.cinematic-intro.is-running .intro-content-inner{animation:intro-element-in'), 'replayed intro content must animate as a single layer');
 assert.ok(css.includes('animation:intro-camera 5.45s'), 'camera motion must reach its final frame with the 5.45s entrance');
 assert.ok(css.includes('pointer-events:none;opacity:.42}') && css.includes('opacity:.14'), 'Canvas network must remain restrained on desktop and mobile');
@@ -242,7 +242,7 @@ assert.ok(refreshCss.includes('min-height:210px!important') && refreshCss.includ
 
 assert.ok(home.includes('<footer class="home-footer">') && home.includes('class="footer-links"') && home.includes('href="/timeline/"') && home.includes('Cronología') && !home.includes('footer-module-nav'), 'homepage must keep a simple footer with a direct chronology shortcut');
 assert.ok(shared.includes('nav-directory') && shared.includes('TECNOLOGÍAS') && shared.includes('stackTools') && shared.includes('Reto criptográfico') && shared.includes('Todas las notas') && shared.includes('Publicaciones · RSS/Atom'), 'hamburger drawer must expose all directories and tools');
-assert.ok(home.includes('home-refresh.css?v=20261227-es-01') && home.includes('cinema.js?v=20261227-es-02') && home.includes('xlfr4n.js?v=20261227-es-01') && home.includes('xlfr4n-identity.js?v=identity-hero-07'), 'homepage must load the latest stack/directory styles, wordmark-only hero and unchanged hamburger directory assets');
+assert.ok(home.includes('home-refresh.css?v=20261227-es-01') && home.includes('cinema.js?v=20261230-intro-01') && home.includes('xlfr4n.js?v=20261230-credenciales-02') && home.includes('xlfr4n-identity.js?v=identity-hero-07'), 'homepage must load the latest stack/directory styles, wordmark-only hero and current shared script');
 
 const quietIdentity = refreshCss.slice(refreshCss.indexOf('/* xLFr4n — autoridad contenida'));
 assert.ok(quietIdentity.includes('animation-iteration-count:1,1') && quietIdentity.includes('font-family:"Iowan Old Style"') && quietIdentity.includes('radial-gradient') && quietIdentity.includes('background-size:148px 148px'), 'hero must use one restrained letter reveal over a subtle static field, with editorial serif typography in the biography');

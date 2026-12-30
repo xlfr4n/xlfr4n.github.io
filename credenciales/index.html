@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="Credenciales y formación verificable de Francisco Calderón, xLFr4n.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.credly.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src https://www.credly.com; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <link rel="canonical" href="https://xlfr4n.github.io/credenciales/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Credenciales — xLFr4n">
@@ -24,12 +24,17 @@
   <link rel="stylesheet" href="../assets/css/portfolio.css?v=20261227-es-01">
   <link rel="stylesheet" href="../assets/css/site-chrome.css?v=20261229-private-01">
   <link rel="stylesheet" href="../assets/css/xlfr4n-identity.css?v=3d6">
-  <link rel="stylesheet" href="../assets/css/credenciales.css?v=20261230-01">
+  <link rel="stylesheet" href="../assets/css/credenciales.css?v=20261230-03">
   <script src="../assets/3d/xlfr4n-glb.js?v=3d3" defer></script>
   <script src="../assets/3d/xlfr4n-identity.js?v=identity-hero-07" defer></script>
   <title>Credenciales — xLFr4n</title>
 </head>
 <body class="credentials-page">
+  <div class="credential-sky" aria-hidden="true">
+    <div class="credential-sky-field"></div>
+    <div class="credential-sky-field credential-sky-field--slow"></div>
+    <div class="credential-sky-orbit"></div>
+  </div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="site-shell">
 <header class="site-header">
@@ -48,61 +53,47 @@
   <a class="header-cta" href="https://github.com/xlfr4n?tab=repositories" target="_blank" rel="noopener noreferrer">Todos los repositorios ↗</a>
 </header>
     <main id="contenido" class="credentials-main">
-      <section class="credentials-intro" aria-labelledby="credentials-title">
-        <div class="credentials-kicker">FORMACIÓN / REGISTRO PÚBLICO</div>
+      <header class="credentials-intro">
+        <p class="credentials-kicker">FORMACIÓN</p>
         <h1 id="credentials-title">Credenciales</h1>
-        <p>Este apartado reúne acreditaciones de formación. Cada credencial incluye su emisor, las competencias principales y un enlace de verificación pública.</p>
-      </section>
+      </header>
 
-      <article class="credential-record" aria-labelledby="cybersecurity-credential-title">
-        <div class="credential-record-copy">
-          <div class="credential-record-top">
-            <span class="credential-record-index">CREDENCIAL 001 · CIBERSEGURIDAD</span>
-            <span class="credential-record-status"><i aria-hidden="true"></i> FORMACIÓN COMPLETADA</span>
-          </div>
-          <div class="credential-award-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <path d="M24 5a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM20 24l-2 17l6-3l6 3l-2-17" />
-              <path d="m24 10 1.8 3.2l3.7.6l-2.7 2.6l.6 3.6l-3.4-1.7l-3.4 1.7l.6-3.6l-2.7-2.6l3.7-.6z"/>
-            </svg>
-          </div>
-          <div class="credential-issuer">CISCO NETWORKING ACADEMY</div>
-          <h2 id="cybersecurity-credential-title">Introduction to Cybersecurity</h2>
-          <p class="credential-description">Una introducción a los fundamentos de ciberseguridad: amenazas, vulnerabilidades, detección y defensa, privacidad y protección de datos.</p>
+      <div class="credential-filters" data-credential-board role="toolbar" aria-label="Filtrar por emisor">
+        <button type="button" class="is-active" data-credential-filter="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-credential-filter="cisco" aria-pressed="false">Cisco</button>
+        <button type="button" data-credential-filter="mastermind" aria-pressed="false">Mastermind</button>
+      </div>
 
-          <dl class="credential-metadata">
-            <div><dt>ESTADO</dt><dd>Completado</dd></div>
-            <div><dt>FECHA</dt><dd>Diciembre de 2026</dd></div>
-            <div><dt>EMISOR</dt><dd>Cisco Networking Academy</dd></div>
-          </dl>
-
-          <section class="credential-skills" aria-labelledby="credential-skills-title">
-            <h3 id="credential-skills-title">Competencias trabajadas</h3>
-            <div class="credential-skill-list">
-              <span>Ciberseguridad</span>
-              <span>Detección de amenazas</span>
-              <span>Privacidad y protección de datos</span>
-            </div>
-          </section>
-
-          <a class="credential-verify-link" href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer" aria-label="Ver credencial verificable de Cisco en Credly">
-            Ver credencial verificable en Credly <span aria-hidden="true">↗</span>
+      <div class="credential-stage">
+        <article class="credential-piece" data-issuer="cisco">
+          <h2 class="credential-name">Introduction to Cybersecurity</h2>
+          <a class="credential-plate" href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer">
+            <img src="../assets/credenciales/cisco-introduction-to-cybersecurity.png" width="512" height="512" alt="Insignia Introduction to Cybersecurity de Cisco Networking Academy" decoding="async">
           </a>
-        </div>
+          <ul class="credential-skills">
+            <li>Ciberseguridad</li>
+            <li>Detección de amenazas</li>
+            <li>Privacidad y protección de datos</li>
+          </ul>
+        </article>
 
-        <aside class="credential-badge-panel" aria-label="Insignia digital verificable">
-          <div class="credential-badge-heading">
-            <span>INSIGNIA DIGITAL · CREDLY</span>
-            <span class="credential-badge-state">VERIFICABLE EN CREDLY</span>
-          </div>
-          <div class="credential-badge-embed">
-            <div data-iframe-width="180" data-iframe-height="324" data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943" data-share-badge-host="https://www.credly.com"></div>
-            <noscript><a href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer">Abrir credencial en Credly</a></noscript>
-          </div>
-          <p class="credential-badge-note">La insignia digital se muestra desde Credly. Si no carga, puedes abrir la credencial pública directamente.</p>
-          <a class="credential-badge-fallback" href="https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url" target="_blank" rel="noopener noreferrer">Abrir credencial en Credly ↗</a>
-        </aside>
-      </article>
+        <article class="credential-piece" data-issuer="mastermind">
+          <h2 class="credential-name">Introducción a Linux</h2>
+          <a class="credential-plate" href="https://mastermind.ac/usuario/certificado/aa4da1f74864453e9a05fa94fd22c4f6" target="_blank" rel="noopener noreferrer">
+            <img src="../assets/credenciales/mastermind-introduccion-a-linux.png" width="2339" height="1654" alt="Certificado de Introducción a Linux emitido por Mastermind" decoding="async">
+          </a>
+          <ul class="credential-skills">
+            <li>Terminal</li>
+            <li>Sistema de archivos</li>
+            <li>Permisos</li>
+            <li>Comandos básicos</li>
+            <li>Shell scripting</li>
+            <li>Gestión de paquetes</li>
+            <li>Usuarios y grupos</li>
+          </ul>
+        </article>
+      </div>
+      <p class="credential-empty" data-credential-empty hidden>No hay credenciales de este emisor.</p>
     </main>
 <footer class="home-footer">
   <a class="footer-brand" href="/" aria-label="Volver a xLFr4n">
@@ -129,8 +120,7 @@
   </p>
 </footer>
   </div>
-  <script src="../assets/i18n.js?v=20261230-credenciales-01" defer></script>
-  <script src="../assets/xlfr4n.js?v=20261230-credenciales-01" defer></script>
-  <script type="text/javascript" async src="https://cdn.credly.com/assets/utilities/embed.js"></script>
+  <script src="../assets/i18n.js?v=20261230-credenciales-02" defer></script>
+  <script src="../assets/xlfr4n.js?v=20261230-credenciales-02" defer></script>
 </body>
 </html>
