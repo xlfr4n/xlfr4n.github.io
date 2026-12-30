@@ -23,6 +23,8 @@ const feedJs = read('assets/js/feed.js');
 const article = read('writeups/osint-provenance/index.html');
 const reportTemplate = read('writeups/template/index.html');
 const entornoNote = read('writeups/xlfr4n-entorno/index.html');
+const privateAccessJs = read('assets/js/private-access.js');
+const certificationCss = read('assets/css/certifications.css');
 const entornoNoteCss = read('assets/css/entorno-note.css');
 const entornoNoteJs = read('assets/js/entorno-note.js');
 const alfredOrbJs = read('assets/js/alfred-energy-orb.js');
@@ -55,6 +57,8 @@ assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="biografia"') && home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'home must expose core sections without duplicating the dedicated timeline');
 assert.ok(home.includes('id="project-grid"') && (home.match(/data-project-id=/g) || []).length === 5, 'home must show five compact selected project cards');
+assert.ok(home.includes('id="certificaciones"') && home.includes('href="#certificaciones">Certificaciones</a>') && home.includes('data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943"') && home.includes('https://cdn.credly.com/assets/utilities/embed.js'), 'home must expose the Cisco cybersecurity credential through its official Credly embed');
+assert.ok(home.includes("script-src 'self' https://cdn.credly.com;") && home.includes('frame-src https://www.credly.com;') && certificationCss.includes('.certification-card') && certificationCss.includes('@media(max-width:720px)'), 'Credly sources must be narrowly allowed and the certification card must be responsive');
 assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
@@ -135,7 +139,7 @@ assert.ok(feedPage.includes('NOTE_001') && feedPage.includes('NOTE_002') && feed
 assert.ok(feedJs.includes('navigator.clipboard') && feedCss.includes('.feed-copy-button'), 'feed URL copy action must be wired and styled');
 assert.ok(feedPage.includes('RSS / Atom') && feedPage.includes('lector') && feedPage.includes('/feed.xml'), 'feed page must explain reader-based subscription instead of pretending the page subscribes the visitor');
 assert.ok(article.includes('provenance.source_url') && article.includes('observed_at'), 'OSINT note must document provenance');
-assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('private-repo-dialog'), 'Entorno note must have its own identity and private-repository notice');
+assert.ok(entornoNote.includes('FIELD NOTE / 002') && entornoNote.includes('xLFr4n-Entorno') && entornoNote.includes('data-private-note') && entornoNote.includes('../../assets/js/private-access.js') && privateAccessJs.includes("dialog.id = 'private-access-dialog'"), 'Entorno note must use the shared private-repository notice');
 assert.ok(entornoNote.includes('id="alfred-energy-orb-home"') && entornoNote.includes('data-orb-mode="working"') && entornoNote.includes('Vista de demostración'), 'Entorno note must embed ALFRED orb and disclose manual preview states');
 assert.ok(entornoNote.includes('no controla BSPWM') && entornoNote.includes('no ejecuta comandos') && entornoNote.includes('integración con el escritorio todavía no está activa'), 'ALFRED integration must state current limits accurately');
 assert.ok(entornoNoteCss.includes('#entorno-matrix') && entornoNoteCss.includes('prefers-reduced-motion') && entornoNoteCss.includes('.entorno-private-dialog'), 'Entorno note CSS must include Matrix, reduced motion and private dialog styling');
