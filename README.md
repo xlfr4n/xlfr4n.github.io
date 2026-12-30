@@ -56,6 +56,7 @@ La interfaz está en español. Al entrar, un aviso dice que la traducción a otr
 | [/](https://xlfr4n.github.io/) | Portada: intro, biografía breve, proyectos, stack y contacto. |
 | [/biografia/](https://xlfr4n.github.io/biografia/) | Biografía completa. |
 | [/proyectos/](https://xlfr4n.github.io/proyectos/) | Registro de proyectos y enlaces. |
+| [/credenciales/](https://xlfr4n.github.io/credenciales/) | Formación completada e insignias digitales verificables. |
 | [/writeups/](https://xlfr4n.github.io/writeups/) | Notas técnicas. El menú deja a mano OSINT, Entorno y el índice. |
 | [/feed/](https://xlfr4n.github.io/feed/) | Publicaciones y guía para suscribirse por [Atom](https://xlfr4n.github.io/feed.xml). |
 | [/evidencia/](https://xlfr4n.github.io/evidencia/) | Fuentes, marcas y trazabilidad. |
@@ -174,6 +175,7 @@ The interface is in Spanish. On entry, a notice says that translation into other
 | [/](https://xlfr4n.github.io/) | Home: intro, short biography, projects, stack and contact. |
 | [/biografia/](https://xlfr4n.github.io/biografia/) | Full biography. |
 | [/proyectos/](https://xlfr4n.github.io/proyectos/) | Project register and links. |
+| [/credenciales/](https://xlfr4n.github.io/credenciales/) | Completed training and verifiable digital badges. |
 | [/writeups/](https://xlfr4n.github.io/writeups/) | Technical notes. The menu keeps OSINT, Entorno and the index at hand. |
 | [/feed/](https://xlfr4n.github.io/feed/) | Publications and a guide to subscribe via [Atom](https://xlfr4n.github.io/feed.xml). |
 | [/evidencia/](https://xlfr4n.github.io/evidencia/) | Sources, marks and traceability. |
