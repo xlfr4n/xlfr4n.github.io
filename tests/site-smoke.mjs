@@ -24,7 +24,8 @@ const article = read('writeups/osint-provenance/index.html');
 const reportTemplate = read('writeups/template/index.html');
 const entornoNote = read('writeups/xlfr4n-entorno/index.html');
 const privateAccessJs = read('assets/js/private-access.js');
-const certificationCss = read('assets/css/certifications.css');
+const credentialsPage = read('credenciales/index.html');
+const credentialsCss = read('assets/css/credenciales.css');
 const entornoNoteCss = read('assets/css/entorno-note.css');
 const entornoNoteJs = read('assets/js/entorno-note.js');
 const alfredOrbJs = read('assets/js/alfred-energy-orb.js');
@@ -57,8 +58,11 @@ assert.ok(home.includes('assets/scene/hero-atrium.svg') && home.includes('assets
 assert.ok(home.includes('id="intro-stage-count"') && home.includes('id="intro-status"'), 'intro must expose the stage counter and milestone-based progress status');
 assert.ok(home.includes('id="biografia"') && home.includes('id="projects"') && home.includes('id="stack"') && home.includes('id="contacto"') && !home.includes('id="investigacion"'), 'home must expose core sections without duplicating the dedicated timeline');
 assert.ok(home.includes('id="project-grid"') && (home.match(/data-project-id=/g) || []).length === 5, 'home must show five compact selected project cards');
-assert.ok(home.includes('id="certificaciones"') && home.includes('href="#certificaciones">Certificaciones</a>') && home.includes('data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943"') && home.includes('https://cdn.credly.com/assets/utilities/embed.js'), 'home must expose the Cisco cybersecurity credential through its official Credly embed');
-assert.ok(home.includes("script-src 'self' https://cdn.credly.com;") && home.includes('frame-src https://www.credly.com;') && certificationCss.includes('.certification-card') && certificationCss.includes('@media(max-width:720px)'), 'Credly sources must be narrowly allowed and the certification card must be responsive');
+assert.ok(credentialsPage.includes('Introduction to Cybersecurity') && credentialsPage.includes('Competencias trabajadas') && credentialsPage.includes('Privacidad y protección de datos'), 'credentials page must show the course, skills and learning topics');
+assert.ok(home.includes('id="credenciales-preview"') && home.includes('href="/credenciales/"') && home.includes('class="credential-teaser"') && !home.includes('data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943"'), 'homepage must show a compact credentials teaser that links to the dedicated page');
+assert.ok(credentialsPage.includes('data-share-badge-id="d001cb9a-681b-43c1-bc51-ebedd3111943"') && credentialsPage.includes('https://cdn.credly.com/assets/utilities/embed.js') && credentialsPage.includes('https://www.credly.com/badges/d001cb9a-681b-43c1-bc51-ebedd3111943/public_url'), 'credentials page must embed the official Cisco Credly badge and expose its public verification link');
+assert.ok(credentialsPage.includes("script-src 'self' https://cdn.credly.com;") && credentialsPage.includes('frame-src https://www.credly.com;') && credentialsCss.includes('.credential-record') && credentialsCss.includes('@media(max-width:760px)'), 'Credly sources must be narrowly allowed and the dedicated credentials page must be responsive');
+assert.ok(sharedJs.includes("group: 'CREDENCIALES'") && sharedJs.includes("['CREDENCIALES', 'REGISTROS'") && sharedJs.includes("icon: 'medal'") && sharedJs.includes("['/credenciales/', 'Credenciales', 'medal']"), 'site directory must place the credential category first and use a medal icon');
 assert.ok(home.includes('href="/reto/"'), 'home must link the crypto challenge');
 assert.ok(home.includes('application/ld+json') && home.includes('ProfilePage'), 'home must expose structured profile data');
 assert.ok(home.includes('profile.hackthebox.com/profile/01a0a640-d278-7014-8810-1c5c3f860d44'), 'home must retain the supplied public HTB profile');
@@ -78,7 +82,7 @@ for (const token of ['playIntro', 'skip-intro', 'data-replay-intro', 'ResizeObse
 }
 
 const livePages = [
-  ['index.html', home], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
+  ['index.html', home], ['credenciales/index.html', credentialsPage], ['proyectos/index.html', projectsPage], ['evidencia/index.html', evidencePage],
   ['timeline/index.html', timelinePage], ['writeups/index.html', writeupsPage], ['feed/index.html', feedPage],
   ['biografia/index.html', read('biografia/index.html')],
   ['pgp/index.html', read('pgp/index.html')],
